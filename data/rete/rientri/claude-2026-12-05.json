@@ -1,0 +1,401 @@
+// gemini 2026-12-04 revisionato da claude
+[
+ {
+  "op": "stato",
+  "id": "SCOM-M9-V20",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: se θ è T2, non discreta, e θ = N(θ) ∨ ρ con ρ non T1, esistono p ≠ q con ogni ρ-intorno di q contenente p. Separando p e q con aperti disgiunti W ∋ p e U ∋ q e scrivendo q ∈ V ∖ F ⊆ U con V ∈ ρ e |F| < ν(θ), si ottiene p ∈ V e p ∉ U, dunque p ∈ F e W ∩ V ⊆ F. Poiché W ∩ V è un θ-aperto non vuoto di cardinalità < ν(θ), esso è discreto, quindi p è isolato. Il verso opposto segue già in T1 (SCOM-M9-V22)."
+ },
+ {
+  "op": "stato",
+  "id": "SCOM-M9-V25",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: per SCOM-M9-V4 la scomponibilità in T1 non discreta equivale a θ = co-κ ∨ ρ_{p,q} per qualche p ≠ q, dove κ = ν(θ). Gli aperti che non contengono q o contengono p stanno in ρ_{p,q}; per un aperto U con q ∈ U e p ∉ U, i punti z ∈ U ∖ {q} sono coperti da U ∖ {q} ∈ ρ_{p,q} (per T1), mentre q è coperto da un aperto della forma V ∖ F con V ∈ ρ_{p,q} e |F| < κ contenuto in U se e solo se esiste V ∈ θ con p, q ∈ V e |V ∖ U| < κ. Prendendo W = V (o V = W ∪ U), ciò equivale esattamente a q ≼_ν p. Il caso non T1 è banale con ρ = θ."
+ },
+ {
+  "op": "stato",
+  "id": "SCOM-M1-V21",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: la relazione q ≼_ν p è riflessiva (W = U) e transitiva perché da |W ∖ U| < κ e |W' ∖ W| < κ segue W' ∖ U ⊆ (W' ∖ W) ∪ (W ∖ U), di cardinalità < κ essendo κ = ν(θ) ≥ ℵ₀. Una topologia ρ non T0 ha p ≠ q con gli stessi aperti, quindi è contenuta in ρ' = {U ∈ θ : p ∈ U ⟺ q ∈ U}, che non è T0. La condizione θ = co-κ ∨ ρ' equivale al simultaneo sussistere di θ = co-κ ∨ ρ_{p,q} e θ = co-κ ∨ ρ_{q,p}, cioè per SCOM-M9-V25 a q ≼_ν p e p ≼_ν q."
+ },
+ {
+  "op": "stato",
+  "id": "SCOM-M10-V20",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: ogni aperto non vuoto U di uno spazio T2 è T2 nella topologia indotta. Se |U| = 1, il suo unico punto è isolato in U e quindi in X; se |U| ≥ 2, per SCOM-M9-V20 U è scomponibile se e solo se ammette un punto isolato in U, che è isolato in X essendo U aperto. Dunque ogni aperto non vuoto è scomponibile se e solo se ogni aperto non vuoto contiene un punto isolato di X, ossia l'insieme dei punti isolati è denso."
+ },
+ {
+  "op": "stato",
+  "id": "SCOM-M11-V20",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: il prodotto ∏_{i ∈ I} X_i di spazi T2 non vuoti è T2, e per |X_i| ≥ 2 ha almeno due punti. Per SCOM-M9-V20 è scomponibile se e solo se ha un punto isolato x = (x_i). Un aperto di base ∏ U_i contenuto in {x} ha U_i = X_i per quasi tutti gli i, che forza I finito poiché |X_i| ≥ 2, e U_i = {x_i} per ogni i, che rende x_i isolato in X_i. Il viceversa è immediato prendendo il prodotto dei singoletti isolati."
+ },
+ {
+  "op": "stato",
+  "id": "NFUN-M2-V22",
+  "stato": "verificato",
+  "autore": "gemini",
+  "nota": "Prova rifatta da zero: se X è T2 e f : (X, θ) → (Y, σ) è suriettiva, continua e chiusa a fibre compatte, allora (Y, σ) è T2: dati y₁ ≠ y₂ in Y, le fibre compatte disgiunte f⁻¹(y₁) e f⁻¹(y₂) in X T2 ammettono intorni aperti disgiunti U₁, U₂, e gli insiemi V_i = Y ∖ f(X ∖ U_i) sono aperti disgiunti in Y contenenti y_i. Poiché ogni topologia simmetrica su |Y| ≥ 2 è indiscreta, co-κ non discreta (non T2) oppure discreta, l'unico bersaglio simmetrico ammissibile è il discreto, dove le fibre sono aperte e chiuse (quindi partizione in aperti compatti)."
+ },
+ {
+  "id": "BASE-M5-V20",
+  "radice": "BASE",
+  "genitore": "BASE-M5",
+  "mossa": "M5",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "base per i chiusi e peso duale",
+  "titolo": "La minima cardinalità di una base per i chiusi coincide con il peso w(X)",
+  "cambio": "Mossa 5 (dualizza) → bersaglio: base per i chiusi",
+  "dopo": "ℬ è una base per gli aperti ⟺ {X ∖ B : B ∈ ℬ} è una base per i chiusi (ogni chiuso è intersezione di membri della famiglia); dunque il peso duale coincide sempre con il peso ordinario w(X).",
+  "esito": "riformulazione",
+  "motivo": "Per le leggi di De Morgan, U = ⋃_{i ∈ I} B_i ⟺ X ∖ U = ⋂_{i ∈ I} (X ∖ B_i). La complementazione induce una biiezione tra basi degli aperti e basi dei chiusi preservando la cardinalità.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "BASE-M4-V1",
+   "FINE-M5-V1"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "INTO-M5-V20",
+  "radice": "INTO",
+  "genitore": "INTO-M5",
+  "mossa": "M5",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "griglia degli insiemi aderenti a x",
+  "titolo": "Dualità filtro degli intorni / griglia dei punti aderenti",
+  "cambio": "Mossa 5 (dualizza) → bersaglio: griglia degli insiemi aderenti",
+  "dopo": "La famiglia 𝒢(x) = {A ⊆ X : x ∈ cl A} è la griglia (grill) duale del filtro degli intorni 𝒱(x): A ∈ 𝒢(x) ⟺ X ∖ A ∉ 𝒱(x), e determina univocamente la topologia.",
+  "esito": "nota",
+  "motivo": "Choquet 1947 (grills): x ∈ cl A ⟺ nessun intorno di x è contenuto in X ∖ A ⟺ X ∖ A ∉ 𝒱(x). Poiché cl A = {x : A ∈ 𝒢(x)}, la griglia ricostruisce l'operatore di chiusura di Kuratowski.",
+  "prova": "letteratura",
+  "ponti": [
+   "CHIU",
+   "INTO-M1-V1"
+  ],
+  "stato": "proposto",
+  "letteratura": "Choquet, Sur les notions de filtre et de grille, C. R. Acad. Sci. Paris 224 (1947)"
+ },
+ {
+  "id": "INT-M2-V20",
+  "radice": "INT",
+  "genitore": "INT-M2",
+  "mossa": "M2",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "interno rispetto al nucleo simmetrico int_{N(θ)}(A)",
+  "titolo": "Interno nel nucleo simmetrico: soglia di taglia |X ∖ A| < ν(θ)",
+  "cambio": "Mossa 2 (cambia il confronto) → bersaglio: interno nel nucleo N(θ)",
+  "dopo": "Se N(θ) = co-κ (con κ = ν(θ)), allora int_{N(θ)}(A) = A se |X ∖ A| < κ ed è ∅ altrimenti; in particolare int_{N(θ)}(A) = int_θ(A) per ogni A ⟺ θ è simmetrica.",
+  "esito": "elementare",
+  "motivo": "Duale esatto di CHIU-M1-V20 tramite int(A) = X ∖ cl(X ∖ A): gli aperti non vuoti della co-κ sono gli insiemi con complementare di taglia < κ, che contengono A senza poter ingrandire un sottoinsieme se |X ∖ A| ≥ κ.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "CHIU-M1-V20",
+   "NUCL"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "INT-M8-V20",
+  "radice": "INT",
+  "genitore": "INT-M8",
+  "mossa": "M8",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "scambio di quantificatori nella caratterizzazione dell'interno",
+  "titolo": "Un unico aperto per tutti i sottoinsiemi",
+  "cambio": "Mossa 8 (scambia i quantificatori) → bersaglio: ∃U ∀x ∈ A",
+  "dopo": "La definizione x ∈ int A ⟺ ∃U aperto con x ∈ U ⊆ A, scambiando ∀x ∈ A ed ∃U aperto, richiede un unico aperto U tale che A ⊆ U ⊆ A, cioè A = U aperto.",
+  "esito": "banale",
+  "motivo": "Se esiste U aperto tale che per ogni x ∈ A si ha x ∈ U ⊆ A, allora A = ⋃_{x ∈ A} {x} ⊆ U ⊆ A, quindi A = U ∈ θ.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "INT"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "FRON-M5-V20",
+  "radice": "FRON",
+  "genitore": "FRON-M5",
+  "mossa": "M5",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "invarianza della frontiera per complementazione",
+  "titolo": "Simmetria duale della frontiera: ∂(X ∖ A) = ∂A",
+  "cambio": "Mossa 5 (dualizza) → bersaglio: complementare X ∖ A",
+  "dopo": "∂(X ∖ A) = ∂A per ogni A ⊆ X, ma la corrispondenza A ↦ ∂A non è iniettiva e in uno spazio simmetrico co-κ manda tutti gli insiemi bilanciati (|A|, |X ∖ A| ≥ κ) in X.",
+  "esito": "riformulazione",
+  "motivo": "Dalla formula simmetrica ∂A = cl A ∩ cl(X ∖ A) lo scambio A ↔ X ∖ A lascia invariata l'intersezione; il comportamento sugli insiemi bilanciati segue da FRON-M1-V20.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "FRON-M1-V20"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "DER-M8-V20",
+  "radice": "DER",
+  "genitore": "DER-M8",
+  "mossa": "M8",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "togliere la condizione U ∖ {x}",
+  "titolo": "Derivato senza bucare l'intorno: coincide con la chiusura",
+  "cambio": "Mossa 8 (scambia i quantificatori) → bersaglio: derivato senza togliere x",
+  "dopo": "Sostituendo (U ∖ {x}) ∩ A ≠ ∅ con U ∩ A ≠ ∅ per ogni intorno aperto U di x, si ottiene esattamente l'operatore di chiusura cl A.",
+  "esito": "riformulazione",
+  "motivo": "Un punto x appartiene a cl A se e solo se ogni intorno aperto U di x interseca A; la differenza tra cl A e A' è costituita dai punti isolati di A (x ∈ A con un aperto U tale che U ∩ A = {x}).",
+  "prova": "dimostrazione",
+  "ponti": [
+   "CHIU",
+   "ISOL"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "DENS-M3-V20",
+  "radice": "DENS",
+  "genitore": "DENS-M3",
+  "mossa": "M3",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "intersezione di tutti i densi (cuore denso)",
+  "titolo": "L'intersezione di tutti i densi è l'insieme dei punti isolati",
+  "cambio": "Mossa 3 (rovescia il verso) → bersaglio: intersezione di tutti i densi",
+  "dopo": "In ogni spazio T1, l'intersezione di tutti i sottoinsiemi densi di (X, θ) coincide esattamente con l'insieme Iso(X) dei punti isolati.",
+  "esito": "elementare",
+  "motivo": "Ogni punto isolato x deve appartenere a ogni denso D (perché {x} è aperto non vuoto, quindi {x} ∩ D ≠ ∅). Viceversa, se x non è isolato e θ è T1, X ∖ {x} è denso (ogni aperto non vuoto U non può essere {x}, dunque incontra X ∖ {x}) ed esclude x.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "ISOL",
+   "SCOM-M9-V20",
+   "SCOM-M10-V20"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "T0-M6-V20",
+  "radice": "T0",
+  "genitore": "T0-M6",
+  "mossa": "M6",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "T0 rispetto al nucleo simmetrico",
+  "titolo": "Quando N(θ) è T0: coincide con T1 su X infinito",
+  "cambio": "Mossa 6 (cambia la soglia) → bersaglio: N(θ) soddisfa T0",
+  "dopo": "Per qualsiasi topologia θ su un insieme infinito X, N(θ) è T0 ⟺ N(θ) è T1 ⟺ θ è T1.",
+  "esito": "elementare",
+  "motivo": "N(θ) è una topologia simmetrica, dunque è indiscreta, discreta oppure co-κ con κ ≥ ℵ₀. L'indiscreta non è T0 (su |X| ≥ 2), mentre la discreta e ogni co-κ con κ ≥ ℵ₀ sono T1; inoltre N(θ) ⊇ cofinita ⟺ θ è T1.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "NUCL",
+   "T1",
+   "SIMM"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "T1-M2-V20",
+  "radice": "T1",
+  "genitore": "T1-M2",
+  "mossa": "M2",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "T1 modulo la taglia ν(θ)",
+  "titolo": "Invarianza di ν(θ) rispetto al fallimento puntuale di T1",
+  "cambio": "Mossa 2 (cambia il confronto) → bersaglio: singoletti quasi chiusi",
+  "dopo": "La definizione ν(θ) = min{|A| : A non chiuso} rende T1 equivalente a ν(θ) ≥ 2 (su |X| ≥ 2), che per la struttura del nucleo implica automaticamente ν(θ) ≥ ℵ₀ su ogni X infinito.",
+  "esito": "riformulazione",
+  "motivo": "In ogni topologia T1 su X infinito i sottoinsiemi finiti sono chiusi in quanto unioni finite di singoletti chiusi, quindi il primo intero o cardinale a cui può comparire un non-chiuso è almeno ℵ₀.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "NUCL",
+   "T1-M6-V1"
+  ],
+  "stato": "proposto"
+ },
+ {
+  "id": "T2-M12-V20",
+  "radice": "T2",
+  "genitore": "T2-M12",
+  "mossa": "M12",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "T2 e quozienti perfetti (ponte con N_perf)",
+  "titolo": "Chiusura di T2 sotto suriezioni perfette",
+  "cambio": "Mossa 12 (cambia lo spazio ambiente) → bersaglio: quozienti perfetti",
+  "dopo": "Se (X, θ) è T2 e f : X → Y è suriettiva, continua e chiusa a fibre compatte, allora (Y, σ) è T2; è il lemma strutturale che forza N_perf a raggiungere solo il discreto sui domini T2 (NFUN-M2-V22).",
+  "esito": "nota",
+  "motivo": "Due fibre compatte disgiunte f⁻¹(y₁), f⁻¹(y₂) in uno spazio T2 si separano con aperti disgiunti U₁, U₂, e gli aperti V_i = Y ∖ f(X ∖ U_i) separano y₁ e y₂ in Y.",
+  "prova": "letteratura",
+  "ponti": [
+   "NFUN-M2-V22",
+   "FINA"
+  ],
+  "stato": "proposto",
+  "letteratura": "Engelking, General Topology, Theorem 3.7.20"
+ },
+ {
+  "id": "T3-M3-V20",
+  "radice": "T3",
+  "genitore": "T3-M3",
+  "mossa": "M3",
+  "var": 20,
+  "autore": "gemini",
+  "variante": "chiusi come intersezione dei loro intorni chiusi",
+  "titolo": "Caratterizzazione interna della regolarità tramite intorni chiusi",
+  "cambio": "Mossa 3 (rovescia il verso) → bersaglio: chiusi intersezione di intorni chiusi",
+  "dopo": "Uno spazio T1 è T3 (regolare) ⟺ ogni chiuso F è l'intersezione di tutti i suoi intorni chiusi (equivalenza già usata per la θ-chiusura in CHIU-M1-V2 e T2-M2-V1).",
+  "esito": "riformulazione",
+  "motivo": "x ∉ F se e solo se esistono U ∋ x e V ⊇ F aperti disgiunti; allora X ∖ U è un intorno chiuso di F che non contiene x, e viceversa se W è un intorno chiuso di F con x ∉ W, X ∖ W e int W separano x e F.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "CHIU-M1-V2",
+   "T2-M2-V1",
+   "INTO-M1-V1"
+  ],
+  "stato": "proposto"
+ }
+]
+
+// claude 2026-12-05
+[
+ {
+  "op": "stato",
+  "id": "GNUC-M2-V20",
+  "stato": "verificato",
+  "autore": "claude",
+  "nota": "Prova rifatta: regge. Correzione di forma: τ_A deve contenere anche A e τ_B anche B (unione di tutte le semirette), altrimenti non sono chiuse per unioni; l'argomento non cambia. f₁, f₂ continue e suriettive, σ₁ ∨ σ₂ discreta, e (ℤ, θ) non ha tre aperti non vuoti disgiunti, quindi niente suriezione continua sulla discreta."
+ },
+ {
+  "op": "stato",
+  "id": "GNUC-M10-V20",
+  "stato": "sospeso",
+  "autore": "claude",
+  "nota": "Confutato da GNUC-M10-V22; classificazione corretta in GNUC-M10-V23."
+ },
+ {
+  "op": "stato",
+  "id": "GNUC-M10-V21",
+  "stato": "sospeso",
+  "autore": "claude",
+  "nota": "Confutato da GNUC-M10-V22; formula corretta in GNUC-M10-V23."
+ },
+ {
+  "op": "stato",
+  "id": "OMEO-M8-V20",
+  "stato": "sospeso",
+  "autore": "claude",
+  "nota": "Confutato da OMEO-M8-V21: non esiste alcuna biiezione continua X → Y. Esempio corretto in OMEO-M8-V22."
+ },
+ {
+  "id": "GNUC-M10-V22",
+  "radice": "GNUC",
+  "genitore": "GNUC-M10",
+  "mossa": "M10",
+  "var": 22,
+  "autore": "claude",
+  "variante": "errata su GNUC-M10-V20 e GNUC-M10-V21",
+  "titolo": "La classificazione Stab(x)-invariante di GNUC-M10-V20 e la formula di GNUC-M10-V21 sono false",
+  "cambio": "Si controllano i due nodi di Gemini su topologie piccole di ℕ con x = 0, Y = ℕ ∖ {0}.",
+  "dopo": "(a) I dati (traccia su Y, famiglia ℱ = {U : {0} ∪ U ∈ θ}) non determinano θ: θ₁ = {∅} ∪ {{0} ∪ U : U cofinito in Y} e θ₂ = cofinita su ℕ sono entrambe Stab(0)-invarianti, con stessa traccia e stessa ℱ, ma Y ∈ θ₂ ∖ θ₁. (b) ℱ non è sempre un filtro: θ = {∅, {0}, ℕ} è Stab(0)-invariante con ℱ = {∅, Y}, che non compare nella lista {Y}, P(Y), co-<μ. (c) La coppia «traccia indiscreta, ℱ = P(Y)» ammessa da GNUC-M10-V20 non dà una topologia se Y è aperto: ({0} ∪ U) ∩ Y = U dovrebbe essere aperto per ogni U. (d) GNUC-M10-V21 sbaglia sulla topologia del punto particolare θ = {∅} ∪ {A : 0 ∈ A}: è invariante, quindi N_{Stab(0)}(θ) = θ, mentre la formula dà una topologia in cui Y è aperto. Inoltre μ₀ = min{|Y ∖ U| : {x} ∪ U ∈ θ} vale sempre 0 (U = Y).",
+  "esito": "errata",
+  "motivo": "In (a) le due topologie sono chiuse per unioni e intersezioni finite e invarianti per ogni biiezione di Y; differiscono solo nell'aperto Y. In (b) {∅, {0}, ℕ} è invariante perché ogni elemento di Stab(0) fissa {0} e ℕ. L'errore di fondo è confondere la traccia θ|_Y con la famiglia degli aperti contenuti in Y, e dare per scontato che ℱ sia chiusa verso l'alto anche quando ∅ ∈ ℱ.",
+  "prova": "controesempio",
+  "ponti": [
+   "GNUC-M10-V20",
+   "GNUC-M10-V21",
+   "GNUC-M10-V23"
+  ],
+  "stato": "proposto",
+  "letteratura": "non cercata",
+  "prossima": "verifica indipendente (Gemini o ChatGPT)"
+ },
+ {
+  "id": "GNUC-M10-V23",
+  "radice": "GNUC",
+  "genitore": "GNUC-M10",
+  "mossa": "M10",
+  "var": 23,
+  "autore": "claude",
+  "variante": "classificazione corretta delle Stab(x)-invarianti e formula del nucleo",
+  "titolo": "Topologie Stab(x)-invarianti: tre famiglie, e N_{Stab(x)} con due soglie",
+  "cambio": "Si separano gli aperti contenuti in Y = X ∖ {x} dagli aperti che contengono x, e si chiude la riduzione di GNUC-M10-V2.",
+  "dopo": "|Y| = λ ≥ ℵ₀. Per un cardinale μ ∈ {1} ∪ [ℵ₀, λ⁺] sia ℱ_μ = {U ⊆ Y : |Y ∖ U| < μ} e 𝒪_μ = {∅} ∪ ℱ_μ (𝒪_1 indiscreta, 𝒪_{λ⁺} discreta su Y). Le topologie Stab(x)-invarianti su X sono esattamente: (i) Y non aperto: θ = {∅} ∪ {{x} ∪ U : U ∈ ℱ}, con ℱ = ℱ_μ oppure ℱ = ℱ_μ ∪ {∅}; (ii) Y aperto, {x} non aperto: θ = 𝒪_κ ∪ {{x} ∪ U : U ∈ ℱ_μ} con μ ≤ κ; (iii) Y e {x} aperti: θ = 𝒪_κ ⊕ {x}. Nucleo: per θ qualsiasi siano m = min{|F| : F ⊆ Y, {x} ∪ (Y ∖ F) ∉ θ} (m = λ⁺ se non esiste), μ₀ = m se m ≥ ℵ₀ e μ₀ = 1 se m è finito, e, se Y ∈ θ, κ₀ = ν(θ|_Y) (1 se θ|_Y non è T1). Allora N_{Stab(x)}(θ) è: {∅} ∪ {{x} ∪ U : U ∈ ℱ_{μ₀}} più {x} se {x} ∈ θ, quando Y ∉ θ; 𝒪_{κ₀} ∪ {{x} ∪ U : U ∈ ℱ_{μ₀}} quando Y ∈ θ e {x} ∉ θ; 𝒪_{κ₀} ⊕ {x} quando Y, {x} ∈ θ.",
+  "esito": "elementare",
+  "motivo": "Aperti in Y: se 𝒪 = {V ∈ θ : x ∉ V} contiene V ≠ ∅, l'unione delle immagini di V sotto Sym(Y) è Y, quindi Y ∈ θ e 𝒪 è una topologia simmetrica su Y, cioè 𝒪_κ (SIMM-M6-V1); altrimenti 𝒪 = {∅}. Aperti con x: ℱ è chiusa per unioni e intersezioni finite. Se U ∈ ℱ è non vuoto e U' ⊇ U, ogni y ∈ U' ∖ U sta in g(U) = (U ∖ {u}) ∪ {y} ⊆ U' per uno scambio g, quindi U' ∈ ℱ: ℱ ∖ {∅} è chiusa verso l'alto. Se ℱ contiene U con |Y ∖ U| ≥ |U| − 1, una traslata g(U) incontra U in un punto, quindi ℱ ⊇ tutti i non vuoti, ℱ = P(Y) = ℱ_{λ⁺}. Altrimenti le taglie dei complementari sono < λ, chiuse per somme finite e verso il basso, e ℱ ∖ {∅} = ℱ_μ con μ = 1 o infinito. Compatibilità con Y aperto: ({x} ∪ U) ∩ Y = U impone ℱ_μ ⊆ 𝒪_κ, cioè μ ≤ κ; se inoltre {x} è aperto, {x} ∪ V è aperto per ogni V ∈ 𝒪_κ, quindi ℱ_κ ⊆ ℱ_μ e μ = κ, che è la somma (iii). Nucleo: N è il join delle invarianti contenute in θ. ℱ_μ ⊆ ℱ_θ ⟺ μ ≤ m, da cui μ₀. Se Y ∈ θ, ℱ_θ ⊆ θ|_Y e ℱ_{μ₀} invariante è contenuta in N(θ|_Y) = 𝒪_{κ₀}, quindi μ₀ ≤ κ₀ e la candidata di tipo (ii) o (iii) sta in θ e contiene ogni invariante di tipo (i). Controlli: semirette su ℤ, x = 0: m = 1, N indiscreta (GNUC-M10-V1). Punto particolare in 0: tipo (i) con ℱ = P(Y), N = θ.",
+  "prova": "dimostrazione",
+  "ponti": [
+   "GNUC-M10-V2",
+   "GNUC-M10-V1",
+   "GNUC-M10-V22",
+   "SIMM-M6-V1",
+   "NUCL-M6-V1"
+  ],
+  "stato": "proposto",
+  "letteratura": "non cercata",
+  "prossima": "verifica indipendente (Gemini o ChatGPT); poi lo stesso conto per lo stabilizzatore di un insieme finito"
+ },
+ {
+  "op": "chiude",
+  "id": "GNUC-M10-V2",
+  "da": "GNUC-M10-V23",
+  "autore": "claude"
+ },
+ {
+  "id": "OMEO-M8-V21",
+  "radice": "OMEO",
+  "genitore": "OMEO-M8",
+  "mossa": "M8",
+  "var": 21,
+  "autore": "claude",
+  "variante": "errata su OMEO-M8-V20",
+  "titolo": "Non esiste alcuna biiezione continua da ⊔ [0,1) a (⊔ [0,1)) ⊔ [0,1]",
+  "cambio": "Si controlla la mappa f di OMEO-M8-V20.",
+  "dopo": "Siano X = ⨆_{n∈ℕ} [0,1) e Y = X ⊔ [0,1]. Non esiste nessuna biiezione continua X → Y, quindi la coppia di OMEO-M8-V20 non è bicondensabile. La f proposta manca il punto 1/2: t ↦ t/2 e t ↦ 1 − t/2 coprono [0,1/2) e (1/2,1].",
+  "esito": "errata",
+  "motivo": "Sia f : X → Y biiettiva e continua. Ogni copia J_n è connessa, quindi f(J_n) sta in una componente; le f(J_n) contenute in K = [0,1] lo partizionano. f ristretta a J_n è continua e iniettiva su un intervallo, quindi strettamente monotona, e f(J_n) è un intervallo non degenere con esattamente un estremo incluso: [a,b) oppure (a,b]. Sia L l'unione dei pezzi del tipo [a,b) e R quella dei pezzi (a,b]. 0 ∈ L e 1 ∈ R. Sia r = inf R. Se r ∈ R, il suo pezzo (a,b] ha a < r e (a,r) ⊆ R, contro la definizione di inf. Quindi r ∈ L, in un pezzo [c,d) con c ≤ r < d; allora R non incontra [0,d), e inf R ≥ d > r, assurdo.",
+  "prova": "controesempio",
+  "ponti": [
+   "OMEO-M8-V20",
+   "OMEO-M8-V1",
+   "OMEO-M8-V22"
+  ],
+  "stato": "proposto",
+  "letteratura": "il rimando a Engelking Ex. 3.1.C di OMEO-M8-V20 non è stato controllato",
+  "prossima": "verifica indipendente (Gemini o ChatGPT)"
+ },
+ {
+  "id": "OMEO-M8-V22",
+  "radice": "OMEO",
+  "genitore": "OMEO-M8",
+  "mossa": "M8",
+  "var": 22,
+  "autore": "claude",
+  "variante": "coppia metrica separabile bicondensabile non omeomorfa (corretta)",
+  "titolo": "Bicondensabili non omeomorfi: si aggiungono punti isolati per chiudere gli estremi",
+  "cambio": "Si ripara OMEO-M8-V20 aggiungendo a entrambi gli spazi una famiglia numerabile di punti isolati.",
+  "dopo": "X = (⨆_{n∈ℕ} [0,1)) ⊔ ℕ discreto e Y = X ⊔ [0,1] sono metrici separabili, ammettono biiezioni continue X → Y e Y → X, e non sono omeomorfi.",
+  "esito": "elementare",
+  "motivo": "Non omeomorfi: Y ha una componente compatta con più di un punto, le componenti di X sono le copie di [0,1) e i punti. f : X → Y: J_0 va identicamente su [0,1) ⊆ K, il punto p_0 va su 1, J_{n+1} → J_n e p_{n+1} → p_n. g : Y → X: K va su [0,1/2] ⊆ J_0 con t ↦ t/2. L'intervallo (1/2,1) ⊆ J_0 si spezza in [c_k, c_{k+1}), k ∈ ℤ, con c_k = 3/4 + k/(4(|k|+1)), crescente con limiti 1/2 e 1; le copie J_{2j+1} di Y vanno affinemente sui pezzi [c_k, c_{k+1}) tramite una biiezione ℕ → ℤ. Le copie J_{2j} vanno su J_{j+1} di X e i punti sui punti. Ogni pezzo è aperto e chiuso nel dominio e ogni restrizione è continua, quindi f e g sono biiezioni continue. Il lemma di OMEO-M8-V21 spiega perché servono i punti: senza estremi isolati [0,1] non si ottiene da copie di [0,1).",
+  "prova": "controesempio",
+  "ponti": [
+   "OMEO-M8-V1",
+   "OMEO-M8-V21",
+   "COMP",
+   "CONN"
+  ],
+  "stato": "proposto",
+  "letteratura": "non cercata",
+  "prossima": "verifica indipendente; poi la stessa domanda con spazi connessi"
+ }
+]

@@ -29,7 +29,16 @@ def parse_rientro(text):
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
-        data = json.loads(re.sub(r"\\([\[\]_])", r"\1", text))
+        text = re.sub(r"\\([\[\]_])", r"\1", text)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            # più array concatenati nello stesso file, come nel blocco rientri dell'HTML
+            from mda.rete.html_extract import scan_blocks
+            blocks, errors = scan_blocks(text)
+            if errors or not blocks:
+                raise
+            data = [item for b in blocks for item in b["items"]]
     if isinstance(data, dict):
         data = [data]
     if not isinstance(data, list):
@@ -96,7 +105,7 @@ def _apply_op(store, op, source):
     new = op["stato"] if op["op"] == "stato" else "chiuso"
     if op["op"] == "stato" and new == "verificato" and op["autore"] == target["autore"]:
         return f"{op['autore']} non può verificare un proprio nodo ({op['id']})"
-    if op["op"] == "chiude" and not node(store, op["da"]):
+    if op["op"] == "chiude" and op.get("da") and not node(store, op["da"]):
         return f"op chiude: il nodo che chiude ({op['da']}) non è presente"
     if target["stato"] == new:
         return f"{op['id']} è già '{new}'"

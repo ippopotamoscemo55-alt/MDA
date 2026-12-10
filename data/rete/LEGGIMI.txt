@@ -1,1 +1,3 @@
-Copiare qui rete-variazioni.html e i file JSON della cartella rientri/ del Drive.
+rete-variazioni.html e rete-variazioni-lettura.html: copie dal Drive (cartella Automatic Mathematical Discovery).
+Importazione: ./mda.sh rete-html data/rete/rete-variazioni.html
+rientri/: rientri consegnati come file; claude-2026-12-05.json è già nel blocco rientri dell'HTML.

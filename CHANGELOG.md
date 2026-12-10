@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-10)
+
+### Aggiunto
+- `mda/rete/html_extract.py` e comando `rete-html`: importa da `rete-variazioni.html` la rete base e i 17 blocchi di rientri con le regole della pagina (D-014).
+- `data/rete/`: gli HTML della rete e il rientro `claude-2026-12-05.json` presi dal Drive.
+- `rete-import` accetta file con più array JSON concatenati.
+- 5 test sull'importazione dall'HTML.
+
 ## 0.3.0 (2026-12-10)
 
 ### Aggiunto

@@ -57,6 +57,10 @@ La cartella Drive "Automatic Mathematical Discovery" contiene il metodo (MASTER 
 
 Gli esiti del MASTER (nota, elementare, riformulazione, aperta, errata, banale, ritorno, candidata, non-si-applica) e gli stati dei nodi (proposto, verificato, in letteratura, chiuso, sospeso) restano quelli del MASTER. Non vengono tradotti negli stati di `objects`/`statements`: "elementare + verificato" non coincide con `proved` (manca una prova formale), e una traduzione automatica farebbe perdere informazione. Il collegamento fra i due livelli sarà esplicito, nodo per nodo.
 
-## D-013 (2026-12-10) Rete base da importare tramite il repository
+## D-013 (2026-12-10) Rete base nel repository
 
-Gli HTML della rete (7 MB e 3,8 MB) non passano dal connettore Drive senza saturare la sessione dell'agente. La rete base va copiata nel repository (`data/rete/`) dal tablet; l'importatore la legge da lì.
+Gli HTML della rete (7 MB e 3,8 MB) sono scaricati dal Drive su disco e conservati in `data/rete/` (repository privato); l'importatore li legge da lì. Il file `rientri/claude-2026-12-05.json` del Drive è già contenuto nel blocco rientri dell'HTML e non va importato a parte.
+
+## D-014 (2026-12-10) Importazione dall'HTML con le regole della pagina
+
+`rete-html` ricostruisce la rete con le regole della pagina (`buildBase`, `normalize`, `checkNode`, `applyOp`): i difetti che la pagina tratta come avvisi (var < 20, autore mancante, campi extra) non scartano il nodo, così il database contiene gli stessi bersagli che la pagina mostra. In più si applica la regola del MASTER §10: le 22 operazioni in cui un autore verifica un proprio nodo sono respinte e quei nodi restano "proposto". I rientri nuovi consegnati come file restano soggetti al validatore stretto (`rete-import`). I chiusi della rete base diventano stato "chiuso" con una voce nello storico.

@@ -278,6 +278,22 @@ def cmd_rete_base(store, args):
     _print_json(importer.import_base(store, data, Path(args.file).name))
 
 
+def cmd_rete_html(store, args):
+    from mda.rete import html_extract
+    r = html_extract.import_html(store, args.file, force=args.force)
+    if r.get("skipped"):
+        print(f"{r['source']}: {r['skipped']}")
+        return 0
+    for b in r["blocchi"]:
+        print(f"{b['label']}: {b['accettati']} nodi, {b['operazioni']} operazioni, {b['scartati']} scartati")
+    for x in r["rejected"]:
+        print(f"  RESPINTO [{x['blocco']}] {x['item']}: " + "; ".join(x["errors"]))
+    for e in r["parse_errors"]:
+        print(f"  ERRORE JSON [{e['label']}]: {e['errore']}")
+    print(f"{len(r['warnings'])} avvisi (dettaglio in rete_imports.report)")
+    return 3 if r["rejected"] and args.strict else 0
+
+
 def cmd_rete_stats(store, args):
     from mda.rete import importer
     _print_json(importer.stats(store))
@@ -415,6 +431,10 @@ def build_parser():
     sp.add_argument("--force", action="store_true", help="rielabora anche un file già importato")
     sp = add("rete-base", cmd_rete_base, "importa la rete base (radici, mosse, bersagli) da JSON")
     sp.add_argument("file")
+    sp = add("rete-html", cmd_rete_html, "importa la rete completa (base e rientri) da rete-variazioni.html")
+    sp.add_argument("file")
+    sp.add_argument("--strict", action="store_true", help="codice di uscita 3 se qualcosa è respinto")
+    sp.add_argument("--force", action="store_true", help="rielabora anche un file già importato")
     add("rete-stats", cmd_rete_stats, "statistiche della rete")
     sp = add("rete-list", cmd_rete_list, "elenca i nodi della rete")
     for col in ("radice", "stato", "esito", "autore", "livello"):
