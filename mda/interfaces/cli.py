@@ -233,6 +233,9 @@ def cmd_export(store, args):
     from mda.interfaces.export import export_html
     out = export_html(store, Path(args.out) if args.out else None)
     print(out)
+    if store.conn.execute("SELECT 1 FROM rete_nodes LIMIT 1").fetchone():
+        from mda.interfaces.export import export_rete_html
+        print(export_rete_html(store, out.with_name("rete.html")))
 
 
 def cmd_history(store, args):

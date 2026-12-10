@@ -66,3 +66,47 @@ def export_html(store, out=None):
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__MDA_DATA__*/null", data)
     out.write_text(html, encoding="utf-8")
     return out
+
+
+RETE_TEMPLATE = Path(__file__).with_name("rete_template.html")
+RETE_FIELDS = ("id", "radice", "genitore", "mossa", "var", "livello", "autore", "variante", "titolo", "cambio",
+               "dopo", "definizione", "esito", "motivo", "prova", "ritorno", "stato", "letteratura", "prossima")
+
+
+def rete_snapshot(store):
+    from mda.rete.schema import ESITI, MOSSE, STATI
+    c = store.conn
+    ponti, storia = {}, {}
+    for s, t in c.execute("SELECT source_id, target_id FROM rete_ponti ORDER BY source_id, target_id"):
+        ponti.setdefault(s, []).append(t)
+    for r in c.execute("SELECT node_id, old_stato, new_stato, autore, nota, da, source FROM rete_state_changes "
+                       "ORDER BY id"):
+        storia.setdefault(r["node_id"], []).append(dict(r))
+    nodes = []
+    for r in c.execute(f"SELECT {', '.join(RETE_FIELDS)}, extra FROM rete_nodes ORDER BY id"):
+        d = {k: r[k] for k in RETE_FIELDS if r[k] not in (None, "")}
+        extra = json.loads(r["extra"] or "{}")
+        for k in ("fonte", "zona", "zona_nome", "ricostruito"):
+            if extra.get(k) not in (None, "", False):
+                d[k] = extra[k]
+        if r["id"] in ponti:
+            d["ponti"] = ponti[r["id"]]
+        if r["id"] in storia:
+            d["storia"] = storia[r["id"]]
+        nodes.append(d)
+    return {
+        "generated_at": now(),
+        "radici": [dict(r) for r in c.execute("SELECT code, name, definition FROM rete_roots ORDER BY rowid")],
+        "mosse": MOSSE, "esiti": ESITI, "stati": list(STATI),
+        "nodi": nodes,
+        "compiti": [dict(r) for r in c.execute("SELECT id, agente, titolo, descrizione, accettazione, stato, priorita "
+                                               "FROM rete_compiti ORDER BY id")],
+    }
+
+
+def export_rete_html(store, out=None):
+    out = Path(out) if out else config.exports_dir() / "rete.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(rete_snapshot(store), ensure_ascii=False, default=str).replace("</", "<\\/")
+    out.write_text(RETE_TEMPLATE.read_text(encoding="utf-8").replace("/*__RETE_DATA__*/null", data), encoding="utf-8")
+    return out

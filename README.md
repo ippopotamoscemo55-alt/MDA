@@ -51,6 +51,7 @@ Equivalente senza script: `python3 -m mda <comando>`. Per usare un altro databas
 | `cycle --online` | ciclo completo con ricerca bibliografica |
 | `history`, `doctor`, `backup` | cronologia, controlli di integrità, backup |
 | `rete-import FILE... [--dry-run]` | valida e importa rientri JSON della rete delle variazioni |
+| `export` | scrive `exports/map.html` e, se la rete è importata, `exports/rete.html` |
 | `rete-html data/rete/rete-variazioni.html` | importa la rete completa (base e rientri) dall'HTML del Drive |
 | `rete-base FILE` | importa la rete base (radici, mosse, bersagli) |
 | `rete-list --radice SCOM --esito aperta`, `rete-show ID` | consultazione della rete |

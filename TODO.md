@@ -10,7 +10,6 @@
 
 ## Tecnici
 
-- [ ] Mostrare la rete delle variazioni nella mappa HTML di MDA.
 - [ ] Decidere sulle 22 autoverifiche del blocco "agenti 2026-12-08 fine verifiche" (autore e verificatore "verificatore"): serve una verifica di un altro agente.
 - [ ] Ponte pendente BASE-M4-V100 -> BASE-M12-V20 (nodo inesistente).
 

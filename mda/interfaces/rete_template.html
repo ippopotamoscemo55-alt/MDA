@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA - rete delle variazioni</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f4; --border: #dddddd;
+  --text-primary: #191919; --text-secondary: #666666; --seq: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --border: #3a3a3a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --seq: #338ced;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh; display: grid;
+  grid-template-rows: auto 1fr; }
+header { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 8px 12px;
+  border-bottom: 1px solid var(--border); background: var(--surface-2); }
+header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+header .meta { color: var(--text-secondary); font-size: 12px; }
+select, input[type=search], button.f { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+input[type=search] { min-width: 170px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 0; }
+@media (max-width: 1000px) { main { grid-template-columns: 1fr; } aside { border-left: 0; border-top: 1px solid var(--border); } }
+#left { overflow: auto; padding: 10px 12px; min-height: 0; }
+aside { border-left: 1px solid var(--border); overflow: auto; padding: 10px 14px; min-height: 0; }
+h2 { font-size: 14px; margin: 4px 0 6px; }
+.muted { color: var(--text-secondary); }
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; }
+table.heat th { font-weight: 500; color: var(--text-secondary); padding: 0 3px; white-space: nowrap; text-align: right; }
+table.heat thead th { text-align: center; }
+table.heat td { width: 26px; height: 22px; text-align: center; border-radius: 4px; cursor: pointer;
+  font-variant-numeric: tabular-nums; }
+table.heat td.z { cursor: default; }
+table.heat td.on { outline: 2px solid var(--text-primary); }
+table.heat th.r { cursor: pointer; text-decoration: underline dotted; }
+.scale { display: flex; gap: 2px; align-items: center; font-size: 11px; color: var(--text-secondary); margin: 6px 0 14px; }
+.scale i { display: inline-block; width: 22px; height: 12px; border-radius: 3px; }
+table.list { border-collapse: collapse; width: 100%; font-size: 12px; }
+table.list td, table.list th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.list tr { cursor: pointer; }
+table.list tr:hover td { background: var(--surface-2); }
+table.list tr.sel td { background: var(--surface-2); font-weight: 600; }
+.badge { display: inline-block; font-size: 11px; padding: 0 7px; border: 1px solid var(--border); border-radius: 10px;
+  white-space: nowrap; }
+a.link { color: var(--text-primary); text-decoration: underline; cursor: pointer; }
+dl { margin: 6px 0; } dt { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; margin-top: 8px; }
+dd { margin: 2px 0 0; white-space: pre-wrap; }
+.card h2 { font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>MDA - rete delle variazioni</h1>
+  <select id="f-radice" aria-label="radice"></select>
+  <select id="f-mossa" aria-label="mossa"></select>
+  <select id="f-esito" aria-label="esito"></select>
+  <select id="f-stato" aria-label="stato"></select>
+  <select id="f-autore" aria-label="autore"></select>
+  <input type="search" id="f-q" placeholder="cerca id, titolo, testo">
+  <button class="f" id="reset">azzera</button>
+  <span class="meta" id="meta"></span>
+</header>
+<main>
+  <div id="left">
+    <h2>Bersagli per radice e mossa</h2>
+    <p class="muted" style="margin:0 0 6px;font-size:12px">Ogni cella conta i bersagli che passano i filtri (radice e mossa esclusi). Tocca una cella per elencarli.</p>
+    <div id="heat"></div>
+    <h2 id="list-title"></h2>
+    <div id="list"></div>
+  </div>
+  <aside id="detail"><p class="muted">Seleziona un bersaglio per vederne la scheda.</p></aside>
+</main>
+</div>
+<script id="rete-data" type="application/json">/*__RETE_DATA__*/null</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("rete-data").textContent);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const $ = id => document.getElementById(id);
+const BY = new Map(D.nodi.map(n => [n.id, n]));
+const VARS = D.nodi.filter(n => n.livello === "variazione").sort((a, b) => a.id.localeCompare(b.id, "it", {numeric: true}));
+const MOSSE = Object.keys(D.mosse);
+const CHILD = {}, IN = {};
+D.nodi.forEach(n => { if (n.genitore) (CHILD[n.genitore] = CHILD[n.genitore] || []).push(n);
+  (n.ponti || []).forEach(p => (IN[p] = IN[p] || []).push(n.id)); });
+const RAD = Object.fromEntries(D.radici.map(r => [r.code, r]));
+
+function opts(id, label, values, fmt) {
+  $(id).innerHTML = `<option value="">${label}: tutti</option>` +
+    values.map(v => `<option value="${esc(v)}">${esc(fmt ? fmt(v) : v)}</option>`).join("");
+  $(id).addEventListener("change", () => { page = 1; draw(); });
+}
+const autori = [...new Set(VARS.map(n => n.autore).filter(Boolean))].sort();
+opts("f-radice", "radice", D.radici.map(r => r.code), c => `${c} ${RAD[c].name || ""}`);
+opts("f-mossa", "mossa", MOSSE, m => `${m} ${D.mosse[m]}`);
+opts("f-esito", "esito", Object.keys(D.esiti));
+opts("f-stato", "stato", D.stati);
+opts("f-autore", "autore", autori);
+$("f-q").addEventListener("input", () => { page = 1; draw(); });
+$("reset").addEventListener("click", () => { ["f-radice","f-mossa","f-esito","f-stato","f-autore","f-q"].forEach(i => $(i).value = ""); page = 1; draw(); });
+
+let page = 1, selected = null;
+const F = () => ({radice: $("f-radice").value, mossa: $("f-mossa").value, esito: $("f-esito").value,
+  stato: $("f-stato").value, autore: $("f-autore").value, q: $("f-q").value.trim().toLowerCase()});
+function pass(n, f, skipCell) {
+  if (!skipCell && f.radice && n.radice !== f.radice) return false;
+  if (!skipCell && f.mossa && n.mossa !== f.mossa) return false;
+  if (f.esito && n.esito !== f.esito) return false;
+  if (f.stato && n.stato !== f.stato) return false;
+  if (f.autore && n.autore !== f.autore) return false;
+  if (f.q && ![n.id, n.titolo, n.variante, n.dopo, n.motivo, n.definizione].some(t => t && String(t).toLowerCase().includes(f.q))) return false;
+  return true;
+}
+// Scala sequenziale a una tinta, gradini per soglie fisse.
+const STEPS = [[1, 18], [2, 34], [4, 52], [8, 70], [16, 88]];
+function level(c) { let p = 0; STEPS.forEach(([t, v]) => { if (c >= t) p = v; }); return p; }
+function cellStyle(c) { if (!c) return "background:var(--surface-2)";
+  const p = level(c); return `background:color-mix(in oklab, var(--seq) ${p}%, var(--surface-1));color:${p >= 52 ? "#fff" : "var(--text-primary)"}`; }
+
+function heat(f) {
+  const cnt = {};
+  VARS.forEach(n => { if (pass(n, f, true)) { const k = n.radice + "|" + n.mossa; cnt[k] = (cnt[k] || 0) + 1; } });
+  let h = '<table class="heat"><thead><tr><th></th>' + MOSSE.map(m => `<th title="${esc(D.mosse[m])}">${m.slice(1)}</th>`).join("") + "<th>tot</th></tr></thead><tbody>";
+  D.radici.forEach(r => { let tot = 0;
+    h += `<tr><th class="r" data-r="${esc(r.code)}" title="${esc(r.name)}">${esc(r.code)}</th>` + MOSSE.map(m => {
+      const c = cnt[r.code + "|" + m] || 0; tot += c;
+      const on = f.radice === r.code && f.mossa === m ? " on" : "";
+      return `<td class="${c ? "" : "z"}${on}" data-r="${esc(r.code)}" data-m="${m}" style="${cellStyle(c)}" title="${esc(r.code)}-${m}: ${c} bersagli, ${esc(D.mosse[m])}">${c || ""}</td>`;
+    }).join("") + `<th>${tot}</th></tr>`; });
+  h += "</tbody></table>";
+  h += '<div class="scale">bersagli: ' + [[0, "0"], [1, "1"], [2, "2-3"], [4, "4-7"], [8, "8-15"], [16, "16+"]]
+    .map(([c, t]) => `<i style="${cellStyle(c)}"></i>${t}`).join(" ") + "</div>";
+  $("heat").innerHTML = h;
+  $("heat").querySelectorAll("td[data-m]").forEach(td => td.addEventListener("click", () => {
+    if (td.classList.contains("z")) return;
+    $("f-radice").value = td.dataset.r; $("f-mossa").value = td.dataset.m; page = 1; draw(); }));
+  $("heat").querySelectorAll("th.r").forEach(th => th.addEventListener("click", () => {
+    $("f-radice").value = th.dataset.r; $("f-mossa").value = ""; page = 1; draw(); }));
+}
+
+const PAGE = 200;
+function list(f) {
+  const rows = VARS.filter(n => pass(n, f, false));
+  $("list-title").textContent = `${rows.length} bersagli`;
+  const shown = rows.slice(0, PAGE * page);
+  $("list").innerHTML = '<table class="list"><tr><th>id</th><th>titolo</th><th>esito</th><th>stato</th><th>autore</th></tr>' +
+    shown.map(n => `<tr data-id="${esc(n.id)}" class="${selected === n.id ? "sel" : ""}"><td>${esc(n.id)}</td><td>${esc(n.titolo)}</td>` +
+      `<td><span class="badge">${esc(n.esito || "-")}</span></td><td>${esc(n.stato)}</td><td>${esc(n.autore || "")}</td></tr>`).join("") +
+    "</table>" + (rows.length > shown.length ? `<p><button class="f" id="more">mostra altri ${Math.min(PAGE, rows.length - shown.length)}</button></p>` : "");
+  $("list").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => open(tr.dataset.id)));
+  if ($("more")) $("more").addEventListener("click", () => { page++; draw(); });
+}
+
+const link = id => BY.has(id) ? `<a class="link" data-id="${esc(id)}">${esc(id)}</a>` : `${esc(id)} <span class="muted">(non presente)</span>`;
+function open(id) {
+  const n = BY.get(id); if (!n) return;
+  selected = id; history.replaceState(null, "", "#" + encodeURIComponent(id));
+  const r = RAD[n.radice] || {};
+  const field = (k, label) => n[k] ? `<dt>${label}</dt><dd>${esc(n[k])}</dd>` : "";
+  let h = `<div class="card"><h2>${esc(n.id)}</h2><p style="margin:0">${esc(n.titolo || "")}</p><p>`;
+  if (n.esito) h += `<span class="badge" title="${esc(D.esiti[n.esito] || "")}">esito: ${esc(n.esito)}</span> `;
+  h += `<span class="badge">stato: ${esc(n.stato)}</span> <span class="badge">${esc(n.livello)}</span></p><dl>`;
+  h += `<dt>radice</dt><dd>${esc(n.radice)} ${esc(r.name || "")}</dd>`;
+  if (n.genitore) h += `<dt>genitore</dt><dd>${link(n.genitore)}${BY.get(n.genitore) ? " " + esc(BY.get(n.genitore).titolo || "") : ""}</dd>`;
+  if (n.mossa) h += `<dt>mossa</dt><dd>${esc(n.mossa)} ${esc(D.mosse[n.mossa] || "")}</dd>`;
+  h += field("autore", "autore") + field("variante", "variante") + field("cambio", "cambio") + field("dopo", "dopo") +
+    field("definizione", "definizione") + field("motivo", "motivo") + field("prova", "prova") +
+    field("letteratura", "letteratura") + field("prossima", "prossima");
+  if (n.livello === "radice" && r.definition) h += `<dt>definizione</dt><dd>${esc(r.definition)}</dd>`;
+  if (n.ritorno) h += `<dt>ritorno a</dt><dd>${link(n.ritorno)}</dd>`;
+  if (n.ponti) h += `<dt>ponti</dt><dd>${n.ponti.map(link).join(", ")}</dd>`;
+  if (IN[id]) h += `<dt>citato da</dt><dd>${IN[id].map(link).join(", ")}</dd>`;
+  if (CHILD[id]) h += `<dt>figli (${CHILD[id].length})</dt><dd>${CHILD[id].map(c => link(c.id) + " " + esc(c.titolo || "")).join("<br>")}</dd>`;
+  if (n.storia) h += `<dt>storia dello stato</dt><dd>${n.storia.map(s => `${esc(s.old_stato)} -> ${esc(s.new_stato)}, ${esc(s.autore)}${s.da ? " (da " + link(s.da) + ")" : ""}${s.nota ? ": " + esc(s.nota) : ""}`).join("<br><br>")}</dd>`;
+  if (n.fonte) h += `<dt>fonte</dt><dd>${esc(n.fonte)}</dd>`;
+  h += "</dl></div>";
+  $("detail").innerHTML = h;
+  $("detail").querySelectorAll("a[data-id]").forEach(a => a.addEventListener("click", () => open(a.dataset.id)));
+  $("detail").scrollTop = 0;
+  if (innerWidth <= 1000) $("detail").scrollIntoView({block: "start"});
+  $("list").querySelectorAll("tr[data-id]").forEach(tr => tr.classList.toggle("sel", tr.dataset.id === id));
+}
+
+function draw() { const f = F(); heat(f); list(f); }
+const verif = VARS.filter(n => n.stato === "verificato").length;
+$("meta").textContent = `${D.radici.length} radici, ${VARS.length} bersagli, ${verif} verificati, ${VARS.filter(n => n.esito === "aperta").length} aperti; generata ${D.generated_at}`;
+draw();
+if (location.hash) open(decodeURIComponent(location.hash.slice(1)));
+</script>
+</body>
+</html>

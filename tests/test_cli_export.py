@@ -42,3 +42,17 @@ def test_launcher_script(tmp_path):
     r = subprocess.run([str(ROOT / "mda.sh"), "--db", str(tmp_path / "l.db"), "status"],
                        capture_output=True, text=True)
     assert r.returncode == 0 and f"schema v{MIGRATIONS[-1][0]}" in r.stdout
+
+
+def test_export_rete_html(store, tmp_path):
+    from mda.interfaces.export import export_rete_html, rete_snapshot
+    from mda.rete import importer
+    importer.import_base(store, {"radici": [{"code": "SCOM", "name": "Scomponibili"}],
+                                 "nodi": [{"id": "SCOM", "radice": "SCOM", "livello": "radice"},
+                                          {"id": "SCOM-M1-V1", "radice": "SCOM", "genitore": "SCOM-M1", "mossa": "M1",
+                                           "livello": "variazione", "titolo": "</script>", "esito": "aperta"}]}, "t")
+    snap = rete_snapshot(store)
+    assert [n["id"] for n in snap["nodi"]] == ["SCOM", "SCOM-M1-V1"] and snap["radici"][0]["code"] == "SCOM"
+    html = export_rete_html(store, tmp_path / "r.html").read_text(encoding="utf-8")
+    data = html.split('id="rete-data" type="application/json">', 1)[1].split("</script>", 1)[0]
+    assert json.loads(data)["nodi"][1]["titolo"] == "</script>"
