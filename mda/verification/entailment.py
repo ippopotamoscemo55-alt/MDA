@@ -45,9 +45,58 @@ def minimal_support(premises, target_form):
     return used
 
 
+# Costruzioni che sono casi particolari di un'altra: se P si conserva per la
+# generale si conserva per la particolare; un controesempio per la particolare
+# lo è anche per la generale.
+SPECIALIZES = {"open_subspace": "subspace", "closed_subspace": "subspace"}
+
+
+def _preservation(store, prop, construction):
+    for st in store.statements():
+        f = st["form"] or {}
+        if f.get("type") == "preservation" and f.get("property") == prop and f.get("construction") == construction:
+            return st
+    return None
+
+
+def verify_preservation_by_specialization(store, sid, actor="verifier:entailment", run_id=None):
+    st = store.statement(sid)
+    form = st["form"]
+    open_ = st["status"] in ("hypothesis", "conjecture")
+    general = SPECIALIZES.get(form["construction"])
+    if general:
+        g = _preservation(store, form["property"], general)
+        if g and g["status"] in ACCEPTED:
+            store.add_evidence("statement", sid, "entailment", "supports", method="specialization",
+                               details={"premise_statements": [g["id"]], "rule": f"{form['construction']} è un caso "
+                                        f"particolare di {general}"}, actor=actor, run_id=run_id)
+            if open_:
+                store.set_status("statement", sid, "verified", note=f"caso particolare dell'enunciato {g['id']}",
+                                 actor=actor)
+            return {"statement": sid, "outcome": "verified", "premises": [g["id"]]}
+    for special, gen in SPECIALIZES.items():
+        if gen != form["construction"]:
+            continue
+        s = _preservation(store, form["property"], special)
+        if s and s["status"] == "refuted":
+            cx = [e for e in store.evidence("statement", s["id"]) if e["kind"] == "counterexample"]
+            store.add_evidence("statement", sid, "counterexample", "refutes", method="specialization",
+                               details={"inherited_from": s["id"],
+                                        "counterexample": cx[0]["details"].get("counterexample") if cx else None},
+                               reference=cx[0]["reference"] if cx else None, actor=actor, run_id=run_id)
+            if open_:
+                store.set_status("statement", sid, "refuted",
+                                 note=f"un controesempio per {special} lo è anche per {gen} (enunciato {s['id']})",
+                                 actor=actor)
+            return {"statement": sid, "outcome": "refuted", "premises": [s["id"]]}
+    return {"statement": sid, "outcome": "not_entailed"}
+
+
 def verify_by_entailment(store, sid, actor="verifier:entailment", run_id=None):
     st = store.statement(sid)
     form = st["form"]
+    if form and form.get("type") == "preservation":
+        return verify_preservation_by_specialization(store, sid, actor=actor, run_id=run_id)
     if not form or form.get("type") != "implication":
         return {"statement": sid, "outcome": "not_applicable"}
     if form["conclusion"] in form["premises"]:

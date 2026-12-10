@@ -13,7 +13,8 @@ from mda.core.db import dumps, now, transaction
 from mda.exploration import engine
 from mda.literature import arxiv
 from mda.topology import kb
-from mda.verification import entailment, finite_search, lean
+from mda.topology import bench
+from mda.verification import bench_search, entailment, finite_search, lean
 
 OPEN = ("hypothesis", "conjecture")
 
@@ -85,11 +86,14 @@ class Verifier:
                 continue
             done = {e["method"] for e in store.evidence("statement", st["id"])}
             outcome = None
-            if "sympy.satisfiable" not in done:
+            if not done & {"sympy.satisfiable", "specialization"}:
                 r = entailment.verify_by_entailment(store, st["id"])
-                outcome = r["outcome"] if r["outcome"] == "verified" else None
+                outcome = r["outcome"] if r["outcome"] in ("verified", "refuted") else None
             if outcome is None and "finite_search" not in done:
                 outcome = finite_search.verify_statement(store, st["id"], max_n=max_n)["outcome"]
+            if outcome not in ("verified", "refuted") and "bench" not in done:
+                r = bench_search.verify_by_bench(store, st["id"])
+                outcome = r["outcome"] if r["outcome"] == "refuted" else outcome
             if outcome:
                 tally[outcome] = tally.get(outcome, 0) + 1
         return tally
@@ -119,6 +123,10 @@ class Critic:
                                            actor="agent:critic")
                         store.log("inconsistency", "statement", st["id"], {"status": st["status"]},
                                   actor="agent:critic")
+                if form["type"] == "implication" and st["id"] not in inconsistencies and \
+                        bench.implication_counterexamples(form["premises"], form["conclusion"]):
+                    inconsistencies.append(st["id"])
+                    bench_search.verify_by_bench(store, st["id"], actor="agent:critic")
             if st["status"] in OPEN:
                 ev = store.evidence("statement", st["id"])
                 if any(e["kind"] == "finite_search" and e["verdict"] == "supports" for e in ev):
@@ -178,6 +186,7 @@ class Coordinator:
 
     def cycle(self, **params):
         kb.seed(self.store)
+        bench.seed_bench(self.store)
         parent = self.queue.create("coordinator", "cycle", {**params, "llm": self.provider.name})
         results = {}
         for agent in self.agents:

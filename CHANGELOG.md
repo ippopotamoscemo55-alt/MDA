@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (2026-12-10)
+
+### Aggiunto
+- Banco di prova (MASTER §9): 13 spazi infiniti con proprietà e riferimenti, registrati come oggetti noti; confutano le implicazioni che la ricerca finita non decide (D-015). Sul database reale ha confutato 6 congetture, fra cui "ogni T1 è regolare" (ℕ cofinito) e "ogni T2 è regolare" (ℝ con K-topologia).
+- Regola dei casi particolari per sottospazio aperto e chiuso (D-016).
+- Sei risultati noti elementari (discreto e indiscreto, T0 per sottospazi e prodotti).
+- 21 test.
+
 ## 0.4.0 (2026-12-10)
 
 ### Aggiunto

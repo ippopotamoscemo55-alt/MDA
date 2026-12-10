@@ -61,6 +61,14 @@ Gli esiti del MASTER (nota, elementare, riformulazione, aperta, errata, banale, 
 
 Gli HTML della rete (7 MB e 3,8 MB) sono scaricati dal Drive su disco e conservati in `data/rete/` (repository privato); l'importatore li legge da lì. Il file `rientri/claude-2026-12-05.json` del Drive è già contenuto nel blocco rientri dell'HTML e non va importato a parte.
 
+## D-015 (2026-12-10) Banco di prova come controesempi infiniti
+
+Gli spazi del MASTER §9 il cui significato è univoco entrano in `mda/topology/bench.py` con le nove proprietà di MDA e un riferimento, più il piano di Sorgenfrey (regolare e non normale). Un'implicazione è confutata quando uno spazio del banco ha le premesse e non la conclusione; l'evidenza è di tipo "counterexample" con metodo "bench" e riferimento. Il critico usa lo stesso controllo sugli enunciati già accettati. Le proprietà sono state inserite dall'agente di sviluppo e vanno controllate sul testo; i test verificano la coerenza interna e con i risultati noti.
+
+## D-016 (2026-12-10) Casi particolari di costruzioni
+
+Sottospazio aperto e sottospazio chiuso sono casi particolari di sottospazio. Se P si conserva per sottospazi, l'enunciato sul caso particolare è verificato (evidenza "entailment", metodo "specialization"); un controesempio per il caso particolare confuta l'enunciato generale.
+
 ## D-014 (2026-12-10) Importazione dall'HTML con le regole della pagina
 
 `rete-html` ricostruisce la rete con le regole della pagina (`buildBase`, `normalize`, `checkNode`, `applyOp`): i difetti che la pagina tratta come avvisi (var < 20, autore mancante, campi extra) non scartano il nodo, così il database contiene gli stessi bersagli che la pagina mostra. In più si applica la regola del MASTER §10: le 22 operazioni in cui un autore verifica un proprio nodo sono respinte e quei nodi restano "proposto". I rientri nuovi consegnati come file restano soggetti al validatore stretto (`rete-import`). I chiusi della rete base diventano stato "chiuso" con una voce nello storico.
