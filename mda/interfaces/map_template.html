@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA - mappa delle strutture</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff; --surface-2: #f6f6f4; --border: #dddddd;
+  --text-primary: #191919; --text-secondary: #666666; --edge: #b8b8b8;
+  --s-blue: #257de0; --s-orange: #f47230; --s-aqua: #00b894;
+  --s-green: #008a17; --s-violet: #6a4ce2; --s-red: #ec4647; --s-gray: #8a8a8a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --surface-2: #222222; --border: #3a3a3a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --edge: #555555;
+    --s-blue: #338ced; --s-orange: #e76624; --s-aqua: #00a888;
+    --s-green: #0aac23; --s-violet: #9887ef; --s-red: #eb6263; --s-gray: #8f8f8f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh;
+  display: grid; grid-template-rows: auto 1fr; }
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 8px 12px;
+  border-bottom: 1px solid var(--border); background: var(--surface-2); }
+header h1 { font-size: 15px; margin: 0 8px 0 0; font-weight: 600; }
+header .meta { color: var(--text-secondary); font-size: 12px; }
+header label { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; cursor: pointer; }
+header input[type=search] { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--surface-1); color: var(--text-primary); min-width: 160px; }
+main { display: grid; grid-template-columns: 1fr 380px; min-height: 0; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 60vh auto; } }
+#graph { position: relative; min-height: 400px; overflow: hidden; touch-action: none; }
+#graph > svg { width: 100%; height: 100%; display: block; cursor: grab; }
+#legend svg { width: 18px; height: 18px; flex: none; }
+#legend { position: absolute; left: 8px; bottom: 8px; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; max-width: 330px; }
+#legend .row { display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+#legend .row.off { opacity: .35; }
+#legend h4 { margin: 4px 0 2px; font-size: 11px; color: var(--text-secondary); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .03em; }
+#legend .count { color: var(--text-secondary); margin-left: auto; padding-left: 8px; }
+aside { border-left: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--border); }
+.tabs button { flex: 1; padding: 8px; border: 0; background: none; color: var(--text-secondary);
+  font: inherit; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--text-primary); border-bottom-color: var(--text-primary); }
+.pane { overflow: auto; padding: 10px 14px; flex: 1; display: none; }
+.pane.on { display: block; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.badge { display: inline-flex; gap: 5px; align-items: center; font-size: 12px; padding: 1px 8px;
+  border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); }
+.card dl { margin: 8px 0; }
+.card dt { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .03em; margin-top: 8px; }
+.card dd { margin: 2px 0 0; }
+.card pre { white-space: pre-wrap; font-size: 12px; background: var(--surface-2); padding: 6px; border-radius: 6px; }
+a.link { color: var(--text-primary); text-decoration: underline; cursor: pointer; }
+.muted { color: var(--text-secondary); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+td, th { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+#tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px; font-size: 12px; display: none; max-width: 320px; z-index: 5;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.node-label { font-size: 11px; fill: var(--text-primary); pointer-events: none;
+  paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>MDA - mappa delle strutture</h1>
+  <label><input type="checkbox" id="showStatements" checked> enunciati</label>
+  <label><input type="checkbox" id="showLabels"> etichette degli enunciati</label>
+  <input type="search" id="search" placeholder="cerca per nome o testo">
+  <span class="meta" id="meta"></span>
+</header>
+<main>
+  <div id="graph">
+    <svg id="svg" aria-label="Rete dei concetti, delle trasformazioni e degli enunciati"></svg>
+    <div id="legend"></div>
+  </div>
+  <aside>
+    <div class="tabs">
+      <button data-pane="detail" class="on">Scheda</button>
+      <button data-pane="list">Enunciati</button>
+      <button data-pane="timeline">Cronologia</button>
+    </div>
+    <div class="pane on" id="detail"><p class="muted">Seleziona un nodo per vederne la scheda.
+      Cerchi = oggetti, rombi = enunciati. Contorno tratteggiato e interno vuoto = candidato non verificato.</p></div>
+    <div class="pane" id="list"></div>
+    <div class="pane" id="timeline"></div>
+  </aside>
+</main>
+<div id="tip"></div>
+</div>
+<script id="mda-data" type="application/json">/*__MDA_DATA__*/null</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("mda-data").textContent);
+const L = DATA.labels;
+// Codifica: colore + forma + riempimento + tratteggio (mai solo colore).
+const STYLE = {
+  "object:generated":            {c: "--s-gray",   fill: false, dash: true},
+  "object:formalized":           {c: "--s-blue",   fill: true},
+  "object:known_in_literature":  {c: "--s-green",  fill: true},
+  "object:rejected":             {c: "--s-red",    fill: true, cross: true},
+  "statement:hypothesis":        {c: "--s-gray",   fill: false, dash: true},
+  "statement:conjecture":        {c: "--s-orange", fill: false, dash: true},
+  "statement:verified":          {c: "--s-aqua",   fill: true},
+  "statement:proved":            {c: "--s-violet", fill: true},
+  "statement:known_in_literature": {c: "--s-green", fill: true},
+  "statement:refuted":           {c: "--s-red",    fill: true, cross: true},
+};
+const css = n => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const hidden = new Set();
+
+// ---------------------------------------------------------------- dati grafo
+const nodes = [], byKey = {};
+DATA.objects.forEach(o => { const n = {key: "object:" + o.id, type: "object", d: o, label: o.name, status: o.status};
+  nodes.push(n); byKey[n.key] = n; });
+DATA.statements.forEach(s => { const n = {key: "statement:" + s.id, type: "statement", d: s, label: "#" + s.id + " " + s.text, status: s.status};
+  nodes.push(n); byKey[n.key] = n; });
+const edges = DATA.relations.map(r => ({s: byKey["object:" + r.source_id], t: byKey["object:" + r.target_id], type: r.type, note: r.note}));
+DATA.statements.forEach(s => { if (s.subject_id) edges.push({s: byKey["statement:" + s.id], t: byKey["object:" + s.subject_id], type: "riguarda"}); });
+
+document.getElementById("meta").textContent =
+  `${DATA.objects.length} oggetti · ${DATA.statements.length} enunciati · schema v${DATA.schema_version} · esportato ${DATA.generated_at}`;
+
+// ---------------------------------------------------------------- layout a forze
+const W = 1000, H = 800;
+nodes.forEach((n, i) => { const a = i * 2.399963, r = 30 + 12 * Math.sqrt(i); n.x = W/2 + r*Math.cos(a); n.y = H/2 + r*Math.sin(a); n.vx = 0; n.vy = 0; });
+function visible(n) { return !hidden.has(n.key.split(":")[0] + ":" + n.status) && (n.type === "object" || showStatements.checked); }
+function tick(alpha) {
+  const vs = nodes.filter(visible);
+  for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) {
+    const a = vs[i], b = vs[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx*dx + dy*dy + 0.01;
+    if (d2 > 160000) continue;
+    const f = (a.type === "object" && b.type === "object" ? 6000 : 1200) / d2 * alpha;
+    const d = Math.sqrt(d2); dx /= d; dy /= d; a.vx -= f*dx; a.vy -= f*dy; b.vx += f*dx; b.vy += f*dy;
+  }
+  edges.forEach(e => { if (!e.s || !e.t || !visible(e.s) || !visible(e.t)) return;
+    const len = e.type === "riguarda" ? 45 : 170;
+    let dx = e.t.x - e.s.x, dy = e.t.y - e.s.y; const d = Math.sqrt(dx*dx + dy*dy) || 1;
+    const f = (d - len) * 0.02 * alpha; dx /= d; dy /= d;
+    e.s.vx += f*dx; e.s.vy += f*dy; e.t.vx -= f*dx; e.t.vy -= f*dy; });
+  vs.forEach(n => { n.vx += (W/2 - n.x) * 0.002 * alpha; n.vy += (H/2 - n.y) * 0.002 * alpha;
+    if (n !== dragging) { n.x += n.vx; n.y += n.vy; } n.vx *= 0.6; n.vy *= 0.6; });
+}
+
+// ---------------------------------------------------------------- disegno
+const svg = document.getElementById("svg"), NS = "http://www.w3.org/2000/svg";
+const view = {x: 0, y: 0, k: 0.9};
+const root = document.createElementNS(NS, "g"); svg.appendChild(root);
+const gEdges = document.createElementNS(NS, "g"), gNodes = document.createElementNS(NS, "g");
+root.append(gEdges, gNodes);
+let selected = null, dragging = null;
+
+function shape(n) {
+  const st = STYLE[n.type + ":" + n.status] || STYLE["object:generated"];
+  const col = css(st.c), g = document.createElementNS(NS, "g");
+  const r = n.type === "object" ? 9 : 6;
+  const el = document.createElementNS(NS, n.type === "object" ? "circle" : "rect");
+  if (n.type === "object") el.setAttribute("r", r);
+  else { el.setAttribute("x", -r); el.setAttribute("y", -r); el.setAttribute("width", 2*r); el.setAttribute("height", 2*r);
+    el.setAttribute("transform", "rotate(45)"); el.setAttribute("rx", 1.5); }
+  el.setAttribute("fill", st.fill ? col : css("--surface-1"));
+  el.setAttribute("stroke", st.fill ? css("--surface-1") : col);
+  el.setAttribute("stroke-width", st.fill ? 2 : 2.2);
+  if (st.dash) el.setAttribute("stroke-dasharray", "3 2");
+  g.appendChild(el);
+  if (st.cross) { const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", `M${-r/2},${-r/2}L${r/2},${r/2}M${r/2},${-r/2}L${-r/2},${r/2}`);
+    p.setAttribute("stroke", css("--surface-1")); p.setAttribute("stroke-width", 2); g.appendChild(p); }
+  const hit = document.createElementNS(NS, "circle"); hit.setAttribute("r", 16); hit.setAttribute("fill", "transparent"); g.appendChild(hit);
+  return g;
+}
+
+function render() {
+  gEdges.innerHTML = ""; gNodes.innerHTML = "";
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const focus = selected ? new Set([selected.key, ...edges.filter(e => e.s === selected || e.t === selected).flatMap(e => [e.s?.key, e.t?.key])]) : null;
+  edges.forEach(e => { if (!e.s || !e.t || !visible(e.s) || !visible(e.t)) return;
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", e.s.x); l.setAttribute("y1", e.s.y); l.setAttribute("x2", e.t.x); l.setAttribute("y2", e.t.y);
+    l.setAttribute("stroke", css("--edge")); l.setAttribute("stroke-width", e.type === "riguarda" ? 1 : 1.5);
+    if (e.type === "riguarda") l.setAttribute("stroke-dasharray", "2 3");
+    if (e.type === "possible_duplicate_of") { l.setAttribute("stroke", css("--s-orange")); l.setAttribute("stroke-dasharray", "6 3"); }
+    if (focus && !(focus.has(e.s.key) && (e.s === selected || e.t === selected))) l.setAttribute("opacity", .15);
+    gEdges.appendChild(l); });
+  nodes.forEach(n => { if (!visible(n)) return;
+    const g = shape(n); g.setAttribute("transform", `translate(${n.x},${n.y})`); g.style.cursor = "pointer";
+    const match = !q || n.label.toLowerCase().includes(q);
+    if ((focus && !focus.has(n.key)) || !match) g.setAttribute("opacity", .18);
+    if (n === selected) { const ring = document.createElementNS(NS, "circle"); ring.setAttribute("r", 15);
+      ring.setAttribute("fill", "none"); ring.setAttribute("stroke", css("--text-primary")); ring.setAttribute("stroke-width", 1.5); g.prepend(ring); }
+    if (n.type === "object" || showLabels.checked || n === selected) {
+      const t = document.createElementNS(NS, "text"); t.setAttribute("class", "node-label"); t.setAttribute("x", 12); t.setAttribute("y", 4);
+      t.textContent = n.label.length > 42 ? n.label.slice(0, 40) + "…" : n.label; g.appendChild(t); }
+    g.addEventListener("pointerdown", ev => { ev.stopPropagation(); dragging = n; g.setPointerCapture(ev.pointerId); });
+    g.addEventListener("click", ev => { ev.stopPropagation(); select(n); });
+    g.addEventListener("pointerenter", ev => showTip(ev, n)); g.addEventListener("pointermove", ev => showTip(ev, n));
+    g.addEventListener("pointerleave", hideTip);
+    gNodes.appendChild(g); });
+  root.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+}
+
+const tip = document.getElementById("tip");
+function showTip(ev, n) { tip.style.display = "block";
+  tip.innerHTML = `<strong>${esc(n.label)}</strong><br><span class="muted">${n.type === "object" ? "oggetto" : "enunciato"} · ${esc(L[n.type][n.status])}</span>`;
+  tip.style.left = Math.min(ev.clientX + 14, innerWidth - 330) + "px"; tip.style.top = (ev.clientY + 14) + "px"; }
+function hideTip() { tip.style.display = "none"; }
+
+// ---------------------------------------------------------------- interazione
+let panning = null;
+svg.addEventListener("pointerdown", ev => { panning = {x: ev.clientX - view.x, y: ev.clientY - view.y}; svg.style.cursor = "grabbing"; });
+svg.addEventListener("pointermove", ev => {
+  if (dragging) { const pt = svg.getBoundingClientRect();
+    dragging.x = (ev.clientX - pt.left - view.x) / view.k; dragging.y = (ev.clientY - pt.top - view.y) / view.k; render(); }
+  else if (panning) { view.x = ev.clientX - panning.x; view.y = ev.clientY - panning.y; render(); } });
+addEventListener("pointerup", () => { dragging = null; panning = null; svg.style.cursor = "grab"; });
+svg.addEventListener("wheel", ev => { ev.preventDefault(); const r = svg.getBoundingClientRect();
+  const k = Math.min(4, Math.max(0.2, view.k * (ev.deltaY < 0 ? 1.12 : 1/1.12)));
+  const mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  view.x = mx - (mx - view.x) * k / view.k; view.y = my - (my - view.y) * k / view.k; view.k = k; render(); }, {passive: false});
+svg.addEventListener("click", () => { selected = null; render(); });
+["showStatements", "showLabels"].forEach(id => document.getElementById(id).addEventListener("change", () => { settle(150); }));
+document.getElementById("search").addEventListener("input", render);
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.pane)));
+function tab(name) { document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.pane === name));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === name)); }
+
+// ---------------------------------------------------------------- legenda
+function legend() {
+  const box = document.getElementById("legend"); box.innerHTML = "";
+  [["object", "Oggetti (cerchi)"], ["statement", "Enunciati (rombi)"]].forEach(([type, title]) => {
+    const h = document.createElement("h4"); h.textContent = title; box.appendChild(h);
+    Object.keys(L[type]).forEach(st => {
+      const count = nodes.filter(n => n.type === type && n.status === st).length; if (!count) return;
+      const key = type + ":" + st, row = document.createElement("div"); row.className = "row" + (hidden.has(key) ? " off" : "");
+      const s = document.createElementNS(NS, "svg"); s.setAttribute("width", 18); s.setAttribute("height", 18);
+      const g = shape({type, status: st}); g.setAttribute("transform", "translate(9,9) scale(.8)"); g.lastChild.remove(); s.appendChild(g);
+      row.appendChild(s); row.insertAdjacentHTML("beforeend", `<span>${esc(L[type][st])}</span><span class="count">${count}</span>`);
+      row.title = "clic per mostrare/nascondere";
+      row.addEventListener("click", () => { hidden.has(key) ? hidden.delete(key) : hidden.add(key); legend(); settle(100); });
+      box.appendChild(row); }); });
+}
+
+// ---------------------------------------------------------------- scheda
+const setTxt = a => a.length ? "{" + a.join(",") + "}" : "∅";
+function spaceTxt(sp) { return `${sp.points} punti; aperti: ` + (sp.opens ? sp.opens.map(setTxt).join(" ")
+  : "aperti minimi " + sp.minimal_opens.map((u, x) => `U${x}=${setTxt(u)}`).join(" ")); }
+function cxText(c) { const out = [];
+  if (c.space) out.push("X: " + spaceTxt(c.space));
+  if (c.factors) c.factors.forEach((f, i) => out.push((i ? "Y: " : "X: ") + spaceTxt(f)));
+  if (c.parameters?.subset) out.push("sottoinsieme: " + setTxt(c.parameters.subset));
+  if (c.parameters?.partition) out.push("partizione: " + c.parameters.partition.map(setTxt).join(" | "));
+  if (c.result) out.push("risultato: " + spaceTxt(c.result));
+  return out.join("\n"); }
+function evidenceHtml(list) {
+  if (!list || !list.length) return "<dd class='muted'>nessuna</dd>";
+  return list.map(e => { const d = e.details || {};
+    let extra = d.scope ? `<br><span class="muted">portata: ${esc(d.scope)}</span>` : "";
+    if (d.reason) extra += `<br><span class="muted">${esc(d.reason)}</span>`;
+    if (d.counterexample) extra += `<pre>${esc(cxText(d.counterexample))}</pre>`;
+    return `<dd><span class="badge">${esc(L.evidence[e.kind] || e.kind)} · ${esc(e.verdict)}</span> <span class="muted">${esc(e.actor)}</span>
+      ${e.reference ? "<br>" + esc(e.reference) : ""}${extra}</dd>`; }).join("");
+}
+function select(n) {
+  selected = n; render(); tab("detail");
+  const d = n.d, key = n.key, el = document.getElementById("detail");
+  let h = `<div class="card"><h2>${esc(n.type === "object" ? d.name : "Enunciato #" + d.id)}</h2>
+    <span class="badge">${n.type === "object" ? "oggetto" : "enunciato"} · ${esc(L[n.type][d.status])}</span><dl>`;
+  if (n.type === "object") {
+    if (d.definition) h += `<dt>Definizione</dt><dd>${esc(d.definition)}</dd>`;
+    if (d.hypotheses?.length) h += `<dt>Ipotesi</dt><dd>${d.hypotheses.map(esc).join("; ")}</dd>`;
+    if (d.properties_to_check?.length) h += `<dt>Da verificare</dt><dd>${d.properties_to_check.map(esc).join("; ")}</dd>`;
+    h += `<dt>Provenienza</dt><dd>${esc(d.provenance)} · ${esc(d.created_at)}</dd>`;
+    const rel = DATA.relations.filter(r => r.source_id === d.id || r.target_id === d.id);
+    if (rel.length) h += `<dt>Relazioni</dt>` + rel.map(r => `<dd><a class="link" data-key="object:${r.source_id}">${esc(r.source_name)}</a>
+      <span class="muted">${esc(r.type)}</span> <a class="link" data-key="object:${r.target_id}">${esc(r.target_name)}</a></dd>`).join("");
+    const der = DATA.derivations.filter(x => x.result_id === d.id);
+    if (der.length) h += `<dt>Derivazioni</dt>` + der.map(x => `<dd>${esc(x.transformation_name)} ${esc(JSON.stringify(x.parameters))}
+      da ${x.source_ids.map(s => `<a class="link" data-key="object:${s}">#${s}</a>`).join(", ")}</dd>`).join("");
+    const sts = DATA.statements.filter(s => s.subject_id === d.id);
+    if (sts.length) h += `<dt>Enunciati collegati</dt>` + sts.map(s => `<dd><a class="link" data-key="statement:${s.id}">#${s.id}</a>
+      ${esc(s.text)} <span class="muted">(${esc(L.statement[s.status])})</span></dd>`).join("");
+  } else {
+    h += `<dt>Testo</dt><dd>${esc(d.text)}</dd><dt>Portata</dt><dd>${esc(d.scope)}</dd>`;
+    if (d.subject_id) h += `<dt>Oggetto</dt><dd><a class="link" data-key="object:${d.subject_id}">${esc(byKey["object:" + d.subject_id]?.label)}</a></dd>`;
+    h += `<dt>Provenienza</dt><dd>${esc(d.provenance)} · ${esc(d.created_at)}</dd>`;
+  }
+  h += `<dt>Evidenze</dt>` + evidenceHtml(DATA.evidence[key]);
+  (DATA.formalizations[key] || []).forEach(f => { h += `<dt>Formalizzazione #${f.id} (${esc(f.language)}, ${esc(f.status)})</dt><dd><pre>${esc(f.definition)}</pre>
+    ${f.assumptions ? "<span class='muted'>Ipotesi:</span> " + esc(f.assumptions) + "<br>" : ""}${f.notes ? "<span class='muted'>Note:</span> " + esc(f.notes) : ""}</dd>`; });
+  (DATA.literature[key] || []).forEach(l => { h += `<dd>[${l.relevance}] <a class="link" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a> (${l.year})</dd>`; });
+  const hist = DATA.history[key] || [];
+  if (hist.length) h += `<dt>Storico dello stato</dt>` + hist.map(x => `<dd>${esc(x.created_at)}: ${esc(x.old_status)} → ${esc(x.new_status)}
+    <span class="muted">(${esc(x.actor)})</span> ${esc(x.note || "")}</dd>`).join("");
+  el.innerHTML = h + "</dl></div>";
+  el.querySelectorAll("a[data-key]").forEach(a => a.addEventListener("click", () => byKey[a.dataset.key] && select(byKey[a.dataset.key])));
+}
+
+// ---------------------------------------------------------------- elenco enunciati (vista tabellare)
+function list() {
+  const order = ["refuted", "conjecture", "hypothesis", "verified", "proved", "known_in_literature"];
+  let h = "";
+  order.forEach(st => { const rows = DATA.statements.filter(s => s.status === st); if (!rows.length) return;
+    h += `<h3 style="font-size:13px;margin:12px 0 4px">${esc(L.statement[st])} (${rows.length})</h3><table>` +
+      rows.map(s => `<tr><td><a class="link" data-key="statement:${s.id}">#${s.id}</a></td><td>${esc(s.text)}</td></tr>`).join("") + "</table>"; });
+  const el = document.getElementById("list"); el.innerHTML = h;
+  el.querySelectorAll("a[data-key]").forEach(a => a.addEventListener("click", () => select(byKey[a.dataset.key])));
+}
+function timeline() {
+  document.getElementById("timeline").innerHTML = "<table><tr><th>quando</th><th>chi</th><th>azione</th></tr>" +
+    DATA.events.map(e => `<tr><td>${esc(e.ts)}</td><td>${esc(e.actor)}</td><td>${esc(e.action)} ${e.entity ? esc(e.entity) + " " + (e.entity_id ?? "") : ""}</td></tr>`).join("") + "</table>";
+}
+
+// ---------------------------------------------------------------- avvio
+function fit() { const vs = nodes.filter(visible); if (!vs.length) return;
+  const xs = vs.map(n => n.x), ys = vs.map(n => n.y), r = svg.getBoundingClientRect();
+  const minx = Math.min(...xs) - 40 - 230 / Math.max(view.k, .5), maxx = Math.max(...xs) + 160, miny = Math.min(...ys) - 40, maxy = Math.max(...ys) + 40;
+  view.k = Math.min(2, r.width / (maxx - minx), r.height / (maxy - miny));
+  view.x = -minx * view.k + (r.width - (maxx - minx) * view.k) / 2; view.y = -miny * view.k + (r.height - (maxy - miny) * view.k) / 2; }
+function settle(steps) { for (let i = 0; i < steps; i++) tick(1 - i / steps * 0.8); fit(); render(); }
+const showStatements = document.getElementById("showStatements"), showLabels = document.getElementById("showLabels");
+legend(); list(); timeline(); settle(300);
+addEventListener("resize", () => { fit(); render(); });
+</script>
+</body>
+</html>

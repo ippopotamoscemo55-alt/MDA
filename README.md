@@ -1,0 +1,66 @@
+# MDA - Mathematical Discovery Agent
+
+Ambiente persistente per l'esplorazione matematica. Primo dominio: topologia generale.
+
+MDA registra oggetti matematici, relazioni tipizzate e trasformazioni, genera in modo sistematico variazioni e congetture, cerca controesempi, verifica conseguenze logiche, prepara enunciati per Lean 4 e conserva la storia completa di ogni operazione. Ogni oggetto ed enunciato ha uno stato epistemico che può cambiare solo in presenza di un'evidenza adeguata (vedi `docs/CONVENTIONS.md`).
+
+## Requisiti
+
+Python 3.10 o successivo, SQLite (incluso in Python), NetworkX, SymPy. Nessun servizio a pagamento.
+
+In Termux:
+
+```
+pkg install python git
+pip install -r requirements.txt
+```
+
+Per i test: `pip install -r requirements-dev.txt`.
+
+## Avvio
+
+Un solo punto di ingresso, dalla cartella del progetto:
+
+```
+./mda.sh init        # migra il database (con backup) e carica la base di conoscenza
+./mda.sh status      # riepilogo
+./mda.sh cycle       # ciclo completo degli agenti: esplora, verifica, critica, formalizza
+./mda.sh export      # crea exports/map.html, la mappa navigabile
+```
+
+In Termux la mappa si apre con `termux-open exports/map.html`. Funziona offline.
+
+Equivalente senza script: `python3 -m mda <comando>`. Per usare un altro database: `./mda.sh --db percorso.db <comando>` oppure la variabile `MDA_DB`.
+
+## Comandi principali
+
+| Comando | Effetto |
+|---|---|
+| `objects`, `object ID\|slug` | elenco e scheda degli oggetti |
+| `statements`, `statement ID -v` | elenco e scheda degli enunciati, con evidenze e controesempi |
+| `add-object NOME --definition ...` | registra un oggetto (nasce "generato") |
+| `relate A B TIPO` | relazione tipizzata (`relation-types` per l'elenco) |
+| `add-statement TESTO --implication T2:T1` | registra un enunciato strutturato |
+| `add-statement TESTO --preservation T2:quotient` | idem, per la preservazione di una proprietà |
+| `verify [ID]` | conseguenza logica, poi ricerca di controesempi finiti |
+| `evidence statement ID --kind literature --verdict supports --reference "..."` | evidenza manuale |
+| `set-status statement ID STATO --note ...` | cambio di stato, rifiutato se non giustificato |
+| `formalize object ID --definition ...` | formalizzazione (bozza) |
+| `lean ID` / `lean ID --file prova.lean` | enunciato Lean 4 / verifica di una prova |
+| `lit ID` | ricerca su arXiv (richiede rete) |
+| `cycle --online` | ciclo completo con ricerca bibliografica |
+| `history`, `doctor`, `backup` | cronologia, controlli di integrità, backup |
+
+## Test
+
+```
+python3 -m pytest -q
+```
+
+## Documenti
+
+- `ARCHITECTURE.md`: moduli e modello dei dati.
+- `docs/CONVENTIONS.md`: stati epistemici, convenzioni matematiche, limiti delle verifiche.
+- `docs/STATE.md`: stato del progetto per chi riprende il lavoro.
+- `docs/AUDIT.md`: audit del codice iniziale.
+- `DECISIONS.md`, `ROADMAP.md`, `TODO.md`, `CHANGELOG.md`.

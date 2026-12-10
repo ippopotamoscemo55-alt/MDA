@@ -1,0 +1,50 @@
+# Decisioni
+
+Ogni decisione ha un identificativo stabile. Le nuove vanno in coda.
+
+## D-001 (2026-12-10) Sostituzione degli script `core/`
+
+Gli script originali erano sei moduli indipendenti che creavano ciascuno le proprie tabelle, stampavano invece di restituire valori e usavano il percorso fisso `~/MDA/database/mda.db` (difetti 1-18 in `docs/AUDIT.md`). Correggerli uno per uno avrebbe richiesto di riscriverne ogni funzione e di centralizzare lo schema, cioè una riscrittura. Si è scelto un pacchetto nuovo, conservando:
+
+- tutti i dati (tabelle `legacy_*`, migrazione riga per riga con provenienza, copia del database originale);
+- la lista di stati di `review.py`, estesa e separata fra oggetti ed enunciati;
+- la scheda di formalizzazione (definizione, ipotesi, proprietà da studiare, osservazioni);
+- lo storico dei cambi di stato.
+
+Il codice originale resta nella storia Git (commit `7d6e4e6`).
+
+## D-002 (2026-12-10) Un solo pacchetto `mda/`
+
+Le cartelle suggerite (`generators/`, `verification/`, `agents/`, ...) sono sottopacchetti di `mda/`. Cartelle di primo livello separate avrebbero richiesto di configurare `PYTHONPATH` o di installare il progetto. `transformations/` e `generators/` sono riuniti in `exploration/` e `topology/kb.py` finché non c'è un secondo dominio.
+
+## D-003 (2026-12-10) Oggetti ed enunciati separati
+
+Uno spazio non può essere una congettura. Gli oggetti hanno stati propri (`generated`, `formalized`, `known_in_literature`, `rejected`); le congetture sono enunciati. La variazione legacy "Spazio topologico quoziente" aveva stato `conjecture`: è migrata come oggetto `generated` e lo stato originale resta nello storico.
+
+## D-004 (2026-12-10) Nessuna fusione automatica dei duplicati
+
+La migrazione ha trovato che "Spazio topologico quoziente" (variazione) e "Spazio quoziente" (concetto) derivano dalla stessa trasformazione applicata allo stesso oggetto. È registrata una relazione `possible_duplicate_of`; la fusione spetta a un umano. Il duplicato "Quoziente test" della tabella `transformations` è stato assorbito nella stessa derivazione e registrato negli eventi.
+
+## D-005 (2026-12-10) Spazi finiti come motore di controesempi
+
+La verifica computazionale usa spazi topologici finiti, enumerati in modo esaustivo fino a 4 punti per impostazione predefinita (5 su richiesta, circa 4 secondi su un PC). Sono leggeri, esatti e producono controesempi controllabili a mano. Il loro limite (T1 = discreto, tutto compatto) è gestito dall'evidenza critica `inconclusive` e dal divieto di promuovere a `verified` sulla sola base di una ricerca finita.
+
+## D-006 (2026-12-10) "Regolare" e "normale" senza T1
+
+Si segue Mathlib e non Munkres, così gli enunciati Lean generati corrispondono alle definizioni usate nel calcolo. Con l'assioma T1 incluso, su spazi finiti regolare e normale coinciderebbero con discreto e la ricerca non direbbe nulla.
+
+## D-007 (2026-12-10) Lean 4 opzionale e mai simulato
+
+Lean con Mathlib richiede diversi GB e probabilmente non gira in Termux. MDA genera gli enunciati Lean e accetta una prova solo se il comando Lean configurato termina senza errori e senza `sorry`. Se Lean non è installato lo dichiara e non registra evidenze.
+
+## D-008 (2026-12-10) Nessun modello linguistico collegato
+
+Gli agenti sono deterministici. L'interfaccia `LLMProvider` è pronta, ma collegare un'API ha un costo: serve il consenso esplicito del proprietario, con un budget di circa 5 euro al mese.
+
+## D-009 (2026-12-10) Mappa HTML senza librerie esterne
+
+La mappa è un unico file HTML con layout a forze scritto a mano in SVG e JavaScript. Funziona offline sul tablet e non scarica nulla da CDN.
+
+## D-010 (2026-12-10) Il database è versionato in Git
+
+`database/mda.db` resta nel repository perché è la memoria del progetto ed è piccolo. I backup automatici sono esclusi da Git; la copia del database originale (`mda-legacy-initial-import.db`) è inclusa.
