@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101525">
+  <title>Rete delle variazioni · MDA</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101525;
+      --panel: #171f33;
+      --panel-2: #1d2940;
+      --text: #edf2ff;
+      --muted: #9eacc7;
+      --line: #33425f;
+      --accent: #73e0c1;
+      --accent-2: #8db4ff;
+      --warn: #f3c878;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 12% 0%, #233354 0, transparent 38%), var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    header, main { width: min(1200px, calc(100% - 40px)); margin-inline: auto; }
+    header { padding: 38px 0 24px; }
+    .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 8px 0 4px; font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.045em; line-height: 1.1; }
+    header p { margin: 10px 0 0; max-width: 700px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+    button, .upload-label {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); color: var(--text);
+      padding: 9px 13px; font: inherit; font-weight: 650; cursor: pointer; transition: border-color .15s, transform .15s;
+    }
+    button:hover, .upload-label:hover { border-color: var(--accent); transform: translateY(-1px); }
+    button:focus-visible, .upload-label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .upload-label { display: inline-flex; align-items: center; gap: 8px; }
+    .upload-label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .hint { margin-left: auto; color: var(--muted); font-size: .85rem; }
+    .notice { margin: 0 0 14px; padding: 11px 14px; border: 1px solid #695833; border-radius: 10px; background: #302a1c; color: #f7e4b7; font-size: .9rem; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; align-items: stretch; }
+    .graph-panel, .details { border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--panel) 92%, transparent); overflow: hidden; }
+    .graph-panel { min-height: 500px; position: relative; }
+    #graph { display: block; width: 100%; height: 100%; min-height: 500px; }
+    .details { padding: 20px; }
+    .details h2 { margin: 0 0 15px; font-size: 1rem; }
+    .detail-label { margin: 15px 0 3px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+    .detail-value { overflow-wrap: anywhere; }
+    .empty { color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 2px 30px; color: var(--muted); font-size: .82rem; }
+    .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--accent-2); }
+    .dot.variation { background: var(--accent); }
+    svg text { font-family: inherit; }
+    .edge { stroke: #7185a9; stroke-width: 2; opacity: .8; }
+    .edge-label { fill: #c0cce2; font-size: 13px; paint-order: stroke; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+    .node { cursor: pointer; }
+    .node rect { fill: #253452; stroke: var(--accent-2); stroke-width: 2; transition: fill .15s, stroke .15s; }
+    .node.variation rect { fill: #173c3b; stroke: var(--accent); }
+    .node:hover rect, .node.selected rect { fill: #31476e; stroke-width: 3; }
+    .node.variation:hover rect, .node.variation.selected rect { fill: #20534d; }
+    .node-title { fill: var(--text); font-size: 15px; font-weight: 700; pointer-events: none; }
+    .node-status { fill: #bcc9df; font-size: 11px; pointer-events: none; }
+    .error { color: #ffaaa4; min-height: 1.4em; font-size: .88rem; }
+    @media (max-width: 760px) {
+      header, main { width: min(100% - 24px, 1200px); }
+      header { padding-top: 26px; }
+      .workspace { grid-template-columns: 1fr; }
+      .graph-panel, #graph { min-height: 420px; }
+      .details { min-height: 170px; }
+      .hint { width: 100%; margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">MDA · Mathematical Discovery Agent</div>
+    <h1>Rete delle variazioni</h1>
+    <p>Esplora i concetti matematici e le variazioni che ne derivano. Seleziona un nodo per consultarne i dettagli.</p>
+  </header>
+  <main>
+    <div class="toolbar">
+      <button id="reset" type="button">Ripristina esempio</button>
+      <label class="upload-label">Carica dati JSON<input id="file" type="file" accept=".json,application/json"></label>
+      <span class="hint">Formato atteso: <code>nodes</code> ed <code>edges</code></span>
+    </div>
+    <p id="notice" class="notice">Vista dimostrativa: mostra l'esempio presente nel codice del generatore MDA, non legge direttamente il database SQLite.</p>
+    <div id="error" class="error" role="alert" aria-live="polite"></div>
+    <section class="workspace" aria-label="Visualizzazione della rete">
+      <div class="graph-panel"><svg id="graph" viewBox="0 0 900 560" role="img" aria-label="Grafo diretto delle variazioni matematiche"></svg></div>
+      <aside class="details" aria-live="polite">
+        <h2>Dettagli del nodo</h2>
+        <div id="details" class="empty">Seleziona un nodo nella rete.</div>
+      </aside>
+    </section>
+    <div class="legend"><span><i class="dot"></i>Concetto</span><span><i class="dot variation"></i>Variazione</span><span>Le frecce indicano la derivazione.</span></div>
+  </main>
+  <script>
+    (() => {
+      const sample = {
+        nodes: [
+          { id: "concept-1", label: "Spazio topologico", type: "concept", description: "Insieme dotato di una topologia." },
+          { id: "variation-1", label: "Spazio topologico quoziente", type: "variation", description: "Possibile spazio ottenuto identificando punti tramite una relazione di equivalenza.", transformation: "Identificazione", status: "da esaminare (non è un risultato dimostrato)" }
+        ],
+        edges: [{ source: "concept-1", target: "variation-1", label: "Identificazione" }]
+      };
+      const svg = document.querySelector("#graph");
+      const details = document.querySelector("#details");
+      const error = document.querySelector("#error");
+      const notice = document.querySelector("#notice");
+      const ns = "http://www.w3.org/2000/svg";
+      let data = sample;
+      let selectedId = null;
+
+      function element(tag, attrs = {}, text = "") {
+        const node = document.createElementNS(ns, tag);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        if (text) node.textContent = text;
+        return node;
+      }
+      function html(tag, text, className = "") {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        node.textContent = text || "—";
+        return node;
+      }
+      function showDetails(node) {
+        selectedId = node.id;
+        details.replaceChildren();
+        details.append(html("div", node.label, "detail-value"));
+        for (const [label, value] of [["Tipo", node.type === "variation" ? "Variazione" : "Concetto"], ["Trasformazione", node.transformation], ["Descrizione", node.description], ["Stato", node.status]]) {
+          if (value) {
+            details.append(html("div", label, "detail-label"));
+            details.append(html("div", value, "detail-value"));
+          }
+        }
+        draw();
+      }
+      function draw() {
+        svg.replaceChildren();
+        const defs = element("defs");
+        const marker = element("marker", { id: "arrow", markerWidth: "10", markerHeight: "10", refX: "8", refY: "3", orient: "auto", markerUnits: "strokeWidth" });
+        marker.append(element("path", { d: "M0,0 L0,6 L9,3 z", fill: "#7185a9" }));
+        defs.append(marker);
+        svg.append(defs);
+        const nodes = data.nodes;
+        if (!nodes.length) {
+          svg.append(element("text", { x: "450", y: "280", "text-anchor": "middle", fill: "#9eacc7" }, "Nessun nodo nei dati caricati."));
+          return;
+        }
+        const positions = new Map();
+        const rows = Math.max(1, Math.ceil(nodes.length / 2));
+        nodes.forEach((node, i) => {
+          const col = i < rows ? 0 : 1;
+          const row = col === 0 ? i : i - rows;
+          positions.set(String(node.id), { x: col === 0 ? 70 : 520, y: 58 + row * Math.min(115, 430 / Math.max(1, rows - 1)), w: 300, h: 66 });
+        });
+        for (const edge of data.edges) {
+          const from = positions.get(String(edge.source));
+          const to = positions.get(String(edge.target));
+          if (!from || !to) continue;
+          const sameCol = (from.x < 450) === (to.x < 450);
+          const x1 = sameCol ? from.x + from.w / 2 : (from.x < 450 ? from.x + from.w : from.x + from.w);
+          const x2 = sameCol ? to.x + to.w / 2 : (to.x < 450 ? to.x : to.x);
+          const y1 = from.y + from.h / 2;
+          const y2 = to.y + to.h / 2;
+          const path = sameCol
+            ? `M ${from.x + from.w / 2} ${from.y + from.h} C ${from.x + from.w / 2} ${y1 + 35}, ${to.x + to.w / 2} ${y2 - 35}, ${to.x + to.w / 2} ${to.y}`
+            : `M ${x1} ${y1} C 450 ${y1}, 450 ${y2}, ${x2} ${y2}`;
+          svg.append(element("path", { d: path, class: "edge", fill: "none", "marker-end": "url(#arrow)" }));
+          if (edge.label) svg.append(element("text", { x: String((x1 + x2) / 2), y: String((y1 + y2) / 2 - 9), "text-anchor": "middle", class: "edge-label" }, edge.label));
+        }
+        nodes.forEach(node => {
+          const p = positions.get(String(node.id));
+          const group = element("g", { class: `node${node.type === "variation" ? " variation" : ""}${String(node.id) === String(selectedId) ? " selected" : ""}`, tabindex: "0", role: "button", "aria-label": `${node.label}${node.status ? `, ${node.status}` : ""}` });
+          group.append(element("rect", { x: p.x, y: p.y, width: p.w, height: p.h, rx: "13" }));
+          const title = node.label.length > 35 ? `${node.label.slice(0, 32)}…` : node.label;
+          group.append(element("text", { x: p.x + 15, y: p.y + 27, class: "node-title" }, title));
+          group.append(element("text", { x: p.x + 15, y: p.y + 48, class: "node-status" }, node.status || (node.type === "variation" ? "Variazione" : "Concetto")));
+          group.addEventListener("click", () => showDetails(node));
+          group.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); showDetails(node); } });
+          svg.append(group);
+        });
+      }
+      function validate(value) {
+        if (!value || !Array.isArray(value.nodes) || !Array.isArray(value.edges)) throw new Error("Il JSON deve contenere gli array nodes ed edges.");
+        const ids = new Set(value.nodes.map(n => String(n.id)));
+        if (value.nodes.some(n => n.id == null || typeof n.label !== "string")) throw new Error("Ogni nodo deve avere id e label testuale.");
+        if (value.edges.some(e => e.source == null || e.target == null || !ids.has(String(e.source)) || !ids.has(String(e.target)))) throw new Error("Ogni collegamento deve riferirsi a nodi esistenti tramite source e target.");
+        return { nodes: value.nodes, edges: value.edges };
+      }
+      document.querySelector("#file").addEventListener("change", async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        try {
+          data = validate(JSON.parse(await file.text()));
+          selectedId = null;
+          details.textContent = "Seleziona un nodo nella rete.";
+          details.className = "empty";
+          notice.textContent = `Dati caricati da ${file.name}.`;
+          error.textContent = "";
+          draw();
+        } catch (e) { error.textContent = `Impossibile caricare il file: ${e.message}`; }
+        event.target.value = "";
+      });
+      document.querySelector("#reset").addEventListener("click", () => {
+        data = sample;
+        selectedId = null;
+        details.textContent = "Seleziona un nodo nella rete.";
+        details.className = "empty";
+        notice.textContent = "Vista dimostrativa: mostra l'esempio presente nel codice del generatore MDA, non legge direttamente il database SQLite.";
+        error.textContent = "";
+        draw();
+      });
+      draw();
+    })();
+  </script>
+</body>
+</html>
