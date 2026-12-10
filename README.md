@@ -56,6 +56,7 @@ Equivalente senza script: `python3 -m mda <comando>`. Per usare un altro databas
 | `rete-base FILE` | importa la rete base (radici, mosse, bersagli) |
 | `rete-list --radice SCOM --esito aperta`, `rete-show ID` | consultazione della rete |
 | `rete-next-id SCOM-M1` | primo id libero (V ≥ 20) sotto un genitore |
+| `rete-link`, `rete-links [ID] [--object N]`, `rete-link-review N [--remove]` | collegamenti fra rete e oggetti di MDA |
 | `rete-stats`, `rete-export --autore claude` | statistiche, esportazione nel formato del MASTER |
 
 ## Rete delle variazioni

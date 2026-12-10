@@ -13,7 +13,7 @@
 
 ## Prossimi passi
 
-0. Rete delle variazioni: collegare i nodi con esito "errata" ai controesempi di MDA; completare il banco di prova con le 7 voci del MASTER §9 ancora ambigue.
+0. Rete delle variazioni: rivedere i collegamenti automatici; confrontare le affermazioni dei nodi sugli spazi del banco con le proprietà note di MDA; completare il banco di prova con le 7 voci del MASTER §9 ancora ambigue.
 1. Fase C: costruzioni a livello di oggetto (sottospazio, quoziente e prodotto di una classe), proprietà relative ("quoziente per relazione chiusa"), assiomi aggiuntivi (T3, T4, separabile, primo numerabile, localmente connesso). Servono esempi infiniti descritti simbolicamente, non solo spazi finiti.
 2. Fase D: installare Lean 4 + Mathlib su una macchina adatta e collaudare `mda lean`. Estendere il banco di prova a costruzioni (prodotti, quozienti di spazi infiniti) per confutare preservazioni.
 3. Fase E: collaudare arXiv dal tablet; aggiungere zbMATH Open (API gratuita) e la revisione umana dei collegamenti.

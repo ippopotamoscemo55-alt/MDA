@@ -389,8 +389,28 @@ def m003_rete(conn):
         conn.execute(s)
 
 
+# --------------------------------------------------------------------- v4
+def m004_rete_links(conn):
+    """Collegamenti fra i nodi della rete e gli oggetti, gli enunciati e le
+    trasformazioni di MDA. I collegamenti automatici nascono da rivedere."""
+    for s in [
+        """CREATE TABLE rete_links (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            node_id TEXT NOT NULL REFERENCES rete_nodes(id),
+            target_type TEXT NOT NULL CHECK (target_type IN ('object','statement','transformation')),
+            target_id INTEGER NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('stessa_nozione','cita_esempio','controesempio_citato')),
+            origin TEXT NOT NULL CHECK (origin IN ('automatico','umano')),
+            reviewed INTEGER NOT NULL DEFAULT 0, note TEXT, created_at TEXT NOT NULL,
+            UNIQUE (node_id, target_type, target_id, kind))""",
+        "CREATE INDEX idx_rete_links_target ON rete_links(target_type, target_id)",
+    ]:
+        conn.execute(s)
+
+
 MIGRATIONS = [
     (1, "legacy_baseline", m001_legacy_baseline),
     (2, "core_schema", m002_core_schema),
     (3, "rete_variazioni", m003_rete),
+    (4, "rete_links", m004_rete_links),
 ]

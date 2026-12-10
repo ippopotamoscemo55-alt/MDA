@@ -47,9 +47,23 @@ def snapshot(store):
         "formalizations": forms,
         "history": hist,
         "literature": links,
+        "rete_links": _rete_links_by_target(store),
         "events": store.events(limit=500),
         "runs": store.runs(),
     }
+
+
+def _rete_links_by_target(store):
+    out = {}
+    try:
+        rows = store.conn.execute("SELECT l.node_id, l.target_type, l.target_id, l.kind, n.titolo FROM rete_links l "
+                                  "JOIN rete_nodes n ON n.id=l.node_id ORDER BY l.node_id").fetchall()
+    except Exception:  # database senza rete (schema < 4)
+        return out
+    for r in rows:
+        out.setdefault(f"{r['target_type']}:{r['target_id']}", []).append(
+            {"node": r["node_id"], "kind": r["kind"], "titolo": r["titolo"]})
+    return out
 
 
 def export_json(store, out=None):
@@ -76,7 +90,13 @@ RETE_FIELDS = ("id", "radice", "genitore", "mossa", "var", "livello", "autore", 
 def rete_snapshot(store):
     from mda.rete.schema import ESITI, MOSSE, STATI
     c = store.conn
-    ponti, storia = {}, {}
+    ponti, storia, mda_links = {}, {}, {}
+    for r in c.execute("""SELECT l.node_id, l.kind, l.reviewed, l.target_type, l.target_id,
+                          COALESCE(o.name, t.name) AS name FROM rete_links l
+                          LEFT JOIN objects o ON l.target_type='object' AND o.id=l.target_id
+                          LEFT JOIN transformations t ON l.target_type='transformation' AND t.id=l.target_id
+                          ORDER BY l.id"""):
+        mda_links.setdefault(r["node_id"], []).append(dict(r))
     for s, t in c.execute("SELECT source_id, target_id FROM rete_ponti ORDER BY source_id, target_id"):
         ponti.setdefault(s, []).append(t)
     for r in c.execute("SELECT node_id, old_stato, new_stato, autore, nota, da, source FROM rete_state_changes "
@@ -93,6 +113,8 @@ def rete_snapshot(store):
             d["ponti"] = ponti[r["id"]]
         if r["id"] in storia:
             d["storia"] = storia[r["id"]]
+        if r["id"] in mda_links:
+            d["mda"] = mda_links[r["id"]]
         nodes.append(d)
     return {
         "generated_at": now(),

@@ -297,6 +297,30 @@ def cmd_rete_html(store, args):
     return 3 if r["rejected"] and args.strict else 0
 
 
+def cmd_rete_link(store, args):
+    from mda.rete import links
+    _print_json(links.link_auto(store))
+
+
+def cmd_rete_links(store, args):
+    from mda.rete import links
+    if args.object:
+        rows = links.nodes_for(store, "object", int(args.object))
+    elif args.id:
+        rows = links.links_for_node(store, args.id)
+    else:
+        rows = [dict(r) for r in store.conn.execute("SELECT * FROM rete_links ORDER BY node_id")]
+    for r in rows:
+        mark = "rivisto" if r["reviewed"] else "da rivedere"
+        print(f"#{r['id']:<5} {r['node_id']:16} {r['kind']:20} {r['target_type']} {r['target_id']} [{mark}]")
+
+
+def cmd_rete_link_review(store, args):
+    from mda.rete import links
+    links.set_reviewed(store, args.link, keep=not args.remove, actor="human")
+    print("tenuto e segnato come rivisto" if not args.remove else "rimosso")
+
+
 def cmd_rete_stats(store, args):
     from mda.rete import importer
     _print_json(importer.stats(store))
@@ -438,6 +462,13 @@ def build_parser():
     sp.add_argument("file")
     sp.add_argument("--strict", action="store_true", help="codice di uscita 3 se qualcosa è respinto")
     sp.add_argument("--force", action="store_true", help="rielabora anche un file già importato")
+    add("rete-link", cmd_rete_link, "collega automaticamente la rete agli oggetti di MDA (da rivedere)")
+    sp = add("rete-links", cmd_rete_links, "elenca i collegamenti rete-MDA")
+    sp.add_argument("id", nargs="?", help="nodo della rete")
+    sp.add_argument("--object", help="oggetto di MDA: nodi che lo citano")
+    sp = add("rete-link-review", cmd_rete_link_review, "conferma o rimuove un collegamento")
+    sp.add_argument("link", type=int)
+    sp.add_argument("--remove", action="store_true")
     add("rete-stats", cmd_rete_stats, "statistiche della rete")
     sp = add("rete-list", cmd_rete_list, "elenca i nodi della rete")
     for col in ("radice", "stato", "esito", "autore", "livello"):

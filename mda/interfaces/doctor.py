@@ -50,6 +50,13 @@ def run_checks(store):
                             WHERE s.new_stato='verificato' AND s.autore=n.autore"""):
         add("errore", f"nodo {row[0]} verificato dal suo stesso autore ({row[1]})")
 
+    n = c.execute("SELECT COUNT(*) FROM rete_links WHERE reviewed=0").fetchone()[0]
+    if n:
+        add("info", f"{n} collegamenti rete-MDA automatici da rivedere (`mda rete-links`)")
+    n = c.execute("""SELECT COUNT(*) FROM rete_links l LEFT JOIN objects o ON o.id=l.target_id
+                     WHERE l.target_type='object' AND o.id IS NULL""").fetchone()[0]
+    if n:
+        add("errore", f"{n} collegamenti rete-MDA puntano a oggetti inesistenti")
     n = c.execute("SELECT COUNT(*) FROM formalizations WHERE status='draft'").fetchone()[0]
     if n:
         add("info", f"{n} formalizzazioni in bozza")

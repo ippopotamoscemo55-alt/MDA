@@ -13,6 +13,7 @@
 ## Tecnici
 
 - [ ] Decidere sulle 22 autoverifiche del blocco "agenti 2026-12-08 fine verifiche" (autore e verificatore "verificatore"): serve una verifica di un altro agente.
+- [ ] Rivedere i 568 collegamenti automatici rete-MDA (`./mda.sh rete-links`), a partire dai 33 "controesempio_citato".
 - [ ] Ponte pendente BASE-M4-V100 -> BASE-M12-V20 (nodo inesistente).
 
 - [ ] Collaudare `mda lit` (arXiv) con la rete del tablet: dal container di sviluppo l'host era bloccato.

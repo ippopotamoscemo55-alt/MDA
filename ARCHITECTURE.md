@@ -14,20 +14,25 @@ mda/
   topology/
     finite.py            spazi topologici finiti: enumerazione, proprietà, costruzioni, ricerca controesempi
     kb.py                base di conoscenza: oggetti e risultati noti con riferimenti, trasformazioni
+    bench.py             banco di prova: spazi infiniti con proprietà note (MASTER §9)
   exploration/engine.py  reticolo degli assiomi, generazione di congetture
   verification/
     finite_search.py     confutazione tramite controesempi finiti
-    entailment.py        conseguenza logica (SymPy) da implicazioni accettate
+    entailment.py        conseguenza logica (SymPy) da implicazioni accettate; casi particolari di costruzioni
+    bench_search.py      confutazione delle implicazioni con il banco di prova
     lean.py              enunciati Lean 4 e verifica delle prove (se Lean è installato)
   literature/arxiv.py    ricerca su arXiv, collegamenti da revisionare
   rete/
     schema.py            vocabolari e validazione dei nodi (MASTER MESSAGE §3-§6)
     importer.py          importazione di rientri e rete base, regole di verifica, statistiche, esportazione
+    html_extract.py      importazione della rete completa da rete-variazioni.html
+    links.py             collegamenti automatici (da rivedere) fra nodi della rete e oggetti di MDA
   agents/roles.py        esploratore, verificatore, critico, formalizzatore, bibliografo, coordinatore
   interfaces/
     cli.py               riga di comando
     export.py            esportazione JSON e HTML
     map_template.html    mappa interattiva autonoma (SVG + JS, nessuna libreria esterna)
+    rete_template.html   pagina della rete delle variazioni (matrice radici x mosse, elenco, schede)
     doctor.py            controlli di integrità
 tests/                   test automatici (pytest)
 database/mda.db          database SQLite
@@ -69,6 +74,7 @@ La struttura indicata nel mandato (`generators/`, `transformations/`, ...) è st
 | `legacy_*` | tabelle originali, conservate senza modifiche |
 | `rete_roots`, `rete_nodes`, `rete_ponti` | rete delle variazioni: radici (confermate o provvisorie), nodi con i campi del MASTER, ponti |
 | `rete_state_changes`, `rete_compiti`, `rete_imports` | cambi di stato con autore, compiti, file importati con SHA-256 e rapporto |
+| `rete_links` (v4) | collegamenti nodo della rete -> oggetto, enunciato o trasformazione di MDA, automatici o umani, con stato di revisione |
 
 La rete delle variazioni ha un vocabolario proprio (esito, stato del nodo) e resta separata da `objects`/`statements`: le due tabelle non vengono forzate in un'unica scala (D-012).
 

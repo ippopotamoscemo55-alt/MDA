@@ -182,6 +182,7 @@ function open(id) {
   if (IN[id]) h += `<dt>citato da</dt><dd>${IN[id].map(link).join(", ")}</dd>`;
   if (CHILD[id]) h += `<dt>figli (${CHILD[id].length})</dt><dd>${CHILD[id].map(c => link(c.id) + " " + esc(c.titolo || "")).join("<br>")}</dd>`;
   if (n.storia) h += `<dt>storia dello stato</dt><dd>${n.storia.map(s => `${esc(s.old_stato)} -> ${esc(s.new_stato)}, ${esc(s.autore)}${s.da ? " (da " + link(s.da) + ")" : ""}${s.nota ? ": " + esc(s.nota) : ""}`).join("<br><br>")}</dd>`;
+  if (n.mda) h += `<dt>in MDA</dt><dd>${n.mda.map(l => `${esc(l.name)} <span class="muted">(${esc(l.kind.replace("_", " "))}${l.reviewed ? "" : ", automatico da rivedere"})</span>`).join("<br>")}</dd>`;
   if (n.fonte) h += `<dt>fonte</dt><dd>${esc(n.fonte)}</dd>`;
   h += "</dl></div>";
   $("detail").innerHTML = h;

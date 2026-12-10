@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-12-10)
+
+### Aggiunto
+- Schema v4: tabella `rete_links` (migrazione con backup automatico).
+- `mda/rete/links.py` e comandi `rete-link`, `rete-links`, `rete-link-review`: sul database reale 568 collegamenti automatici, di cui 33 da nodi con esito "errata" verso lo spazio del banco che citano (D-017).
+- La scheda di un nodo in `rete.html` mostra gli oggetti di MDA collegati; la scheda di un oggetto in `map.html` mostra i nodi della rete che lo citano.
+- `doctor` segnala i collegamenti da rivedere e quelli verso oggetti inesistenti.
+- 3 test.
+
 ## 0.5.0 (2026-12-10)
 
 ### Aggiunto

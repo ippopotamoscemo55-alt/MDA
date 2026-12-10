@@ -289,6 +289,10 @@ function select(n) {
     const sts = DATA.statements.filter(s => s.subject_id === d.id);
     if (sts.length) h += `<dt>Enunciati collegati</dt>` + sts.map(s => `<dd><a class="link" data-key="statement:${s.id}">#${s.id}</a>
       ${esc(s.text)} <span class="muted">(${esc(L.statement[s.status])})</span></dd>`).join("");
+    const rl = DATA.rete_links?.[key] || [];
+    if (rl.length) h += `<dt>Nodi della rete che lo citano (${rl.length})</dt><dd>` + rl.slice(0, 60).map(l =>
+      `${esc(l.node)} <span class="muted">${esc(l.titolo || "")}${l.kind === "controesempio_citato" ? " (esito errata)" : ""}</span>`).join("<br>") +
+      (rl.length > 60 ? `<br><span class="muted">e altri ${rl.length - 60}, vedi rete.html</span>` : "") + "</dd>";
   } else {
     h += `<dt>Testo</dt><dd>${esc(d.text)}</dd><dt>Portata</dt><dd>${esc(d.scope)}</dd>`;
     if (d.subject_id) h += `<dt>Oggetto</dt><dd><a class="link" data-key="object:${d.subject_id}">${esc(byKey["object:" + d.subject_id]?.label)}</a></dd>`;
