@@ -123,8 +123,10 @@ class Critic:
                                            actor="agent:critic")
                         store.log("inconsistency", "statement", st["id"], {"status": st["status"]},
                                   actor="agent:critic")
-                if form["type"] == "implication" and st["id"] not in inconsistencies and \
-                        bench.implication_counterexamples(form["premises"], form["conclusion"]):
+                bench_hit = bench.implication_counterexamples(form["premises"], form["conclusion"]) \
+                    if form["type"] == "implication" else \
+                    bench.preservation_counterexamples(form["property"], form["construction"])
+                if bench_hit and st["id"] not in inconsistencies:
                     inconsistencies.append(st["id"])
                     bench_search.verify_by_bench(store, st["id"], actor="agent:critic")
             if st["status"] in OPEN:

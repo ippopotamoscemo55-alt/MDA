@@ -7,7 +7,8 @@
 - `mda/rete/links.py` e comandi `rete-link`, `rete-links`, `rete-link-review`: sul database reale 568 collegamenti automatici, di cui 33 da nodi con esito "errata" verso lo spazio del banco che citano (D-017).
 - La scheda di un nodo in `rete.html` mostra gli oggetti di MDA collegati; la scheda di un oggetto in `map.html` mostra i nodi della rete che lo citano.
 - `doctor` segnala i collegamenti da rivedere e quelli verso oggetti inesistenti.
-- 3 test.
+- Banco di prova esteso alle costruzioni: ℝ -> Sierpiński (quoziente) e piano di Sorgenfrey (prodotto). Confutano "T1 e regolare si conservano per quozienti".
+- 5 test.
 
 ## 0.5.0 (2026-12-10)
 

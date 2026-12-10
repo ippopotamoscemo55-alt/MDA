@@ -67,7 +67,7 @@ Gli HTML della rete (7 MB e 3,8 MB) sono scaricati dal Drive su disco e conserva
 
 ## D-015 (2026-12-10) Banco di prova come controesempi infiniti
 
-Gli spazi del MASTER §9 il cui significato è univoco entrano in `mda/topology/bench.py` con le nove proprietà di MDA e un riferimento, più il piano di Sorgenfrey (regolare e non normale). Un'implicazione è confutata quando uno spazio del banco ha le premesse e non la conclusione; l'evidenza è di tipo "counterexample" con metodo "bench" e riferimento. Il critico usa lo stesso controllo sugli enunciati già accettati. Le proprietà sono state inserite dall'agente di sviluppo e vanno controllate sul testo; i test verificano la coerenza interna e con i risultati noti.
+Gli spazi del MASTER §9 il cui significato è univoco entrano in `mda/topology/bench.py` con le nove proprietà di MDA e un riferimento, più il piano di Sorgenfrey (regolare e non normale). Un'implicazione è confutata quando uno spazio del banco ha le premesse e non la conclusione; l'evidenza è di tipo "counterexample" con metodo "bench" e riferimento. Il critico usa lo stesso controllo sugli enunciati già accettati. Lo stesso vale per le preservazioni, con istanze concrete di costruzione (`bench.CONSTRUCTIONS`) di cui sono note le proprietà degli argomenti e del risultato. Le proprietà sono state inserite dall'agente di sviluppo e vanno controllate sul testo; i test verificano la coerenza interna e con i risultati noti.
 
 ## D-016 (2026-12-10) Casi particolari di costruzioni
 

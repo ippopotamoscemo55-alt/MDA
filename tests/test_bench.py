@@ -76,3 +76,20 @@ def test_specialization_inherits_counterexample(seeded):
     assert seeded.statement(general)["status"] == "refuted"
     ev = [e for e in seeded.evidence("statement", general) if e["method"] == "specialization"]
     assert ev[0]["details"]["inherited_from"] == special and ev[0]["details"]["counterexample"]
+
+
+def test_bench_constructions_consistent():
+    from mda.topology.finite import all_topologies, is_connected, is_normal, is_regular, is_t0, is_t1
+    for form, truth, _ in kb.KNOWN_RESULTS:
+        if form["type"] == "preservation" and truth:
+            assert not bench.preservation_counterexamples(form["property"], form["construction"]), form
+    sierp = bench.CONSTRUCTIONS[0].result_props
+    s = next(t for t in all_topologies(2) if is_t0(t) and not is_t1(t))
+    assert (sierp["regular"], sierp["normal"], sierp["connected"]) == (is_regular(s), is_normal(s), is_connected(s))
+
+
+def test_bench_refutes_preservation(seeded):
+    form = {"type": "preservation", "property": "T1", "construction": "quotient"}
+    sid, _ = seeded.get_or_add_statement(kb.statement_text(form), form=form, status="conjecture")
+    r = verify_by_bench(seeded, sid)
+    assert r["outcome"] == "refuted" and r["space"] == "Sierpiński"

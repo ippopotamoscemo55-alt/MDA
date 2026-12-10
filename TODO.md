@@ -18,7 +18,7 @@
 
 - [ ] Collaudare `mda lit` (arXiv) con la rete del tablet: dal container di sviluppo l'host era bloccato.
 - [ ] Collaudare `mda lean --file` con Lean 4 + Mathlib reali.
-- [ ] 19 congetture di preservazione ancora aperte (soprattutto discreto, indiscreto e unione disgiunta): servono prove (Lean o umane) o controesempi infiniti.
+- [ ] 17 congetture di preservazione ancora aperte (soprattutto discreto, indiscreto e unione disgiunta): servono prove (Lean o umane) o controesempi infiniti.
 - [ ] Cache su disco della enumerazione a 5 punti, se sul tablet risulta lenta.
 - [ ] Mappa: zoom iniziale meno ridotto quando ci sono nodi isolati lontani dal centro.
 - [ ] Mappa: evidenziare il percorso di derivazione dell'oggetto selezionato.

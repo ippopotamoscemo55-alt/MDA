@@ -4,13 +4,13 @@ Ultimo aggiornamento: 2026-12-10.
 
 ## Dove siamo
 
-Fasi A e B completate, prima versione di C-G, rete delle variazioni in corso (vedi `ROADMAP.md`). Database alla versione di schema 4. La rete delle variazioni è importata dall'HTML del Drive: 40 radici, 1639 nodi (1035 bersagli, 480 mosse, 84 checkpoint), 2128 ponti, 25 compiti. `./mda.sh export` la rende navigabile in `exports/rete.html`. Il database reale contiene i dati originali migrati e i risultati dei cicli degli agenti: 41 oggetti (13 sono gli spazi del banco di prova), 108 enunciati (11 verificati, 21 noti, 57 confutati, 19 congetture).
+Fasi A e B completate, prima versione di C-G, rete delle variazioni in corso (vedi `ROADMAP.md`). Database alla versione di schema 4. La rete delle variazioni è importata dall'HTML del Drive: 40 radici, 1639 nodi (1035 bersagli, 480 mosse, 84 checkpoint), 2128 ponti, 25 compiti. `./mda.sh export` la rende navigabile in `exports/rete.html`. Il database reale contiene i dati originali migrati e i risultati dei cicli degli agenti: 41 oggetti (13 sono gli spazi del banco di prova), 108 enunciati (11 verificati, 21 noti, 59 confutati, 17 congetture).
 
 ## Come verificare che tutto funzioni
 
 ```
 pip install -r requirements-dev.txt
-python3 -m pytest -q          # 110 test
+python3 -m pytest -q          # 112 test
 ./mda.sh status
 ./mda.sh doctor               # atteso: avvisi per il duplicato #3/#2 e un ponte pendente; info su collegamenti da rivedere e formalizzazioni in bozza
 ```

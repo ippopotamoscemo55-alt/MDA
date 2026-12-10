@@ -90,3 +90,42 @@ def seed_bench(store, actor="seed:bench"):
                 store.relate(oid, target["id"], "is_a", provenance=actor, actor=actor)
         added += int(created)
     return added
+
+
+@dataclass(frozen=True)
+class BenchConstruction:
+    """Un'istanza concreta di costruzione: proprietà degli argomenti e del risultato."""
+    construction: str
+    sources: tuple
+    result: str
+    result_props: dict
+    explanation: str
+    reference: str
+
+
+def _space(key):
+    return next(b for b in BENCH if b.key == key)
+
+
+CONSTRUCTIONS = [
+    BenchConstruction(
+        "quotient", ("reale",), "Sierpiński",
+        _p(1, 0, 0, 0, 1, 1, 1),
+        "f: ℝ -> {0, 1}, f(x) = 1 per x > 0 e 0 altrimenti. Nel quoziente {1} è aperto (controimmagine "
+        "(0, ∞)) e {0} no (controimmagine (-∞, 0]): è lo spazio di Sierpiński, T0, non T1, non regolare.",
+        f"{MUNKRES}, §22 (topologia quoziente); verifica diretta"),
+    BenchConstruction(
+        "product", ("sorgenfrey", "sorgenfrey"), "Piano di Sorgenfrey",
+        _space("piano-sorgenfrey").props,
+        "Il prodotto di due rette di Sorgenfrey (normali) non è normale.",
+        f"{MUNKRES}, §31, Esempio 3"),
+]
+
+
+def preservation_counterexamples(prop, construction):
+    out = []
+    for c in CONSTRUCTIONS:
+        if c.construction == construction and all(_space(s).has(prop) for s in c.sources) \
+                and not c.result_props[prop]:
+            out.append(c)
+    return out
