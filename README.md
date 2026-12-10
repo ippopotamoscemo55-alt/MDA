@@ -50,6 +50,15 @@ Equivalente senza script: `python3 -m mda <comando>`. Per usare un altro databas
 | `lit ID` | ricerca su arXiv (richiede rete) |
 | `cycle --online` | ciclo completo con ricerca bibliografica |
 | `history`, `doctor`, `backup` | cronologia, controlli di integrità, backup |
+| `rete-import FILE... [--dry-run]` | valida e importa rientri JSON della rete delle variazioni |
+| `rete-base FILE` | importa la rete base (radici, mosse, bersagli) |
+| `rete-list --radice SCOM --esito aperta`, `rete-show ID` | consultazione della rete |
+| `rete-next-id SCOM-M1` | primo id libero (V ≥ 20) sotto un genitore |
+| `rete-stats`, `rete-export --autore claude` | statistiche, esportazione nel formato del MASTER |
+
+## Rete delle variazioni
+
+MDA conserva la rete del progetto "Automatic Mathematical Discovery" (cartella Drive, `MASTER MESSAGE.md`). Il validatore applica lo schema del MASTER §5-§6: campi obbligatori, id `RADICE-Mx-Vy` con V ≥ 20, mosse M1-M18, verdetti ed esiti a vocabolario chiuso, `ritorno` obbligatorio per l'esito omonimo, nessun nodo che nasce verificato, id duplicati scartati, e nessun agente che verifica i propri nodi. `--dry-run` controlla un rientro senza salvarlo.
 
 ## Test
 

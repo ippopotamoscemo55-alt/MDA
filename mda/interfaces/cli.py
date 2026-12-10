@@ -250,6 +250,74 @@ def cmd_doctor(store, args):
     return 1 if any(p["level"] == "errore" for p in problems) else 0
 
 
+def _print_report(r):
+    if r.get("skipped"):
+        print(f"{r['source']}: {r['skipped']}")
+        return
+    tag = " (prova, nulla salvato)" if r.get("dry_run") else ""
+    print(f"{r['source']}{tag}: {len(r['accepted'])} accettati, {len(r['rejected'])} respinti")
+    for x in r["rejected"]:
+        print(f"  RESPINTO {x['item']}: " + "; ".join(x["errors"]))
+    for w in r["warnings"]:
+        print(f"  avviso: {w}")
+
+
+def cmd_rete_import(store, args):
+    from mda.rete import importer
+    bad = 0
+    for f in args.files:
+        r = importer.import_file(store, f, dry_run=args.dry_run, force=args.force)
+        _print_report(r)
+        bad += len(r["rejected"])
+    return 3 if bad and args.strict else 0
+
+
+def cmd_rete_base(store, args):
+    from mda.rete import importer
+    data = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    _print_json(importer.import_base(store, data, Path(args.file).name))
+
+
+def cmd_rete_stats(store, args):
+    from mda.rete import importer
+    _print_json(importer.stats(store))
+
+
+def cmd_rete_list(store, args):
+    q, a = "SELECT id, esito, stato, titolo FROM rete_nodes WHERE 1=1", []
+    for col in ("radice", "stato", "esito", "autore", "livello"):
+        v = getattr(args, col)
+        if v:
+            q += f" AND {col}=?"
+            a.append(v)
+    for r in store.conn.execute(q + " ORDER BY id", a):
+        print(f"{r['id']:16} [{r['esito'] or '-'} | {r['stato']}] {r['titolo'] or ''}")
+
+
+def cmd_rete_show(store, args):
+    from mda.rete import importer
+    n = importer.node(store, args.id)
+    if n is None:
+        raise NotFound(f"nodo {args.id} non presente")
+    _print_json(n)
+
+
+def cmd_rete_next_id(store, args):
+    from mda.rete import importer
+    print(importer.next_free_id(store, args.genitore))
+
+
+def cmd_rete_export(store, args):
+    from mda.rete import importer
+    data = importer.export_nodes(store, autore=args.autore)
+    text = json.dumps(data, ensure_ascii=False, indent=1)
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+        print(f"{len(data)} nodi in {args.out}")
+    else:
+        print(text)
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="mda", description="MDA - Mathematical Discovery Agent")
     p.add_argument("--db", help="percorso del database (default: database/mda.db o $MDA_DB)")
@@ -340,6 +408,24 @@ def build_parser():
     sp = add("history", cmd_history, "cronologia degli eventi")
     sp.add_argument("--limit", type=int, default=50)
     add("doctor", cmd_doctor, "controlli di integrità")
+    sp = add("rete-import", cmd_rete_import, "importa rientri JSON della rete delle variazioni")
+    sp.add_argument("files", nargs="+")
+    sp.add_argument("--dry-run", action="store_true", help="valida senza salvare")
+    sp.add_argument("--strict", action="store_true", help="codice di uscita 3 se qualcosa è respinto")
+    sp.add_argument("--force", action="store_true", help="rielabora anche un file già importato")
+    sp = add("rete-base", cmd_rete_base, "importa la rete base (radici, mosse, bersagli) da JSON")
+    sp.add_argument("file")
+    add("rete-stats", cmd_rete_stats, "statistiche della rete")
+    sp = add("rete-list", cmd_rete_list, "elenca i nodi della rete")
+    for col in ("radice", "stato", "esito", "autore", "livello"):
+        sp.add_argument(f"--{col}")
+    sp = add("rete-show", cmd_rete_show, "scheda di un nodo della rete")
+    sp.add_argument("id")
+    sp = add("rete-next-id", cmd_rete_next_id, "primo id libero (V ≥ 20) sotto un genitore")
+    sp.add_argument("genitore")
+    sp = add("rete-export", cmd_rete_export, "esporta i nodi nel formato del MASTER")
+    sp.add_argument("--autore")
+    sp.add_argument("--out")
     return p
 
 

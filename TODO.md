@@ -7,7 +7,12 @@
 - [ ] Controllare sul testo i riferimenti bibliografici in `mda/topology/kb.py`.
 - [ ] Decidere se collegare un modello linguistico e con quale budget.
 
+- [ ] Copiare nel repository `rete-variazioni.html` (versione del 9 dicembre) e i file della cartella `rientri/` del Drive, in `data/rete/`.
+
 ## Tecnici
+
+- [ ] Estrattore della rete base dall'HTML (la struttura interna del file non è ancora nota).
+- [ ] Riprovare con `rete-import --force` i rientri le cui operazioni sono state respinte perché la rete base mancava.
 
 - [ ] Collaudare `mda lit` (arXiv) con la rete del tablet: dal container di sviluppo l'host era bloccato.
 - [ ] Collaudare `mda lean --file` con Lean 4 + Mathlib reali.

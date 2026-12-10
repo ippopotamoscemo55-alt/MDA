@@ -48,3 +48,15 @@ La mappa è un unico file HTML con layout a forze scritto a mano in SVG e JavaSc
 ## D-010 (2026-12-10) Il database è versionato in Git
 
 `database/mda.db` resta nel repository perché è la memoria del progetto ed è piccolo. I backup automatici sono esclusi da Git; la copia del database originale (`mda-legacy-initial-import.db`) è inclusa.
+
+## D-011 (2026-12-10) La rete delle variazioni è la fonte di lavoro del progetto
+
+La cartella Drive "Automatic Mathematical Discovery" contiene il metodo (MASTER MESSAGE), la rete (34 radici, mosse M1-M18, oltre 1000 nodi nella versione più recente secondo il proprietario) e i rientri di più agenti. MDA ne diventa l'archivio persistente: schema v3, validatore conforme al MASTER, importatore dei rientri. Il protocollo del MASTER (un nodo con errori non entra, l'id duplicato è scartato, nessuno verifica i propri nodi) è applicato dal codice e non solo dichiarato.
+
+## D-012 (2026-12-10) Vocabolari separati per rete e motore epistemico
+
+Gli esiti del MASTER (nota, elementare, riformulazione, aperta, errata, banale, ritorno, candidata, non-si-applica) e gli stati dei nodi (proposto, verificato, in letteratura, chiuso, sospeso) restano quelli del MASTER. Non vengono tradotti negli stati di `objects`/`statements`: "elementare + verificato" non coincide con `proved` (manca una prova formale), e una traduzione automatica farebbe perdere informazione. Il collegamento fra i due livelli sarà esplicito, nodo per nodo.
+
+## D-013 (2026-12-10) Rete base da importare tramite il repository
+
+Gli HTML della rete (7 MB e 3,8 MB) non passano dal connettore Drive senza saturare la sessione dell'agente. La rete base va copiata nel repository (`data/rete/`) dal tablet; l'importatore la legge da lì.

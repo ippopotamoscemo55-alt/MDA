@@ -39,6 +39,17 @@ def run_checks(store):
     if n:
         add("errore", f"{n} eventi di incoerenza registrati (vedi `mda history`)")
 
+    prov = [r[0] for r in c.execute("SELECT code FROM rete_roots WHERE provisional=1")]
+    if prov:
+        add("avviso", f"radici della rete non confermate dalla rete base: {', '.join(prov)}")
+    n = c.execute("SELECT COUNT(*) FROM rete_ponti p LEFT JOIN rete_nodes n ON n.id=p.target_id "
+                  "WHERE n.id IS NULL").fetchone()[0]
+    if n:
+        add("avviso", f"{n} ponti della rete puntano a nodi non presenti")
+    for row in c.execute("""SELECT n.id, s.autore FROM rete_nodes n JOIN rete_state_changes s ON s.node_id=n.id
+                            WHERE s.new_stato='verificato' AND s.autore=n.autore"""):
+        add("errore", f"nodo {row[0]} verificato dal suo stesso autore ({row[1]})")
+
     n = c.execute("SELECT COUNT(*) FROM formalizations WHERE status='draft'").fetchone()[0]
     if n:
         add("info", f"{n} formalizzazioni in bozza")

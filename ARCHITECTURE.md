@@ -20,6 +20,9 @@ mda/
     entailment.py        conseguenza logica (SymPy) da implicazioni accettate
     lean.py              enunciati Lean 4 e verifica delle prove (se Lean è installato)
   literature/arxiv.py    ricerca su arXiv, collegamenti da revisionare
+  rete/
+    schema.py            vocabolari e validazione dei nodi (MASTER MESSAGE §3-§6)
+    importer.py          importazione di rientri e rete base, regole di verifica, statistiche, esportazione
   agents/roles.py        esploratore, verificatore, critico, formalizzatore, bibliografo, coordinatore
   interfaces/
     cli.py               riga di comando
@@ -64,6 +67,10 @@ La struttura indicata nel mandato (`generators/`, `transformations/`, ...) è st
 | `tasks` | compiti degli agenti |
 | `literature`, `literature_links` | riferimenti trovati e collegamenti a enunciati |
 | `legacy_*` | tabelle originali, conservate senza modifiche |
+| `rete_roots`, `rete_nodes`, `rete_ponti` | rete delle variazioni: radici (confermate o provvisorie), nodi con i campi del MASTER, ponti |
+| `rete_state_changes`, `rete_compiti`, `rete_imports` | cambi di stato con autore, compiti, file importati con SHA-256 e rapporto |
+
+La rete delle variazioni ha un vocabolario proprio (esito, stato del nodo) e resta separata da `objects`/`statements`: le due tabelle non vengono forzate in un'unica scala (D-012).
 
 Le chiavi esterne sono attive (`PRAGMA foreign_keys = ON`). Ogni scrittura di `Store` avviene in una transazione che include il relativo evento.
 

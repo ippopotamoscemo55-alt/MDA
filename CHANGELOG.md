@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (2026-12-10)
+
+### Aggiunto
+- Schema v3: tabelle della rete delle variazioni (radici, nodi, ponti, cambi di stato, compiti, importazioni).
+- `mda/rete`: validatore conforme al MASTER MESSAGE e importatore dei rientri, con prova a secco e idempotenza per SHA-256.
+- Comandi `rete-import`, `rete-base`, `rete-list`, `rete-show`, `rete-next-id`, `rete-stats`, `rete-export`.
+- Controlli `doctor` sulla rete (radici provvisorie, ponti pendenti, autoverifiche).
+- 22 test, collaudati anche su due rientri reali del Drive.
+
 ## 0.2.0 (2026-12-10)
 
 ### Aggiunto

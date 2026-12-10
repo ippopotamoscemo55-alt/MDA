@@ -350,7 +350,47 @@ def _migrate_legacy_data(conn):
         _event(conn, "migrate_row", "formalization", cur.lastrowid, {"legacy": f"formalizations:{r['id']}"})
 
 
+# --------------------------------------------------------------------- v3
+def m003_rete(conn):
+    """Rete delle variazioni (MASTER MESSAGE del 4 dicembre 2026)."""
+    for s in [
+        """CREATE TABLE rete_roots (
+            code TEXT PRIMARY KEY, name TEXT, definition TEXT,
+            provisional INTEGER NOT NULL DEFAULT 0, source TEXT NOT NULL, created_at TEXT NOT NULL)""",
+        """CREATE TABLE rete_nodes (
+            id TEXT PRIMARY KEY,
+            radice TEXT NOT NULL REFERENCES rete_roots(code),
+            genitore TEXT, mossa TEXT, var INTEGER,
+            livello TEXT NOT NULL DEFAULT 'variazione'
+                CHECK (livello IN ('radice','mossa','bersaglio','variazione','checkpoint')),
+            autore TEXT, variante TEXT, titolo TEXT, cambio TEXT, dopo TEXT, definizione TEXT,
+            esito TEXT, motivo TEXT, prova TEXT, ritorno TEXT,
+            stato TEXT NOT NULL DEFAULT 'proposto',
+            letteratura TEXT, prossima TEXT,
+            extra TEXT NOT NULL DEFAULT '{}',
+            source TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)""",
+        """CREATE TABLE rete_ponti (
+            source_id TEXT NOT NULL REFERENCES rete_nodes(id), target_id TEXT NOT NULL,
+            PRIMARY KEY (source_id, target_id))""",
+        """CREATE TABLE rete_state_changes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, node_id TEXT NOT NULL REFERENCES rete_nodes(id),
+            old_stato TEXT, new_stato TEXT NOT NULL, autore TEXT NOT NULL, nota TEXT, da TEXT,
+            source TEXT NOT NULL, created_at TEXT NOT NULL)""",
+        """CREATE TABLE rete_compiti (
+            id TEXT PRIMARY KEY, agente TEXT, titolo TEXT NOT NULL, descrizione TEXT, accettazione TEXT,
+            stato TEXT, priorita INTEGER, source TEXT NOT NULL, updated_at TEXT NOT NULL)""",
+        """CREATE TABLE rete_imports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL, sha256 TEXT NOT NULL,
+            accepted INTEGER NOT NULL, rejected INTEGER NOT NULL, report TEXT NOT NULL,
+            imported_at TEXT NOT NULL)""",
+        "CREATE INDEX idx_rete_nodes_genitore ON rete_nodes(genitore)",
+        "CREATE INDEX idx_rete_ponti_target ON rete_ponti(target_id)",
+    ]:
+        conn.execute(s)
+
+
 MIGRATIONS = [
     (1, "legacy_baseline", m001_legacy_baseline),
     (2, "core_schema", m002_core_schema),
+    (3, "rete_variazioni", m003_rete),
 ]

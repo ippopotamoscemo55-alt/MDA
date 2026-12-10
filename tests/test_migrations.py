@@ -62,10 +62,11 @@ def test_failed_migration_rolls_back(tmp_path, monkeypatch):
         conn.execute("CREATE TABLE should_not_exist (x)")
         raise RuntimeError("boom")
 
+    latest = migrations.MIGRATIONS[-1][0]
     monkeypatch.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS + [(99, "boom", boom)])
     import pytest
     with pytest.raises(RuntimeError):
         connect(tmp_path / "y.db")
     conn = connect(tmp_path / "y.db", migrate=False)
     assert "should_not_exist" not in tables(conn)
-    assert current_version(conn) == 2
+    assert current_version(conn) == latest

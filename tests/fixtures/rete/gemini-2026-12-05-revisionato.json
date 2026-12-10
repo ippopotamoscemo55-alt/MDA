@@ -1,0 +1,5 @@
+// gemini 2026-12-05 revisionato da claude
+[
+ {"op": "stato", "id": "SCOM-M1-V25", "stato": "verificato", "autore": "gemini", "nota": "(estratto) Prova rifatta da zero."},
+ {"op": "stato", "id": "SCOM-M1-V26", "stato": "verificato", "autore": "gemini", "nota": "(estratto) Prova rifatta da zero."}
+]

@@ -4,6 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from mda.core.migrations import MIGRATIONS
 from mda.interfaces.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,10 +35,10 @@ def test_export_html_embeds_valid_data(seeded, tmp_path):
     data = json.loads(blob)
     assert len(data["objects"]) == seeded.counts()["objects"]
     assert "/*__MDA_DATA__*/" not in html
-    assert json.loads(export_json(seeded, tmp_path / "m.json").read_text())["schema_version"] == 2
+    assert json.loads(export_json(seeded, tmp_path / "m.json").read_text())["schema_version"] == MIGRATIONS[-1][0]
 
 
 def test_launcher_script(tmp_path):
     r = subprocess.run([str(ROOT / "mda.sh"), "--db", str(tmp_path / "l.db"), "status"],
                        capture_output=True, text=True)
-    assert r.returncode == 0 and "schema v2" in r.stdout
+    assert r.returncode == 0 and f"schema v{MIGRATIONS[-1][0]}" in r.stdout
