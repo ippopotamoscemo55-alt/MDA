@@ -1,0 +1,56 @@
+"""Rebuild and check a reference campaign with a local Lean 4 installation."""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+SAMPLE = ROOT.parent/'examples'/'campagna-T1.json'
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def compile_one(exe, path):
+    proc = subprocess.run([exe, str(path)], capture_output=True, text=True, timeout=60, cwd=ROOT)
+    log = proc.stdout + proc.stderr
+    if proc.returncode or 'sorry' in log or 'depends on axioms' not in log:
+        raise RuntimeError(f'{path.name}: {log[:400]}')
+    return {'sha256': sha(path), 'axioms': [line for line in log.splitlines() if 'depends on axioms' in line]}
+
+
+def audit(exe):
+    version = subprocess.check_output([exe,'--version'],text=True).strip()
+    general = compile_one(exe, ROOT/'Separation.lean')
+    example = compile_one(exe, ROOT/'Sierpinski.lean')
+    with tempfile.TemporaryDirectory() as folder:
+        folder = Path(folder)
+        # Negative control: reject a certificate whose conclusion equals its premise.
+        bad = folder/'Invalid.lean'
+        bad.write_text((ROOT/'Sierpinski.lean').read_text().replace('(!conclusion)', '(!premise)'))
+        proc = subprocess.run([exe,str(bad)],capture_output=True,text=True,timeout=60)
+        if not proc.returncode or 'decide' not in proc.stdout + proc.stderr:
+            raise RuntimeError("The negative control did not fail as expected")
+        dest = folder/'certs'
+        subprocess.run(['node',str(ROOT/'replay.js'),str(SAMPLE),str(dest)],check=True)
+        checks = json.loads((dest/'index.json').read_text())
+        if len(checks)!=66:
+            raise RuntimeError("Unexpected number of reference witnesses")
+        for item in checks:
+            item.update(compile_one(exe,dest/item['name']))
+        return dict(version=version, sample_sha256=sha(SAMPLE),general=general,example=example,
+                    negative_control='rejected',checks=checks)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--lean',default='lean')
+    parser.add_argument('--save',action='store_true',help='write checked receipts to audit.json')
+    args = parser.parse_args()
+    result = audit(args.lean)
+    if args.save:
+        (ROOT/'audit.json').write_text(json.dumps(result,indent=2)+'\n')
+    print(result['version'],len(result['checks']),'witnesses accepted; negative control rejected')
