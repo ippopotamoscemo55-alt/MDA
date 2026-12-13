@@ -1,5 +1,9 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+Aggiornamento del 13 dicembre 2026 sul ramo codex/lean-statement-binding. Leggere [la consegna per Claude](../CLAUDE.md) prima di integrare le prove. Atlante e dati sono in docs/demo. Le 17 congetture hanno ora argomenti matematici in revisione. Il database originale è invariato. Eseguiti 107 test sul sottoinsieme del repository recuperato da Codex. Lean reale e suite completa restano da verificare.
+
+## Stato precedente
+
 Ultimo aggiornamento: 2026-12-10.
 
 ## Dove siamo
