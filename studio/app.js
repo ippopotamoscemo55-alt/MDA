@@ -35,7 +35,7 @@ $('first').value=3;$('second').value=0;$('conclusion').value=2;
 function guided(){
  const a=properties[+$('first').value],b=properties[+$('second').value],c=properties[+$('conclusion').value];
  const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
- loadConfig({name,source:b?'(and '+a[1]+' '+b[1]+')':a[1],goal:c[1],grammar:'',rules:'',swap:true,domains:false,flip:false,
+ loadConfig({name,anchor:Network.anchor,source:b?'(and '+a[1]+' '+b[1]+')':a[1],goal:c[1],grammar:'',rules:'',swap:true,domains:false,flip:false,
  depth:2,max:30,size:4,query:[a,b,c].filter(Boolean).map(x=>x[2]).join(' ')+' topology'});
  $('objective').open=true;$('prompt').textContent='Esamina la radice per la tua domanda, poi confronta i discendenti con la stessa conclusione.';
  $('guided').open=false;preview()
@@ -45,7 +45,7 @@ $('direct').onclick=()=>{if(!active){guided();$('go').click()}};
 
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
- const c={parentRef,version:'MDA/1'};
+ const c={parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
  for(const k of fields)c[k]=$(k).value.trim();
  for(const k of flags)c[k]=$(k).checked;
  for(const k of numbers)c[k]=Number($(k).value);
@@ -53,6 +53,7 @@ function read(){
 }
 function loadConfig(c){
  engine.compile(c);
+ if(document.body.dataset.ready)Network.anchorTo(c.anchor);
  for(const k of fields)$(k).value=safeText(c[k]);
  for(const k of flags)$(k).checked=k!=='online'&&c[k]===true;
  for(const k of numbers)$(k).value=c[k];
@@ -74,6 +75,7 @@ function preview(){
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
+ if(document.body.dataset.ready)Network.anchorTo(null);
  $('objective').open=false;
  const [name,source,rules,q,hint,grammar]=examples[+$('preset').value];
  $('grammar').value=grammar||'';$('name').value=name;$('source').value=source;$('rules').value=rules;$('goal').value='';
@@ -205,6 +207,9 @@ function inspect(id){
    add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
   }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
  }
+ if(r.evidence&&Object.keys(r.evidence).length){
+  const review=add(box,'details');review.open=true;add(review,'summary','Controllo indipendente e logica');Network.proofPanel(review,r,job)
+ }
  const extra=job.summary?.edges?.filter(([from,to])=>to===id&&from!==r.parent&&job.rows[from])||[];
  if(extra.length){
   const other=add(box,'details');add(other,'summary','Ulteriori derivazioni ('+extra.length+')');
@@ -212,9 +217,11 @@ function inspect(id){
   for(const [from,,move,pos] of extra)button(links,'#'+from+' · '+move+' @ '+pos,()=>{selection=from;inspect(from)});
  }
  const controls=add(box,'div','','actions');
+ if(job.status==='done'&&job.summary?.verifierVersion)button(controls,'Apri nella rete',()=>Network.openNode('L-'+job.id+'-'+r.id));
  button(controls,'Riparti da qui',()=>{
   loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
-  parentRef=job.id+' / #'+r.id;preview(); 
+  parentRef=job.id+' / #'+r.id;
+  if(document.body.dataset.ready)Network.anchorTo('L-'+job.id+'-'+r.id);preview(); 
   $('source').focus();$('source').scrollIntoView({block:'center'})
  },'primary');
  button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
@@ -253,6 +260,7 @@ $('search').onclick=async()=>{
  finally{$('search').disabled=false}
 };
 function complete(){
+ if(document.body.dataset.ready)Network.record(job).catch(e=>alertUser(e.message));
  busy(false);render();
  if(job.papers)showSources(job.papers);
  if(job.searchError)$('searchState').textContent=job.searchError;
@@ -269,7 +277,7 @@ async function poll(id,stamp){
 function portable(config){
  job={id:Date.now().toString(16),created:Date.now(),config,rows:[],status:'running'};
  const thisJob=job;render();
- const body=$('engine').textContent+'\nself.onmessage=e=>{try{for(const r of MDA(e.data.spaces).run(e.data.config))postMessage(r)}catch(error){postMessage({error:error.message})}}';
+ const body=$('engine').textContent+'\nself.onmessage=e=>{try{const m=MDA(e.data.spaces);for(const r of MDAResearch(m,MDACheck(m)).run(e.data.config))postMessage(r)}catch(error){postMessage({error:error.message})}}';
  const url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}));
  worker=new Worker(url);URL.revokeObjectURL(url);
  function end(){if(worker)worker.terminate();worker=null;persist();complete()}
