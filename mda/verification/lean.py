@@ -85,13 +85,30 @@ def check_source(source, timeout=600):
         except subprocess.TimeoutExpired:
             return {"outcome": "timeout"}
     out = (proc.stdout + proc.stderr)[-4000:]
-    if proc.returncode == 0 and "sorry" not in out:
+    if proc.returncode == 0 and "sorry" not in (proc.stdout + proc.stderr):
         return {"outcome": "passed", "output": out}
     return {"outcome": "failed", "returncode": proc.returncode, "output": out}
 
 
 def verify_proof(store, sid, proof_source, actor="lean"):
     """proof_source: file Lean completo (senza `sorry`) che dimostra l'enunciato."""
+    # Match the exact CLI template. Compile only a single, trusted tactic
+    # automatically until a kernel dependency audit is available.
+    st = store.statement(sid)
+    form = st["form"] or {}
+    if form.get("type") not in ("implication", "preservation"):
+        return {"outcome": "rejected_source", "reason": "forma non supportata"}
+    try:
+        template = HEADER + render_statement(form, f"mda_statement_{st['id']}")
+    except (ValueError, KeyError, TypeError) as exc:
+        return {"outcome": "rejected_source", "reason": str(exc)}
+    prefix = template.removesuffix("  sorry\n")
+    if not proof_source.startswith(prefix):
+        return {"outcome": "rejected_source", "reason": "enunciato diverso dal modello mda lean ID"}
+    tactic = proof_source[len(prefix):].strip()
+    if tactic not in ("infer_instance", "assumption", "exact inferInstance"):
+        return {"outcome": "rejected_source", "reason": "prova fuori dal sottoinsieme automatico: usare check_source per il solo controllo"}
+    proof_source = prefix + "  " + tactic + "\n"
     result = check_source(proof_source)
     if result["outcome"] == "unavailable":
         return result
