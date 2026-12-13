@@ -87,3 +87,7 @@ Nessuna parte della persistenza o delle regole epistemiche dipende da un modello
 ## Laboratorio di separazione
 
 Il comando lab combina topology/finite.py, topology/bench.py e le implicazioni positive di topology/kb.py in exploration/separation.py. Le note sono in exploration/preservation_notes.py. Il modello interfaces/separation.html incorpora il JSON per il calcolo locale senza rete. Le cartelle di esportazione dipendono dagli hash dei dati e del modello HTML. Store registra il riepilogo in runs sullo schema v4.
+
+## Lab 02
+
+exploration/variations.py separa la generazione dei prefissi, la semantica dei quantificatori e le note di classificazione. Ogni formula ha ID, genitori e trasformazioni. I testimoni sono compressi per vettore di verità con un rappresentante di taglia minima. exploration/conjunctions.py confronta le regole del Lab 01 e del Lab 02. Il campo prior_pending è relativo al limite di cardinalità scelto. L’HTML legge experiments e variations dallo schema JSON v2, distinto dallo schema SQLite v4.
