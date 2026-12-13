@@ -22,3 +22,9 @@
 - [ ] Cache su disco della enumerazione a 5 punti, se sul tablet risulta lenta.
 - [ ] Mappa: zoom iniziale meno ridotto quando ci sono nodi isolati lontani dal centro.
 - [ ] Mappa: evidenziare il percorso di derivazione dell'oggetto selezionato.
+
+## Ripresa del 13 dicembre
+
+- [x] Confronto delle proprietà di separazione con testimoni e deduzioni tracciabili.
+- [x] Schede di prova informali per tutte le 17 congetture della copia del 10 dicembre.
+- [ ] Riconciliare le prove non pubblicate della sessione Claude. Eseguire la suite integrale e compilare i casi di controllo in Lean. Vedi CLAUDE.md.
