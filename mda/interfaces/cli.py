@@ -361,6 +361,11 @@ def cmd_rete_export(store, args):
         print(text)
 
 
+def cmd_lab(store, args):
+    from mda.exploration.separation import run
+    _print_json(run(store, args.max_n, args.out or config.exports_dir() / "lab"))
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="mda", description="MDA - Mathematical Discovery Agent")
     p.add_argument("--db", help="percorso del database (default: database/mda.db o $MDA_DB)")
@@ -371,6 +376,9 @@ def build_parser():
         sp.set_defaults(fn=fn)
         return sp
 
+    sp = add("lab", cmd_lab, "laboratorio degli assiomi di separazione")
+    sp.add_argument("--max-n", type=int, choices=range(1, 6), default=4)
+    sp.add_argument("--out", type=Path, help="directory dei resoconti")
     add("init", cmd_init, "migra il database e carica la base di conoscenza")
     add("status", cmd_status, "riepilogo del database")
     add("backup", cmd_backup, "copia di sicurezza del database")
