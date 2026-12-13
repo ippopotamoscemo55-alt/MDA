@@ -19,10 +19,15 @@ summary{cursor:pointer;font-weight:600}details{margin:10px 0;padding:15px}detail
 .hint,footer{font-size:14px;color:#496363}footer{margin-top:24px;border-top:1px solid #bccbc5;padding-top:14px}
 select{max-width:100%;font-size:14px}#proofs{max-width:850px}#proofs p:last-child{border-left:3px solid #589485;padding-left:14px}
 @media(max-width:850px){.grid{grid-template-columns:1fr}article,aside{padding:12px}th{font-size:clamp(9px,2.4vw,13px)}table{border-spacing:2px}td button{font-size:16px;border-radius:4px}td button.active{outline:2px solid black}nav{gap:5px}nav button{padding:8px}}
+#variants select{display:block;width:100%;margin:5px 0 15px}
+#formula{background:#edf3ee;border-radius:8px;padding:14px;font:18px/1.6 Georgia,serif}
+#formula .hint{font:14px/1.6 system-ui}#parents button,#history button{margin:5px 6px 0 0;font-size:14px}
+#parents small{display:block;margin:10px 0}#parents button:hover,#history button:hover{background:#d6e8df}
+#variants a{color:#18554c}
 </style>
-<main><header><strong>MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</strong><small>LAB 01</small></header>
+<main><header><strong>MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</strong><small>LAB 02</small></header>
 <h1>Atlante della separazione</h1><p id="subtitle"></p>
-<nav><button id="matrixTab" aria-pressed="true">Implicazioni</button><button id="builderTab" aria-pressed="false">Esperimento</button><button id="proofTab" aria-pressed="false"></button></nav>
+<nav><button id="matrixTab" aria-pressed="true">Implicazioni</button><button id="variantTab" aria-pressed="false">Variazioni</button><button id="builderTab" aria-pressed="false">Esperimento</button><button id="proofTab" aria-pressed="false"></button></nav>
 <section id="matrix"><div class="grid"><article>
 <small>IPOTESI ↓ &nbsp; CONCLUSIONE →</small>
 <p class="hint">Scegli una casella per esaminare la deduzione o il controesempio.</p>
@@ -30,15 +35,795 @@ select{max-width:100%;font-size:14px}#proofs{max-width:850px}#proofs p:last-chil
 <p class="hint" id="counts"></p></article><aside id="detail" aria-live="polite"></aside></div>
 <details><summary>Definizioni e convenzioni</summary><div id="definitions"></div></details>
 <details><summary>Come leggere i risultati</summary><p>Le topologie finite sono enumerate a meno di omeomorfismo, spazio vuoto incluso. Il primo controesempio ha cardinalità minima tra quelle esaminate. Un controllo finito senza controesempi non basta a dimostrare un enunciato universale.</p><p>Il catalogo riporta proprietà inserite manualmente, con riferimenti da controllare. Le deduzioni usano regole dichiarate, senza certificazione Lean. Due frecce verdi in versi opposti indicano equivalenza rispetto a queste regole.</p></details></section>
+<section id="variants" hidden>
+<div class="grid"><article><small>01 &nbsp; / &nbsp; MODIFICA LA DEFINIZIONE</small>
+<h2>Quando scegli l’aperto?</h2>
+<p>Se un aperto viene scelto prima di un punto, deve funzionare per tutti i valori di quel punto.</p>
+<label>Ordine dei quantificatori<select id="order"></select></label>
+<label>Vincolo aggiuntivo<select id="condition"></select></label>
+<div id="formula"></div>
+<p class="hint">τ è la topologia di X. L’implicazione è sempre interna a tutti i quantificatori. Gli aperti possono coincidere se il vincolo lo consente.</p>
+<div id="parents"></div>
+</article><aside id="interpretation"></aside></div>
+<details open><summary>Confronta due formule</summary><p>Scegli una seconda formula. Il laboratorio esamina entrambe le direzioni, usando testimoni finiti e argomenti generali da revisionare.</p>
+<p class="hint" id="chain"></p><select aria-label="Seconda formula" id="compare"></select><div id="differences"></div></details>
+<details><summary>Perché il campione finito non distingue T₀ e T_D?</summary>
+<p>In uno spazio finito T₀, interseca tutti gli aperti che contengono x. Ottieni un aperto U. Se y appartiene a U ed è distinto da x, nessun aperto contenente x esclude y. Per T₀ esiste allora un aperto contenente y che esclude x. Segue U ∩ cl({x}) = {x}.</p>
+<p>Considera invece X = ℕ ∪ {∞}, con gli aperti ∅ e le code {∞} ∪ {n ∈ ℕ ∣ n ≥ k}, una per ogni k naturale. Le intersezioni finite e le unioni non vuote di code sono code. Punti distinti sono distinguibili da una coda, quindi vale T₀.</p>
+<p>Ogni aperto non vuoto contiene ∞. Di conseguenza cl({∞}) = X. Nessuna coda contiene solo ∞, dunque {∞} non è localmente chiuso. Lo spazio non è T_D.</p></details>
+<details><summary>Provenienza e limiti</summary><p>Il programma genera sei intercalazioni che conservano gli ordini x prima di y e U prima di V. Le combina con quattro vincoli ed esegue le formule su ogni spazio finito del campione. Le identificazioni generali e gli esempi infiniti sono argomenti matematici redatti separatamente, da sottoporre a revisione.</p>
+<p>Riferimenti per la terminologia · <a href="https://www.mat.uc.pt/~picado/talks/talkNice2019.pdf#page=38">T_D e singoletti localmente chiusi</a> · <a href="https://citeseerx.ist.psu.edu/document?doi=fc120ba9f62ab063560c914c62b018eee060d3e5&amp;repid=rep1&amp;type=pdf#page=6">T₁⁄₂ e singoletti aperti o chiusi</a>.</p></details></section>
 <section id="builder" hidden><div class="grid"><article><small>VARIA LE IPOTESI</small><h2>Quali condizioni bastano?</h2>
 <p>Seleziona le proprietà che uno spazio deve soddisfare. Aggiungi o rimuovi un’ipotesi per vedere se cambia il risultato.</p>
 <div id="conditions"></div><p><label>Conclusione &nbsp; <select id="target"></select></label></p>
-<button id="reset">Ripristina esempio</button></article><aside id="answer" aria-live="polite"></aside></div></section>
+<button id="reset">Ripristina esempio</button></article><aside id="answer" aria-live="polite"></aside></div><details id="history"></details></section>
 <section id="proofs" hidden><h2>Dimostrazioni da revisionare</h2><p>Le schede corrispondono alle congetture di preservazione riconosciute nel database al momento dell’esportazione. Il loro stato resta invariato.</p><div id="cards"></div></section>
 <footer>MDA · Laboratorio locale · Nessun servizio esterno. I dati sono incorporati nella pagina.</footer></main>
 <script>
 const data={
-  "version": 1,
+  "experiments": {
+    "totals": {
+      "finite": 56,
+      "catalog": 144,
+      "deduced": 696
+    },
+    "prior_groups": 7,
+    "prior_pending": [
+      {
+        "premises": [
+          "T2",
+          "compact"
+        ],
+        "target": "regular",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T2",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T2",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "compact"
+        ],
+        "target": "regular",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "regular",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "regular",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T1",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "normal",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "deduced",
+        "examples": []
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T2",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      },
+      {
+        "premises": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "target": "discrete",
+        "closure": [
+          "T0",
+          "T1",
+          "T2",
+          "regular",
+          "normal",
+          "compact"
+        ],
+        "status": "catalog",
+        "examples": [
+          "interval"
+        ]
+      }
+    ]
+  },
+  "version": 2,
   "rules": [
     [
       [
@@ -90,8 +875,977 @@ const data={
       ],
       "normal",
       "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)"
+    ],
+    [
+      [
+        "compact",
+        "T2"
+      ],
+      "regular",
+      "Dato x fuori dal chiuso F, per ogni y in F scegli aperti disgiunti Uᵧ e Vᵧ intorno a x e y. F è compatto, quindi bastano finiti Vᵧ per ricoprirlo. L’intersezione dei corrispondenti Uᵧ e l’unione dei Vᵧ separano x e F. Se F è vuoto usa X e ∅."
+    ],
+    [
+      [
+        "compact",
+        "regular"
+      ],
+      "normal",
+      "Per chiusi disgiunti A e B, separa ogni punto a di A da B con aperti disgiunti Uₐ e Vₐ. A è compatto, dunque una famiglia finita di Uₐ lo ricopre. L’unione di questi Uₐ e l’intersezione dei rispettivi Vₐ separano A e B. Se A è vuoto usa ∅ e X. Non occorre T₁."
     ]
   ],
+  "variations": {
+    "chain": [
+      {
+        "name": "T₀"
+      },
+      {
+        "name": "T_D",
+        "reason": "Se {x} = U ∩ F con U aperto e F chiuso, per y diverso da x o U esclude y, oppure X ∖ F contiene y ed esclude x.",
+        "example": "ℕ con un punto ∞ e la topologia delle code",
+        "witness": "Oltre a ∅, gli aperti sono {∞} ∪ {n ∈ ℕ ∣ n ≥ k}. Le code distinguono punti distinti, ma ∞ è denso e nessuna coda lo isola. Quindi {∞} non è localmente chiuso."
+      },
+      {
+        "name": "T₁⁄₂",
+        "reason": "Un singoletto aperto o chiuso è l’intersezione di un aperto con un chiuso, usando X per il fattore mancante.",
+        "example": "Catena di tre punti",
+        "witness": "Gli aperti sono ∅, {2}, {1,2}, {0,1,2}. Il singoletto {1} è l’intersezione di {1,2} con il chiuso {0,1}, ma non è aperto né chiuso. Gli altri due singoletti sono rispettivamente chiuso e aperto."
+      },
+      {
+        "name": "T₁",
+        "reason": "Ogni singoletto è chiuso e soddisfa quindi l’alternativa aperto o chiuso.",
+        "example": "Spazio di Sierpiński",
+        "witness": "Con aperti ∅, {0}, {0,1}, un singoletto è aperto e l’altro chiuso. Il singoletto {0} non è chiuso."
+      },
+      {
+        "name": "T₂",
+        "reason": "Gli intorni disgiunti escludono ciascuno il punto opposto. Per ogni x gli aperti che evitano x ricoprono X ∖ {x}.",
+        "example": "ℕ con topologia cofinita",
+        "witness": "Ogni singoletto è chiuso. Due aperti non vuoti hanno intersezione cofinita e quindi non vuota."
+      },
+      {
+        "name": "Chiusure disgiunte",
+        "reason": "Ogni aperto è contenuto nella propria chiusura.",
+        "example": "Due famiglie di righe con punti limite comuni",
+        "witness": "Prendi due punti a, b, punti cₙ e punti isolati aₙₘ, bₙₘ per n,m naturali, tutti distinti. Una base in a contiene a e tutte le righe aₙₘ per n ≥ N. Analogamente in b con le righe bₙₘ. In cₙ usa {cₙ} unito alle due code aₙₘ e bₙₘ per m ≥ M. Questi intorni definiscono una base poiché le intersezioni fra centri diversi contengono solo isolati. a e b hanno intorni disgiunti. Per separarli da cₙ si omette la riga n, centri cₙ diversi usano righe diverse e ogni isolato si può escludere. Vale T₂. Tuttavia per ogni scelta di intorni di a e b, le loro chiusure contengono entrambe tutti i cₙ con n sufficientemente grande."
+      },
+      {
+        "name": "Discreto",
+        "reason": "I singoletti sono aperti e chiusi, dunque hanno chiusure disgiunte per punti diversi.",
+        "example": "[0, 1] con la metrica usuale",
+        "witness": "Per x e y distinti usa palle relative di raggio d(x,y)/3. Le chiusure sono disgiunte per la disuguaglianza triangolare, ma 0 non è isolato."
+      },
+      {
+        "name": "Al più un punto",
+        "reason": "Su zero o un punto ogni sottoinsieme è vuoto o coincide con lo spazio.",
+        "example": "Discreto di due punti",
+        "witness": "Tutti i sottoinsiemi sono aperti e i punti sono due."
+      }
+    ],
+    "formulas": [
+      {
+        "id": "xyUV-distinguish",
+        "order": "xyUV",
+        "condition": "distinguish",
+        "name": "T₀",
+        "proof": "Un aperto distingue i due punti. Come secondo aperto, se necessario, si usa X.",
+        "prefix": "∀x ∈ X  ∀y ∈ X  ∃U ∈ τ  ∃V ∈ τ",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [
+            "x",
+            "y"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [],
+        "group": 1,
+        "count": 88
+      },
+      {
+        "id": "xyUV-exclude",
+        "order": "xyUV",
+        "condition": "exclude",
+        "name": "T₁",
+        "proof": "Per ogni punto, gli aperti che lo evitano ricoprono il suo complementare. Viceversa si usano i complementari dei singoletti.",
+        "prefix": "∀x ∈ X  ∀y ∈ X  ∃U ∈ τ  ∃V ∈ τ",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [
+            "x",
+            "y"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xyUV-disjoint",
+        "order": "xyUV",
+        "condition": "disjoint",
+        "name": "T₂",
+        "proof": "È la definizione di Hausdorff con intorni aperti.",
+        "prefix": "∀x ∈ X  ∀y ∈ X  ∃U ∈ τ  ∃V ∈ τ",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [
+            "x",
+            "y"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xyUV-closures",
+        "order": "xyUV",
+        "condition": "closures",
+        "name": "Chiusure disgiunte",
+        "proof": "È richiesto che perfino le chiusure dei due aperti siano disgiunte. Negli spazi finiti T₂ implica discrezione, quindi questo vincolo non distingue altri casi finiti.",
+        "prefix": "∀x ∈ X  ∀y ∈ X  ∃U ∈ τ  ∃V ∈ τ",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [
+            "x",
+            "y"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUyV-distinguish",
+        "order": "xUyV",
+        "condition": "distinguish",
+        "name": "T_D",
+        "proof": "Se y appartiene a U ed è diverso da x, deve esistere un aperto V che contiene y ma non x. Quindi U ∩ cl({x}) = {x}. Viceversa, da questa uguaglianza, per y interno a U e diverso da x prendi V = X ∖ cl({x}), altrimenti V = X. Ogni singoletto è localmente chiuso.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-distinguish",
+            "move": "Anticipa ∃U"
+          }
+        ],
+        "group": 1,
+        "count": 88
+      },
+      {
+        "id": "xUyV-exclude",
+        "order": "xUyV",
+        "condition": "exclude",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-exclude",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "xUyV-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUyV-disjoint",
+        "order": "xUyV",
+        "condition": "disjoint",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-disjoint",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "xUyV-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUyV-closures",
+        "order": "xUyV",
+        "condition": "closures",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xyUV-closures",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "xUyV-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUVy-distinguish",
+        "order": "xUVy",
+        "condition": "distinguish",
+        "name": "T₁⁄₂",
+        "proof": "Per ogni x, V contiene X ∖ {x}. Se x non appartiene a V, il singoletto è chiuso. Se x appartiene a V, allora U deve escludere tutti gli altri punti, perciò {x} è aperto (il caso di un solo punto è immediato). Viceversa scegli U = {x}, V = X quando {x} è aperto, oppure U = X, V = X ∖ {x} quando è chiuso.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-distinguish",
+            "move": "Anticipa ∃V"
+          }
+        ],
+        "group": 3,
+        "count": 38
+      },
+      {
+        "id": "xUVy-exclude",
+        "order": "xUVy",
+        "condition": "exclude",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-exclude",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "xUVy-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUVy-disjoint",
+        "order": "xUVy",
+        "condition": "disjoint",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-disjoint",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "xUVy-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "xUVy-closures",
+        "order": "xUVy",
+        "condition": "closures",
+        "name": "Discreto",
+        "proof": "Fissato x, lo stesso U deve escludere ogni y diverso da x. Quindi {x} è aperto. Viceversa scegli U = {x} e V = X ∖ {x}, entrambi aperti e chiusi nel discreto. Con zero o un punto la conclusione è immediata.",
+        "prefix": "∀x ∈ X  ∃U ∈ τ  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [
+            "x"
+          ],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-closures",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "xUVy-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "UxyV-distinguish",
+        "order": "UxyV",
+        "condition": "distinguish",
+        "name": "T₁",
+        "proof": "Con almeno due punti, U è fissato per tutti gli x e deve coincidere con X. Quindi V deve contenere y ed escludere x. Per ogni x questi V ricoprono X ∖ {x}, che è aperto. Viceversa basta V = X ∖ {x}. Con meno di due punti la formula è vacua.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-distinguish",
+            "move": "Anticipa ∃U"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "UxyV-exclude",
+        "order": "UxyV",
+        "condition": "exclude",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-exclude",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UxyV-disjoint",
+        "order": "UxyV",
+        "condition": "disjoint",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-disjoint",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UxyV-closures",
+        "order": "UxyV",
+        "condition": "closures",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∀y ∈ X  ∃V ∈ τ",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [],
+          "V": [
+            "x",
+            "y"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUyV-closures",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UxVy-distinguish",
+        "order": "UxVy",
+        "condition": "distinguish",
+        "name": "T₁",
+        "proof": "Con almeno due punti, U è fissato per tutti gli x e deve coincidere con X. Quindi V deve contenere y ed escludere x. Per ogni x questi V ricoprono X ∖ {x}, che è aperto. Viceversa basta V = X ∖ {x}. Con meno di due punti la formula è vacua.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUVy-distinguish",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-distinguish",
+            "move": "Anticipa ∃V"
+          }
+        ],
+        "group": 2,
+        "count": 6
+      },
+      {
+        "id": "UxVy-exclude",
+        "order": "UxVy",
+        "condition": "exclude",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUVy-exclude",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-exclude",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UxVy-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UxVy-disjoint",
+        "order": "UxVy",
+        "condition": "disjoint",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUVy-disjoint",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-disjoint",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UxVy-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UxVy-closures",
+        "order": "UxVy",
+        "condition": "closures",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∀x ∈ X  ∃V ∈ τ  ∀y ∈ X",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [],
+          "V": [
+            "x"
+          ]
+        },
+        "parents": [
+          {
+            "id": "xUVy-closures",
+            "move": "Anticipa ∃U"
+          },
+          {
+            "id": "UxyV-closures",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UxVy-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UVxy-distinguish",
+        "order": "UVxy",
+        "condition": "distinguish",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∃V ∈ τ  ∀x ∈ X  ∀y ∈ X",
+        "constraint": "y ∉ U oppure x ∉ V",
+        "depends": {
+          "U": [],
+          "V": []
+        },
+        "parents": [
+          {
+            "id": "UxVy-distinguish",
+            "move": "Anticipa ∃V"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UVxy-exclude",
+        "order": "UVxy",
+        "condition": "exclude",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∃V ∈ τ  ∀x ∈ X  ∀y ∈ X",
+        "constraint": "y ∉ U e x ∉ V",
+        "depends": {
+          "U": [],
+          "V": []
+        },
+        "parents": [
+          {
+            "id": "UxVy-exclude",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UVxy-distinguish",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UVxy-disjoint",
+        "order": "UVxy",
+        "condition": "disjoint",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∃V ∈ τ  ∀x ∈ X  ∀y ∈ X",
+        "constraint": "U ∩ V = ∅",
+        "depends": {
+          "U": [],
+          "V": []
+        },
+        "parents": [
+          {
+            "id": "UxVy-disjoint",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UVxy-exclude",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      },
+      {
+        "id": "UVxy-closures",
+        "order": "UVxy",
+        "condition": "closures",
+        "name": "Al più un punto",
+        "proof": "Con due o più punti, U scelto prima di x deve essere X. Questo impedisce di escludere y. Nel caso della sola distinzione anche V è globale e vale X, dunque nessuno distingue i punti. Se non ci sono coppie distinte la formula vale scegliendo, ove necessario, gli aperti vuoti.",
+        "prefix": "∃U ∈ τ  ∃V ∈ τ  ∀x ∈ X  ∀y ∈ X",
+        "constraint": "cl(U) ∩ cl(V) = ∅",
+        "depends": {
+          "U": [],
+          "V": []
+        },
+        "parents": [
+          {
+            "id": "UxVy-closures",
+            "move": "Anticipa ∃V"
+          },
+          {
+            "id": "UVxy-disjoint",
+            "move": "Rafforza la separazione"
+          }
+        ],
+        "group": 4,
+        "count": 2
+      }
+    ],
+    "profiles": [
+      {
+        "values": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "witness": {
+          "points": 0,
+          "minimal_opens": [],
+          "opens": [
+            []
+          ]
+        }
+      },
+      {
+        "values": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "witness": {
+          "points": 2,
+          "minimal_opens": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "opens": [
+            [],
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "values": [
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "witness": {
+          "points": 2,
+          "minimal_opens": [
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "opens": [
+            [],
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "values": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "witness": {
+          "points": 2,
+          "minimal_opens": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "opens": [
+            [],
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "values": [
+          true,
+          false,
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "witness": {
+          "points": 3,
+          "minimal_opens": [
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ],
+          "opens": [
+            [],
+            [
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ]
+          ]
+        }
+      }
+    ]
+  },
   "profiles": [
     {
       "atoms": [
@@ -569,6 +2323,22 @@ const data={
         "discrete": false,
         "indiscrete": false
       }
+    },
+    "interval": {
+      "name": "[0, 1] euclideo",
+      "definition": "È compatto per Heine–Borel. La metrica dà Hausdorff. La compattezza con Hausdorff implica regolarità e normalità. Ogni intorno di 0 contiene punti positivi, quindi non è discreto.",
+      "reference": "Argomento diretto su [0, 1], topologia indotta da ℝ.",
+      "props": {
+        "T0": true,
+        "T1": true,
+        "T2": true,
+        "regular": true,
+        "normal": true,
+        "compact": true,
+        "discrete": false,
+        "connected": true,
+        "indiscrete": false
+      }
     }
   },
   "rows": [
@@ -782,7 +2552,8 @@ const data={
         "piano-sorgenfrey",
         "k-topologia",
         "pendenza-irrazionale",
-        "due-cofinite"
+        "due-cofinite",
+        "interval"
       ]
     },
     {
@@ -1030,7 +2801,8 @@ const data={
         "piano-sorgenfrey",
         "k-topologia",
         "pendenza-irrazionale",
-        "due-cofinite"
+        "due-cofinite",
+        "interval"
       ]
     },
     {
@@ -1163,7 +2935,8 @@ const data={
         "sorgenfrey",
         "piano-sorgenfrey",
         "k-topologia",
-        "pendenza-irrazionale"
+        "pendenza-irrazionale",
+        "interval"
       ]
     },
     {
@@ -1353,7 +3126,8 @@ const data={
         "reale",
         "razionali",
         "sorgenfrey",
-        "piano-sorgenfrey"
+        "piano-sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -1643,7 +3417,8 @@ const data={
         "punto-escluso",
         "reale",
         "razionali",
-        "sorgenfrey"
+        "sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -1975,7 +3750,8 @@ const data={
         "indiscreta",
         "cofinita",
         "punto-escluso",
-        "due-cofinite"
+        "due-cofinite",
+        "interval"
       ]
     },
     {
@@ -2299,7 +4075,8 @@ const data={
         "reale",
         "razionali",
         "sorgenfrey",
-        "piano-sorgenfrey"
+        "piano-sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -2408,7 +4185,8 @@ const data={
         "reale",
         "razionali",
         "sorgenfrey",
-        "piano-sorgenfrey"
+        "piano-sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -2598,7 +4376,8 @@ const data={
         "punto-escluso",
         "reale",
         "razionali",
-        "sorgenfrey"
+        "sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -2768,7 +4547,8 @@ const data={
       "examples": [
         "reale",
         "razionali",
-        "sorgenfrey"
+        "sorgenfrey",
+        "interval"
       ]
     },
     {
@@ -3092,9 +4872,83 @@ function experiment(){
 }
 function reset(){for(let k in checks)checks[k].checked=['regular','T0'].includes(k);target.value='T2';experiment()}
 target.onchange=experiment;$('reset').onclick=reset;reset()
-for(const [id,section] of [['matrixTab','matrix'],['proofTab','proofs'],['builderTab','builder']]){
+$('chain').textContent=data.variations.chain.map(x=>x.name).reverse().join(' ⇒ ')
+const forms=data.variations.formulas, order=$('order'), condition=$('condition'), compare=$('compare')
+function choice(select,value,label){
+ if(!Array.from(select.options).some(o=>o.value===value))add(select,'option',label).value=value
+}
+for(const f of forms){
+ choice(order,f.order,f.prefix)
+ choice(condition,f.condition,f.constraint)
+ choice(compare,f.id,f.name+' · '+f.order+' · '+f.constraint)
+}
+function navigateVariation(f){
+ order.value=f.order;condition.value=f.condition;renderVariation()
+}
+function renderVariation(){
+ const f=forms.find(f=>f.order===order.value&&f.condition===condition.value)
+ const box=$('formula'),aside=$('interpretation'),parents=$('parents')
+ box.replaceChildren();aside.replaceChildren();parents.replaceChildren()
+ add(box,'div',f.prefix)
+ add(box,'div','x ≠ y ⇒ (x ∈ U  ∧  y ∈ V  ∧  ('+f.constraint+'))')
+ for(const v of ['U','V'])add(box,'div',v+' · '+(f.depends[v].length?'può dipendere da '+f.depends[v].join(' e '):'indipendente dai punti'),'hint')
+ add(aside,'small','02   /   INTERPRETAZIONE MATEMATICA')
+ add(aside,'h2',f.name)
+ add(aside,'span',f.count+' su '+data.counts.reduce((x,y)=>x+y)+' spazi · profilo '+f.group,'key deduced')
+ add(aside,'p',f.proof)
+ add(aside,'p','La frequenza conta classi di omeomorfismo, incluso lo spazio vuoto. Il profilo raggruppa formule che concordano nel campione.','hint')
+ add(parents,'small','VARIAZIONI DI UN SOLO PASSO')
+ for(const child of forms){
+  const edge=child.parents.find(p=>p.id===f.id)
+  if(edge)add(parents,'button',edge.move+' → '+child.name).onclick=()=>navigateVariation(child)
+ }
+ for(const p of f.parents){
+  const source=forms.find(g=>g.id===p.id)
+  add(parents,'button','↶ '+source.order+' · '+source.name).onclick=()=>navigateVariation(source)
+ }
+ const g=forms.find(g=>g.id===compare.value),out=$('differences')
+ out.replaceChildren()
+ const second=add(out,'details','')
+ add(second,'summary','Seconda formula · '+g.name)
+ add(second,'p',g.prefix+' · x ≠ y ⇒ (x ∈ U ∧ y ∈ V ∧ ('+g.constraint+'))')
+ add(second,'p',g.proof)
+ for(const [a,b] of [[f,g],[g,f]]){
+  const v=data.variations.profiles.find(p=>p.values[forms.indexOf(a)]&&!p.values[forms.indexOf(b)])
+  add(out,'b',a.name+' ⇒ '+b.name+' ?')
+  const chain=data.variations.chain
+  const i=chain.findIndex(r=>r.name===a.name),j=chain.findIndex(r=>r.name===b.name)
+  if(i>=j){
+   if(v){add(out,'p','Conflitto fra deduzione e campione. Verificare le definizioni.','conflict');continue}
+   add(out,'p',a.id===b.id?'È la stessa formula.':i===j?'Sì. Entrambe le formule caratterizzano la stessa proprietà.':'Sì. '+chain.slice(j,i+1).reverse().map(t=>t.name).join(' ⇒ '))
+   for(let k=i;k>j;k--)add(out,'p',chain[k].reason,'hint')
+  }else if(v){
+   add(out,'p','No. Controesempio su '+v.witness.points+' punti. Aperti: '+v.witness.opens.map(o=>o.length?'{'+o.join(', ')+'}':'∅').join(', '))
+  }else{
+   const edge=chain[i+1]
+   add(out,'p','No. '+edge.example+'.')
+   add(out,'p',edge.witness)
+   if(j>i+1)add(out,'p','Lo spazio viola '+edge.name+', necessaria per '+b.name+'.','hint')
+  }
+
+ }
+}
+compare.value='xyUV-distinguish'
+order.onchange=condition.onchange=compare.onchange=renderVariation
+navigateVariation(forms.find(f=>f.id==='xUyV-distinguish'))
+const oldCases=data.experiments.prior_pending
+const auditBox=$('history')
+add(auditBox,'summary',oldCases.length+' casi indecisi nella versione precedente · '+data.experiments.prior_groups+' gruppi')
+add(auditBox,'p','I gruppi condividono la stessa conclusione e le stesse conseguenze delle ipotesi secondo le regole precedenti. Seleziona un caso per riprodurlo.')
+for(const row of oldCases){
+ const b=add(auditBox,'button',row.premises.map(p=>L[p]).join(' + ')+' ⇒ '+L[row.target]+' · '+types[row.status][1])
+ b.onclick=()=>{
+  for(const k in checks)checks[k].checked=row.premises.includes(k)
+  target.value=row.target;experiment();$('answer').scrollIntoView({block:'center'})
+ }
+}
+for(const [id,section] of [['variantTab','variants'],['matrixTab','matrix'],['proofTab','proofs'],['builderTab','builder']]){
  $(id).onclick=()=>{
-  for(let k of ['matrix','proofs','builder'])$(k).hidden=k!==section
+  for(let k of ['matrix','proofs','builder','variants'])$(k).hidden=k!==section
   for(let b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.id===id)
  }
 }
