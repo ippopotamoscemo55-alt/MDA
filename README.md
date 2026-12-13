@@ -1,5 +1,11 @@
 # MDA - Mathematical Discovery Agent
 
+## Laboratorio degli assiomi di separazione
+
+Scarica [MDA.html](docs/demo/MDA.html) e aprilo in un browser con JavaScript. Funziona offline. Nella scheda Esperimento prova a togliere T₀ dalla regolarità più T₀ e osserva il controesempio all'implicazione verso T₂.
+
+Per rigenerare l'atlante esegui `python3 -m mda lab --max-n 5` (predefinito 4, valori da 1 a 5). Il comando stampa il percorso HTML, produce il JSON e registra l'esecuzione nel database selezionato. Per usare una copia vedi [CLAUDE.md](CLAUDE.md). Le schede sono argomenti da revisionare. Per i limiti del controllo Lean leggi [LEAN_BINDING.md](docs/LEAN_BINDING.md).
+
 Ambiente persistente per l'esplorazione matematica. Primo dominio: topologia generale.
 
 MDA registra oggetti matematici, relazioni tipizzate e trasformazioni, genera in modo sistematico variazioni e congetture, cerca controesempi, verifica conseguenze logiche, prepara enunciati per Lean 4 e conserva la storia completa di ogni operazione. Ogni oggetto ed enunciato ha uno stato epistemico che può cambiare solo in presenza di un'evidenza adeguata (vedi `docs/CONVENTIONS.md`).
