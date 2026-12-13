@@ -87,11 +87,18 @@ def test_lean_rendering():
         lean.render_statement({"type": "implication", "premises": ["indiscrete"], "conclusion": "T1"}, "z")
 
 
+def _lean_case(store):
+    form = dict(type="implication", premises=["T2"], conclusion="T1")
+    sid = store.add_statement("T2 implica T1", form=form, status="conjecture")
+    template = lean.HEADER + lean.render_statement(form, f"mda_statement_{sid}")
+    return sid, template.replace("sorry", "infer_instance")
+
+
 def test_lean_rejects_sorry_and_reports_unavailable(store):
     assert lean.check_source("theorem a : True := by sorry")["outcome"] == "rejected_source"
     assert lean.check_source("theorem a : True := trivial")["outcome"] == "unavailable"
-    sid = store.add_statement("s", status="conjecture")
-    assert lean.verify_proof(store, sid, "theorem a : True := trivial")["outcome"] == "unavailable"
+    sid, source = _lean_case(store)
+    assert lean.verify_proof(store, sid, source)["outcome"] == "unavailable"
     assert store.evidence("statement", sid) == []
 
 
@@ -104,15 +111,15 @@ def _fake_lean(tmp_path, monkeypatch, code, output=""):
 
 def test_lean_pass_marks_proved(store, tmp_path, monkeypatch):
     _fake_lean(tmp_path, monkeypatch, 0)
-    sid = store.add_statement("s", status="conjecture")
-    assert lean.verify_proof(store, sid, "theorem a : True := trivial")["outcome"] == "passed"
+    sid, source = _lean_case(store)
+    assert lean.verify_proof(store, sid, source)["outcome"] == "passed"
     assert store.statement(sid)["status"] == "proved"
 
 
 def test_lean_failure_or_sorry_warning_does_not_prove(store, tmp_path, monkeypatch):
     _fake_lean(tmp_path, monkeypatch, 0, "warning: declaration uses 'sorry'")
-    sid = store.add_statement("s", status="conjecture")
-    assert lean.verify_proof(store, sid, "theorem a : True := trivial")["outcome"] == "failed"
+    sid, source = _lean_case(store)
+    assert lean.verify_proof(store, sid, source)["outcome"] == "failed"
     _fake_lean(tmp_path, monkeypatch, 1, "error")
-    assert lean.verify_proof(store, sid, "theorem a : True := trivial")["outcome"] == "failed"
+    assert lean.verify_proof(store, sid, source)["outcome"] == "failed"
     assert store.statement(sid)["status"] == "conjecture"
