@@ -1,0 +1,37 @@
+body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.netStats,#legend,#filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#navigation,.netHead{justify-content:space-between}#navigation{padding:10px 0;border-bottom:1px solid #d5d9d0;margin-bottom:26px}
+#navigation button{border:0;background:transparent;padding:9px 13px}#navigation .here{background:#d9e8dd;font-weight:650}#navigation .storageActions button{font-size:13px;border:1px solid var(--edge);background:#fffdfa}
+.netHead .primary{flex:0 0 auto;padding:13px 20px}
+.netStats{margin:12px 0 21px;gap:0;align-items:stretch}
+.netStats button{background:transparent;text-align:left;border:0;border-left:1px solid #ccd3cb;border-radius:0;color:#52685f;padding:0 20px;font-size:13px;font-weight:400}
+.netStats button:first-child{padding-left:0;border:0}.netStats b{font:normal 27px Georgia;color:#143d37;margin-right:6px}
+.netGrid{display:grid;grid-template-columns:1.55fr 1fr;gap:19px;align-items:start}
+.canvas{background:#fffef9;overflow:hidden;padding:15px}.canvas .bar{gap:6px}.canvas .bar button,.zoom button{font-size:13px;padding:7px 10px}.canvas .check{margin:0}
+#viewport{overflow:auto;background:radial-gradient(#d5dcd5 .65px,transparent .8px) 0 0/18px 18px;max-height:690px}
+#map{display:block;width:100%;margin:auto}#map text{pointer-events:none;user-select:none}#map g[role=button]{cursor:pointer}
+#map g[role=button]:is(:focus,:hover) .ring{stroke:#153832;stroke-width:3}#map g[role=button]:focus{outline:none}
+#legend{gap:6px 12px;border-top:1px solid var(--edge);padding-top:10px;font-size:12px;color:#465c56}
+#legend span:before{content:'';display:inline-block;width:9px;height:9px;background:var(--dot);border-radius:50%;margin-right:5px}
+#card,#quickResults,#regList,#frontier,#savedRuns,#campaignState{overflow-wrap:anywhere}
+#card h2{font:normal 30px/1.1 Georgia;margin:12px 0}#card h3{margin:16px 0 8px}#card .badge{margin:3px 4px 3px 0}
+#card .math{margin:10px 0}#card p{white-space:pre-wrap;max-height:420px;overflow:auto}#card summary{color:#2c625b}
+#card .actions{gap:6px}#card .actions .primary{flex:auto}
+.searchLabel{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--edge)}.resultLine{display:block;text-align:left;width:100%;font-size:14px;margin:6px 0;background:#fafbf8;padding:10px 12px;overflow-wrap:anywhere}
+.resultLine small{font:bold 11px/1.4 monospace;letter-spacing:.3px;display:block;color:#507770;margin-bottom:3px}
+#quickResults,#frontier,#savedRuns{max-height:580px;overflow:auto}#quickResults{max-height:325px}
+#seeds{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:16px 0}
+#seeds label{margin:0;padding:9px;background:#f4f6f1;border-radius:8px}#seeds label:has(input:checked){background:#d8e9de}
+.block{margin:18px 0}#filters{align-items:flex-end}#filters label{flex:1;min-width:125px}#filters label:first-child{flex:2}
+#regPages,#pagination:not(:empty){margin:12px 0}
+#notice:not([hidden]),#anchorBox:not([hidden]){background:#e2edda;margin-bottom:14px;padding:13px;border-radius:9px;overflow-wrap:anywhere}
+#notice.bad{background:#ffe5d4;color:#813b23}#archiveStatus{padding:14px 0}
+#campaignState{max-height:320px;overflow:auto}#regTabs .primary{flex:0 0 auto;padding:10px 15px}
+#lab{padding-bottom:18px}.netGrid .side{max-height:940px;overflow:auto}
+@media(max-width:850px){
+.netGrid{grid-template-columns:1fr}.netGrid .side{max-height:none}#sections,#navigation{gap:3px}#navigation{margin-bottom:18px}#navigation button{padding:9px 7px;font-size:13px}
+#navigation .storageActions{gap:6px;margin-top:5px}#navigation .storageActions button{padding:5px 8px;font-size:12px}
+.netStats{gap:7px 10px}.netStats button{padding:0 5px 0 0;border:0;font-size:12px}.netStats b{font-size:22px}
+.netHead{gap:6px}.netHead .primary{padding:8px 12px}.canvas{padding:9px}.canvas .bar button{font-size:12px;padding:6px}
+#map{min-width:310px}#viewport{max-height:510px}#filters label{min-width:42%}#filters label:first-child{min-width:100%}#seeds{grid-template-columns:1fr 1fr}
+#card h2{font-size:25px}#regTabs{gap:4px}#regTabs button{font-size:13px}
+}
