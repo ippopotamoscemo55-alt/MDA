@@ -23,3 +23,7 @@
 ## Laboratorio del 13 dicembre
 
 Disponibili matrice e confronto interattivo delle congiunzioni. Il prossimo esperimento riguarda la preservazione per sottospazi discreti (#45–47), con controllo Lean reale e confronto fra dimostrazione diretta e specializzazione.
+
+## Lab 02
+
+Prima grammatica per quattro variabili e quattro matrici realizzata. Prossimi passi: revisione matematica indipendente, verifica Lean delle equivalenze T_D e T₁⁄₂, estensione a domini di insiemi chiusi solo dopo i controlli.
