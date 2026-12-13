@@ -1,0 +1,142 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDA · Atlante della separazione</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#162f32;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1150px,94%);margin:auto;padding:24px 0 42px}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #acbdb6;padding-bottom:15px}strong,small{font:600 12px monospace;letter-spacing:1px}
+h1,h2{font:normal clamp(33px,5vw,57px)/1.07 Georgia,serif;margin:26px 0 10px}h2{font-size:30px;margin:12px 0}p{margin:9px 0 16px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid #acbdb6;padding:8px 13px;border-radius:7px}
+button[aria-pressed=true]{background:#163e40;color:white}nav{justify-content:flex-start;margin:22px 0}nav button{font-size:14px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+article,aside,details{background:#fffefa;border:1px solid #d6ddd4;border-radius:14px;padding:20px;min-width:0}
+aside{border-top:4px solid #184d4b;overflow-wrap:anywhere}table{width:100%;table-layout:fixed;border-spacing:3px}
+th{font-size:12px}td{padding:0}td button{font:bold 19px Georgia;width:100%;aspect-ratio:1;border:0;padding:0;display:block}
+td button:hover,td button.active{outline:2px solid #162f32;outline-offset:0}
+.finite{background:#f9d5bf;color:#842f13}.catalog{background:#f7e9b9;color:#755207}.deduced{background:#c9e6dc;color:#0c554d}
+.pending{background:#e5e9ef}.conflict{background:#911;color:white}.key{display:inline-block;padding:4px 8px;border-radius:5px;font:600 13px system-ui}
+#legend{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0 6px}#legend span{font-size:12px}
+summary{cursor:pointer;font-weight:600}details{margin:10px 0;padding:15px}details[open]{border-color:#54887f}
+.hint,footer{font-size:14px;color:#496363}footer{margin-top:24px;border-top:1px solid #bccbc5;padding-top:14px}
+select{max-width:100%;font-size:14px}#proofs{max-width:850px}#proofs p:last-child{border-left:3px solid #589485;padding-left:14px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}article,aside{padding:12px}th{font-size:clamp(9px,2.4vw,13px)}table{border-spacing:2px}td button{font-size:16px;border-radius:4px}td button.active{outline:2px solid black}nav{gap:5px}nav button{padding:8px}}
+</style>
+<main><header><strong>MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</strong><small>LAB 01</small></header>
+<h1>Atlante della separazione</h1><p id="subtitle"></p>
+<nav><button id="matrixTab" aria-pressed="true">Implicazioni</button><button id="builderTab" aria-pressed="false">Esperimento</button><button id="proofTab" aria-pressed="false"></button></nav>
+<section id="matrix"><div class="grid"><article>
+<small>IPOTESI ↓ &nbsp; CONCLUSIONE →</small>
+<p class="hint">Scegli una casella per esaminare la deduzione o il controesempio.</p>
+<table id="table" aria-label="Matrice delle implicazioni"></table><div id="legend"></div>
+<p class="hint" id="counts"></p></article><aside id="detail" aria-live="polite"></aside></div>
+<details><summary>Definizioni e convenzioni</summary><div id="definitions"></div></details>
+<details><summary>Come leggere i risultati</summary><p>Le topologie finite sono enumerate a meno di omeomorfismo, spazio vuoto incluso. Il primo controesempio ha cardinalità minima tra quelle esaminate. Un controllo finito senza controesempi non basta a dimostrare un enunciato universale.</p><p>Il catalogo riporta proprietà inserite manualmente, con riferimenti da controllare. Le deduzioni usano regole dichiarate, senza certificazione Lean. Due frecce verdi in versi opposti indicano equivalenza rispetto a queste regole.</p></details></section>
+<section id="builder" hidden><div class="grid"><article><small>VARIA LE IPOTESI</small><h2>Quali condizioni bastano?</h2>
+<p>Seleziona le proprietà che uno spazio deve soddisfare. Aggiungi o rimuovi un’ipotesi per vedere se cambia il risultato.</p>
+<div id="conditions"></div><p><label>Conclusione &nbsp; <select id="target"></select></label></p>
+<button id="reset">Ripristina esempio</button></article><aside id="answer" aria-live="polite"></aside></div></section>
+<section id="proofs" hidden><h2>Dimostrazioni da revisionare</h2><p>Le schede corrispondono alle congetture di preservazione riconosciute nel database al momento dell’esportazione. Il loro stato resta invariato.</p><div id="cards"></div></section>
+<footer>MDA · Laboratorio locale · Nessun servizio esterno. I dati sono incorporati nella pagina.</footer></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), L=data.labels, keys=Object.keys(L)
+const types={finite:['×','Controesempio finito'],catalog:['◇','Caso da catalogo'],deduced:['✓','Deduzione'],pending:['?','Da studiare'],conflict:['!','Conflitto']}
+function add(parent,tag,text,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
+function desc(k){return data.forms[k].map(p=>data.definitions[p]).join(' ')}
+$('subtitle').textContent=keys.length+' proprietà e varianti · '+data.rows.length+' implicazioni · '+data.counts.reduce((a,b)=>a+b)+' spazi finiti · '+Object.keys(data.catalog).length+' esempi infiniti'
+$('counts').textContent='Classi per cardinalità · '+data.counts.map((n,i)=>i+' pt → '+n).join('   /   ')
+$('proofTab').textContent='Argomenti di prova ('+data.notes.length+')'
+for(const k of keys)add($('definitions'),'p',L[k]+' — '+desc(k))
+for(const [k,v] of Object.entries(types))if(data.totals[k])add($('legend'),'span',v[0]+' '+data.totals[k]+' · '+v[1],'key '+k)
+const cells={},table=$('table'),head=table.insertRow()
+add(head,'th','⇒')
+for(const k of keys)add(head,'th',L[k]).scope='col'
+for(const a of keys){
+ let tr=table.insertRow();add(tr,'th',L[a]).scope='row'
+ for(const b of keys){
+  let td=tr.insertCell();if(a===b){td.style.textAlign='center';td.textContent='·';continue}
+  let row=data.rows.find(r=>r.a===a&&r.b===b),[symbol,title]=types[row.status]
+  let btn=add(td,'button',symbol,row.status)
+  btn.title=L[a]+' ⇒ '+L[b]+' · '+title;btn.setAttribute('aria-label',btn.title)
+  btn.onclick=()=>show(row);cells[a+'-'+b]=btn
+ }
+}
+function show(r){
+ const d=$('detail');d.replaceChildren()
+ document.querySelectorAll('td button.active').forEach(e=>e.classList.remove('active'))
+ cells[r.a+'-'+r.b].classList.add('active')
+ add(d,'small','SCHEDA DI CONFRONTO');add(d,'h2',L[r.a]+' ⇒ '+L[r.b]+' ?')
+ add(d,'span',types[r.status][1],'key '+r.status)
+ add(d,'p',L[r.a]+' · '+desc(r.a),'hint');add(d,'p',L[r.b]+' · '+desc(r.b),'hint')
+ if(r.witness){
+ const w=r.witness;add(d,'b','Controesempio su '+w.points+' punti')
+ add(d,'p','Aperti: '+w.opens.map(o=>o.length?'{'+o.join(', ')+'}':'∅').join(', '))
+ if(r.a==='N0'&&r.b==='regular')add(d,'p','Gli unici chiusi disgiunti hanno almeno un membro vuoto. Tuttavia 0 e il chiuso {1} non si separano, perché l’unico intorno aperto di 1 è lo spazio intero.')
+ }
+ for(const s of r.steps)add(d,'p',s)
+ if(r.examples.length){
+ let s=add(d,'select','');s.setAttribute('aria-label','Esempio del catalogo')
+ for(let k of r.examples)add(s,'option',data.catalog[k].name).value=k
+ let area=add(d,'div','')
+ s.onchange=()=>{area.replaceChildren();let v=data.catalog[s.value];add(area,'p',v.definition)
+ add(area,'p',[...new Set([...data.forms[r.a],...data.forms[r.b]])].map(k=>L[k]+(v.props[k]?' ✓':' ×')).join('  ·  '))
+ if(s.value==='cofinita'&&r.a==='T1'&&r.b==='T2')add(area,'p','I singoletti sono chiusi. Due aperti non vuoti si intersecano perché l’unione dei loro complementari è finita, mentre ℕ è infinito.')
+ add(area,'p',v.reference,'hint')};s.onchange()
+ }
+ if(r.status==='pending')add(d,'p','Nessuna deduzione o confutazione trovata.')
+ add(d,'button','Inverti la freccia ↔').onclick=()=>cells[r.b+'-'+r.a].click()
+}
+for(const n of data.notes){
+ let card=add($('cards'),'details','');add(card,'summary','#'+n.id+' · '+n.title)
+ add(card,'p',n.statement);add(card,'p',n.argument)
+}
+
+const checks={},target=$('target')
+for(const k of Object.keys(data.definitions)){
+ const box=add($('conditions'),'label','');box.style.cssText='display:block;padding:9px 0;border-bottom:1px solid #deded7'
+ let c=add(box,'input','');c.type='checkbox';c.onchange=experiment;checks[k]=c
+ box.append(' '+L[k]+' · '+data.definitions[k])
+ add(target,'option',L[k]).value=k
+}
+function experiment(){
+ const goal=target.value, selected=Object.keys(checks).filter(k=>checks[k].checked)
+ const out=$('answer');out.replaceChildren()
+ add(out,'small','ESPERIMENTO LOCALE')
+ add(out,'h2',(selected.map(k=>L[k]).join(' + ')||'Spazio topologico')+' ⇒ '+L[goal]+' ?')
+ add(out,'p',data.definitions[goal])
+ const known=new Set(selected),why={}
+ let change=true
+ while(change){
+  change=false
+  for(const [req,res,reason] of data.rules){
+   if(!known.has(res)&&req.every(k=>known.has(k))){
+    known.add(res);why[res]=[req,reason];change=true
+   }
+  }
+ }
+ const f=data.profiles.find(v=>selected.every(k=>v.atoms.includes(k))&&!v.atoms.includes(goal))
+ const b=Object.values(data.catalog).find(v=>selected.every(k=>v.props[k])&&!v.props[goal])
+ const t=known.has(goal)?(f||b?'conflict':'deduced'):f?'finite':b?'catalog':'pending'
+ add(out,'span',types[t][1],'key '+t)
+ const seen=new Set()
+ function derive(k){
+  if(seen.has(k)||!why[k])return
+  seen.add(k);const [ps,r]=why[k];ps.forEach(derive)
+  add(out,'p',ps.map(p=>L[p]).join(' + ')+' ⇒ '+L[k]+' · '+r)
+ }
+ derive(goal)
+ if(selected.includes(goal))add(out,'p','La conclusione è già tra le ipotesi.')
+ if(f)add(out,'p',f.witness.points+' punti. Aperti: '+f.witness.opens.map(o=>o.length?'{'+o.join(', ')+'}':'∅').join(', '))
+ else if(b){add(out,'p',b.name+' · '+b.definition);add(out,'p',b.reference,'hint')}
+ if(t==='pending')add(out,'p','Nessun controesempio trovato. Le regole disponibili non bastano per concludere.')
+ add(out,'p','Ricerca sui profili finiti e sul catalogo. Nessuna modifica al database o certificazione Lean.','hint')
+}
+function reset(){for(let k in checks)checks[k].checked=['regular','T0'].includes(k);target.value='T2';experiment()}
+target.onchange=experiment;$('reset').onclick=reset;reset()
+for(const [id,section] of [['matrixTab','matrix'],['proofTab','proofs'],['builderTab','builder']]){
+ $(id).onclick=()=>{
+  for(let k of ['matrix','proofs','builder'])$(k).hidden=k!==section
+  for(let b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.id===id)
+ }
+}
+cells['T1-T2'].click()
+</script></html>
