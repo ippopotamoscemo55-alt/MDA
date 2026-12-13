@@ -1,16 +1,31 @@
-"""Generate one portable HTML with no external code."""
+"""One standalone offline document. No data loaded from the network."""
 from pathlib import Path
+import runpy
+
 ROOT = Path(__file__).resolve().parent
+embedded = runpy.run_path(str(ROOT / "atlas.py"))["embedded"]
 
 
 def render():
     def read(name):
         return (ROOT / name).read_text(encoding="utf-8")
     page = read("layout.html")
-    for marker, filename in [("STYLE", "style.css"), ("ENGINE", "engine.js"),
-                             ("SPACES", "spaces.json"), ("CLIENT", "app.js")]:
-        page = page.replace("/*" + marker + "*/", read(filename))
-    return page
+    for marker, files in [("STYLE", ["style.css","network.css"]),
+                          ("NETWORK",["network.html"]),
+                          ("ENGINE",["engine.js","checker.js","research.js","certificate.js"]),
+                          ("SPACES",["spaces.json"]),
+                          ("CLIENT",["app.js","network.js"])]:
+        page = page.replace("/*" + marker + "*/", "\n".join(map(read, files)))
+    import json
+    formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski")}
+    audit = json.loads(read("lean/audit.json"))
+    formal['hashes'] = sorted({item['sha256'] for item in audit['checks']})
+    formal['version'] = audit['version']
+    sample = json.loads(read("examples/campagna-T1.json"))
+    sample["runs"] = [{k:job[k] for k in ("id","config","created")} for job in sample["runs"]]
+    formal['reference'] = sample
+    page = page.replace("/*FORMAL*/", json.dumps(formal,ensure_ascii=True).replace("<",r"\u003c"))
+    return page.replace("/*SNAPSHOT*/", embedded(ROOT.parent/"database"/"mda.db"))
 
 
 if __name__ == "__main__":
