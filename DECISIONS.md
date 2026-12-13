@@ -76,3 +76,7 @@ Sottospazio aperto e sottospazio chiuso sono casi particolari di sottospazio. Se
 ## D-017 (2026-12-10) Collegamenti fra rete e MDA per parole chiave, da rivedere
 
 La tabella `rete_links` (schema v4) collega i nodi della rete agli oggetti di MDA. Il collegatore automatico usa due regole: le radici che coincidono con una proprietà o costruzione di MDA, e i nodi il cui testo nomina uno spazio del banco di prova (per esito "errata": controesempio citato). È una ricerca per parole chiave: dice che il nodo nomina lo spazio, non che il nodo ne usa la stessa definizione (per esempio "cofinita" vale per insiemi qualsiasi, l'oggetto di MDA è su ℕ). Ogni collegamento automatico nasce con reviewed = 0; `rete-link-review` lo conferma o lo rimuove.
+
+## D-018 (2026-12-13) Separare l'esperimento dalla certificazione
+
+Il laboratorio conserva i risultati in JSON e una traccia in runs. Non modifica statements. Un testimone finito, una scheda di catalogo e una catena di regole hanno provenienze distinte. L'adattatore Lean permette la promozione automatica solo sul modello canonico e per tattiche ristrette, in ambiente attendibile. Vedi docs/LEAN_BINDING.md.
