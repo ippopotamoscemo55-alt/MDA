@@ -1,5 +1,9 @@
 # MDA - Mathematical Discovery Agent
 
+## Lab 02 · Variazioni di una definizione
+
+[Scarica l’atlante HTML](docs/demo/MDA.html) e aprilo nel browser. In Variazioni scegli il vincolo «y ∉ U oppure x ∉ V». Sposta la scelta degli aperti prima del secondo punto. I prefissi xyUV, xUyV e xUVy permettono di confrontare T₀, T_D e T₁⁄₂. I 24 casi sono precalcolati in Python. Gli argomenti generali sono note da revisionare. [Consegna a Claude](docs/PASSAGGIO_CLAUDE.md).
+
 ## Laboratorio degli assiomi di separazione
 
 Scarica [MDA.html](docs/demo/MDA.html) e aprilo in un browser con JavaScript. Funziona offline. Nella scheda Esperimento prova a togliere T₀ dalla regolarità più T₀ e osserva il controesempio all'implicazione verso T₂.
