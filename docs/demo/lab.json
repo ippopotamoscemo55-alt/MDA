@@ -1,0 +1,2961 @@
+{
+  "version": 1,
+  "rules": [
+    [
+      [
+        "regular",
+        "T0"
+      ],
+      "T2",
+      "Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso."
+    ],
+    [
+      [
+        "normal",
+        "T1"
+      ],
+      "regular",
+      "Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi."
+    ],
+    [
+      [
+        "T1"
+      ],
+      "T0",
+      "S. Willard, General Topology, Addison-Wesley, 1970, §13"
+    ],
+    [
+      [
+        "T2"
+      ],
+      "T1",
+      "J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+    ],
+    [
+      [
+        "discrete"
+      ],
+      "T2",
+      "immediato dalla definizione: i singoletti sono aperti"
+    ],
+    [
+      [
+        "discrete"
+      ],
+      "regular",
+      "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)"
+    ],
+    [
+      [
+        "discrete"
+      ],
+      "normal",
+      "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)"
+    ]
+  ],
+  "profiles": [
+    {
+      "atoms": [
+        "T0",
+        "T1",
+        "T2",
+        "regular",
+        "normal",
+        "compact",
+        "discrete"
+      ],
+      "witness": {
+        "points": 0,
+        "minimal_opens": [],
+        "opens": [
+          []
+        ]
+      }
+    },
+    {
+      "atoms": [
+        "T0",
+        "normal",
+        "compact"
+      ],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "atoms": [
+        "regular",
+        "normal",
+        "compact"
+      ],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "atoms": [
+        "T0",
+        "compact"
+      ],
+      "witness": {
+        "points": 3,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "atoms": [
+        "normal",
+        "compact"
+      ],
+      "witness": {
+        "points": 3,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "atoms": [
+        "compact"
+      ],
+      "witness": {
+        "points": 4,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            2,
+            3
+          ]
+        ]
+      }
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    3,
+    9,
+    33,
+    139
+  ],
+  "labels": {
+    "T0": "T₀",
+    "T1": "T₁",
+    "T2": "T₂",
+    "regular": "Reg",
+    "normal": "Nor",
+    "compact": "Cpt",
+    "discrete": "Dis",
+    "R0": "Reg₀",
+    "R1": "T₃",
+    "N0": "Nor₀",
+    "N1": "T₄"
+  },
+  "forms": {
+    "T0": [
+      "T0"
+    ],
+    "T1": [
+      "T1"
+    ],
+    "T2": [
+      "T2"
+    ],
+    "regular": [
+      "regular"
+    ],
+    "normal": [
+      "normal"
+    ],
+    "compact": [
+      "compact"
+    ],
+    "discrete": [
+      "discrete"
+    ],
+    "R0": [
+      "regular",
+      "T0"
+    ],
+    "R1": [
+      "regular",
+      "T1"
+    ],
+    "N0": [
+      "normal",
+      "T0"
+    ],
+    "N1": [
+      "normal",
+      "T1"
+    ]
+  },
+  "definitions": {
+    "T0": "Un aperto distingue ogni coppia di punti distinti.",
+    "T1": "Ogni singoletto è chiuso.",
+    "T2": "Punti distinti ammettono intorni aperti disgiunti.",
+    "regular": "Un punto e un chiuso che non lo contiene si separano con aperti disgiunti.",
+    "normal": "Due chiusi disgiunti si separano con aperti disgiunti.",
+    "compact": "Ogni ricoprimento aperto ammette un sottoricoprimento finito.",
+    "discrete": "Ogni sottoinsieme è aperto."
+  },
+  "catalog": {
+    "indiscreta": {
+      "name": "ℕ indiscreto",
+      "definition": "ℕ con i soli aperti ∅ e ℕ.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Indiscrete Topology",
+      "props": {
+        "T0": 0,
+        "T1": 0,
+        "T2": 0,
+        "regular": 1,
+        "normal": 1,
+        "connected": 1,
+        "compact": 1,
+        "discrete": false,
+        "indiscrete": true
+      }
+    },
+    "discreta": {
+      "name": "ℕ discreto",
+      "definition": "ℕ con tutti i sottoinsiemi aperti.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Countable Discrete Topology",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 1,
+        "normal": 1,
+        "connected": 0,
+        "compact": 0,
+        "discrete": true,
+        "indiscrete": false
+      }
+    },
+    "cofinita": {
+      "name": "ℕ cofinito",
+      "definition": "Aperti: ∅ e i complementari degli insiemi finiti.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Countable Finite Complement Topology; J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 0,
+        "regular": 0,
+        "normal": 0,
+        "connected": 1,
+        "compact": 1,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "conumerabile": {
+      "name": "ℝ conumerabile",
+      "definition": "Aperti: ∅ e i complementari degli insiemi numerabili.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Countable Complement Topology",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 0,
+        "regular": 0,
+        "normal": 0,
+        "connected": 1,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "punto-particolare": {
+      "name": "ℕ con punto particolare 0",
+      "definition": "Aperti: ∅ e i sottoinsiemi che contengono 0.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Countable Particular Point Topology",
+      "props": {
+        "T0": 1,
+        "T1": 0,
+        "T2": 0,
+        "regular": 0,
+        "normal": 0,
+        "connected": 1,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "punto-escluso": {
+      "name": "ℕ con punto escluso 0",
+      "definition": "Aperti: ℕ e i sottoinsiemi che non contengono 0.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Countable Excluded Point Topology",
+      "props": {
+        "T0": 1,
+        "T1": 0,
+        "T2": 0,
+        "regular": 0,
+        "normal": 1,
+        "connected": 1,
+        "compact": 1,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "reale": {
+      "name": "ℝ euclidea",
+      "definition": "La retta reale con la topologia dell'ordine.",
+      "reference": "J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §12-§13 e §32",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 1,
+        "normal": 1,
+        "connected": 1,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "razionali": {
+      "name": "ℚ",
+      "definition": "I razionali come sottospazio di ℝ.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, The Rational Numbers",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 1,
+        "normal": 1,
+        "connected": 0,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "sorgenfrey": {
+      "name": "Retta di Sorgenfrey",
+      "definition": "ℝ con base [a, b).",
+      "reference": "J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §13 e §31; L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Right Half-Open Interval Topology",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 1,
+        "normal": 1,
+        "connected": 0,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "piano-sorgenfrey": {
+      "name": "Piano di Sorgenfrey",
+      "definition": "Prodotto di due rette di Sorgenfrey.",
+      "reference": "J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §31, Esempio 3",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 1,
+        "normal": 0,
+        "connected": 0,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "k-topologia": {
+      "name": "ℝ con K-topologia",
+      "definition": "Base: intervalli aperti e intervalli aperti meno K = {1/n}.",
+      "reference": "J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §13, §23 e §31",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 0,
+        "normal": 0,
+        "connected": 1,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "pendenza-irrazionale": {
+      "name": "Topologia della pendenza irrazionale",
+      "definition": "Semipiano razionale con intorni lungo due rette di pendenza irrazionale fissata.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Irrational Slope Topology",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 1,
+        "regular": 0,
+        "normal": 0,
+        "connected": 1,
+        "compact": 0,
+        "discrete": false,
+        "indiscrete": false
+      }
+    },
+    "due-cofinite": {
+      "name": "Somma di due ℤ cofiniti",
+      "definition": "Unione disgiunta di due copie di ℤ cofinito.",
+      "reference": "L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Finite Complement Topology (somma topologica)",
+      "props": {
+        "T0": 1,
+        "T1": 1,
+        "T2": 0,
+        "regular": 0,
+        "normal": 0,
+        "connected": 0,
+        "compact": 1,
+        "discrete": false,
+        "indiscrete": false
+      }
+    }
+  },
+  "rows": [
+    {
+      "a": "T0",
+      "b": "T1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-particolare",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "T2",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "regular",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "normal",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 3,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "conumerabile",
+        "punto-particolare",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "discrete",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "R0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "R1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "N0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 3,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T0",
+      "b": "N1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "punto-particolare",
+        "punto-escluso",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "T1",
+      "b": "T2",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "regular",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "normal",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "conumerabile",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "discrete",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "R0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "R1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "N0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T1",
+      "b": "N1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "cofinita",
+        "conumerabile",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "T2",
+      "b": "T1",
+      "status": "deduced",
+      "steps": [
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "T2",
+      "b": "regular",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "normal",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "discrete",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "R0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "R1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "N0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "T2",
+      "b": "N1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey",
+        "k-topologia",
+        "pendenza-irrazionale"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "T0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "T1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "T2",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "normal",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "discrete",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "R0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "R1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "N0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "regular",
+      "b": "N1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "T0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "T1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "T2",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "regular",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "discrete",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso",
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "R0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "R1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "N0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "normal",
+      "b": "N1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "T0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "T1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "T2",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "regular",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "normal",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 3,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "examples": [
+        "cofinita",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "discrete",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "R0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "R1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "N0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "compact",
+      "b": "N1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "indiscreta",
+        "cofinita",
+        "punto-escluso",
+        "due-cofinite"
+      ]
+    },
+    {
+      "a": "discrete",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "T1",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "T2",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "regular",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ Reg · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "normal",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ Nor · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta"
+      ]
+    },
+    {
+      "a": "discrete",
+      "b": "R0",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "Dis ⇒ Reg · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "R1",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "Dis ⇒ Reg · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "N0",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "Dis ⇒ Nor · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "discrete",
+      "b": "N1",
+      "status": "deduced",
+      "steps": [
+        "Dis ⇒ T₂ · immediato dalla definizione: i singoletti sono aperti",
+        "Dis ⇒ Nor · L. A. Steen, J. A. Seebach, Counterexamples in Topology, 2nd ed., Springer, 1978, Discrete Topology (ogni sottoinsieme è aperto e chiuso)",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "T1",
+      "status": "deduced",
+      "steps": [
+        "Reg + T₀ ⇒ T₂ · Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso.",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "T2",
+      "status": "deduced",
+      "steps": [
+        "Reg + T₀ ⇒ T₂ · Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "regular",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "normal",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R0",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R0",
+      "b": "discrete",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R0",
+      "b": "R1",
+      "status": "deduced",
+      "steps": [
+        "Reg + T₀ ⇒ T₂ · Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso.",
+        "T₂ ⇒ T₁ · J. R. Munkres, Topology, 2nd ed., Prentice Hall, 2000, §17"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R0",
+      "b": "N0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R0",
+      "b": "N1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R1",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R1",
+      "b": "T1",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R1",
+      "b": "T2",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13",
+        "Reg + T₀ ⇒ T₂ · Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R1",
+      "b": "regular",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R1",
+      "b": "normal",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R1",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R1",
+      "b": "discrete",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "reale",
+        "razionali",
+        "sorgenfrey",
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R1",
+      "b": "R0",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "R1",
+      "b": "N0",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "R1",
+      "b": "N1",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "piano-sorgenfrey"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N0",
+      "b": "T1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "T2",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "regular",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "normal",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N0",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "discrete",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso",
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "R0",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "R1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N0",
+      "b": "N1",
+      "status": "finite",
+      "steps": [],
+      "witness": {
+        "points": 2,
+        "minimal_opens": [
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "opens": [
+          [],
+          [
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      },
+      "examples": [
+        "punto-escluso"
+      ]
+    },
+    {
+      "a": "N1",
+      "b": "T0",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "T1",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "T2",
+      "status": "deduced",
+      "steps": [
+        "Nor + T₁ ⇒ Reg · Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi.",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13",
+        "Reg + T₀ ⇒ T₂ · Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "regular",
+      "status": "deduced",
+      "steps": [
+        "Nor + T₁ ⇒ Reg · Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "normal",
+      "status": "deduced",
+      "steps": [
+        "Segue dalla definizione per eliminazione di una congiunzione."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "compact",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "discreta",
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "N1",
+      "b": "discrete",
+      "status": "catalog",
+      "steps": [],
+      "witness": null,
+      "examples": [
+        "reale",
+        "razionali",
+        "sorgenfrey"
+      ]
+    },
+    {
+      "a": "N1",
+      "b": "R0",
+      "status": "deduced",
+      "steps": [
+        "Nor + T₁ ⇒ Reg · Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi.",
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "R1",
+      "status": "deduced",
+      "steps": [
+        "Nor + T₁ ⇒ Reg · Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi."
+      ],
+      "witness": null,
+      "examples": []
+    },
+    {
+      "a": "N1",
+      "b": "N0",
+      "status": "deduced",
+      "steps": [
+        "T₁ ⇒ T₀ · S. Willard, General Topology, Addison-Wesley, 1970, §13"
+      ],
+      "witness": null,
+      "examples": []
+    }
+  ],
+  "totals": {
+    "finite": 43,
+    "catalog": 35,
+    "deduced": 32
+  },
+  "notes": [
+    {
+      "id": 25,
+      "title": "Somma disgiunta · T₀",
+      "statement": "L'unione disgiunta di due spazi T0 (Kolmogorov) è T0 (Kolmogorov).",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "T0",
+        "type": "preservation"
+      },
+      "argument": "Per punti in componenti diverse basta una componente. Nella stessa componente si usa un aperto che distingue i due punti, aperto anche nella somma."
+    },
+    {
+      "id": 29,
+      "title": "Somma disgiunta · T₁",
+      "statement": "L'unione disgiunta di due spazi T1 è T1.",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "T1",
+        "type": "preservation"
+      },
+      "argument": "Un singoletto è chiuso nella sua componente, chiusa a sua volta nella somma. Quindi è chiuso nella somma."
+    },
+    {
+      "id": 32,
+      "title": "Somma disgiunta · T₂",
+      "statement": "L'unione disgiunta di due spazi T2 (Hausdorff) è T2 (Hausdorff).",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "T2",
+        "type": "preservation"
+      },
+      "argument": "Per punti in componenti diverse si prendono le componenti stesse. Nella stessa componente i due aperti disgiunti forniti da Hausdorff restano aperti nella somma."
+    },
+    {
+      "id": 36,
+      "title": "Somma disgiunta · Reg",
+      "statement": "L'unione disgiunta di due spazi regolare (senza T1) è regolare (senza T1).",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "regular",
+        "type": "preservation"
+      },
+      "argument": "Sia x fuori dal chiuso F. Nella componente di x si separano x e la traccia di F con due aperti disgiunti. A quello contenente la traccia si aggiunge tutta l’altra componente. Si ottiene la separazione richiesta."
+    },
+    {
+      "id": 39,
+      "title": "Sottospazio chiuso · Nor",
+      "statement": "Ogni sottospazio chiuso di uno spazio normale (senza T1) è normale (senza T1).",
+      "form": {
+        "construction": "closed_subspace",
+        "property": "normal",
+        "type": "preservation"
+      },
+      "argument": "Se Y è chiuso in X, due chiusi disgiunti di Y sono chiusi anche in X. Applicando la normalità di X e intersecando gli aperti ottenuti con Y si conclude."
+    },
+    {
+      "id": 41,
+      "title": "Somma disgiunta · Nor",
+      "statement": "L'unione disgiunta di due spazi normale (senza T1) è normale (senza T1).",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "normal",
+        "type": "preservation"
+      },
+      "argument": "Le tracce dei due chiusi disgiunti sono chiuse e disgiunte in ciascuna componente. Si separano in ogni componente e si uniscono gli aperti corrispondenti. Le due unioni restano disgiunte."
+    },
+    {
+      "id": 45,
+      "title": "Sottospazio · Dis",
+      "statement": "Ogni sottospazio di uno spazio discreto è discreto.",
+      "form": {
+        "construction": "subspace",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Per A ⊆ Y ⊆ X, A è aperto in X perché X è discreto. Dunque A = A ∩ Y è aperto in Y. Non servono ipotesi su Y."
+    },
+    {
+      "id": 46,
+      "title": "Sottospazio aperto · Dis",
+      "statement": "Ogni sottospazio aperto di uno spazio discreto è discreto.",
+      "form": {
+        "construction": "open_subspace",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Per A ⊆ Y ⊆ X, A è aperto in X perché X è discreto. Dunque A = A ∩ Y è aperto in Y. Non servono ipotesi su Y."
+    },
+    {
+      "id": 47,
+      "title": "Sottospazio chiuso · Dis",
+      "statement": "Ogni sottospazio chiuso di uno spazio discreto è discreto.",
+      "form": {
+        "construction": "closed_subspace",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Per A ⊆ Y ⊆ X, A è aperto in X perché X è discreto. Dunque A = A ∩ Y è aperto in Y. Non servono ipotesi su Y."
+    },
+    {
+      "id": 48,
+      "title": "Quoziente · Dis",
+      "statement": "Ogni quoziente di uno spazio discreto è discreto.",
+      "form": {
+        "construction": "quotient",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Ogni sottoinsieme del quoziente ha controimmagine aperta nel dominio discreto, dunque è aperto per definizione di topologia quoziente."
+    },
+    {
+      "id": 49,
+      "title": "Prodotto binario · Dis",
+      "statement": "Il prodotto finito di due spazi discreto è discreto.",
+      "form": {
+        "construction": "product",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Ogni singoletto del prodotto è prodotto di due singoletti aperti. Ogni sottoinsieme è unione di tali aperti."
+    },
+    {
+      "id": 50,
+      "title": "Somma disgiunta · Dis",
+      "statement": "L'unione disgiunta di due spazi discreto è discreto.",
+      "form": {
+        "construction": "disjoint_union",
+        "property": "discrete",
+        "type": "preservation"
+      },
+      "argument": "Ogni sottoinsieme ha tracce aperte in entrambe le componenti ed è quindi aperto nella somma."
+    },
+    {
+      "id": 51,
+      "title": "Sottospazio · Indiscreto",
+      "statement": "Ogni sottospazio di uno spazio indiscreto è indiscreto.",
+      "form": {
+        "construction": "subspace",
+        "property": "indiscrete",
+        "type": "preservation"
+      },
+      "argument": "Le sole tracce degli aperti di X su Y sono ∅ e Y. La conclusione vale per ogni sottospazio."
+    },
+    {
+      "id": 52,
+      "title": "Sottospazio aperto · Indiscreto",
+      "statement": "Ogni sottospazio aperto di uno spazio indiscreto è indiscreto.",
+      "form": {
+        "construction": "open_subspace",
+        "property": "indiscrete",
+        "type": "preservation"
+      },
+      "argument": "Le sole tracce degli aperti di X su Y sono ∅ e Y. La conclusione vale per ogni sottospazio."
+    },
+    {
+      "id": 53,
+      "title": "Sottospazio chiuso · Indiscreto",
+      "statement": "Ogni sottospazio chiuso di uno spazio indiscreto è indiscreto.",
+      "form": {
+        "construction": "closed_subspace",
+        "property": "indiscrete",
+        "type": "preservation"
+      },
+      "argument": "Le sole tracce degli aperti di X su Y sono ∅ e Y. La conclusione vale per ogni sottospazio."
+    },
+    {
+      "id": 54,
+      "title": "Quoziente · Indiscreto",
+      "statement": "Ogni quoziente di uno spazio indiscreto è indiscreto.",
+      "form": {
+        "construction": "quotient",
+        "property": "indiscrete",
+        "type": "preservation"
+      },
+      "argument": "La controimmagine di un aperto è vuota o coincide col dominio. Per suriettività l’aperto è vuoto o coincide con tutto il quoziente."
+    },
+    {
+      "id": 55,
+      "title": "Prodotto binario · Indiscreto",
+      "statement": "Il prodotto finito di due spazi indiscreto è indiscreto.",
+      "form": {
+        "construction": "product",
+        "property": "indiscrete",
+        "type": "preservation"
+      },
+      "argument": "I rettangoli aperti di base sono vuoti oppure coincidono con tutto il prodotto. Anche le loro unioni hanno questa proprietà."
+    }
+  ]
+}
