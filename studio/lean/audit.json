@@ -1,0 +1,682 @@
+{
+  "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "sample_sha256": "21dbb9abd64b9c5c5d95dac193fa4e10db462b4f6e0072825f800789afa33c30",
+  "general": {
+    "sha256": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+    "axioms": [
+      "'MDA.bothEarly_iff_THalf' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'MDA.hausdorff_t1' depends on axioms: [propext, Quot.sound]",
+      "'MDA.fixedLeft_iff_discrete' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'MDA.oneEarly_iff_TD' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  },
+  "example": {
+    "sha256": "259e7805a266c9b9c93403be51b9e9d6d530915ec61e0616b758ae44795c26a7",
+    "axioms": [
+      "'MDAWitness.certificate' depends on axioms: [propext]"
+    ]
+  },
+  "negative_control": "rejected",
+  "checks": [
+    {
+      "name": "Case001.lean",
+      "run": 0,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "c5e166df66ed0e49cff67137bafe31d342aecc585379116d17294ab738d368b0",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case002.lean",
+      "run": 0,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "c0bcf840dbf87e3f90455a6a121f6c8b367f6de3ded83c44ae24c8cf81c56aef",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case003.lean",
+      "run": 0,
+      "row": 4,
+      "direction": "forward",
+      "sha256": "be889d765319bebbefa84f804051f2bede5ac4a76d8d283f17aeb89b0c49bd8b",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case004.lean",
+      "run": 0,
+      "row": 8,
+      "direction": "forward",
+      "sha256": "dc960fd0c0e02180ed7fab0c41d3c3fc04b05d52c40ce4cd7dd4789a6f45aa32",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case005.lean",
+      "run": 0,
+      "row": 10,
+      "direction": "forward",
+      "sha256": "bc5312bae386f6245a58d19497eabad16c047f48727312a6a8879cc4de41fddb",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case006.lean",
+      "run": 0,
+      "row": 14,
+      "direction": "forward",
+      "sha256": "b8b9a8325a055ea93101f986ad9a8026b85f88a9bc489eba5585713005c77a4f",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case007.lean",
+      "run": 0,
+      "row": 16,
+      "direction": "forward",
+      "sha256": "1353f10782f8530763704f571964f5938bc28dcf56d01c7bc1b86bbabfed6fcc",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case008.lean",
+      "run": 0,
+      "row": 17,
+      "direction": "forward",
+      "sha256": "73d51728b96b227b902227e5bf0145fe5767d3da4c14df57914fcc6d3e87218e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case009.lean",
+      "run": 0,
+      "row": 18,
+      "direction": "forward",
+      "sha256": "d9580238b91505cc15481a1375e0cab159577a19951d7fc00ce07a15c65f3eda",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case010.lean",
+      "run": 0,
+      "row": 19,
+      "direction": "forward",
+      "sha256": "0d5f2142b2a69541db591371896e180d0ae8d9f6ab7de0277b6b29ded9b1c1ae",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case011.lean",
+      "run": 2,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "b8b9a8325a055ea93101f986ad9a8026b85f88a9bc489eba5585713005c77a4f",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case012.lean",
+      "run": 2,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "dc960fd0c0e02180ed7fab0c41d3c3fc04b05d52c40ce4cd7dd4789a6f45aa32",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case013.lean",
+      "run": 2,
+      "row": 6,
+      "direction": "forward",
+      "sha256": "c0bcf840dbf87e3f90455a6a121f6c8b367f6de3ded83c44ae24c8cf81c56aef",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case014.lean",
+      "run": 2,
+      "row": 7,
+      "direction": "forward",
+      "sha256": "c5e166df66ed0e49cff67137bafe31d342aecc585379116d17294ab738d368b0",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case015.lean",
+      "run": 4,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "bddd6d60fa689b3a86122663d0dec65f8845599fbe952804b248516fdd9cae6e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case016.lean",
+      "run": 4,
+      "row": 4,
+      "direction": "forward",
+      "sha256": "5dc936471f9e6ba9100a5c89b08e46e2b383d112175dfe62fa7d51604f0ad23c",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case017.lean",
+      "run": 4,
+      "row": 5,
+      "direction": "forward",
+      "sha256": "8c6876d206df7f81831d948f8d31e7cd6f5e9e53464ce2bfe23d63fcc220c909",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case018.lean",
+      "run": 4,
+      "row": 7,
+      "direction": "forward",
+      "sha256": "2fb54743780ba76245678348a3b5bb693c6f32d23c24bea135a7a0744bd277fe",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case019.lean",
+      "run": 5,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "98e541c31062aeeb81b37e51bb3bcdadf436336024a7fa1a1082bcc8cb4d6764",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case020.lean",
+      "run": 5,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "c082b69f131f43bf50137b66798ff88e4c2dafd73ff1f678e2ab7ea513c1d391",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case021.lean",
+      "run": 5,
+      "row": 2,
+      "direction": "forward",
+      "sha256": "621f4282bd961da0db6d9dd12215159af1191100591ad8bf51a2217941b81b0e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case022.lean",
+      "run": 5,
+      "row": 3,
+      "direction": "forward",
+      "sha256": "0b63b86230ccbd850c8266f634fa55fffc7571f0003e33c157652f85452d3137",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case023.lean",
+      "run": 5,
+      "row": 4,
+      "direction": "forward",
+      "sha256": "144fa3b86c83c322418a877d3c21ee74ad745e66e2ace14cc9bcca9292b0c131",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case024.lean",
+      "run": 5,
+      "row": 5,
+      "direction": "forward",
+      "sha256": "1d57c38a621c6c68875b45f5613ab504a200f821a776244bfef311f4d4841782",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case025.lean",
+      "run": 5,
+      "row": 6,
+      "direction": "forward",
+      "sha256": "e27b92506db5b714155c1edf74412c2740076f447ce360acb2b3a1c1dfb7e842",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case026.lean",
+      "run": 5,
+      "row": 7,
+      "direction": "forward",
+      "sha256": "850b93735393ff5a7c454d9589059c8abde5137fa322fe60a12940564b97d365",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case027.lean",
+      "run": 5,
+      "row": 8,
+      "direction": "forward",
+      "sha256": "f8345e159d6ff2931cdf87531ab79f22968e1c44aac473c03d9a234986aa5433",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case028.lean",
+      "run": 5,
+      "row": 9,
+      "direction": "forward",
+      "sha256": "945e9e095784fb7be2778162708951f1cfb591359e40b63488ae804df9d5c199",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case029.lean",
+      "run": 5,
+      "row": 10,
+      "direction": "forward",
+      "sha256": "9993a5d836d2534ebd9707bc51052f13cad907e7b4077793520824f5e7443974",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case030.lean",
+      "run": 7,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "95bbd90f7b6d2deca0c4c47052d9365a3f55612c44e76ec6ba135d966ab97333",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case031.lean",
+      "run": 7,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "ad1a01ef50dd8dea8eefb4a47d9c102c1e00620b90ea8e55c494f54f2fecc2d7",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case032.lean",
+      "run": 9,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "ec3450dc979882ef2e7a00a31667c96597d8e101423fb29fbd3c4f23d712f466",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case033.lean",
+      "run": 9,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "d9b57810d669ed9f6ac0cb1ae4b3ad6736ca72c44f7d11a3af17d2bbc32db2eb",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case034.lean",
+      "run": 9,
+      "row": 2,
+      "direction": "forward",
+      "sha256": "e0c1d95dc5688b9a330a37b826a9734572611d873debaa73c9696a7b9cb209ea",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case035.lean",
+      "run": 9,
+      "row": 3,
+      "direction": "forward",
+      "sha256": "4a46513d318960ff10904d39b48b3d7c0e61066062cc70c68d40a4aad6614da7",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case036.lean",
+      "run": 9,
+      "row": 4,
+      "direction": "forward",
+      "sha256": "bdb179d4515348a65b6282e226bbffe28fdaaf4ce4c69b9ba54ce27ede3c78c1",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case037.lean",
+      "run": 9,
+      "row": 5,
+      "direction": "forward",
+      "sha256": "d53cce30e77c5d36443519a861c40c5b93c9b8455e6a52d2fa8bb550c35f5451",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case038.lean",
+      "run": 9,
+      "row": 6,
+      "direction": "forward",
+      "sha256": "072e3dfdc79e25b527bd3d80145835f105c42a3647a93ab5f031516c7551950c",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case039.lean",
+      "run": 9,
+      "row": 7,
+      "direction": "forward",
+      "sha256": "f63cfad7b069ac82b92bf5c1f2a5bac57d0c77ced717b0dce98059491284aba9",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case040.lean",
+      "run": 9,
+      "row": 8,
+      "direction": "forward",
+      "sha256": "83e262bcfee408547339fc135f39c340129b8191117dbb36b3bc80c00a83ab38",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case041.lean",
+      "run": 9,
+      "row": 9,
+      "direction": "forward",
+      "sha256": "9357a4bedfb02cda2fb499ff2f20787e444fec94e0eb1151b2afbca03f762b3c",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case042.lean",
+      "run": 9,
+      "row": 10,
+      "direction": "forward",
+      "sha256": "6c6c8993c4adebdfe14383df2add53cb968a4b69b4dad5d6413b7b78ca4ea69c",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case043.lean",
+      "run": 11,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "f8473fe3af787fa49d541b1900ea30152543983d3f43b5def4a59b993d1408d3",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case044.lean",
+      "run": 11,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "98ce6a3e3719751fdf93466e31d302d658ac474d0c9d30ab7ba1fecc561e180f",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case045.lean",
+      "run": 11,
+      "row": 4,
+      "direction": "forward",
+      "sha256": "78fcbf1b0e0e54066378120a5fb90c88a57eb648916b029733c90d6b3835b27f",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case046.lean",
+      "run": 11,
+      "row": 7,
+      "direction": "back",
+      "sha256": "b9024b30e70803c7a2d45d120af2a07e47b344d6bcc37d1d41f3f5379da279a5",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case047.lean",
+      "run": 14,
+      "row": 4,
+      "direction": "back",
+      "sha256": "f9001cd6793cd3a4d996645a876263c8542d137e8e96a21187ba960421b7ce96",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case048.lean",
+      "run": 14,
+      "row": 11,
+      "direction": "back",
+      "sha256": "893537660d6df15117bc526c66ce8c5f2a1616bcc8795f3b841492ae91222ca8",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case049.lean",
+      "run": 14,
+      "row": 12,
+      "direction": "back",
+      "sha256": "c00a42160322a06af77c0be632f26396ceb00061d58431f18d0967808f5243ce",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case050.lean",
+      "run": 14,
+      "row": 13,
+      "direction": "back",
+      "sha256": "fd676ab0b44aaf7dcfb50551980bd010de17287c7d9c529a4c8a2b4859f4bf0b",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case051.lean",
+      "run": 15,
+      "row": 4,
+      "direction": "back",
+      "sha256": "9aa2cc49e8fbe276cd846780cd7163c553c07be2437219acbe16f69b03896b64",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case052.lean",
+      "run": 15,
+      "row": 11,
+      "direction": "back",
+      "sha256": "5741aa06bf651749fe93d2ab1dd76039af5406a4051a8cc8a446a901ec22e870",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case053.lean",
+      "run": 15,
+      "row": 12,
+      "direction": "back",
+      "sha256": "1ada75c0c7f9eb22ab41330bb4856488c172f5862d9419d30d9fc41bfce1896e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case054.lean",
+      "run": 15,
+      "row": 13,
+      "direction": "back",
+      "sha256": "2549d9a02a5315f22893fb0ed9eec66e23f8fdde4e50a3d59ad4c41a1efebce6",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case055.lean",
+      "run": 16,
+      "row": 6,
+      "direction": "back",
+      "sha256": "9b0efe88376cc8b754695de99fd8b8873cbdcbb70f557ca5f150949f815153d3",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case056.lean",
+      "run": 16,
+      "row": 22,
+      "direction": "back",
+      "sha256": "f1cd80ab48c0f8241f9cb867b8817a4339da85bf591fd8522093182f47d1d74e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case057.lean",
+      "run": 16,
+      "row": 23,
+      "direction": "back",
+      "sha256": "5330d494099d022a84eb92f8a795fbbe928ec9cae11ee5f59a183c40a5cb9492",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case058.lean",
+      "run": 16,
+      "row": 24,
+      "direction": "back",
+      "sha256": "43181c93196efe936cc2e8e76141ed68a838b1db06edf1b5aa80639293cdc93c",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case059.lean",
+      "run": 16,
+      "row": 25,
+      "direction": "back",
+      "sha256": "f982095ac95072f04917d8e9b9f52b381bb51e807c1c0c88d392fa150b2a047e",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case060.lean",
+      "run": 16,
+      "row": 26,
+      "direction": "back",
+      "sha256": "39193df836393732eab5906174585128354edb44b17150b208a0e3062651c826",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case061.lean",
+      "run": 17,
+      "row": 0,
+      "direction": "forward",
+      "sha256": "4af386ce990abd592f7e8fba094d139b6aacde5df1723cda9b8c1e08348b7a89",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case062.lean",
+      "run": 17,
+      "row": 0,
+      "direction": "back",
+      "sha256": "ddb00266d0bd801686cdf2dd801ef81c01f48d340119fba43c2b33ffc7d19e18",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case063.lean",
+      "run": 17,
+      "row": 1,
+      "direction": "forward",
+      "sha256": "37df9befef46a7ef59b1abb61c67b3dfe1545f2ec87d17366b623a7ea1e4e546",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case064.lean",
+      "run": 17,
+      "row": 1,
+      "direction": "back",
+      "sha256": "1038e781efb80f52c00b5091920ea0da102ad5fe25ac9cd1b81467fa53995120",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case065.lean",
+      "run": 18,
+      "row": 0,
+      "direction": "back",
+      "sha256": "38f4aa449c525d832c26ce8103ee85f0106b9726793c35206ccec96ec5d4a4d1",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    },
+    {
+      "name": "Case066.lean",
+      "run": 18,
+      "row": 1,
+      "direction": "back",
+      "sha256": "689019db2cbe7a48902d1a70f4907ba3100d919a8392599ac3b1929eab0ce4e9",
+      "axioms": [
+        "'MDAWitness.certificate' depends on axioms: [propext]"
+      ]
+    }
+  ]
+}
