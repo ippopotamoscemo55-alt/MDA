@@ -83,3 +83,7 @@ Le chiavi esterne sono attive (`PRAGMA foreign_keys = ON`). Ogni scrittura di `S
 ## Indipendenza dal modello linguistico
 
 Nessuna parte della persistenza o delle regole epistemiche dipende da un modello linguistico. `agents/roles.py` definisce l'interfaccia `LLMProvider`; oggi è collegato solo `NullProvider`. Un modello potrà proporre oggetti, testi o prove, che passeranno comunque per `Store` e per le regole di `epistemic.py`.
+
+## Laboratorio di separazione
+
+Il comando lab combina topology/finite.py, topology/bench.py e le implicazioni positive di topology/kb.py in exploration/separation.py. Le note sono in exploration/preservation_notes.py. Il modello interfaces/separation.html incorpora il JSON per il calcolo locale senza rete. Le cartelle di esportazione dipendono dagli hash dei dati e del modello HTML. Store registra il riepilogo in runs sullo schema v4.
