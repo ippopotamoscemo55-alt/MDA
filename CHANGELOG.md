@@ -1,5 +1,10 @@
 # Changelog
 
+## Lab 02 · 2026-12-13
+
+- Grammatica dei quantificatori, valutazione su spazi finiti, confronti fra formule e test delle caratterizzazioni.
+- Aggiunti [0,1] e due regole sulla compattezza nel laboratorio. Registro dei 40 casi precedenti, interfaccia e demo aggiornate. Nessuna migrazione.
+
 ## In sviluppo · 2026-12-13
 
 - Aggiunti lab, atlante offline, confronto di congiunzioni e schede per le 17 congetture di preservazione.
