@@ -1,6 +1,10 @@
 # Ripresa MDA · 13 dicembre 2026
 
-## Aggiornamento prioritario · Lab 02
+## Priorità attuale · applicazione MDA Studio
+
+Inizia da [docs/STUDIO_CLAUDE.md](docs/STUDIO_CLAUDE.md) e [studio/README.md](studio/README.md). La richiesta più recente riguarda la ricerca sui dati inseriti da Simone. L’atlante delle 24 formule rimane un caso di studio. Le istruzioni storiche sul salvataggio dei lavori pendenti e sulla verifica Lean restano rilevanti.
+
+## Storico · Lab 02
 
 Inizia da [docs/PASSAGGIO_CLAUDE.md](docs/PASSAGGIO_CLAUDE.md). La procedura Git e SQLite qui sotto rimane valida. Per i risultati aggiornati usa docs/STATE.md. Il riepilogo Lab 01 è conservato per confronto.
 
