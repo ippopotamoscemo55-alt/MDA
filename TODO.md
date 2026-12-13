@@ -28,3 +28,9 @@
 - [x] Confronto delle proprietà di separazione con testimoni e deduzioni tracciabili.
 - [x] Schede di prova informali per tutte le 17 congetture della copia del 10 dicembre.
 - [ ] Riconciliare le prove non pubblicate della sessione Claude. Eseguire la suite integrale e compilare i casi di controllo in Lean. Vedi CLAUDE.md.
+
+## Lab 02
+
+- [x] Rigenerare e riesaminare i 40 casi indecisi. Non coincidono con le 17 congetture nel database.
+- [x] Confrontare 24 formule su 186 spazi finiti.
+- [ ] Rivedere gli otto livelli proposti, verificare gli esempi infiniti e collegare le prove Lean. Vedi docs/PASSAGGIO_CLAUDE.md.
