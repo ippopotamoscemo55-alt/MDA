@@ -80,3 +80,7 @@ La tabella `rete_links` (schema v4) collega i nodi della rete agli oggetti di MD
 ## D-018 (2026-12-13) Separare l'esperimento dalla certificazione
 
 Il laboratorio conserva i risultati in JSON e una traccia in runs. Non modifica statements. Un testimone finito, una scheda di catalogo e una catena di regole hanno provenienze distinte. L'adattatore Lean permette la promozione automatica solo sul modello canonico e per tattiche ristrette, in ambiente attendibile. Vedi docs/LEAN_BINDING.md.
+
+## D-019 (2026-12-13) Profili finiti e identificazioni teoriche
+
+La grammatica conserva gli ordini x prima di y e U prima di V. Una variazione anticipa un esistenziale o rafforza la condizione interna. I profili finiti non identificano proprietà generali. Il testo di interpretation e gli archi di CHAIN sono aggiunti manualmente e non hanno autorità di certificazione. Gli esempi e le regole introdotti per il laboratorio restano separati dal banco usato dagli agenti.
