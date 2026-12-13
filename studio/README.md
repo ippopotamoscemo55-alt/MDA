@@ -1,18 +1,19 @@
 # MDA Studio · manuale del laboratorio
 
-[Apri con GitHub Codespaces](https://codespaces.new/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding?quickstart=1) · [Scarica il file portatile](MDA-Studio.html)
+[File autonomo](MDA-Studio.html) · [Architettura](../docs/ARCHITETTURA_MDA.md)
 
-## Avvio
+## Avvio sul tablet
 
-Su un dispositivo personale usa «Download raw file» nella pagina del file HTML, quindi apri il download con un browser che supporti JavaScript e Web Worker. Non servono Python, Node o chiavi API. Una pagina di anteprima di GitHub mostra il sorgente. In modalità locale conserva la scheda aperta e usa Esporta JSON. La persistenza locale dipende dal browser e dal percorso del file.
+Scarica il file con **Download raw file** e aprilo in un browser moderno con JavaScript, Web Worker e DecompressionStream. Tieni la pagina aperta durante i calcoli. La persistenza in IndexedDB dipende dal browser e dal percorso. Esporta la rete in JSON prima di aggiornare il file. Per ripristinarla importa la copia e attendi la ripetizione delle ricerche.
 
-Con Codespaces usa il ramo codex/lean-statement-binding e un ambiente aggiornato. In un ambiente preesistente può servire la ricostruzione del contenitore per recepire la configurazione. Il server parte con il contenitore. Per aprirlo usa la porta privata 8765. Se l'avvio automatico fallisce controlla /tmp/mda-studio.log e avvia dalla radice:
+- **Rete**. Scegli una radice e aprine i rami. La scheda distingue il testo originale dalle formalizzazioni associate. Se manca una scheda eseguibile, collega una tua formula.
+- **Esplorazioni**. Per vedere un ciclo completo scegli «Riproduci la campagna di riferimento» e «Riproduci 19 ricerche». Per una campagna nuova scegli radici e obiettivo. L'opzione M9 può aggiungere una ricerca dopo un controesempio.
+- **Registro**. Controlla i ponti incompleti e le quattro prove generali. Dai risultati con controesempio confermato puoi esportare il file Lean.
+- **Fonti**. Cerca nel materiale locale oppure invia volontariamente parole chiave a Crossref.
 
-```sh
-python3 studio/server.py
-```
+### Server locale facoltativo per sviluppatori
 
-Per l'avvio locale con server usa Python 3.10+ e Node.js 20+ e apri http://127.0.0.1:8765/. Il servizio è per un solo utente, vincolato a loopback. Non rendere pubblica la porta. L'app non usa chiavi API. Verifica le [quote e i costi di Codespaces](https://docs.github.com/en/billing/concepts/product-billing/github-codespaces) prima di creare risorse. Un ambiente spento interrompe i processi. Non eliminare l'ambiente senza avere esportato i dati importanti.
+Con Python 3.10+ e Node 20+ avvia `python3 studio/server.py` dalla radice e visita http://127.0.0.1:8765/. Mantieni la porta privata.
 
 ## Dalla domanda alla ricerca
 
