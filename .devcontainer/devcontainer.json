@@ -1,0 +1,7 @@
+{
+  "name": "MDA Studio",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "forwardPorts": [8765],
+  "portsAttributes": {"8765": {"label": "MDA Studio", "onAutoForward": "openBrowser", "protocol": "http"}},
+  "postStartCommand": "nohup python3 studio/server.py >/tmp/mda-studio.log 2>&1 </dev/null &"
+}
