@@ -1,5 +1,16 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+## Lab 02 · 13 dicembre 2026
+
+Ramo codex/lean-statement-binding. [Consegna a Claude](PASSAGGIO_CLAUDE.md). La demo in docs/demo/MDA.html contiene i dati di lab.json, SHA-256 758dddc3e3499732f11def294e3269efd63a07a20ebebf3479e55e1f939b9c68. Riproduzione con python3 -m mda lab --max-n 5 sulla copia SQLite di 62c6e6f. Non sono stati pubblicati cambiamenti al database.
+
+- La matrice resta a 110 celle non diagonali. Le 896 combinazioni della scheda Esperimento comprendono anche le 448 con la conclusione già tra le ipotesi. Si ottengono 696 deduzioni, 56 controesempi finiti e 144 di catalogo. Il catalogo del laboratorio aggiunge [0,1] ai 13 spazi del banco originale. Dei 40 casi indecisi della versione precedente, 16 seguono dalle due regole di compattezza e 24 sono confutati dall’intervallo. Verifiche condizionate alla correttezza dei dati e degli argomenti inseriti.
+- La scheda Variazioni genera 24 formule. Il valutatore esegue 4464 valutazioni su 186 classi di spazi finiti, incluso il vuoto. Quattro profili empirici, otto caratterizzazioni teoriche proposte separatamente. Le prove generali sono da revisionare. Nessuna certificazione Lean in questa sessione.
+- 113 test superati e cinque sottocasi nel checkout parziale. Un avviso di deprecazione di anyio. In Chromium sono stati esercitati tutti i confronti ordinati, inclusa la diagonale, a larghezze 360 e 1280 pixel e confrontati gli 896 verdetti dell’esperimento con Python.
+- Le 17 congetture di preservazione conservano lo stato originario. Leggere le note delle versioni precedenti in ordine cronologico inverso.
+
+## Lab 01 · storico
+
 Aggiornamento del 13 dicembre 2026 sul ramo codex/lean-statement-binding. Leggere [la consegna per Claude](../CLAUDE.md) prima di integrare le prove. Atlante e dati sono in docs/demo. Le 17 congetture hanno ora argomenti matematici in revisione. Il database originale è invariato. Eseguiti 107 test sul sottoinsieme del repository recuperato da Codex. Lean reale e suite completa restano da verificare.
 
 ## Stato precedente
