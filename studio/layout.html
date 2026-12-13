@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MDA Studio · Topologia</title><style>/*STYLE*/</style></head>
+<title>MDA Studio · Rete delle variazioni</title><style>/*STYLE*/</style></head>
 <body>
 <header><div class="wrap bar">
 <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="#ccedac" stroke-width="1.6"><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(42 18 18)"/><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-42 18 18)"/></g><circle cx="18" cy="18" r="3" fill="#ccedac"/></svg>MDA <i>Studio</i></div>
 <div class="mode" id="mode"></div><button id="historyBtn">Cronologia</button>
 </div></header>
-<main class="wrap">
+/*NETWORK*/
+<main class="wrap" id="lab" hidden>
 <div class="eyebrow">01 &nbsp; / &nbsp; TOPOLOGIA GENERALE</div>
 <h1>Esplora una definizione</h1>
 <p class="intro">Scrivi una proprietà, scegli come trasformarla e cerca uno spazio che distingua le varianti.</p>
 <div id="alert" role="alert" hidden></div>
-<div class="workspace">
+<div id="anchorBox" hidden></div><div class="workspace">
 <section class="panel editor">
 <div class="bar"><h2>Esperimento</h2><button class="link" id="help">Guida MDA/1</button></div>
 <details id="guided"><summary>Formula una domanda senza codice</summary>
@@ -60,8 +61,8 @@
 </div>
 <div id="verify" class="panel" hidden></div>
 <div id="sources" class="panel" hidden><h3>Ricerca bibliografica</h3><p class="note">Consulta i metadati di Crossref. Un riferimento pertinente richiede la lettura del testo prima di attribuirgli un risultato.</p>
-<label>Ricerca online<input id="lookup" maxlength="180"></label>
-<button id="search">Cerca su Crossref ↗</button><p id="searchState" role="status"></p><div id="papers"></div></div>
+<label>Cerca anche senza Internet<input id="lookup" maxlength="180"></label>
+<button id="lookLocal">Cerca nella rete locale</button> <button id="search">Cerca su Crossref ↗</button><div id="localSources"></div><p id="searchState" role="status"></p><div id="papers"></div></div>
 </section>
 </div>
 <footer>MDA Studio &nbsp;·&nbsp; MDA/1 &nbsp;·&nbsp; I modelli finiti possono confutare un’implicazione universale. La loro concordanza non basta a dimostrarla.</footer>
@@ -82,6 +83,7 @@ dual: (cl $a) => (neg (int (neg $a)))</pre>
 <p>La prima produzione può riapplicarsi al risultato appena generato. La seconda può agire sulla sua sottoformula. I segnaposti con $ rappresentano alberi sintattici. Le regole personalizzate non introducono quantificatori o variabili libere. Impiegano gli operatori già definiti. Una trasformazione non è necessariamente un’equivalenza.</p>
 <p>La ricerca procede per livelli, con al massimo 250 nodi, 10 passaggi e 5 punti. Il motore include lo spazio vuoto. La scheda Verifica mostra i testimoni, gli eventuali limiti di calcolo e il percorso di derivazione.</p>
 </dialog>
+<script type="application/octet-stream" id="networkData">/*SNAPSHOT*/</script>
 <script id="engine">/*ENGINE*/</script>
-<script>const SPACES=/*SPACES*/;
+<script>const SPACES=/*SPACES*/, FORMAL=/*FORMAL*/;
 /*CLIENT*/</script></body></html>
