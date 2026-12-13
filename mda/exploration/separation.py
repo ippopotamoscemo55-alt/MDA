@@ -23,6 +23,20 @@ DEFS = dict(T0="Un aperto distingue ogni coppia di punti distinti.",
             normal="Due chiusi disgiunti si separano con aperti disgiunti.",
             compact="Ogni ricoprimento aperto ammette un sottoricoprimento finito.",
             discrete="Ogni sottoinsieme è aperto.")
+# Risultati locali. Compattezza = proprietà dei ricoprimenti, senza Hausdorff.
+INTERVAL = bench.BenchSpace(
+    "interval", "[0, 1] euclideo",
+    "È compatto per Heine–Borel. La metrica dà Hausdorff. La compattezza con Hausdorff implica regolarità e normalità. Ogni intorno di 0 contiene punti positivi, quindi non è discreto.",
+    "Argomento diretto su [0, 1], topologia indotta da ℝ.",
+    dict(T0=True, T1=True, T2=True, regular=True, normal=True, compact=True,
+         discrete=False, connected=True, indiscrete=False))
+CATALOG = (*bench.BENCH, INTERVAL)
+COMPACT_RULES = [
+    (("compact", "T2"), "regular",
+     "Dato x fuori dal chiuso F, per ogni y in F scegli aperti disgiunti Uᵧ e Vᵧ intorno a x e y. F è compatto, quindi bastano finiti Vᵧ per ricoprirlo. L’intersezione dei corrispondenti Uᵧ e l’unione dei Vᵧ separano x e F. Se F è vuoto usa X e ∅."),
+    (("compact", "regular"), "normal",
+     "Per chiusi disgiunti A e B, separa ogni punto a di A da B con aperti disgiunti Uₐ e Vₐ. A è compatto, dunque una famiglia finita di Uₐ lo ricopre. L’unione di questi Uₐ e l’intersezione dei rispettivi Vₐ separano A e B. Se A è vuoto usa ∅ e X. Non occorre T₁."),
+]
 RULES = [
     (("regular", "T0"), "T2", "Un aperto distingue i due punti. Separare il punto interno dal complementare chiuso."),
     (("normal", "T1"), "regular", "Il singoletto esterno al chiuso è chiuso. Applicare la normalità ai due chiusi."),
@@ -30,6 +44,9 @@ RULES = [
 for f, truth, ref in kb.KNOWN_RESULTS:
     if truth and f["type"] == "implication" and set(f["premises"] + [f["conclusion"]]) <= set(BASE):
         RULES.append((tuple(f["premises"]), f["conclusion"], ref))
+
+
+RULES.extend(COMPACT_RULES)
 
 
 def closure(source):
@@ -72,7 +89,7 @@ def analyze(limit):
         counts.append(len(spaces))
         for space in spaces:
             samples.append((profile({k: finite.has(space, k) for k in BASE}), space))
-    catalog = [(profile(b.props), b) for b in bench.BENCH]
+    catalog = [(profile(b.props), b) for b in CATALOG]
     rows = []
     for a, b in permutations(FORMS, 2):
         hit = next((s for props, s in samples if a in props and b not in props), None)
@@ -90,7 +107,11 @@ def analyze(limit):
         key = tuple(k for k in BASE if k in props)
         if key not in representatives:
             representatives[key] = space.describe()
-    return dict(version=1, rules=RULES,
+    from mda.exploration.variations import explore
+    from mda.exploration.conjunctions import audit
+    experiments = audit(BASE, RULES, COMPACT_RULES, list(map(set, representatives)),
+                        {s.key: props for props, s in catalog})
+    return dict(experiments=experiments, version=2, rules=RULES, variations=explore([s for _, s in samples]),
                 profiles=[dict(atoms=k, witness=v) for k, v in representatives.items()],
                 counts=counts, labels=LABELS, forms=FORMS, definitions=DEFS,
                 catalog={x.key:dict(name=x.name, definition=x.definition, reference=x.reference,
@@ -116,6 +137,7 @@ def run(store, limit, directory):
             path.write_text(content, encoding="utf-8")
     rid = store.start_run("separation_lab", {"max_n": limit, "version": report["version"]})
     summary = dict(sha256=digest, counts=report["counts"], totals=report["totals"],
-                   notes=len(report["notes"]), html=str(folder / "index.html"))
+                   notes=len(report["notes"]), experiments=report["experiments"]["totals"],
+                   variants=len(report["variations"]["formulas"]), html=str(folder / "index.html"))
     store.finish_run(rid, summary)
     return dict(run=rid, **summary)
