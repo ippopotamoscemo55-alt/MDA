@@ -1,0 +1,51 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+import json,subprocess,os,tempfile
+work=tempfile.TemporaryDirectory()
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM'))
+ def create():
+  ctx=b.new_context(viewport=dict(width=1170,height=880),offline=True)
+  p=ctx.new_page()
+  p.set_default_timeout(12000)
+  p.on('pageerror',lambda e: print('ERROR',str(e)))
+  p.goto(Path('studio/MDA-Studio.html').resolve().as_uri())
+  p.wait_for_function('document.body.dataset.ready')
+  return p
+ p=create()
+ p.click('[data-section=register]')
+ p.click('#showFormal')
+ assert p.locator('#regList .passage').count()==4
+ p.click('#showIssues');print(p.locator('#regList').inner_text()[:180])
+ p.click('[data-section=campaign]')
+ p.get_by_text('Riproduci la campagna di riferimento').click()
+ p.get_by_text('Riproduci 19 ricerche').click()
+ p.wait_for_function('Network.size===1805',timeout=120000)
+ assert p.evaluate('Network.size')==1805
+ p=create()
+ p.click('[data-section=campaign]')
+ p.click('#setAll')
+ p.click('#beginCampaign')
+ p.wait_for_function("!$('beginCampaign').disabled",timeout=120000)
+ print(p.locator('#campaignState').inner_text()[-300:])
+ print('states',p.locator('#campaignState p').count(),'network',p.evaluate('Network.size'))
+ p.screenshot(path=work.name+'/runnet.png')
+ with p.expect_download() as save:p.click('#backup')
+ save.value.save_as(work.name+'/network.json')
+ arch=json.load(open(work.name+'/network.json'))
+ print('archive',len(arch['runs']),sum(len(j['rows']) for j in arch['runs']))
+ assert len(arch['runs'])>=12
+ assert not any(r['conflict'] for j in arch['runs'] for r in j['rows'])
+ row=next(j for j in arch['runs'] if j['config']['anchor']=='T0')
+ p.evaluate('x=>Network.openNode(x)','L-'+row['id']+'-0')
+ with p.expect_download() as lean:p.get_by_text('Esporta certificato Lean').first.click()
+ lean.value.save_as(work.name+'/FromApp.lean')
+ subprocess.run([os.getenv('LEAN','lean'),work.name+'/FromApp.lean'],check=True)
+ q=create();q.set_input_files('#backupFile',work.name+'/network.json')
+ q.wait_for_function("!$('recover').disabled",timeout=120000)
+ print('restored',q.evaluate('Network.size'),q.locator('#notice').inner_text()[:100])
+ assert q.evaluate('Network.size')==p.evaluate('Network.size')
+ q.set_input_files('#backupFile',work.name+'/network.json')
+ q.wait_for_function("!$('recover').disabled")
+ assert q.evaluate('Network.size')==p.evaluate('Network.size')
+ print('duplicate import OK')
