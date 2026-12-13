@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA Studio · Topologia</title><style>*{box-sizing:border-box}
+:root{--ink:#163a36;--paper:#f6f6f0;--edge:#d9dfd7;--faint:#526b65;--sea:#235950;--mint:#dff1d0}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.wrap{width:min(1200px,93%);margin:auto}header{background:#123631;color:#fff;padding:19px 0;margin-bottom:32px}
+.bar,.brand,.actions,.chips,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{justify-content:space-between}.brand{font-weight:650;font-size:21px;letter-spacing:-.7px;gap:6px}.brand i{font:italic 24px Georgia}.brand svg{margin-right:7px}
+.mode{margin-left:auto;color:#d1e8d0;font-size:13px}.mode:before{content:'●';color:#b4e998;margin-right:8px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #c1d0c8;background:white;border-radius:9px;padding:10px 12px;min-width:0}
+button,summary,select{cursor:pointer}button{font-size:14px;font-weight:550;transition:background .15s}button:disabled{opacity:.48;cursor:default}
+button:hover:not(:disabled){background:var(--mint);color:var(--ink)}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid #449787;outline-offset:2px}
+header button{background:#244a45;border-color:#487068;color:white}.link{border:none;background:none;color:var(--sea);padding:5px;font-size:13px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:500;line-height:1.13;letter-spacing:-.035em}h1{font:normal clamp(36px,4vw,55px)/1.07 Georgia;letter-spacing:-.045em;margin:8px 0}
+h2{font-size:24px}h3{font:normal 23px/1.18 Georgia}p{margin:10px 0}.intro{margin-bottom:26px;color:var(--faint)}.eyebrow{font:bold 11px/1.45 monospace;letter-spacing:1.3px;color:#42726a}
+.workspace{display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1.14fr);gap:22px;align-items:start}
+.panel,dialog{background:white;border:1px solid var(--edge);border-radius:17px;padding:22px;min-width:0;box-shadow:0 3px 7px #12272204}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 7px}
+input,textarea,select{display:block;width:100%;margin-top:5px;background:#fcfcf9;font-size:14px;font-weight:400}
+textarea,pre,code{font:13px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+textarea{resize:vertical;min-height:75px}pre{padding:10px;background:#f4f6f1;border-radius:9px;max-height:250px;overflow:auto}
+details{border-bottom:1px solid var(--edge);padding:13px 0}summary{font-size:14px;font-weight:600}
+.note,footer{font-size:13px;color:var(--faint);font-weight:400;line-height:1.5}.math{background:#eef4ee;padding:12px 14px;border-radius:9px;font:18px/1.45 Georgia,serif;overflow-wrap:anywhere}
+.check{display:flex;align-items:center;gap:8px;font-weight:450;margin-top:8px;font-size:14px}.check input{width:17px;height:17px;accent-color:var(--sea);margin:0;flex-shrink:0}
+.limits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.chips{gap:7px}.chips button{font-size:12px;padding:7px 10px}
+.actions{margin-top:15px}.primary{background:var(--ink);color:white;flex:1;padding:13px}.results{min-width:0;position:sticky;top:10px}
+.overview{background:#153e39;color:#fff}.overview .eyebrow,.overview .note,.overview button{color:#d8eadb}.overview h2{margin:7px 0 16px;font:26px Georgia;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0 17px;font-size:13px;color:#e3eadf}.stats div+div{padding-left:17px;border-left:1px solid #42736b}.stats b{font:32px Georgia;display:block;color:#cceda8}
+.track{height:4px;background:#41736b;margin:10px 0;border-radius:6px;overflow:hidden}#progress{height:100%;background:#c9ec9e;width:0;transition:width .2s}
+.tabs{margin:15px 0;gap:6px}.tabs button{background:transparent;border-color:transparent}.tabs .chosen{background:white;border-color:#c5d0c8}
+#filter{width:auto;max-width:100%;font-size:13px}#rows{max-height:55vh;overflow:auto;padding-right:4px}
+.node{display:block;width:100%;text-align:left;background:#fcfcf9;margin:6px 0;padding:11px 12px;border-color:var(--edge);border-left:4px solid #acc9b1}
+.node.hit{border-left-color:#d98752}.node .math{background:transparent;font-size:16px;padding:5px 0}.badge{display:inline-block;font-size:12px;font-weight:600;background:#e2edda;border-radius:5px;padding:3px 7px}
+.warn,#alert{background:#ffeadc;color:#853917}#alert{padding:13px;margin:12px 0;border-radius:9px}#verify,#sources{overflow-wrap:anywhere;max-height:78vh;overflow:auto}
+#verify h3,#sources h3,dialog h3{margin:12px 0}.passage{border-top:1px solid var(--edge);padding:12px 0}.passage a{color:var(--sea);font-weight:600}.path{margin:12px 0;display:flex;flex-wrap:wrap;gap:6px}
+.path button{font-size:12px;padding:6px}footer{margin:30px 0 42px}dialog{color:inherit;width:min(670px,96%);max-height:85vh;overflow:auto}dialog::backdrop{background:#0e2625a6}
+[hidden]{display:none!important}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.results{position:static}.wrap{width:94%}header{margin-bottom:20px;padding:13px 0}.mode{order:3;width:100%}.panel,dialog{padding:15px}.tabs button{font-size:13px;padding:9px}.limits label{font-size:12px}.stats div+div{padding-left:8px}#verify,#sources{max-height:none}.actions{position:sticky;bottom:0;background:white;padding:10px 0;z-index:1}.tabs{gap:2px}.results{scroll-margin:10px}.brand{font-size:19px}}
+</style></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="#ccedac" stroke-width="1.6"><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(42 18 18)"/><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-42 18 18)"/></g><circle cx="18" cy="18" r="3" fill="#ccedac"/></svg>MDA <i>Studio</i></div>
+<div class="mode" id="mode"></div><button id="historyBtn">Cronologia</button>
+</div></header>
+<main class="wrap">
+<div class="eyebrow">01 &nbsp; / &nbsp; TOPOLOGIA GENERALE</div>
+<h1>Esplora una definizione</h1>
+<p class="intro">Scrivi una proprietà, scegli come trasformarla e cerca uno spazio che distingua le varianti.</p>
+<div id="alert" role="alert" hidden></div>
+<div class="workspace">
+<section class="panel editor">
+<div class="bar"><h2>Esperimento</h2><button class="link" id="help">Guida MDA/1</button></div>
+<details id="guided"><summary>Formula una domanda senza codice</summary>
+<label>Se uno spazio è<select id="first"></select></label>
+<label>e soddisfa anche<select id="second"></select></label>
+<label>allora è necessariamente<select id="conclusion"></select></label>
+<p class="note">Regolare e normale non includono T₁. Puoi controllare la formula generata o avviare subito il confronto su spazi fino a 4 punti.</p>
+<div class="chips"><button id="compose">Mostra formula</button><button id="direct" class="primary">Esplora →</button></div></details>
+<label>Parti da un esempio<select id="preset"></select></label>
+<label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
+<label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label>
+<div id="parsed" class="math"></div>
+<details id="objective"><summary>Proprietà da confrontare</summary>
+<label>Se lasci vuoto, ogni variante sarà confrontata con la radice.<textarea id="goal" rows="3" maxlength="2400" spellcheck="false"></textarea></label></details>
+<details open><summary>Grammatica ricorsiva</summary>
+<p class="note">Ogni regola si applica anche ai risultati delle precedenti, in ogni sottoformula compatibile.</p>
+<label class="check"><input type="checkbox" id="swap" checked>Scambia quantificatori adiacenti ∀ / ∃</label>
+<label class="check"><input type="checkbox" id="flip">Inverti ∀ e ∃</label>
+<label class="check"><input type="checkbox" id="domains">Varia aperti, chiusi e sottoinsiemi</label>
+<label>Nuovi simboli ricorsivi<textarea id="grammar" spellcheck="false" maxlength="3600" rows="2" placeholder="gen Orbita S = (cl (Orbita $a)) | (neg (Orbita $a))"></textarea></label>
+<p class="note">S indica insiemi, B proposizioni. Ogni simbolo ha come caso base il suo argomento. Una barra | separa le alternative.</p>
+<label>Regole di riscrittura<textarea id="rules" rows="3" spellcheck="false" maxlength="4000"></textarea></label>
+<div class="chips"><button id="addrule">+ Aggiungi esempio</button><button id="empty">Svuota regole</button></div>
+</details>
+<div class="limits"><label>Profondità<input id="depth" type="number" value="3" min="0" max="10"></label><label>Nodi max<input id="max" type="number" value="40" min="1" max="250"></label><label>Punti max<select id="size"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
+<label>Parole chiave per Crossref<input id="query" maxlength="180"></label>
+<label class="check"><input type="checkbox" id="online">Cerca pubblicazioni a fine ciclo</label>
+<div class="note">Solo le parole chiave saranno trasmesse a Crossref. Le formule rimangono nel tuo ambiente.</div>
+<div class="actions"><button id="go" class="primary">Avvia esplorazione →</button><button id="stop" disabled>Ferma</button></div>
+</section>
+<section class="results">
+<div class="panel overview">
+<div class="bar"><span class="eyebrow" id="state" role="status">PRONTO</span><button class="link" id="download" disabled>Esporta JSON ↓</button></div>
+<h2 id="runTitle">Il tuo laboratorio</h2>
+<div class="stats"><div><b id="num">0</b>Formule</div><div><b id="classes">0</b>Profili</div><div><b id="counter">0</b>Distinzioni</div></div>
+<div class="track"><div id="progress"></div></div>
+<div class="note" id="info">La profondità stabilisce quante trasformazioni successive provare.</div>
+</div>
+<div class="tabs"><button class="chosen" data-tab="tree">Derivazioni</button><button data-tab="verify">Verifica</button><button data-tab="sources">Fonti</button></div>
+<div id="tree" class="panel">
+<div id="welcome"><div class="eyebrow">DAL SIMBOLO AL CONTROESEMPIO</div>
+<svg viewBox="0 0 440 150" style="width:100%" role="img" aria-label="Una formula si ramifica in tre famiglie di variazioni"><g fill="none" stroke="#829c96" stroke-width="1.4"><path d="M56 77C125 77 102 29 195 29M56 77H195M56 77C125 77 102 125 195 125M195 29H354M195 77C260 77 264 51 325 51M195 77C260 77 264 103 325 103M195 125H354"/></g><g fill="#193e3a"><circle cx="56" cy="77" r="25"/><circle cx="195" cy="29" r="16"/><circle cx="195" cy="77" r="16"/><circle cx="195" cy="125" r="16"/></g><g fill="#c7ed9f" font-size="18" text-anchor="middle" font-family="Georgia"><text x="56" y="83">φ</text><text x="195" y="35">∀</text><text x="195" y="83">∃</text><text x="195" y="131">τ</text></g><g fill="#e19267"><circle cx="354" cy="29" r="6"/><circle cx="325" cy="51" r="6"/><circle cx="325" cy="103" r="6"/><circle cx="354" cy="125" r="6"/></g></svg>
+<h3>Inizia con una domanda</h3><p id="prompt"></p><p class="note">Puoi modificare anche una sola condizione. MDA genera i discendenti, elimina i duplicati sintattici e confronta ciascuna formula con il tuo obiettivo.</p></div>
+<div id="listBox" hidden><div class="bar"><h3>Rami esplorati</h3><select id="filter" aria-label="Filtra le formule"><option value="all">Tutti</option><option value="different">Con testimone</option><option value="profiles">Un esempio per profilo</option><option value="unknown">Incompleti</option></select></div>
+<p class="note">Le distinzioni contano i nodi per cui un esempio separa le due formule, anche nella direzione inversa. Seleziona un nodo per vedere la sua storia, controllarlo o farne una nuova radice.</p><details id="mapBox"><summary>Albero di derivazione</summary><p class="note">Ogni nodo mostra il primo percorso trovato. Arancione indica un testimone di differenza, grigio un calcolo parziale, verde un profilo completo senza differenze osservate. Seleziona un numero per ispezionarlo.</p><div id="graph" style="overflow:auto;max-height:360px"></div></details><div id="rows"></div></div>
+</div>
+<div id="verify" class="panel" hidden></div>
+<div id="sources" class="panel" hidden><h3>Ricerca bibliografica</h3><p class="note">Consulta i metadati di Crossref. Un riferimento pertinente richiede la lettura del testo prima di attribuirgli un risultato.</p>
+<label>Ricerca online<input id="lookup" maxlength="180"></label>
+<button id="search">Cerca su Crossref ↗</button><p id="searchState" role="status"></p><div id="papers"></div></div>
+</section>
+</div>
+<footer>MDA Studio &nbsp;·&nbsp; MDA/1 &nbsp;·&nbsp; I modelli finiti possono confutare un’implicazione universale. La loro concordanza non basta a dimostrarla.</footer>
+</main>
+<dialog id="history"><div class="bar"><h2>Le tue ricerche</h2><button data-close>Chiudi</button></div><p class="note" id="storage"></p><label>Importa una configurazione da JSON<input type="file" id="upload" accept=".json,application/json"></label><div id="jobs"></div></dialog>
+<dialog id="manual"><div class="bar"><h2>Il linguaggio MDA/1</h2><button data-close>Chiudi</button></div>
+<p>Ogni parentesi contiene un operatore seguito dai suoi argomenti. Prova «Grammatica ricorsiva · Orbita» e modifica una riga alla volta. Non si esegue codice inserito nell’editor.</p>
+<h3>Quantificatori e domini</h3><pre>(all x X (ex U O (in x U)))</pre><p>Per ogni punto x esiste un aperto U contenente x. Usa <code>all</code> per ∀ e <code>ex</code> per ∃. I domini sono X punti, O aperti, C chiusi e S tutti i sottoinsiemi. Le variabili devono essere legate e avere un nome distinto nello stesso ambito.</p>
+<h3>Operatori</h3><p><code>and or imp iff</code> combinano due proposizioni. <code>not</code> ne nega una. <code>eq</code> confronta punti, <code>in</code> è l’appartenenza. <code>sub same disj</code> esprimono inclusione, uguaglianza, disgiunzione di insiemi. <code>open closed</code> verificano apertura e chiusura.</p>
+<p><code>sing</code> forma un singoletto, <code>cl int neg</code> calcolano chiusura, interno, complemento. <code>meet join</code> sono intersezione e unione di due insiemi.</p>
+<h3>Estendi il linguaggio</h3>
+<pre>gen Orbita S = (cl (Orbita $a)) | (neg (Orbita $a))</pre>
+<p>Usa <code>(Orbita A)</code> nella tua formula. Al livello zero il simbolo restituisce A. A ogni livello MDA sostituisce un’occorrenza con una delle produzioni, usando A al posto di $a. Può generare cl(A), poi cl(neg(A)), e continuare. Le produzioni possono chiamarsi anche reciprocamente. Le regole chiuse in un ciclo sono deduplicate per struttura sintattica, inclusi i simboli ancora espandibili. In un obiettivo i simboli usano sempre il caso base.</p>
+<pre>gen Logica B = (not (Logica $a)) | (or $a (Logica $a))</pre>
+<p>Ogni simbolo ha un parametro, di tipo S oppure B, e restituisce lo stesso tipo. Non si aggiungono quantificatori tramite le produzioni. Il limite di profondità ferma anche le grammatiche infinite. In Cronologia puoi recuperare le produzioni salvate oppure importarle dal JSON di un altro esperimento.</p>
+<h3>Regole che generano nuove formule</h3><pre>separa: (disj $a $b) => (disj (cl $a) $b)
+dual: (cl $a) => (neg (int (neg $a)))</pre>
+<p>La prima produzione può riapplicarsi al risultato appena generato. La seconda può agire sulla sua sottoformula. I segnaposti con $ rappresentano alberi sintattici. Le regole personalizzate non introducono quantificatori o variabili libere. Impiegano gli operatori già definiti. Una trasformazione non è necessariamente un’equivalenza.</p>
+<p>La ricerca procede per livelli, con al massimo 250 nodi, 10 passaggi e 5 punti. Il motore include lo spazio vuoto. La scheda Verifica mostra i testimoni, gli eventuali limiti di calcolo e il percorso di derivazione.</p>
+</dialog>
+<script id="engine">"use strict";
+// MDA/1. Immutable syntax trees. No eval, dynamic imports or executable user text.
+function MDA(spaces){
+const operators={and:'bb',or:'bb',imp:'bb',iff:'bb',not:'b',in:'ps',eq:'pp',sub:'ss',disj:'ss',same:'ss',open:'s',closed:'s',cl:'s',int:'s',neg:'s',meet:'ss',join:'ss',sing:'p'};
+const ret={cl:'s',int:'s',neg:'s',meet:'s',join:'s',sing:'s'};
+const fail=m=>{throw new Error(m)};
+const print=t=>Array.isArray(t)?'('+t.map(print).join(' ')+')':t;
+function parse(s){
+ if(typeof s!=='string'||s.length>2400)fail('Inserisci una formula di massimo 2400 caratteri.');
+ const ts=s.match(/[^\s()]+|[()]/g)||[];let at=0;
+ function term(depth){
+  if(depth>32)fail('Annidamento oltre 32 livelli.');
+  const tok=ts[at++];
+  if(!tok||tok===')')fail('Manca un termine. Controlla le parentesi.');
+  if(tok==='('){
+   const parts=[];
+   while(at<ts.length&&ts[at]!==')')parts.push(term(depth+1));
+   if(ts[at++]!==')'||!parts.length)fail('Parentesi mancante o vuota.');
+   if(typeof parts[0]!=='string')fail('Il primo elemento deve essere un operatore.');
+   return parts;
+  }
+  if(!/^\$?[a-zA-Z][a-zA-Z0-9_]{0,30}$/.test(tok))fail('Simbolo non valido: '+tok);
+  return tok;
+ }
+ let t=term(0);if(at!==ts.length)fail('Testo dopo la formula.');return t;
+}
+const quant=t=>Array.isArray(t)&&['all','ex'].includes(t[0]);
+// Named generators are typed holes with an implicit identity production.
+// Their alternatives can refer to each other; only one production fires per edge.
+function grammar(text){
+ const gens=new Map();
+ if(typeof text!=='string'||text.length>3600)fail('Grammatica oltre 3600 caratteri.');
+ for(const raw of text.split('\n')){
+  const line=raw.trim(); if(!line||line.startsWith('#'))continue;
+  const m=line.match(/^gen\s+([A-Za-z][A-Za-z0-9_]{0,28})\s+([SB])\s*=\s*(.+)$/);
+  if(!m)fail('Produzione attesa: gen Orbita S = (cl (Orbita $a)) | (neg (Orbita $a))');
+  const [,name,sort,body]=m;
+  if(gens.has(name)||Object.hasOwn(operators,name)||['all','ex'].includes(name))fail('Nome duplicato o riservato: '+name);
+  const options=body.split('|').map(s=>parse(s.trim()));
+  if(options.length>8||gens.size>=10)fail('Massimo 10 generatori e 8 alternative per ciascuno.');
+  gens.set(name,{sort:sort.toLowerCase(),options});
+ }
+ for(const [name,g] of gens){
+  function type(t){
+   if(t==='$a')return g.sort;
+   if(!Array.isArray(t))fail('È ammesso il solo parametro $a.');
+   const op=t[0],args=t.slice(1).map(type).join('');
+   if(gens.has(op)&&args===gens.get(op).sort)return args;
+   if(Object.hasOwn(operators,op)&&args===operators[op])return ret[op]||'b';
+   fail('Produzione non valida in '+name+': '+op);
+  }
+  for(const t of g.options){
+   if(type(t)!==g.sort)fail('Risultato del tipo sbagliato in '+name);
+   if([t].flat(Infinity).filter(x=>x==='$a').length>4)fail('Ripeti $a al massimo quattro volte.');
+  }
+ }
+ return gens;
+}
+function concrete(t,gens){
+ if(!Array.isArray(t))return t;
+ if(gens.has(t[0]))return concrete(t[1],gens);
+ if(quant(t))return [...t.slice(0,3),concrete(t[3],gens)];
+ return [t[0],...t.slice(1).map(v=>concrete(v,gens))];
+}
+function validate(t,gens=new Map()){
+ let n=0,q=0;
+ function visit(a,ctx,d){
+  if(++n>180||d>32)fail('Formula troppo grande.');
+  if(typeof a==='string'){
+   if(!ctx.has(a))fail('Variabile libera: '+a);
+   return ctx.get(a);
+  }
+  let [op,x,k,b]=a;
+  if(quant(a)){
+   if(++q>10||a.length!==4||typeof x!=='string'||!(/^[a-zA-Z]/.test(x))||ctx.has(x)||!['X','O','C','S'].includes(k))
+    fail('Quantificatore non valido. Usa (all x X formula) con variabile nuova. Massimo 10 quantificatori.');
+   if(visit(b,new Map(ctx).set(x,k==='X'?'p':'s'),d+1)!=='b')fail('Serve una proposizione dopo il quantificatore.');
+   return 'b';
+  }
+  if(gens.has(op)){
+   const typ=gens.get(op).sort;
+   if(a.length!==2||visit(x,ctx,d+1)!==typ)fail('Tipo non valido per '+op);
+   return typ;
+  }
+  if(!Object.hasOwn(operators,op))fail('Operatore sconosciuto: '+op);
+  let args=a.slice(1).map(z=>visit(z,ctx,d+1)).join('');
+  if(args!==operators[op])fail('Argomenti errati per '+op+' (attesi '+operators[op]+': p punto, s insieme, b proposizione).');
+  return ret[op]||'b';
+ }
+ if(visit(t,new Map(),0)!=='b')fail('La radice deve essere una proposizione.');
+ return t;
+}
+function rules(src){
+ if(typeof src!=='string'||src.length>4000)fail('Grammatica troppo lunga.');
+ let defs=[];
+ for(const raw of src.split('\n')){
+  const s=raw.trim(); if(!s||s.startsWith('#'))continue;
+  const m=s.match(/^([a-zA-Z][\w-]{0,35})\s*:\s*(.+?)\s*=>\s*(.+)$/);
+  if(!m)fail('Regola attesa: nome: modello => sostituzione');
+  const from=parse(m[2]),to=parse(m[3]);
+  if(!Array.isArray(from)||defs.some(r=>r.name===m[1]))fail('Modello o nome di regola non valido.');
+  const vars=new Set(from.flat(Infinity).filter(x=>x.startsWith('$')));
+  for(const x of [to].flat(Infinity))if(x.startsWith('$')&&!vars.has(x))fail('Segnaposto non legato: '+x);
+  // Binding edits are restricted to built-ins: never insert a binder via a template.
+  for(const t of [from,to]){
+   function check(a){
+    if(typeof a==='string'){if(!a.startsWith('$'))fail('Usa segnaposti $a nei modelli.');return}
+    if(!Object.hasOwn(operators,a[0])||operators[a[0]].length!==a.length-1)fail('Operatore o arità non ammessi: '+a[0]);
+    a.slice(1).forEach(check);
+   }
+   check(t);
+  }
+  defs.push({name:m[1],from,to});
+ }
+ if(defs.length>12)fail('Massimo 12 regole per esecuzione.');
+ return defs;
+}
+function match(p,t,e){
+ if(typeof p==='string'){
+  if(!p.startsWith('$'))return p===t;
+  if(e.has(p))return print(e.get(p))===print(t);
+  e.set(p,t);return true;
+ }
+ return Array.isArray(t)&&p.length===t.length&&p.every((a,i)=>match(a,t[i],e));
+}
+function fill(t,e){return Array.isArray(t)?t.map(x=>fill(x,e)):e.get(t)||t}
+function* mutations(t,cfg,path='0'){
+ if(!Array.isArray(t))return;
+ if(quant(t)){
+  const [op,v,k,b]=t;
+  if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1],path];
+  if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v,path];
+  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v,path];
+ }
+ if(cfg.gens.has(t[0])){
+  const opts=cfg.gens.get(t[0]).options;
+  for(let i=0;i<opts.length;i++)yield [fill(opts[i],new Map([['$a',t[1]]])),t[0]+' · '+(i+1),path];
+ }
+ for(const r of cfg.defs){
+  const e=new Map();
+  if(match(r.from,t,e))yield [fill(r.to,e),r.name,path];
+ }
+ for(let i=quant(t)?3:1;i<t.length;i++){
+  for(const [u,label,pos] of mutations(t[i],cfg,path+'.'+i)){
+   const a=t.slice();a[i]=u;yield [a,label,pos];
+  }
+ }
+}
+function model(m){
+ const full=(1<<m.length)-1, S=Array.from({length:full+1},(_,i)=>i),X=m.map((_,i)=>i);
+ const interior=S.map(s=>m.reduce((v,o,i)=>(o&s)===o?v|(1<<i):v,0));
+ const O=S.filter(s=>interior[s]===s),C=O.map(s=>s^full);
+ return {m,X,O,C,S,full,interior};
+}
+const models=spaces.map(model);
+function decide(tree,s,budget){
+ const env=new Map();
+ function ev(a){
+  if(--budget.left<0)throw LIMIT;
+  if(typeof a==='string')return env.get(a);
+  const [op,x,y,z]=a;
+  if(quant(a)){
+   let all=op==='all';
+   for(const v of s[y]){env.set(x,v);if(ev(z)!==all)return !all}
+   return all;
+  }
+  const u=ev(x);
+  switch(op){
+   case 'and':return u&&ev(y);case 'or':return u||ev(y);case 'imp':return !u||ev(y);
+   case 'not':return !u;case 'iff':case 'eq':case 'same':return u===ev(y);
+   case 'in':return Boolean((1<<u)&ev(y));case 'sub':return (u&~ev(y))===0;
+   case 'disj':return (u&ev(y))===0;case 'cl':return s.full^s.interior[s.full^u];
+   case 'int':return s.interior[u];case 'neg':return s.full^u;case 'sing':return 1<<u;
+   case 'meet':return u&ev(y);case 'join':return u|ev(y);
+   case 'open':return s.interior[u]===u;case 'closed':return s.interior[s.full^u]===(s.full^u);
+   default:fail('Operatore non gestito');
+  }
+ }
+ return ev(tree);
+}
+const LIMIT=Symbol();
+function witness(s){
+ return {n:s.m.length,opens:s.O.map(o=>s.X.filter(i=>(1<<i)&o))};
+}
+function compile(c){
+ if(!c||typeof c!=='object')fail('Esperimento mancante.');
+ for(const [key,min,max] of [['depth',0,10],['max',1,250],['size',1,5]]){
+  if(!Number.isInteger(c[key])||c[key]<min||c[key]>max)fail('Limite non valido: '+key)
+ }
+ const gens=grammar(c.grammar||'');
+ const root=validate(parse(c.source),gens),goal=c.goal?.trim()?validate(parse(c.goal),gens):root;
+ return {root,goal,gens,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
+}
+function* run(c){
+ const cfg=compile(c),pool=models.filter(s=>s.m.length<=c.size);
+ const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[print(cfg.root),0]]);
+ const signatures=new Map(),edges=[];
+ let skipped=0,cut=false,used=0;
+ function signature(t){
+  let bits='',budget={left:3000000};
+  for(let m of pool){
+   try{bits+=decide(t,m,budget)?'1':'0'}catch(e){if(e!==LIMIT)throw e;bits=bits.padEnd(pool.length,'?');break}
+  }
+  used+=3000000-budget.left;return bits;
+ }
+ const target=signature(concrete(cfg.goal,cfg.gens));
+ for(let id=0;id<q.length;id++){
+  const item=q[id],resolved=concrete(item.tree,cfg.gens),bits=signature(resolved);
+  if(!bits.includes('?')&&!signatures.has(bits))signatures.set(bits,signatures.size+1);
+  function check(a,b){
+   let unknown=false;
+   for(let i=0;i<a.length;i++){
+    if(a[i]==='1'&&b[i]==='0')return {status:'refuted',witness:witness(pool[i])};
+    if(a[i]!=='0'&&b[i]!=='1'&&(a[i]==='?'||b[i]==='?'))unknown=true;
+   }
+   return {status:unknown?'unknown':'bounded'};
+  }
+  const row={id,parent:item.parent,depth:item.depth,move:item.move,path:item.path,formula:print(resolved),pattern:print(item.tree),
+   bits,group:signatures.get(bits)||null,count:bits.split('1').length-1,total:pool.length,
+   forward:check(bits,target),back:check(target,bits)};
+  if(item.depth<c.depth){
+   for(let [t,move,pos] of mutations(item.tree,cfg)){
+    try{validate(t,cfg.gens)}catch(_){skipped++;continue}
+    const k=print(t);
+    if(k.length>2400){skipped++;continue}
+    if(!seen.has(k)){
+     if(q.length>=c.max){cut=true;continue}
+     seen.set(k,q.length);q.push({tree:t,parent:id,depth:item.depth+1,move,path:pos});
+    }
+    if(edges.length<5000)edges.push([id,seen.get(k),move,pos]);else cut=true;
+   }
+  }
+  yield {row,queued:q.length};
+  if(used>60000000&&id+1<q.length){cut=true;break}
+ }
+ yield {done:true,cut,skipped,edges,target,models:pool.length,used};
+}
+return {compile,run,print,validate,parse,models,decide,concrete};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=MDA;
+</script>
+<script>const SPACES=[[],[1],[1,2],[1,3],[3,3],[1,2,4],[1,2,5],[1,2,7],[1,6,6],[1,3,5],[1,3,7],[1,7,7],[3,3,7],[7,7,7],[1,2,4,8],[1,2,4,9],[1,2,4,11],[1,2,4,15],[1,2,12,12],[1,2,5,9],[1,2,5,13],[1,2,5,10],[1,2,5,11],[1,2,5,15],[1,2,13,13],[1,2,7,11],[1,2,7,15],[1,2,15,15],[1,6,6,14],[1,3,12,12],[1,6,6,15],[1,14,14,14],[1,3,5,9],[1,3,5,11],[1,3,5,15],[1,3,13,13],[1,3,7,11],[1,3,7,15],[1,3,15,15],[1,7,7,15],[1,15,15,15],[3,3,12,12],[3,3,7,11],[3,3,7,15],[3,3,15,15],[7,7,7,15],[15,15,15,15],[1,2,4,8,16],[1,2,4,8,17],[1,2,4,8,19],[1,2,4,8,23],[1,2,4,8,31],[1,2,4,24,24],[1,2,4,9,17],[1,2,4,9,25],[1,2,4,9,18],[1,2,4,9,19],[1,2,4,9,27],[1,2,4,9,22],[1,2,4,9,23],[1,2,4,9,31],[1,2,4,25,25],[1,2,4,11,19],[1,2,4,11,27],[1,2,4,11,21],[1,2,4,11,23],[1,2,4,11,31],[1,2,4,27,27],[1,2,4,15,23],[1,2,4,15,31],[1,2,4,31,31],[1,2,12,12,28],[1,2,5,24,24],[1,2,12,12,29],[1,2,7,24,24],[1,2,12,12,31],[1,2,28,28,28],[1,2,5,9,17],[1,2,5,9,21],[1,2,5,9,29],[1,2,5,9,18],[1,2,5,9,19],[1,2,5,9,23],[1,2,5,9,31],[1,2,5,25,25],[1,2,5,13,21],[1,2,5,13,29],[1,2,5,10,21],[1,2,5,11,21],[1,2,5,13,23],[1,2,5,13,31],[1,2,5,29,29],[1,2,5,10,19],[1,2,5,10,23],[1,2,5,10,31],[1,2,5,26,26],[1,2,5,11,19],[1,2,5,11,27],[1,2,5,11,23],[1,2,5,11,31],[1,2,5,27,27],[1,2,5,15,23],[1,2,5,15,31],[1,2,5,31,31],[1,2,13,13,29],[1,2,7,25,25],[1,2,13,13,31],[1,2,29,29,29],[1,2,7,11,19],[1,2,7,11,23],[1,2,7,11,31],[1,2,7,27,27],[1,2,7,15,23],[1,2,7,15,31],[1,2,7,31,31],[1,2,15,15,31],[1,2,31,31,31],[1,6,6,24,24],[1,6,6,14,22],[1,6,6,14,30],[1,3,12,12,28],[1,6,6,14,23],[1,6,6,14,31],[1,6,6,30,30],[1,3,5,24,24],[1,3,7,24,24],[1,3,12,12,29],[1,3,12,12,31],[1,6,6,25,25],[1,6,6,15,23],[1,6,6,15,31],[1,6,6,31,31],[1,14,14,14,30],[1,3,28,28,28],[1,14,14,14,31],[1,30,30,30,30],[1,3,5,9,17],[1,3,5,9,19],[1,3,5,9,23],[1,3,5,9,31],[1,3,5,25,25],[1,3,5,11,19],[1,3,5,11,27],[1,3,5,11,21],[1,3,5,11,23],[1,3,5,11,31],[1,3,5,27,27],[1,3,5,15,23],[1,3,5,15,31],[1,3,5,31,31],[1,3,13,13,29],[1,3,7,25,25],[1,3,13,13,31],[1,3,29,29,29],[1,3,7,11,19],[1,3,7,11,23],[1,3,7,11,31],[1,3,7,27,27],[1,3,7,15,23],[1,3,7,15,31],[1,3,7,31,31],[1,3,15,15,31],[1,3,31,31,31],[1,7,7,25,25],[1,7,7,15,23],[1,7,7,15,31],[1,7,7,31,31],[1,15,15,15,31],[1,31,31,31,31],[3,3,7,24,24],[3,3,12,12,31],[3,3,28,28,28],[3,3,7,11,19],[3,3,7,11,23],[3,3,7,11,31],[3,3,7,27,27],[3,3,7,15,23],[3,3,7,15,31],[3,3,7,31,31],[3,3,15,15,31],[3,3,31,31,31],[7,7,7,15,23],[7,7,7,15,31],[7,7,7,31,31],[15,15,15,15,31],[31,31,31,31,31]];
+"use strict";
+const $=id=>document.getElementById(id), engine=MDA(SPACES), remote=document.documentElement.dataset.runtime==='server';
+const startRules='chiusura: (disj $a $b) => (disj (cl $a) $b)\nsimmetria: (disj $a $b) => (disj $b $a)';
+const examples=[
+ ["Hausdorff · T₂","(all x X (all y X\n  (ex U O (ex V O\n    (imp (not (eq x y))\n      (and (in x U) (and (in y V) (disj U V))))))))",startRules,"Hausdorff separation axioms topology","E se un solo aperto dovesse funzionare per tutti i punti y? Prova a scambiare ∀y ed ∃U."],
+ ["Kolmogorov · T₀","(all x X (all y X (ex U O (ex V O\n (imp (not (eq x y)) (and (in x U)\n (and (in y V) (or (not (in y U)) (not (in x V))))))))))","rafforza: (or $a $b) => (and $a $b)","TD spaces locally closed singletons topology","Come cambia T₀ se scegli gli aperti prima di conoscere il secondo punto?"],
+ ["Regolarità senza T₁","(all x X (all F C (ex U O (ex V O\n (imp (not (in x F)) (and (in x U)\n (and (sub F V) (disj U V))))))))",startRules,"regular spaces general topology separation","Prova a imporre che le chiusure degli intorni siano disgiunte."],
+ ["Normalità senza T₁","(all A C (all B C (ex U O (ex V O\n (imp (disj A B) (and (sub A U)\n (and (sub B V) (disj U V))))))))",startRules,"normality separation closed sets topology","Che cosa accade se uno dei due chiusi diventa un sottoinsieme arbitrario?"],
+ ["Algebra della chiusura","(all A S (same (cl (cl A)) (cl A)))","interno: (cl $a) => (int $a)\nduale: (int $a) => (neg (cl (neg $a)))","Kuratowski closure complement problem","Sostituisci chiusura e interno anche all’interno delle trasformazioni già generate."],
+ ["Grammatica ricorsiva · Orbita","(all A S (same (Orbita A) A))","","Kuratowski closure complement topology","Quali composizioni di chiusura e complemento restituiscono sempre A? Prova a inserire anche l’interno nella grammatica.","gen Orbita S = (cl (Orbita $a)) | (neg (Orbita $a))"],
+ ["Nuova formula","","","", "Scrivi la tua formula oppure carica una ricerca dalla cronologia."]
+];
+let job=null,worker=null,active=false,epoch=0,parentRef=null,selection=0;
+const fields=['source','goal','rules','grammar','name','query'],flags=['swap','flip','domains','online'],numbers=['max','size','depth'];
+const safeText=x=>typeof x==='string'?x:'';
+function add(p,tag,s='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=s;p.append(e);return e}
+function button(p,text,fn,cls){let b=add(p,'button',text,cls);b.onclick=fn;return b}
+const properties=[
+ ['T₀',examples[1][1],'Kolmogorov'],
+ ['T₁','(all x X (closed (sing x)))','T1'],
+ ['Hausdorff',examples[0][1],'Hausdorff'],
+ ['Regolare',examples[2][1],'regular'],
+ ['Normale',examples[3][1],'normal'],
+ ['Discreto','(all A S (open A))','discrete'],
+ ['Indiscreto','(all U O (or (all x X (in x U)) (all x X (not (in x U)))))','indiscrete'],
+ ['Connesso','(all U O (imp (closed U) (or (all x X (in x U)) (all x X (not (in x U))))))','connected'],
+ ['T_D','(all x X (ex U O (ex F C (same (meet U F) (sing x)))))','TD locally closed singletons'],
+ ['T₁⁄₂','(all x X (or (closed (sing x)) (open (sing x))))','T1/2 separation']
+];
+for(const k of ['first','second','conclusion']){
+ if(k==='second')add($(k),'option','Nessuna seconda ipotesi').value='-1';
+ properties.forEach(([label],i)=>add($(k),'option',label).value=i);
+}
+$('first').value=3;$('second').value=0;$('conclusion').value=2;
+function guided(){
+ const a=properties[+$('first').value],b=properties[+$('second').value],c=properties[+$('conclusion').value];
+ const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
+ loadConfig({name,source:b?'(and '+a[1]+' '+b[1]+')':a[1],goal:c[1],grammar:'',rules:'',swap:true,domains:false,flip:false,
+ depth:2,max:30,size:4,query:[a,b,c].filter(Boolean).map(x=>x[2]).join(' ')+' topology'});
+ $('objective').open=true;$('prompt').textContent='Esamina la radice per la tua domanda, poi confronta i discendenti con la stessa conclusione.';
+ $('guided').open=false;preview()
+}
+$('compose').onclick=()=>{guided();$('source').focus()};
+$('direct').onclick=()=>{if(!active){guided();$('go').click()}};
+
+function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
+function read(){
+ const c={parentRef,version:'MDA/1'};
+ for(const k of fields)c[k]=$(k).value.trim();
+ for(const k of flags)c[k]=$(k).checked;
+ for(const k of numbers)c[k]=Number($(k).value);
+ return c;
+}
+function loadConfig(c){
+ engine.compile(c);
+ for(const k of fields)$(k).value=safeText(c[k]);
+ for(const k of flags)$(k).checked=k!=='online'&&c[k]===true;
+ for(const k of numbers)$(k).value=c[k];
+ $('lookup').value=$('query').value;parentRef=c.parentRef||null;
+ $('preset').value=examples.length-1;preview()
+}
+function math(t){
+ if(typeof t==='string')return t;
+ const [op,x,y,z]=t;
+ if(op==='all'||op==='ex')return (op==='all'?'∀':'∃')+x+'∈'+({X:'X',O:'τ',C:'C',S:'℘(X)'})[y]+' '+math(z);
+ const sym={and:'∧',or:'∨',imp:'⇒',iff:'⇔',in:'∈',eq:'=',sub:'⊆',same:'=',meet:'∩',join:'∪'};
+ if(op==='disj')return '('+math(x)+' ∩ '+math(y)+' = ∅)';
+ if(sym[op])return '('+math(x)+' '+sym[op]+' '+math(y)+')';
+ if(op==='sing')return '{'+math(x)+'}';
+ return ({not:'¬',neg:'X ∖ ',open:'Aperto',closed:'Chiuso'}[op]||op)+'('+math(x)+')'
+}
+function preview(){
+ try{$('parsed').textContent=math(engine.compile(read()).root)}
+ catch(e){$('parsed').textContent=e.message}
+}
+function preset(){
+ $('objective').open=false;
+ const [name,source,rules,q,hint,grammar]=examples[+$('preset').value];
+ $('grammar').value=grammar||'';$('name').value=name;$('source').value=source;$('rules').value=rules;$('goal').value='';
+ $('lookup').value=$('query').value=q;$('prompt').textContent=hint;
+ $('swap').checked=true;$('flip').checked=$('domains').checked=$('online').checked=false;
+ parentRef=null;preview();
+}
+examples.forEach(([s],i)=>add($('preset'),'option',s).value=i);
+$('preset').onchange=preset;$('preset').value='5';preset();
+for(let k of [...fields,...numbers])$(k).oninput=preview;
+$('query').oninput=()=>{$('lookup').value=$('query').value};
+$('empty').onclick=()=>{$('rules').value='';preview()};
+$('addrule').onclick=()=>{
+ const rule='duale'+($('rules').value.split('\n').length+1)+': (cl $a) => (neg (int (neg $a)))';
+ $('rules').value=($('rules').value.trim()+'\n'+rule).trim();preview()
+};
+$('mode').textContent=remote?'Server · archivio SQLite':'Sul dispositivo · pagina locale';
+$('help').onclick=()=>$('manual').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+function tab(id){
+ for(const b of document.querySelectorAll('[data-tab]')){
+  $(b.dataset.tab).hidden=b.dataset.tab!==id;
+  b.classList.toggle('chosen',b.dataset.tab===id);
+ }
+ if(id==='verify')inspect(selection);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+function api(url,payload){
+ return fetch('/api/'+url,payload?{method:'POST',headers:{'Content-Type':'application/json','X-MDA':'studio'},body:JSON.stringify(payload)}:{cache:'no-store'}).then(async r=>{
+  const j=await r.json();if(!r.ok)throw Error(j.error||'Errore del server');return j
+ })
+}
+const different=r=>r.forward.status==='refuted'||r.back.status==='refuted';
+const stages={running:'IN CORSO',done:'CONCLUSO',stopped:'FERMATO',interrupted:'INTERROTTO',error:'ERRORE'};
+function busy(v){
+ active=v;$('go').disabled=v;$('direct').disabled=v;$('stop').disabled=!v;
+ $('go').textContent=v?'Esplorazione in corso…':'Avvia esplorazione →'
+}
+function drawMap(rs){
+ const board=$('graph'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const counts=new Map(),positions=[];
+ const el=(name,attrs,parent=svg)=>{
+  const e=document.createElementNS(svg.namespaceURI,name);
+  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
+  parent.append(e);return e
+ };
+ const maxDepth=Math.max(0,...rs.map(r=>r.depth));
+ const width=Math.max(350,(1+maxDepth)*112),rowsCount=new Array(maxDepth+1).fill(0);
+ rs.forEach(r=>rowsCount[r.depth]++);
+ const height=Math.max(156,Math.max(...rowsCount)*39+44);
+ svg.setAttribute('width',width);svg.setAttribute('height',height);
+ svg.setAttribute('role','group');svg.setAttribute('aria-label','Albero di prima derivazione');
+ rowsCount.forEach((v,i)=>{el('text',{x:54+112*i,y:18,'text-anchor':'middle',fill:'#48645c','font-size':11}).textContent='Livello '+i});
+ for(const r of rs){
+  const n=counts.get(r.depth)||0;counts.set(r.depth,n+1);
+  const x=54+112*r.depth,y=34+(n+.5)*(height-40)/rowsCount[r.depth];
+  positions.push([x,y]);
+  if(r.parent!==null){
+   const [u,v]=positions[r.parent],mid=(x+u)/2;
+   el('path',{d:'M'+u+' '+v+' C'+mid+' '+v+' '+mid+' '+y+' '+x+' '+y,fill:'none',stroke:'#9ab3a4','stroke-width':1.1});
+  }
+ }
+ for(const r of rs){
+  const [x,y]=positions[r.id];
+  const g=el('g',{transform:'translate('+x+','+y+')',tabindex:'0',role:'button','aria-label':'Nodo '+r.id+' '+r.move});
+  g.style.cursor='pointer';
+  el('title',{},g).textContent=r.move+' · '+math(engine.parse(r.formula));
+  el('rect',{x:-24,y:-13,width:48,height:26,rx:9,fill:r.id===0?'#163a36':different(r)?'#ffd8b9':!r.group?'#e1e4e6':'#d5e9c7'},g);
+  el('text',{x:0,y:4,'text-anchor':'middle',fill:r.id===0?'white':'#173e38','font-size':12},g).textContent='#'+r.id;
+  g.onclick=()=>{selection=r.id;tab('verify')};
+  g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.onclick()}};
+ }
+ board.replaceChildren(svg);
+}
+
+$('mapBox').ontoggle=()=>{if(job&&$('mapBox').open)drawMap(job.rows)};
+function render(){
+ const rs=job.rows,summary=job.summary;
+ $('state').textContent=stages[job.status]||'';
+ $('num').textContent=rs.length;
+ $('classes').textContent=new Set(rs.map(r=>r.group).filter(Boolean)).size;
+ $('counter').textContent=rs.filter(different).length;
+ $('runTitle').textContent=job.config.name||'Esplorazione';
+ $('download').disabled=!rs.length;
+ $('progress').style.width=(job.status==='done'?100:100*rs.length/Math.max(1,job.queued||rs.length))+'%';
+ const skipped=rs.filter(r=>r.bits.includes('?')).length;
+ $('info').textContent=job.error||[rs.length?(rs[0].total+' spazi per formula · '+skipped+' valutazioni parziali'):'Inizializzazione…',
+  summary?(summary.cut?'Limite raggiunto. Restano rami non esplorati.':'Frontiera esaurita entro i limiti impostati.')+' '+summary.skipped+' sostituzioni scartate.':'',
+  job.status==='running'?'Nodi in coda: '+Math.max(0,(job.queued||0)-rs.length):'',
+  job.searchError||'',job.config.parentRef?'Origine: '+job.config.parentRef:''].filter(Boolean).join(' · ');
+ $('welcome').hidden=true;$('listBox').hidden=false;
+ const list=$('rows'),scroll=list.scrollTop, seen=new Set(),filter=$('filter').value;
+ list.replaceChildren();
+ for(const r of rs){
+  if(filter==='different'&&!different(r)||filter==='unknown'&&!r.bits.includes('?')||filter==='profiles'&&r.group&&seen.has(r.group))continue;
+  seen.add(r.group);
+  let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
+  b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
+  add(b,'span','#'+r.id+' · '+r.move+' · livello '+r.depth,'note');
+  add(b,'div',math(engine.parse(r.formula)),'math');
+  add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
+ }
+ if(!list.children.length)add(list,'p',rs.length?'Nessun nodo con questo filtro.':'In attesa del primo nodo…','note');
+ list.scrollTop=scroll;
+ if($('mapBox').open)drawMap(rs);
+ if(!$('verify').hidden)inspect(selection)
+}
+$('filter').onchange=()=>{if(job)render()};
+function inspect(id){
+ const box=$('verify');box.replaceChildren();let r=job?.rows[id];
+ if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
+ add(box,'div','NODO #'+id+' · '+r.move+' · posizione '+r.path,'eyebrow');
+ const path=add(box,'div','','path'),anc=[];
+ for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
+ for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
+ add(box,'h3','Variante');add(box,'div',math(engine.parse(r.formula)),'math');
+ const det=add(box,'details');add(det,'summary','Formula MDA/1 e provenienza');add(det,'pre',r.formula);
+ if(r.pattern&&r.pattern!==r.formula){add(det,'b','Produzione espandibile');add(det,'pre',r.pattern)}
+ if(job.config.grammar)add(det,'pre',job.config.grammar);
+ add(det,'pre',job.config.rules||'Solo trasformazioni integrate.');
+ add(det,'p','La posizione 0 indica la radice. Ogni numero successivo è l’indice di un argomento, partendo da 1.','note');
+ add(box,'h3','Obiettivo');add(box,'div',math(engine.concrete(engine.parse(job.config.goal||job.config.source),engine.compile(job.config).gens)),'math');
+ for(let [name,v] of [['Variante ⇒ obiettivo',r.forward],['Obiettivo ⇒ variante',r.back]]){
+  const block=add(box,'div','','passage');add(block,'b',name);
+  if(v.witness){
+   const w=v.witness;
+   add(block,'p','Implicazione falsa · '+w.n+' punti','badge warn');
+   add(block,'div','Aperti: '+w.opens.map(a=>a.length?'{'+a.join(', ')+'}':'∅').join(', '),'math');
+   add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
+  }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
+ }
+ const extra=job.summary?.edges?.filter(([from,to])=>to===id&&from!==r.parent&&job.rows[from])||[];
+ if(extra.length){
+  const other=add(box,'details');add(other,'summary','Ulteriori derivazioni ('+extra.length+')');
+  const links=add(other,'div','','path');
+  for(const [from,,move,pos] of extra)button(links,'#'+from+' · '+move+' @ '+pos,()=>{selection=from;inspect(from)});
+ }
+ const controls=add(box,'div','','actions');
+ button(controls,'Riparti da qui',()=>{
+  loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
+  parentRef=job.id+' / #'+r.id;preview(); 
+  $('source').focus();$('source').scrollIntoView({block:'center'})
+ },'primary');
+ button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
+}
+function records(){try{return JSON.parse(localStorage.getItem('mdastudio1')||'[]')}catch{return []}}
+function persist(){
+ try{
+  let list=[job,...records().filter(x=>x.id!==job.id)].slice(0,12);
+  while(list.length){
+   try{localStorage.setItem('mdastudio1',JSON.stringify(list));return}catch{list.pop()}
+  }
+ }catch{}
+ alertUser('Archivio locale non disponibile. Esporta la ricerca in JSON prima di chiudere.')
+}
+function showSources(items){
+ $('papers').replaceChildren();$('searchState').textContent=items.length?items.length+' riferimenti da esaminare.':'Nessun riferimento restituito.';
+ for(const i of items){
+  const p=add($('papers'),'div','','passage');
+  const title=i.title?.[0]||i.DOI||'Senza titolo';
+  if(/^10\.\d{4,9}\//.test(i.DOI||'')){
+   const a=add(p,'a',title);a.href='https://doi.org/'+encodeURI(i.DOI).replaceAll('#','%23');a.target='_blank';a.rel='noopener noreferrer';
+  }else add(p,'b',title);
+  add(p,'p',[i.author?.slice(0,3).map(a=>a.family||a.name).join(', '),i.issued?.['date-parts']?.[0]?.[0],i['container-title']?.[0],i.DOI].filter(Boolean).join(' · '),'note')
+ }
+}
+async function search(q){
+ if(!q)throw Error('Inserisci le parole chiave per Crossref.');
+ if(remote)return api('search',{query:q});
+ const r=await fetch('https://api.crossref.org/works?'+new URLSearchParams({'query.bibliographic':q,rows:6,select:'title,DOI,issued,author,container-title'}),{signal:AbortSignal.timeout(18000)});
+ if(!r.ok)throw Error('Crossref · HTTP '+r.status);
+ return (await r.json()).message.items
+}
+$('search').onclick=async()=>{
+ const q=$('lookup').value.trim();$('papers').replaceChildren();$('searchState').textContent='Consultazione di Crossref…';$('search').disabled=true;
+ try{showSources(await search(q))}catch(e){$('searchState').textContent='Ricerca non riuscita. '+e.message}
+ finally{$('search').disabled=false}
+};
+function complete(){
+ busy(false);render();
+ if(job.papers)showSources(job.papers);
+ if(job.searchError)$('searchState').textContent=job.searchError;
+ if(job.error)alertUser(job.error)
+}
+async function poll(id,stamp){
+ try{
+  const fresh=await api('run/'+id);if(stamp!==epoch)return;
+  job=fresh;
+  if(job.status==='running'){busy(true);render();setTimeout(()=>poll(id,stamp),600)}
+  else complete()
+ }catch(e){busy(false);alertUser('Connessione interrotta. Riapri la cronologia per recuperare il processo. '+e.message)}
+}
+function portable(config){
+ job={id:Date.now().toString(16),created:Date.now(),config,rows:[],status:'running'};
+ const thisJob=job;render();
+ const body=$('engine').textContent+'\nself.onmessage=e=>{try{for(const r of MDA(e.data.spaces).run(e.data.config))postMessage(r)}catch(error){postMessage({error:error.message})}}';
+ const url=URL.createObjectURL(new Blob([body],{type:'text/javascript'}));
+ worker=new Worker(url);URL.revokeObjectURL(url);
+ function end(){if(worker)worker.terminate();worker=null;persist();complete()}
+ worker.onerror=e=>{if(job!==thisJob)return;job.status='error';job.error=e.message||'Il browser ha bloccato il processo locale.';end()};
+ worker.onmessage=async({data:m})=>{
+  if(job!==thisJob||job.status!=='running')return;
+  if(m.error){job.status='error';job.error=m.error;end();return}
+  if(m.row){job.rows.push(m.row);job.queued=m.queued;if(job.rows.length%10===1)render();return}
+  job.summary=m;
+  if(config.online){
+   render();$('info').textContent+=' · Ricerca su Crossref…';
+   try{thisJob.papers=await search(config.query)}catch{thisJob.searchError='Crossref non disponibile. Riprova in Fonti.'}
+   if(job!==thisJob||job.status!=='running')return
+  }
+  job.status='done';end()
+ };
+ worker.postMessage({spaces:SPACES,config});
+}
+function resetResults(){
+ selection=0;$('filter').value='all';$('papers').replaceChildren();$('searchState').textContent='';tab('tree');
+}
+$('go').onclick=async()=>{
+ alertUser();
+ try{
+  const cfg=read();engine.compile(cfg);
+  if(cfg.online&&!cfg.query)throw Error('Inserisci parole chiave o disattiva la ricerca online.');
+  busy(true);resetResults();$('state').textContent='AVVIO…';const stamp=++epoch;
+  if(remote){const answer=await api('start',cfg);await poll(answer.id,stamp)}
+  else portable(cfg);
+  if(innerWidth<851)document.querySelector('.results').scrollIntoView({block:'start'})
+ }catch(e){busy(false);alertUser(e.message)}
+};
+$('stop').onclick=async()=>{
+ if(!job)return;
+ if(remote){try{await api('stop',{id:job.id})}catch(e){alertUser(e.message)}return}
+ if(worker)worker.terminate();worker=null;job.status='stopped';persist();complete()
+};
+async function restore(j){
+ if(active){$('history').close();alertUser('Hai già un processo attivo. Chiudi la cronologia per controllarlo.');return}
+ loadConfig(j.config);resetResults();$('history').close();if(remote)await poll(j.id,++epoch);else{job=j;complete()}
+}
+$('historyBtn').onclick=async()=>{
+ const box=$('jobs');box.replaceChildren();$('history').showModal();
+ $('storage').textContent=remote?'Le ultime 100 ricerche in questo ambiente. Esporta prima di eliminare il Codespace.':'Fino a 12 ricerche nel browser, secondo lo spazio disponibile. Esporta il JSON per una copia permanente.';
+ try{let js=remote?await api('history'):records();
+  if(!js.length)add(box,'p','Nessun esperimento salvato.');
+  for(const j of js)button(box,(j.config.name||'Esperimento')+' · '+new Date(j.created).toLocaleString('it-IT')+' · '+stages[j.status],()=>restore(j),'node')
+ }catch(e){add(box,'p',e.message)}
+};
+$('download').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([JSON.stringify(job,null,2)],{type:'application/json'}));const a=document.createElement('a');
+ a.href=url;a.download='MDA-'+job.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+$('upload').onchange=async e=>{
+ try{
+  const f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('File oltre 8 MB.');
+  const data=JSON.parse(await f.text());loadConfig(data.config);$('history').close();
+  $('source').focus();alertUser()
+ }catch(err){$('history').close();alertUser('Importazione non riuscita. '+err.message)}
+ finally{e.target.value=''}
+};
+</script></body></html>
