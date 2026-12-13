@@ -19,3 +19,7 @@
 3. Fase E: collaudare arXiv dal tablet; aggiungere zbMATH Open (API gratuita) e la revisione umana dei collegamenti.
 4. Fase F: collegare un modello linguistico tramite `LLMProvider`, solo dopo consenso sul costo.
 5. Fase G: filtri per run e per famiglia di trasformazione, percorsi di derivazione evidenziati sul grafo.
+
+## Laboratorio del 13 dicembre
+
+Disponibili matrice e confronto interattivo delle congiunzioni. Il prossimo esperimento riguarda la preservazione per sottospazi discreti (#45–47), con controllo Lean reale e confronto fra dimostrazione diretta e specializzazione.
