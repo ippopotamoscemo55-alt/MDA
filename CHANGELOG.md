@@ -1,5 +1,10 @@
 # Changelog
 
+## In sviluppo · 2026-12-13
+
+- Aggiunti lab, atlante offline, confronto di congiunzioni e schede per le 17 congetture di preservazione.
+- Il verificatore automatico richiede il modello canonico dell'enunciato e una tattica ammessa. Adeguati i test con compilatore simulato. Nessuna migrazione.
+
 ## 0.6.0 (2026-12-10)
 
 ### Aggiunto
