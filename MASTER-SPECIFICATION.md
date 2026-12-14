@@ -1171,3 +1171,33 @@ Chromium offline ha riprodotto le 92 ricerche storiche, la campagna storica di 1
 1. Collegare i termini tipati a Binding con un compilatore e dimostrare la premessa atoms per appartenenza, uguaglianza, inclusione e unione di famiglia. Richiedere casi negativi di scambio di variabili dello stesso tipo e di tipi incompatibili.
 2. Aggiungere sottofamiglie e un vincolo di cardinalità k per studiare la dimensione minima di un sottoricoprimento. Distinguere il vincolo uniforme dalla compattezza generale. Fornire il ricoprimento concreto che confuta il vincolo.
 3. Proseguire la persistenza entro una singola ricerca, includendo il dominio F e il budget residuo nella verifica di compatibilità del salvataggio.
+
+## 21. Comprendere un esperimento · 14 dicembre 2026
+
+Il primo obiettivo è rendere verificabile una modifica prima di avviare campagne estese. La nuova schermata Inizia presenta tre esperimenti guidati. Il primo trasforma “oppure” in “e” nella separazione T₀. Il secondo scambia singoletti chiusi e aperti. Il terzo anticipa la scelta di un intorno nella proprietà di Hausdorff. Le formule mostrate vengono confrontate con quelle prodotte dal motore. I tre commenti matematici sono redazionali. Il campione, le verifiche e i controesempi vengono calcolati a ogni nuova ricerca.
+
+Per le 49 voci si può scegliere il confronto diretto in entrambi i versi. Un controesempio confermato apre la spiegazione delle istanze universali che falliscono. Quando un esistenziale fallisce il programma riporta quante possibilità ha escluso, senza scegliere arbitrariamente un testimone. La rete conserva l’origine e la variante. I confronti diretti non sono registrati come modifiche fra le due definizioni.
+
+Controlli da ripetere con studio/check_browser.py: tre percorsi, confronto T₂ ⇒ T₁, inversione della domanda, riapertura di una ricerca, passaggio al laboratorio, navigazione della Biblioteca e recupero dei due archivi. La verifica su un tablet fisico resta aperta.
+
+Il passo seguente è ridurre il lavoro perso quando una campagna viene interrotta entro una singola ricerca. Conservare anche i budget del verificatore, la frontiera e gli archi. Il ripristino deve riprodurre le stesse righe e le stesse proposte con e senza pausa.
+
+## 22. Ripresa entro una ricerca · 14 dicembre 2026
+
+La sezione 21 è stata pubblicata nel commit 39a2b6f. Per le campagne automatiche il motore offre ora punti di ripresa MDA-SEARCH/1. Registra la prima formula e poi ogni quattro formule, quando resta lavoro. In memoria locale conserva la coda dei termini, l’indice successivo, i profili, gli archi, i risultati già verificati, il costo accumulato, la configurazione e il budget del secondo verificatore. Ricostruisce le chiavi canoniche dai termini. Il processo di calcolo attende il salvataggio prima del blocco successivo.
+
+In caso di pausa esplicita il processo raggiunge un punto di salvataggio o conclude la ricerca. Dopo una chiusura improvvisa può ripetere il blocco non ancora salvato. L’archivio JSON conserva la posizione e la configurazione. Il destinatario ricalcola il prefisso per evitare di accettare risultati esterni come prove. Il laboratorio singolo non ha ancora la stessa modalità di ripresa.
+
+Controlli: studio/test_resume.js confronta gli eventi completi attraversando 60 interruzioni sulle 19 ricerche storiche, più casi con famiglie, riduzione canonica e generatori ricorsivi. studio/check_browser.py interrompe la prima ricerca prima della conclusione, quindi verifica la ripresa locale e quella da JSON. Entrambe riproducono le firme della campagna continua. Occorre ancora collaudare un’interruzione durante la scrittura su un tablet fisico e una quota locale esaurita.
+
+La priorità di interfaccia successiva è far scegliere quali varianti approfondire mostrando prima le differenze verificate, conservando l’accesso agli altri rami e rendendo comprensibile la provenienza di ogni modifica.
+
+## 23. Quali varianti esaminare · 14 dicembre 2026
+
+Il commit 3d0195e introduce la ripresa descritta nella sezione 22. In questa iterazione, «Continua dalla variante» e «Riparti da qui» conservano il riferimento al nodo e, dopo una lezione o un confronto puntuale, ricostruiscono le regole applicabili alla nuova formula. Si esplora un livello, con un massimo di 50 formule modificabile nel laboratorio. Il cambio di esperimento rimuove dalla vista i risultati precedenti senza cancellare l’archivio.
+
+Alla fine della ricerca «Da esaminare» propone al massimo tre varianti. Richiede profili completi e distinti da quello iniziale, esclude i disaccordi e richiede un controesempio confermato per almeno una direzione rispetto all’obiettivo, che di norma coincide con la partenza. Privilegia profili non costanti, due direzioni confutate, percorsi brevi e infine l’ordine di generazione. A parità di profilo conserva il primo candidato in graduatoria. «Tutti» ripristina l’elenco. Questa selezione non misura la novità matematica e non interviene sulla generazione.
+
+Nel laboratorio delle famiglie si può ora cercare e applicare un sottoricoprimento di cardinalità minima, poi annullare la riduzione. Sul discreto a tre punti si prendano i tre singoletti e X. Basta X per coprire lo spazio, ma la famiglia ridotta non genera la topologia discreta come base. La procedura esamina tutte le sottofamiglie nel dominio di zero, uno, due o tre punti. L’interfaccia propone gli spazi non vuoti.
+
+studio/test_choices.js controlla la graduatoria e confronta il calcolo con una seconda enumerazione per punti su 2.358 coppie di modello e famiglia. In studio/lean/Families.lean, optimal dimostra appartenenza e costo minimo per la scansione di una lista con candidato iniziale. Resta da collegare la generazione dei candidati e la cardinalità delle maschere al programma eseguito. La prossima estensione del linguaggio dovrà esprimere inclusione tra famiglie e vincoli di cardinalità, includendo il caso vuoto. Prima di ampliare la ricerca autonoma occorre misurare quanti profili e controesempi distinti trovi a parità di budget rispetto all’esplorazione per livelli.
