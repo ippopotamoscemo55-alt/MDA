@@ -1,5 +1,5 @@
-// Traduce automaticamente in Lean le funzioni di engine.js usate da `decide` e `validate`.
-// Uso: [MDA_EXTRACT=decide|validate] node extract.js [engine.js] > DecideJs.lean|ValidateJs.lean
+// Traduce automaticamente in Lean le funzioni di engine.js usate da `decide`, `validate` e `parse`.
+// Uso: [MDA_EXTRACT=decide|validate|parse] node extract.js [engine.js] > DecideJs.lean|ValidateJs.lean|ParseJs.lean
 // Il sottoinsieme ammesso è chiuso: ogni costrutto fuori elenco interrompe la
 // traduzione con un errore, così una modifica del motore non passa inosservata.
 'use strict';
@@ -47,7 +47,7 @@ function expr(n, cx) {
       if (n.name === 'undefined') return 'lit .undef';
       const k = cx.get(n.name);
       if (k === 'value') return `pure ${id(n.name)}`;
-      if (k === 'cell') return `cellE ${leanStr(n.name)}`;
+      if (k === 'cell' || k === 'acell') return `cellE ${leanStr(n.name)}`;
       if (k && k.konst) return k.konst;
       return bad(n, `identificatore ${n.name}`);
     }
@@ -62,6 +62,8 @@ function expr(n, cx) {
           n.argument.property.name === 'left') return 'decLeftE';
       if (n.operator === '++' && n.prefix && n.argument.type === 'Identifier' && cx.get(n.argument.name) === 'cell')
         return `incE ${leanStr(n.argument.name)}`;
+      if (n.operator === '++' && !n.prefix && n.argument.type === 'Identifier' && cx.get(n.argument.name) === 'cell')
+        return `postIncE ${leanStr(n.argument.name)}`;
       return bad(n, 'aggiornamento');
     case 'BinaryExpression': {
       const a = expr(n.left, cx), b = expr(n.right, cx);
@@ -89,18 +91,50 @@ function expr(n, cx) {
         return `(${leanStr(k)}, ${expr(p.value, cx)})`;
       }).join(', ')}]`;
     case 'NewExpression':
+      if (n.callee.type === 'Identifier' && n.callee.name === 'Map' && n.arguments.length === 1 &&
+          n.arguments[0].type === 'ArrayExpression')
+        return `newMapArrE (${expr(n.arguments[0], cx)})`;
       if (n.callee.type === 'Identifier' && n.callee.name === 'Map' && n.arguments.length <= 1)
         return n.arguments.length ? `newMapE (some (${expr(n.arguments[0], cx)}))` : 'newMapE none';
       return bad(n, 'new');
     case 'ArrayExpression':
       return `arrE [${n.elements.map(e => expr(e, cx)).join(', ')}]`;
     case 'CallExpression': return call(n, cx);
+    case 'ArrowFunctionExpression': {
+      // Valore funzione in una tabella costante: diventa un'etichetta e un caso di callFn.
+      if (!lambdaSink || lambdaClosed) bad(n, 'funzione come valore');
+      if (n.body.type === 'BlockStatement' || n.params.some(p => p.type !== 'Identifier')) bad(n, 'funzione come valore');
+      const tag = '\u03bb' + lambdaSink + '.' + lambdas.length;
+      const inner = top.child(); n.params.forEach(p => inner.set(p.name, 'value'));
+      let b = expr(n.body, inner);
+      for (let i = n.params.length - 1; i >= 0; i--) b = `nth _xs ${i} >>= fun ${id(n.params[i].name)} => ${b}`;
+      lambdas.push(`  | .str ${leanStr(tag)} => ${b}`);
+      return `lit (.str ${leanStr(tag)})`;
+    }
     default: return bad(n, 'espressione');
   }
 }
 
 function call(n, cx) {
   const c = n.callee;
+  if (c.type === 'Identifier' && cx.get(c.name) === 'value' && n.arguments.length === 1 &&
+      n.arguments[0].type === 'SpreadElement') {
+    // f(...xs) con f valore funzione: chiude la tabella delle funzioni.
+    if (!lambdaClosed) {
+      lambdaClosed = true;
+      defs.push(`def callFn (f _xs : Val) : M Val :=\n  match f with\n${lambdas.join('\n')}\n  | _ => throwE .unsupported`);
+    }
+    return `spreadE callFn (pure ${id(c.name)}) (${expr(n.arguments[0].argument, cx)})`;
+  }
+  if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'map' && n.arguments.length === 1 &&
+      n.arguments[0].type === 'Identifier') {
+    const k = cx.get(n.arguments[0].name);
+    if (!k || !k.fn || k.arity !== 1) bad(n, 'funzione di map');
+    return `mapArrE (${expr(c.object, cx)}) (fun _m => ${k.call} _m)`;
+  }
+  if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'push' && n.arguments.length === 1 &&
+      c.object.type === 'Identifier' && cx.get(c.object.name) === 'acell')
+    return `pushE ${leanStr(c.object.name)} (${expr(n.arguments[0], cx)})`;
   if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'map' && n.arguments.length === 1) {
     const f = n.arguments[0];
     if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
@@ -241,6 +275,15 @@ function block(stmts, cx) {
       const inner = cx.child(); inner.set(d.id.name, 'map');
       return `seq (resetEnv *> skip) (${block(rest, inner)})`;
     }
+    if (d.id.type === 'Identifier' && d.init && d.init.type === 'ArrayExpression' && !d.init.elements.length &&
+        pushed(rest, d.id.name)) {
+      // Array locale modificato solo con push: cella con ambito, ripristinata all'uscita.
+      if (!arrayCellOk(rest, d.id.name)) bad(s, 'uso dell\'array modificato');
+      if (mapUsed) bad(s, 'celle insieme alla Map dell\'ambiente');
+      cellsUsed = true;
+      const inner = cx.child(); inner.set(d.id.name, 'acell');
+      return `scopedS ${leanStr(d.id.name)} (arrE []) (${block(rest, inner)})`;
+    }
     if (s.kind === 'let' && d.id.type === 'Identifier' && assigned(rest, d.id.name)) {
       // Una variabile modificata solo con ++ diventa una cella di stato.
       if (!onlyIncremented(rest, d.id.name)) bad(s, 'let riassegnata');
@@ -286,12 +329,43 @@ function assigned(stmts, name) {
   return found;
 }
 
+function pushed(stmts, name) {
+  let found = false;
+  const walk = n => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && !n.callee.computed &&
+        n.callee.property.name === 'push' && n.callee.object.name === name) found = true;
+    for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
+  };
+  stmts.forEach(walk);
+  return found;
+}
+
+// L'array con ambito non deve avere alias: compare solo come oggetto di un
+// accesso (push, length, indice, slice) o come valore restituito.
+function arrayCellOk(stmts, name) {
+  let ok = true;
+  const walk = (n, parent, key) => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'Identifier' && n.name === name) {
+      const member = parent && parent.type === 'MemberExpression' && key === 'object';
+      const returned = parent && parent.type === 'ReturnStatement';
+      if (!member && !returned) ok = false;
+    }
+    if (n.type === 'VariableDeclarator' && n.id.name === name) ok = false;
+    if (n.type === 'AssignmentExpression' && n.left.name === name) ok = false;
+    for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(w => walk(w, n, k)) : walk(v, n, k); }
+  };
+  stmts.forEach(s => walk(s, null, null));
+  return ok;
+}
+
 function onlyIncremented(stmts, name) {
   let ok = true;
   const walk = n => {
     if (!n || typeof n !== 'object') return;
     if (n.type === 'AssignmentExpression' && n.left.name === name) ok = false;
-    if (n.type === 'UpdateExpression' && n.argument.name === name && !(n.operator === '++' && n.prefix)) ok = false;
+    if (n.type === 'UpdateExpression' && n.argument.name === name && n.operator !== '++') ok = false;
     for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
   };
   stmts.forEach(walk);
@@ -310,6 +384,9 @@ function stmt(s, cx) {
       return `exprS (${expr(s.expression, cx)})`;
     case 'IfStatement':
       return `ifS (${expr(s.test, cx)}) (${stmt(s.consequent, cx)}) (${s.alternate ? stmt(s.alternate, cx) : 'skip'})`;
+    case 'WhileStatement':
+      // Il carburante è quello della funzione che contiene il ciclo.
+      return `whileS (${expr(s.test, cx)}) (${stmt(s.body, cx)}) fuel`;
     case 'ForOfStatement': {
       const d = s.left;
       if (d.type !== 'VariableDeclaration' || d.kind !== 'const' || d.declarations[0].id.type !== 'Identifier') bad(s, 'for-of');
@@ -385,10 +462,18 @@ function captures(cx) {
   return out;
 }
 
+function refers(n, name) {
+  if (!n || typeof n !== 'object') return false;
+  if (n.type === 'Identifier' && n.name === name) return true;
+  for (const k in n) if (k !== 'parent') { const v = n[k]; if (Array.isArray(v) ? v.some(w => refers(w, name)) : refers(v, name)) return true; }
+  return false;
+}
+
 const top = new Ctx(); top.top = true;
 const presets = {
   decide: { names: 'quant,decide', module: 'DecideJs', main: 'decide' },
   validate: { names: 'operators,ret,quant,validate', module: 'ValidateJs', main: 'validate' },
+  parse: { names: 'print,notation,parse', module: 'ParseJs', main: 'parse' },
 };
 const preset = presets[process.env.MDA_EXTRACT || 'decide'];
 if (!preset) throw new Error('MDA_EXTRACT: ' + Object.keys(presets).join(', '));
@@ -401,6 +486,8 @@ for (const s of scopes.flat()) {
     nodes.set(s.declarations[0].id.name, s.declarations[0]);
 }
 let mapUsed = false, cellsUsed = false;
+let lambdaSink = null, lambdaClosed = false;
+const lambdas = [];
 for (const name of preset.names.split(',')) {
   const n = nodes.get(name);
   if (!n) throw new Error('funzione assente: ' + name);
@@ -409,6 +496,22 @@ for (const name of preset.names.split(',')) {
     // Costante: un oggetto letterale mai modificato.
     defs.push(`def k_${name} : M Val :=\n  ${expr(n.init, top.child())}`);
     top.set(name, { konst: `k_${name}` });
+  } else if (n.type === 'VariableDeclarator' && n.init.type === 'NewExpression') {
+    // Costante: una Map costruita da un array letterale, con eventuali funzioni come valori.
+    lambdaSink = name;
+    defs.push(`def k_${name} : M Val :=\n  ${expr(n.init, top.child())}`);
+    lambdaSink = null;
+    top.set(name, { konst: `k_${name}` });
+  } else if (n.type === 'VariableDeclarator' && n.init.type === 'ArrowFunctionExpression' && refers(n.init.body, name)) {
+    // Funzione freccia ricorsiva: def con carburante.
+    const f = n.init;
+    if (f.body.type === 'BlockStatement' || f.params.some(p => p.type !== 'Identifier')) bad(f, 'funzione freccia');
+    const cx = top.child(); f.params.forEach(p => cx.set(p.name, 'value'));
+    cx.set(name, { fn: true, rec: true, arity: f.params.length, call: `${name} fuel` });
+    defs.push(`def ${name} : Nat → ${f.params.map(() => 'Val → ').join('')}M Val\n` +
+      `  | 0, ${f.params.map(() => '_').join(', ')} => throwE .fuel\n` +
+      `  | fuel + 1, ${f.params.map(p => id(p.name)).join(', ')} =>\n    ${expr(f.body, cx)}`);
+    top.set(name, { fn: true, arity: f.params.length, call: `${name} fuel` });
   } else if (n.type === 'VariableDeclarator') {
     const f = n.init;
     if (f.type !== 'ArrowFunctionExpression' || f.body.type === 'BlockStatement') bad(f, 'funzione freccia');

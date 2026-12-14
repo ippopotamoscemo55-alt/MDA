@@ -15,6 +15,7 @@
   - job `check` con Mathlib v4.19.0, che controlla le congetture in sola lettura e produce un rapporto.
 - Estrazione automatica di `decide` da engine.js in Lean (extract.js, JsLib, JsRun) e prova di correttezza del codice estratto (DecideLink). `verify_all.py` rigenera l'estrazione e fallisce se differisce dal file registrato.
 - JsLib esteso (Map come valore, oggetti, stringhe, espressioni regolari, celle `let`); `validate` estratto in ValidateJs.lean, `validate_correct` dimostrato (ValidateLink, ValidateQuant), test di conformità esatto su 1563 alberi. Corretti `gtE` (ordine di valutazione) e `strictEq` fra tipi diversi.
+- `parse` e `print` estratti in ParseJs.lean (preset `parse`; JsLib con `while`, `push`, `x++`, funzioni come valori e spread). Conformità esatta su 3089 testi. ParseLink.lean (`parse_tv`, `parse_validate`) e Pipeline.lean (`formula_enc`, `text_decide`): catena dimostrata dal testo a `Formula.run` per le funzioni estratte.
 - Test indipendente delle 24 formule di variations.py. Nessuna migrazione, database invariato.
 
 ## Lab 02 · 2026-12-13

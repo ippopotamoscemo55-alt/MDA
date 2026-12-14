@@ -1558,3 +1558,30 @@ Assiomi: propext, Classical.choice, Quot.sound. Nessun `sorry`. Per il caso prin
 La catena è ora: `parse` (manuale, Parse.lean e Lex.lean) → `validate` estratto (`validate_correct`) → `Formula.ok` → `decide` estratto (`decide_correct`) → `Formula.run`. L'ipotesi `TV` vale per ogni albero prodotto da `parse`, ma il collegamento formale richiede `parse` estratto.
 
 **Primo problema aperto:** estrarre `parse`. Le espressioni regolari e `match` con flag `g` sono già in JsLib. Mancano `notation` (Map con funzioni come valori, spread `...parts.slice(1)`) e la chiamata a `print`. Va poi dimostrato che l'albero restituito soddisfa `TV` e coincide con `Parse.lean`.
+
+## 40. P0.4 · parse estratto da engine.js e catena completa sul testo · 14 dicembre 2026 (Claude)
+
+`parse` e `print` di engine.js sono tradotti in Lean da extract.js con il preset `parse` (`MDA_EXTRACT=parse`), che genera ParseJs.lean. `verify_all.py` rigenera i tre preset e si ferma se un file differisce da quello registrato.
+
+**Costrutti aggiunti a JsLib.lean**, con semantica scritta una volta e valida per ogni programma generato:
+- `x++` postfisso su una cella (`postIncE`);
+- array locale `const x=[]` usato solo con `push`, lettura e `return` (`scopedS`, `pushE`): la cella è inizializzata, usata e ripristinata;
+- `while` con carburante (`whileS`): carburante esaurito dà `fuel`, mai un valore;
+- `new Map([[k,v],…])` (`newMapArrE`);
+- funzioni freccia come valori di una Map costante: extract.js le sostituisce con un'etichetta e genera `callFn`, che le esegue; la chiamata `f(...xs)` diventa `spreadE callFn`;
+- funzioni ricorsive di primo livello (`term`) con carburante esplicito.
+
+**Conformità.** `parsejs_conformance.js` confronta `engine.parse` con `ParseJs.parse 5000` via `#eval` su 3089 testi: corpus, notazioni, stampe di alberi casuali con mutazioni, limiti di profondità (31, 32, 33), di lunghezza (2400, 2401), espansioni della notazione oltre il limite. Accordo esatto su 1179 accettati e 1910 rifiutati. Unica differenza ammessa: un testo con caratteri fuori dal piano di base dà `unsupported`. È un confronto, non una prova.
+
+**ParseLink.lean.** Teoremi:
+- `term_ok`: ogni esecuzione di `term` che termina restituisce un albero `TV` e lascia invariata la cella `parts`. Induzione sul carburante; la tattica `pinv` inverte cicli, notazioni (`callFn`, sette casi), letture di token e blocchi con cella locale. Circa 25 secondi;
+- `parse_tv`: se `parse(s)` estratto termina con un valore, il valore è un albero `TV`;
+- `parse_validate`: se poi `validate` estratto termina, `Validate.check` accetta l'albero come proposizione e `Formula.ok` vale per la sua traduzione.
+
+**Pipeline.lean.** `formula_enc`: per un albero `TV`, se `Validate.formula (toTree t) = some f` allora `encF f = t`. `text_decide`: per un testo `x`, se `parse` e `validate` estratti terminano, esiste una formula `f` con `Formula.ok` e `encF f = t`, e ogni valore restituito da `decide` estratto su `t` è `f.run` sullo spazio delle tabelle, sotto le ipotesi `T.sound` e `shape T` della sezione 38. Assiomi: propext, Classical.choice, Quot.sound; `formula_enc` solo propext e Quot.sound. Nessun `sorry`.
+
+La catena dal testo al valore di verità è formale per le tre funzioni estratte. Ipotesi che restano fuori dalla prova: la semantica di JsLib è un modello di JavaScript, controllato solo dai confronti; extract.js e acorn non sono verificati; il carburante è un limite di Lean, non del motore (un esito `fuel` non è coperto dai teoremi, che parlano solo di esecuzioni terminate). `validate` è considerato senza generatori (`gens` vuota).
+
+Comandi provati con Lean 4.19.0 ufficiale: rigenerazione dei tre preset, compilazione di JsLib, ParseJs, ValidateQuant (circa 7 minuti), ParseLink, DecideJs, DecideLink e Pipeline; `parsejs_conformance.js`; `verify_all.py` completo.
+
+**Primo problema aperto:** il percorso reale di `compile` e `run` passa `validate(parse(src), gens)` con i generatori della grammatica e poi `concrete(tree, gens)`. Vanno estratti `grammar`, `concrete` e il confronto delle firme in `run` (esiti `refuted`, `bounded`, `unknown`), e collegati a `text_decide`. Le ipotesi `T.sound` e `shape T` per le tabelle costruite da `model(m)` sono verificate per istanza in Tables.lean, non per costruzione.

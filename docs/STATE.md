@@ -5,7 +5,7 @@
 Ramo claude/lab-revisione. [Passaggio a Codex](PASSAGGIO_CODEX.md).
 
 - Verifiche reali: `verify_all.py` con Lean 4.19.0 ufficiale (moduli Mutable, Validate, Tables, Bits, Parse, Lex, Visits), 138 test pytest e 29 test Node. Su GitHub Actions, Mathlib v4.19.0 dimostra sei congetture di preservazione con `infer_instance` e #39 con una prova manuale; nessuna promozione.
-- P0.4 (MASTER §38): `decide` è estratto automaticamente da engine.js (extract.js, acorn 8.19.2) in DecideJs.lean e dimostrato corretto in DecideLink.lean (`decide_correct`, `decide_limit`, assiomi propext, Classical.choice, Quot.sound). `validate` è estratto (ValidateJs.lean); `validate_correct` in ValidateQuant.lean è dimostrato senza ipotesi aperte (MASTER §39). Resta manuale `parse`.
+- P0.4 (MASTER §38): `decide` è estratto automaticamente da engine.js (extract.js, acorn 8.19.2) in DecideJs.lean e dimostrato corretto in DecideLink.lean (`decide_correct`, `decide_limit`, assiomi propext, Classical.choice, Quot.sound). `validate` è estratto (ValidateJs.lean); `validate_correct` in ValidateQuant.lean è dimostrato senza ipotesi aperte (MASTER §39). `parse` è estratto (ParseJs.lean, 3089 testi concordi); `parse_tv` e `text_decide` (ParseLink.lean, Pipeline.lean) chiudono la catena dal testo a `Formula.run` (MASTER §40). Restano fuori `grammar`, `concrete` e il ciclo di `run`.
 - Simulato o solo differenziale: i confronti `#eval` dei test di conformità, i 2 test pytest di `lean_ci` con Lean finto.
 
 ## Lab 02 · 13 dicembre 2026
