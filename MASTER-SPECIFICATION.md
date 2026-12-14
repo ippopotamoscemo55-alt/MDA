@@ -1374,6 +1374,15 @@ Il test studio/check_local_lean.py attraversa il browser e il server per un caso
 
 Il flusso `.github/workflows/lean.yml` installa Lean 4.19.0 con elan e scarica Mathlib v4.19.0 precompilata (`lean/lakefile.toml`, stessa versione di Lean usata in `studio/lean`). Poi esegue `python3 -m mda.verification.lean_ci`, che legge il database in sola lettura e prova ogni congettura con forma supportata. Prima tenta `infer_instance`, l'unica tattica che `verify_proof` accetta in automatico. Per #39 c'è anche una prova manuale (`hs.isClosedEmbedding_subtypeVal.normalSpace`). Ogni tentativo stampa `#print axioms` e viene accettato solo se gli assiomi sono un sottoinsieme di propext, Classical.choice e Quot.sound. Il banco è valido solo se T2 => T1 compila e T1 => T2 fallisce. Il rapporto `lean-report.json` è un artefatto del job. Nessuno stato viene promosso: la promozione resta una decisione separata, da registrare con `mda lean ID --file` dove Lean e Mathlib sono disponibili.
 
-Verificato in locale: 138 test pytest, inclusi due test del rapporto con Lean simulato. Il flusso su GitHub non è ancora stato eseguito al momento di questa sezione.
+Verificato in locale: 138 test pytest, inclusi due test del rapporto con Lean simulato.
 
-**Primo problema aperto:** leggere il rapporto della prima esecuzione e confrontare gli esiti con `mda/exploration/preservation_notes.py`.
+Prima esecuzione reale: run 49241898231 su bbd000b, 14 dicembre 2026, conclusa con successo. Banco valido: T2 => T1 compila, T1 => T2 fallisce. Esiti con Lean 4.19.0 e Mathlib v4.19.0, assiomi entro propext, Classical.choice e Quot.sound:
+
+- compilate con `infer_instance`, nel sottoinsieme automatico: #32 (T2, somma disgiunta), #45, #46, #47 (discreto, sottospazi), #49 (discreto, prodotto), #50 (discreto, somma disgiunta);
+- compilata con prova manuale, da rivedere: #39 (normale, sottospazio chiuso) con `hs.isClosedEmbedding_subtypeVal.normalSpace`;
+- non risolte da queste tattiche: #25, #29, #36, #41 (somme disgiunte T0, T1, regolare, normale) e #48 (discreto, quoziente);
+- escluse dal generatore: #51-55 (indiscreto, classe non supportata).
+
+Gli stati nel database non sono cambiati. Gli esiti vengono dal registro del job; l'artefatto JSON richiede un accesso autenticato e non è stato scaricato qui.
+
+**Primo problema aperto:** decidere se promuovere a proved i sei casi automatici e #39 dopo revisione, registrando la prova con `mda lean ID --file` in un ambiente con Mathlib; poi scrivere prove manuali per le somme disgiunte #25, #29, #36, #41 e il quoziente #48.
