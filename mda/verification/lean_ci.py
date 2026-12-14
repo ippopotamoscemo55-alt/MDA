@@ -41,10 +41,42 @@ rcases z with x | y <;> rw [isClosed_sum_iff]
     rw [e]; exact isClosed_empty
   · have e : (Sum.inr ⁻¹' {Sum.inr y} : Set Y) = {y} := by ext; simp
     rw [e]; exact isClosed_singleton"""
+_SUM_REG = """apply RegularSpace.of_exists_mem_nhds_isClosed_subset
+rintro (x | x) s hs
+· obtain ⟨t, ht, htc, hts⟩ := exists_mem_nhds_isClosed_subset (continuous_inl.continuousAt.preimage_mem_nhds hs)
+  exact ⟨Sum.inl '' t, Topology.IsOpenEmbedding.inl.isOpenMap.image_mem_nhds ht,
+    Topology.IsClosedEmbedding.inl.isClosedMap _ htc, by rintro _ ⟨y, hy, rfl⟩; exact hts hy⟩
+· obtain ⟨t, ht, htc, hts⟩ := exists_mem_nhds_isClosed_subset (continuous_inr.continuousAt.preimage_mem_nhds hs)
+  exact ⟨Sum.inr '' t, Topology.IsOpenEmbedding.inr.isOpenMap.image_mem_nhds ht,
+    Topology.IsClosedEmbedding.inr.isClosedMap _ htc, by rintro _ ⟨y, hy, rfl⟩; exact hts hy⟩"""
+_SUM_NOR = """refine ⟨fun s t hs ht hst => ?_⟩
+obtain ⟨U1, V1, hU1, hV1, hsU1, htV1, hUV1⟩ :=
+  normal_separation (hs.preimage continuous_inl) (ht.preimage continuous_inl) (hst.preimage _)
+obtain ⟨U2, V2, hU2, hV2, hsU2, htV2, hUV2⟩ :=
+  normal_separation (hs.preimage continuous_inr) (ht.preimage continuous_inr) (hst.preimage _)
+unfold SeparatedNhds
+refine ⟨Sum.inl '' U1 ∪ Sum.inr '' U2, Sum.inl '' V1 ∪ Sum.inr '' V2,
+  (Topology.IsOpenEmbedding.inl.isOpenMap _ hU1).union (Topology.IsOpenEmbedding.inr.isOpenMap _ hU2),
+  (Topology.IsOpenEmbedding.inl.isOpenMap _ hV1).union (Topology.IsOpenEmbedding.inr.isOpenMap _ hV2),
+  ?_, ?_, ?_⟩
+· rintro (x | x) hx
+  · exact Or.inl ⟨x, hsU1 hx, rfl⟩
+  · exact Or.inr ⟨x, hsU2 hx, rfl⟩
+· rintro (x | x) hx
+  · exact Or.inl ⟨x, htV1 hx, rfl⟩
+  · exact Or.inr ⟨x, htV2 hx, rfl⟩
+· rw [Set.disjoint_left]
+  rintro _ (⟨x, hx, rfl⟩ | ⟨x, hx, rfl⟩) (⟨y, hy, hxy⟩ | ⟨y, hy, hxy⟩)
+  · cases hxy; exact Set.disjoint_left.1 hUV1 hx hy
+  · cases hxy
+  · cases hxy
+  · cases hxy; exact Set.disjoint_left.1 hUV2 hx hy"""
 MANUAL = {
     ("normal", "closed_subspace"): ["exact hs.isClosedEmbedding_subtypeVal.normalSpace"],
     ("T0", "disjoint_union"): [_SUM_T0],
     ("T1", "disjoint_union"): [_SUM_T1],
+    ("regular", "disjoint_union"): [_SUM_REG],
+    ("normal", "disjoint_union"): [_SUM_NOR],
     ("discrete", "quotient"): [
         "exact ⟨eq_bot_of_singletons_open fun q => isQuotientMap_quotient_mk'.isOpen_preimage.1 (isOpen_discrete _)⟩",
         "exact ⟨eq_bot_of_singletons_open fun q => (isOpen_coinduced).2 (isOpen_discrete _)⟩",
@@ -57,6 +89,14 @@ def indent(tactic):
 
 
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+# Regole di compattezza usate dal laboratorio (COMPACT_RULES in separation.py).
+RULES = {
+    "compact+T2=>regular": ("theorem mda_rule_1 (X : Type*) [TopologicalSpace X] [CompactSpace X] [T2Space X] :\n"
+                            "    RegularSpace X := by\n  infer_instance\n", "mda_rule_1"),
+    "compact+regular=>normal": ("theorem mda_rule_2 (X : Type*) [TopologicalSpace X] [CompactSpace X] [RegularSpace X] :\n"
+                                "    NormalSpace X := by\n  infer_instance\n", "mda_rule_2"),
+}
 
 POSITIVE = ("theorem mda_control_pos (X : Type*) [TopologicalSpace X] [T2Space X] :\n"
             "    T1Space X := by\n  infer_instance\n")
@@ -105,6 +145,9 @@ def run(db):
     pos, neg = attempt(POSITIVE, "mda_control_pos"), attempt(NEGATIVE, "mda_control_neg")
     report["controls"] = {"T2=>T1": pos, "T1=>T2": neg}
     report["bench_ok"] = pos["accepted"] and neg["outcome"] == "failed"
+    for key, (body, name) in RULES.items():
+        report.setdefault("rules", {})[key] = r = attempt(body, name)
+        print("regola", key, "accettata" if r["accepted"] else "non accettata", flush=True)
     for sid, form, prefix in candidates(db):
         key = form.get("property"), form.get("construction")
         tactics = list(AUTOMATIC) + MANUAL.get(key, [])
