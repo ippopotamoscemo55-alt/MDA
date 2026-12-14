@@ -23,16 +23,34 @@ function MDALean(engine,checker){
   if(!['neg','int','cl'].includes(op))throw Error('Operatore Lean non gestito');
   return '('+({neg:'complMask',int:'inside',cl:'closureMask'})[op]+' '+a+')';
  }
+ // Independent Lean renderer, scope checker and evaluator bind both canonical inputs.
+ function syntax(t){
+  const [op,x,y,z]=t,Q=JSON.stringify;
+  if(op==='all'||op==='ex')
+   return '('+(op==='all'?'.univ':'.exist')+' '+Q(x)+' .'+y+' '+syntax(z)+')';
+  const logic={not:'neg',and:'conj',or:'disj',imp:'imp',iff:'iff'};
+  if(Object.hasOwn(logic,op))return '(.'+logic[op]+' '+t.slice(1).map(syntax).join(' ')+')';
+  function set(a){
+   if(typeof a==='string')return '(.var '+Q(a)+')';
+   if(a[0]==='sing'||a[0]==='@union')return '('+(a[0]==='sing'?'.sing':'.unionF')+' '+Q(a[1])+')';
+   return '(.'+(a[0]==='int'?'interior':a[0])+' '+a.slice(1).map(set).join(' ')+')'
+  }
+  const name={in:'mem','@member':'member',open:'opened'}[op]||op;
+  const args=op==='eq'?[Q(x),Q(y)]:op==='in'?[Q(x),set(y)]:op==='@member'?[set(x),Q(y)]:t.slice(1).map(set);
+  return '(.atom (.'+name+' '+args.join(' ')+'))'
+ }
  function certificate(left,right,w){
   if(checker.check(left,right,w).status!=='confirmed')throw Error('Testimone non confermato.');
-  return [
-   '-- MDA/1. This file checks one finite witness, not the general translation.',
-   '-- Left: '+engine.print(engine.validate(engine.parse(left))),
-   '-- Right: '+engine.print(engine.validate(engine.parse(right))),
-   ...environment(w,term(engine.parse(left)).includes('families.')||term(engine.parse(right)).includes('families.')),
-   'def premise : Bool := '+term(engine.parse(left)),
-   'def conclusion : Bool := '+term(engine.parse(right)),
-   'theorem certificate : (topology && premise && (!conclusion)) = true := by decide',
+  const a=engine.validate(engine.parse(left)),b=engine.validate(engine.parse(right));
+  const mask=w.opens.map(xs=>xs.reduce((u,i)=>u|(1<<i),0));
+  const core=typeof FORMAL!=='undefined'?FORMAL.Core:require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/Core.lean'),'utf8');
+  return [core,'namespace MDAWitness','open MDA.Core',
+   'set_option maxHeartbeats 4000000','set_option maxRecDepth 8192',
+   'def model : Space := ⟨'+w.n+', ['+mask.join(', ')+']⟩',
+   'def premise : Formula := '+syntax(a),
+   'def conclusion : Formula := '+syntax(b),
+   'theorem certificate : Refuted model premise conclusion '+JSON.stringify(engine.print(a))+' '+JSON.stringify(engine.print(b))+' :=',
+   '  refute model premise conclusion _ _ (by decide) (by decide) (by decide) rfl rfl (by decide) (by decide)',
    '#print axioms certificate','end MDAWitness',''
   ].join('\n')
  }
@@ -56,6 +74,6 @@ function MDALean(engine,checker){
    '    opens.contains (a &&& b) && opens.contains (a ||| b)))',
   ]
  }
- return {certificate,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ return {certificate,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;

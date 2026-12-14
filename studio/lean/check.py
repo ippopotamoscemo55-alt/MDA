@@ -17,7 +17,7 @@ def sha(path):
 def compile_one(exe, path):
     proc = subprocess.run([exe, str(path)], capture_output=True, text=True, timeout=60, cwd=ROOT)
     log = proc.stdout + proc.stderr
-    if proc.returncode or 'sorry' in log or 'depends on axioms' not in log:
+    if proc.returncode or 'sorry' in log or 'depends on axioms' not in log or (path.name.startswith('Case') and "'MDAWitness.certificate'" not in log):
         raise RuntimeError(f'{path.name}: {log[:400]}')
     return {'sha256': sha(path), 'axioms': [line for line in log.splitlines() if 'depends on axioms' in line]}
 
@@ -36,6 +36,15 @@ def audit(exe):
             raise RuntimeError("The negative control did not fail as expected")
         dest = folder/'certs'
         subprocess.run(['node',str(ROOT/'replay.js'),str(SAMPLE),str(dest)],check=True)
+        # Keep the executable formulas, corrupt only the claimed input text.
+        first = (dest/'Case001.lean').read_text()
+        changed = first.replace('theorem certificate : Refuted model premise conclusion "', 'theorem certificate : Refuted model premise conclusion "wrong ', 1)
+        if changed == first:
+            raise RuntimeError("Missing canonical statement")
+        bad.write_text(changed)
+        proc = subprocess.run([exe,str(bad)],capture_output=True,text=True,timeout=60)
+        if proc.returncode != 1 or 'type mismatch' not in proc.stdout + proc.stderr:
+            raise RuntimeError("Statement mismatch was not rejected as expected")
         checks = json.loads((dest/'index.json').read_text())
         if len(checks)!=66:
             raise RuntimeError("Unexpected number of reference witnesses")

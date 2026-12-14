@@ -17,7 +17,7 @@ def render():
                           ("CLIENT",["cofinite.js","app.js","start.js","network.js"])]:
         page = page.replace("/*" + marker + "*/", "\n".join(map(read, files)))
     import json
-    formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski","Cofinite")}
+    formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski","Cofinite","Core")}
     audit = json.loads(read("lean/audit.json"))
     runpy.run_path(str(ROOT/"lean/check.py"))["verify_receipts"](audit)
     formal["corpus"] = json.loads(read("corpus.json"))

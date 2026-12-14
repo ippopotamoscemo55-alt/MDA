@@ -118,3 +118,9 @@ Con Python 3.10+, Node 20+ e Lean 4.19.0 nel PATH, dalla radice eseguire `python
 In **Inizia** scegliere T₁ e passare dai singoletti chiusi a quelli aperti. Il servizio controlla il controesempio su ℕ. In **Laboratorio** aprire la verifica di una variante. Il controllo automatico riguarda i certificati disponibili nel pannello, separatamente per ogni direzione. La dicitura «Verificato da Lean» si riferisce al teorema indicato. Un esito inconcludente lascia la domanda aperta.
 
 Il servizio accetta solo dati MDA, rigenera il sorgente e confronta le impronte nel browser. Il controllo riguarda un testimone finito tradotto, una tautologia con al massimo nove atomi oppure una confutazione nel frammento cofinito. Quest’ultimo riconosce le forme canoniche T₁, T₂, discrezione, singoletti aperti e combinazioni con not, and, or, imp. Le rinomine arbitrarie non sono ancora riconosciute. Il controllo non equivale a una verifica integrale del compilatore.
+
+## Come leggere un certificato finito
+
+Nel file esportato il teorema MDAWitness.certificate riguarda il modello, i due alberi e il testo canonico di ciascuna formula. Lean controlla che i nomi siano legati e usati con il tipo corretto, che la topologia codificata superi il controllo e che la premessa valga mentre la conclusione fallisce. Invertire il confronto cambia il problema.
+
+[Core.lean](lean/Core.lean) contiene la prova generale per l’interprete finito scritto in Lean. [Extensional.lean](lean/Extensional.lean) ne collega i termini alle condizioni di appartenenza. Questi teoremi non certificano l’intero programma JavaScript. Per confrontare i due interpreti sul corpus eseguire `node studio/lean/core_conformance.js` dalla radice.

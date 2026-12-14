@@ -23,9 +23,11 @@
       "run": 0,
       "row": 0,
       "direction": "forward",
-      "sha256": "c5e166df66ed0e49cff67137bafe31d342aecc585379116d17294ab738d368b0",
+      "sha256": "120476203940f059408ce0df6c57f95fff2f8b039851d520ffd67a86329f1d0b",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -33,9 +35,11 @@
       "run": 0,
       "row": 1,
       "direction": "forward",
-      "sha256": "c0bcf840dbf87e3f90455a6a121f6c8b367f6de3ded83c44ae24c8cf81c56aef",
+      "sha256": "f026936bd3bfe35cdf932e1381b7fe7eae46fdda27e94adec7cdc3d383fff2e3",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -43,9 +47,11 @@
       "run": 0,
       "row": 4,
       "direction": "forward",
-      "sha256": "be889d765319bebbefa84f804051f2bede5ac4a76d8d283f17aeb89b0c49bd8b",
+      "sha256": "199017a7ee6a27d5e5e9d3e6076517a0583a02368fb67f10e33c1c1b4d98daba",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -53,9 +59,11 @@
       "run": 0,
       "row": 8,
       "direction": "forward",
-      "sha256": "dc960fd0c0e02180ed7fab0c41d3c3fc04b05d52c40ce4cd7dd4789a6f45aa32",
+      "sha256": "bf7bd9b347b570326e2bac1cb11398bee63e1e4b8a8747a98a29f7078bdd4ee2",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -63,9 +71,11 @@
       "run": 0,
       "row": 10,
       "direction": "forward",
-      "sha256": "bc5312bae386f6245a58d19497eabad16c047f48727312a6a8879cc4de41fddb",
+      "sha256": "3ce479b21f83acf8ee2181736bdcdeafb9e564efbe5b01b2d599bb197fb74413",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -73,9 +83,11 @@
       "run": 0,
       "row": 14,
       "direction": "forward",
-      "sha256": "b8b9a8325a055ea93101f986ad9a8026b85f88a9bc489eba5585713005c77a4f",
+      "sha256": "521c6c1f4954a64a11be22290220bf65d87a81a0e3274533e94a5bd69cd12ec9",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -83,9 +95,11 @@
       "run": 0,
       "row": 16,
       "direction": "forward",
-      "sha256": "1353f10782f8530763704f571964f5938bc28dcf56d01c7bc1b86bbabfed6fcc",
+      "sha256": "4558aa1caaa102f3ac8c4d8edba3aa8e9f681471db5c9b57c3f7b0cca1385f1f",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -93,9 +107,11 @@
       "run": 0,
       "row": 17,
       "direction": "forward",
-      "sha256": "73d51728b96b227b902227e5bf0145fe5767d3da4c14df57914fcc6d3e87218e",
+      "sha256": "213b144eacb4b86e8950ec537a0289a6f6a2f2828011d46905623b7fd8210ce3",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -103,9 +119,11 @@
       "run": 0,
       "row": 18,
       "direction": "forward",
-      "sha256": "d9580238b91505cc15481a1375e0cab159577a19951d7fc00ce07a15c65f3eda",
+      "sha256": "a00bfaf8c6cf2dbf9959c5726cb17bed1357f0aec8d56a461016638f12863fbf",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -113,9 +131,11 @@
       "run": 0,
       "row": 19,
       "direction": "forward",
-      "sha256": "0d5f2142b2a69541db591371896e180d0ae8d9f6ab7de0277b6b29ded9b1c1ae",
+      "sha256": "f5b53b6aa50ae58f1fe271d4b84dcac6a8071d0e07c9ac16c3a8a44a3fdcccd4",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -123,9 +143,11 @@
       "run": 2,
       "row": 0,
       "direction": "forward",
-      "sha256": "b8b9a8325a055ea93101f986ad9a8026b85f88a9bc489eba5585713005c77a4f",
+      "sha256": "521c6c1f4954a64a11be22290220bf65d87a81a0e3274533e94a5bd69cd12ec9",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -133,9 +155,11 @@
       "run": 2,
       "row": 1,
       "direction": "forward",
-      "sha256": "dc960fd0c0e02180ed7fab0c41d3c3fc04b05d52c40ce4cd7dd4789a6f45aa32",
+      "sha256": "bf7bd9b347b570326e2bac1cb11398bee63e1e4b8a8747a98a29f7078bdd4ee2",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -143,9 +167,11 @@
       "run": 2,
       "row": 6,
       "direction": "forward",
-      "sha256": "c0bcf840dbf87e3f90455a6a121f6c8b367f6de3ded83c44ae24c8cf81c56aef",
+      "sha256": "f026936bd3bfe35cdf932e1381b7fe7eae46fdda27e94adec7cdc3d383fff2e3",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -153,9 +179,11 @@
       "run": 2,
       "row": 7,
       "direction": "forward",
-      "sha256": "c5e166df66ed0e49cff67137bafe31d342aecc585379116d17294ab738d368b0",
+      "sha256": "120476203940f059408ce0df6c57f95fff2f8b039851d520ffd67a86329f1d0b",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -163,9 +191,11 @@
       "run": 4,
       "row": 0,
       "direction": "forward",
-      "sha256": "bddd6d60fa689b3a86122663d0dec65f8845599fbe952804b248516fdd9cae6e",
+      "sha256": "380576432b75368187556955fb895310c4550bd2548ce30e5e1a3e113417bdaa",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -173,9 +203,11 @@
       "run": 4,
       "row": 4,
       "direction": "forward",
-      "sha256": "5dc936471f9e6ba9100a5c89b08e46e2b383d112175dfe62fa7d51604f0ad23c",
+      "sha256": "7a4a7767d3c931e3d966070705af387a365e37ebbfaaeeadbd7c36ee5a22895b",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -183,9 +215,11 @@
       "run": 4,
       "row": 5,
       "direction": "forward",
-      "sha256": "8c6876d206df7f81831d948f8d31e7cd6f5e9e53464ce2bfe23d63fcc220c909",
+      "sha256": "b9837f3275692dc3fa482f25ec6aa43c66a02b6d59af7966e8fb23a2f61c6391",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -193,9 +227,11 @@
       "run": 4,
       "row": 7,
       "direction": "forward",
-      "sha256": "2fb54743780ba76245678348a3b5bb693c6f32d23c24bea135a7a0744bd277fe",
+      "sha256": "3ca413e4cce6ade8646fa9449ce7a8bcf7eb048b05f3358dd2a71b6f4376bd46",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -203,9 +239,11 @@
       "run": 5,
       "row": 0,
       "direction": "forward",
-      "sha256": "98e541c31062aeeb81b37e51bb3bcdadf436336024a7fa1a1082bcc8cb4d6764",
+      "sha256": "5fabc317f8cd4930aab488c31ae8cc691cb7f4a475bd1281e44b3fca79e37890",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -213,9 +251,11 @@
       "run": 5,
       "row": 1,
       "direction": "forward",
-      "sha256": "c082b69f131f43bf50137b66798ff88e4c2dafd73ff1f678e2ab7ea513c1d391",
+      "sha256": "b2dbf845eddcadf3557d0fbd3c3859731ffdeb0e9345fc8a2cadb5e1b0dfeb39",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -223,9 +263,11 @@
       "run": 5,
       "row": 2,
       "direction": "forward",
-      "sha256": "621f4282bd961da0db6d9dd12215159af1191100591ad8bf51a2217941b81b0e",
+      "sha256": "effaf15b85e97b88a9ed9a0d2d66460bf4983c0358431bde93ed69f689af85a5",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -233,9 +275,11 @@
       "run": 5,
       "row": 3,
       "direction": "forward",
-      "sha256": "0b63b86230ccbd850c8266f634fa55fffc7571f0003e33c157652f85452d3137",
+      "sha256": "842cd3834591f3554f91819d382b8dbda92104c742d2f0b7766229d97e4b3259",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -243,9 +287,11 @@
       "run": 5,
       "row": 4,
       "direction": "forward",
-      "sha256": "144fa3b86c83c322418a877d3c21ee74ad745e66e2ace14cc9bcca9292b0c131",
+      "sha256": "1ea1b46bbc6c59e1776521dd2f6437dbe7459fa5ad3f8c5e17331a4edd1b9735",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -253,9 +299,11 @@
       "run": 5,
       "row": 5,
       "direction": "forward",
-      "sha256": "1d57c38a621c6c68875b45f5613ab504a200f821a776244bfef311f4d4841782",
+      "sha256": "9bb702bda80a285e810bc28fed1c6fa28b633f755ab66a0e80b886a87dccac19",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -263,9 +311,11 @@
       "run": 5,
       "row": 6,
       "direction": "forward",
-      "sha256": "e27b92506db5b714155c1edf74412c2740076f447ce360acb2b3a1c1dfb7e842",
+      "sha256": "a6a1c6dd2b602940b99ef84153ae99fce23489143196b5d1d6f769e1cc5c7c78",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -273,9 +323,11 @@
       "run": 5,
       "row": 7,
       "direction": "forward",
-      "sha256": "850b93735393ff5a7c454d9589059c8abde5137fa322fe60a12940564b97d365",
+      "sha256": "b8b88f786962d491a97d39db8eb0ae0b1e83e66d74688c4aff856ef6622e5919",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -283,9 +335,11 @@
       "run": 5,
       "row": 8,
       "direction": "forward",
-      "sha256": "f8345e159d6ff2931cdf87531ab79f22968e1c44aac473c03d9a234986aa5433",
+      "sha256": "7302b69096756ccaae5ebdd00fe911dbb1c8506a539df7bddf450741570cdcb2",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -293,9 +347,11 @@
       "run": 5,
       "row": 9,
       "direction": "forward",
-      "sha256": "945e9e095784fb7be2778162708951f1cfb591359e40b63488ae804df9d5c199",
+      "sha256": "580b3a7aea861a66721314f81b28776bf6e18983aad3d50a37befb07d4502bea",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -303,9 +359,11 @@
       "run": 5,
       "row": 10,
       "direction": "forward",
-      "sha256": "9993a5d836d2534ebd9707bc51052f13cad907e7b4077793520824f5e7443974",
+      "sha256": "0d577d72e86ea4396c14f77096757d0c3a695960110fb7bb54c4a03c542b50ba",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -313,9 +371,11 @@
       "run": 7,
       "row": 0,
       "direction": "forward",
-      "sha256": "95bbd90f7b6d2deca0c4c47052d9365a3f55612c44e76ec6ba135d966ab97333",
+      "sha256": "966e7fe3ffa646fb9a777f14e6cdb7f5ad051642227e7bbe37866be0a52bce1d",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -323,9 +383,11 @@
       "run": 7,
       "row": 1,
       "direction": "forward",
-      "sha256": "ad1a01ef50dd8dea8eefb4a47d9c102c1e00620b90ea8e55c494f54f2fecc2d7",
+      "sha256": "995b7425de1af26b453e3a6e979172448f0f436c981e06c0a210cc54cb6b0851",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -333,9 +395,11 @@
       "run": 9,
       "row": 0,
       "direction": "forward",
-      "sha256": "ec3450dc979882ef2e7a00a31667c96597d8e101423fb29fbd3c4f23d712f466",
+      "sha256": "d75551780debb6b154dd7fff86a1e94c9e433c50bc38f3e412052523534a24c5",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -343,9 +407,11 @@
       "run": 9,
       "row": 1,
       "direction": "forward",
-      "sha256": "d9b57810d669ed9f6ac0cb1ae4b3ad6736ca72c44f7d11a3af17d2bbc32db2eb",
+      "sha256": "b8ab2256742db52ab7827954396cdeed345850af338f00d4b85261989f39ca35",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -353,9 +419,11 @@
       "run": 9,
       "row": 2,
       "direction": "forward",
-      "sha256": "e0c1d95dc5688b9a330a37b826a9734572611d873debaa73c9696a7b9cb209ea",
+      "sha256": "b61e279bd5c0fc8ec8944412819cfd7f19d3cfec55d8283b7d9939af10ba0905",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -363,9 +431,11 @@
       "run": 9,
       "row": 3,
       "direction": "forward",
-      "sha256": "4a46513d318960ff10904d39b48b3d7c0e61066062cc70c68d40a4aad6614da7",
+      "sha256": "0df756653807e0497c00ea13364db0086f8864da94177d780b616ad388fdb389",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -373,9 +443,11 @@
       "run": 9,
       "row": 4,
       "direction": "forward",
-      "sha256": "bdb179d4515348a65b6282e226bbffe28fdaaf4ce4c69b9ba54ce27ede3c78c1",
+      "sha256": "4c7848fb314f7ed60a43ea927e77620665c1284efa85a2c85bf0922a174737fa",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -383,9 +455,11 @@
       "run": 9,
       "row": 5,
       "direction": "forward",
-      "sha256": "d53cce30e77c5d36443519a861c40c5b93c9b8455e6a52d2fa8bb550c35f5451",
+      "sha256": "72b5fad4bb2ee6a2b1425f89009beaf4468120e9404d630da911049b6656d469",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -393,9 +467,11 @@
       "run": 9,
       "row": 6,
       "direction": "forward",
-      "sha256": "072e3dfdc79e25b527bd3d80145835f105c42a3647a93ab5f031516c7551950c",
+      "sha256": "8ed1036bfac4cf47d58b85f8642660cf8137fb7e95183af77c1d48061b59afe1",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -403,9 +479,11 @@
       "run": 9,
       "row": 7,
       "direction": "forward",
-      "sha256": "f63cfad7b069ac82b92bf5c1f2a5bac57d0c77ced717b0dce98059491284aba9",
+      "sha256": "844702d8f26692cd74cc9150edebd10103d978d87eae14a33b6fe88b05b67cfb",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -413,9 +491,11 @@
       "run": 9,
       "row": 8,
       "direction": "forward",
-      "sha256": "83e262bcfee408547339fc135f39c340129b8191117dbb36b3bc80c00a83ab38",
+      "sha256": "738b88cd3624e4867f9b756c8b71a198792e30659be0aba7557b4f37e780bb11",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -423,9 +503,11 @@
       "run": 9,
       "row": 9,
       "direction": "forward",
-      "sha256": "9357a4bedfb02cda2fb499ff2f20787e444fec94e0eb1151b2afbca03f762b3c",
+      "sha256": "3b9a47b47f3f3a762b94a38e7cc9b5e8065275f6c9fba3a9e5ec89722f69dec9",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -433,9 +515,11 @@
       "run": 9,
       "row": 10,
       "direction": "forward",
-      "sha256": "6c6c8993c4adebdfe14383df2add53cb968a4b69b4dad5d6413b7b78ca4ea69c",
+      "sha256": "f8c07891159f4ec0fe20be1a64044347f503edec7bae221daa47692a629b7c44",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -443,9 +527,11 @@
       "run": 11,
       "row": 0,
       "direction": "forward",
-      "sha256": "f8473fe3af787fa49d541b1900ea30152543983d3f43b5def4a59b993d1408d3",
+      "sha256": "debaa269cbdfc4cf6f7c6fea3711f3223cad3940bd5a6395f530f27063e7fd22",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -453,9 +539,11 @@
       "run": 11,
       "row": 1,
       "direction": "forward",
-      "sha256": "98ce6a3e3719751fdf93466e31d302d658ac474d0c9d30ab7ba1fecc561e180f",
+      "sha256": "446cedb71b56d4e83051b3faf53d8c58491e4756eaaf952db4d82d53b1d186f1",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -463,9 +551,11 @@
       "run": 11,
       "row": 4,
       "direction": "forward",
-      "sha256": "78fcbf1b0e0e54066378120a5fb90c88a57eb648916b029733c90d6b3835b27f",
+      "sha256": "959f0649ce937e0dbe8dfa1f8c5379d46f17489fb642c02ee3f6e3921da30abf",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -473,9 +563,11 @@
       "run": 11,
       "row": 7,
       "direction": "back",
-      "sha256": "b9024b30e70803c7a2d45d120af2a07e47b344d6bcc37d1d41f3f5379da279a5",
+      "sha256": "edfb2b8a0e9203def55db3481b7f00d7ed455b1466bebab30ba320ee1bb1b415",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -483,9 +575,11 @@
       "run": 14,
       "row": 4,
       "direction": "back",
-      "sha256": "f9001cd6793cd3a4d996645a876263c8542d137e8e96a21187ba960421b7ce96",
+      "sha256": "d4e2af17313c51aa5d29655cfe1add9941027d5d7802b7dd4d5d22203e4f4fea",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -493,9 +587,11 @@
       "run": 14,
       "row": 11,
       "direction": "back",
-      "sha256": "893537660d6df15117bc526c66ce8c5f2a1616bcc8795f3b841492ae91222ca8",
+      "sha256": "6f06a7ee207d90543f09600342d93caaa47dca9e3c03e18441d7e41261a79136",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -503,9 +599,11 @@
       "run": 14,
       "row": 12,
       "direction": "back",
-      "sha256": "c00a42160322a06af77c0be632f26396ceb00061d58431f18d0967808f5243ce",
+      "sha256": "0f529c333aab92c63cddeb2d6aa771e1ad9ebd68002b6f678ca8992dfe9a17be",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -513,9 +611,11 @@
       "run": 14,
       "row": 13,
       "direction": "back",
-      "sha256": "fd676ab0b44aaf7dcfb50551980bd010de17287c7d9c529a4c8a2b4859f4bf0b",
+      "sha256": "4b6e02a0ebee59d23d56b4961d48196ffb794fea6da89c0448cc2488178da8fb",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -523,9 +623,11 @@
       "run": 15,
       "row": 4,
       "direction": "back",
-      "sha256": "9aa2cc49e8fbe276cd846780cd7163c553c07be2437219acbe16f69b03896b64",
+      "sha256": "cb87299c9cf80fe328431b4018a2e89683597275018781200cdad3a01b55672f",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -533,9 +635,11 @@
       "run": 15,
       "row": 11,
       "direction": "back",
-      "sha256": "5741aa06bf651749fe93d2ab1dd76039af5406a4051a8cc8a446a901ec22e870",
+      "sha256": "af7366dce7a9fe110f30be83bb47567ef611c6687fa9ac1d79b6f531505306d6",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -543,9 +647,11 @@
       "run": 15,
       "row": 12,
       "direction": "back",
-      "sha256": "1ada75c0c7f9eb22ab41330bb4856488c172f5862d9419d30d9fc41bfce1896e",
+      "sha256": "307eed36f34ead773beee59cd07c77b00bb6391a67e405d952bfef431c41a7d2",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -553,9 +659,11 @@
       "run": 15,
       "row": 13,
       "direction": "back",
-      "sha256": "2549d9a02a5315f22893fb0ed9eec66e23f8fdde4e50a3d59ad4c41a1efebce6",
+      "sha256": "9d41c3e5b1e7b8ee6a1a2708cd48c20b7f3d5f3441d082a4c6934f8a29473410",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -563,9 +671,11 @@
       "run": 16,
       "row": 6,
       "direction": "back",
-      "sha256": "9b0efe88376cc8b754695de99fd8b8873cbdcbb70f557ca5f150949f815153d3",
+      "sha256": "9aa089b0de94a2372945b255ccd6e1e295f4142d12cb17bfd7224b1e06519f81",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -573,9 +683,11 @@
       "run": 16,
       "row": 22,
       "direction": "back",
-      "sha256": "f1cd80ab48c0f8241f9cb867b8817a4339da85bf591fd8522093182f47d1d74e",
+      "sha256": "ae76ef3c4cc67b481c1d431057e7884c97700988f0af197caf45bad2e7e8068c",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -583,9 +695,11 @@
       "run": 16,
       "row": 23,
       "direction": "back",
-      "sha256": "5330d494099d022a84eb92f8a795fbbe928ec9cae11ee5f59a183c40a5cb9492",
+      "sha256": "41e76e1446335e37db0f404928e4709f1d15fff9c7a022c29d61628134c15b9d",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -593,9 +707,11 @@
       "run": 16,
       "row": 24,
       "direction": "back",
-      "sha256": "43181c93196efe936cc2e8e76141ed68a838b1db06edf1b5aa80639293cdc93c",
+      "sha256": "9a5bad1f8b39c716a1da93078191d9ba32dd2c56bd8695befe179114857b033b",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -603,9 +719,11 @@
       "run": 16,
       "row": 25,
       "direction": "back",
-      "sha256": "f982095ac95072f04917d8e9b9f52b381bb51e807c1c0c88d392fa150b2a047e",
+      "sha256": "5b31d6cf78cbb071acf5bedce6efa970db4d233e89bdf4f9189421a0d2f04eb0",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -613,9 +731,11 @@
       "run": 16,
       "row": 26,
       "direction": "back",
-      "sha256": "39193df836393732eab5906174585128354edb44b17150b208a0e3062651c826",
+      "sha256": "b806f2c66f02db9aef677576059cb8fbdf21fbe62a62100e61fd3ba7771d7ce9",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -623,9 +743,11 @@
       "run": 17,
       "row": 0,
       "direction": "forward",
-      "sha256": "4af386ce990abd592f7e8fba094d139b6aacde5df1723cda9b8c1e08348b7a89",
+      "sha256": "e3ba31614aca4cbaf4ffb660d4102b9e454acaa6aa6761b81e181d0268e74021",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -633,9 +755,11 @@
       "run": 17,
       "row": 0,
       "direction": "back",
-      "sha256": "ddb00266d0bd801686cdf2dd801ef81c01f48d340119fba43c2b33ffc7d19e18",
+      "sha256": "ff6efacb3ca26615389ec7f7786ceeb8c62068bd9a7c83d3b69905e981128548",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -643,9 +767,11 @@
       "run": 17,
       "row": 1,
       "direction": "forward",
-      "sha256": "37df9befef46a7ef59b1abb61c67b3dfe1545f2ec87d17366b623a7ea1e4e546",
+      "sha256": "da0e060d2f40704c5416787a085925645fc995bf7f6d4aa8495f054dc06d0f0e",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -653,9 +779,11 @@
       "run": 17,
       "row": 1,
       "direction": "back",
-      "sha256": "1038e781efb80f52c00b5091920ea0da102ad5fe25ac9cd1b81467fa53995120",
+      "sha256": "f1a93d33b50347dbd89bdf4040ea898749f7935e6f9b40838a10b2391d424501",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -663,9 +791,11 @@
       "run": 18,
       "row": 0,
       "direction": "back",
-      "sha256": "38f4aa449c525d832c26ce8103ee85f0106b9726793c35206ccec96ec5d4a4d1",
+      "sha256": "241819fcf14611e8a3fe57cff11b2c72a393acfd6631581b02094529c3aae4fe",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     },
     {
@@ -673,9 +803,11 @@
       "run": 18,
       "row": 1,
       "direction": "back",
-      "sha256": "689019db2cbe7a48902d1a70f4907ba3100d919a8392599ac3b1929eab0ce4e9",
+      "sha256": "d2a1a0ce4a9b0ff8138e55b7239f7e91074b656b89cf0c4991961425f0c0c72e",
       "axioms": [
-        "'MDAWitness.certificate' depends on axioms: [propext]"
+        "'MDA.Core.correct' depends on axioms: [propext, Quot.sound]",
+        "'MDA.Core.refute' depends on axioms: [propext, Quot.sound]",
+        "'MDAWitness.certificate' depends on axioms: [propext, Quot.sound]"
       ]
     }
   ]
