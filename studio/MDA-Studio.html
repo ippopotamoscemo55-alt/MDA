@@ -78,6 +78,7 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 <body>
 <header><div class="wrap bar">
 <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="#ccedac" stroke-width="1.6"><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(42 18 18)"/><ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-42 18 18)"/></g><circle cx="18" cy="18" r="3" fill="#ccedac"/></svg>MDA <i>Studio</i></div>
+<label style="max-width:14rem">Leggi le formule in<select id="notation"><option value="formal">Simboli matematici</option><option value="human">Italiano</option><option value="code">Codice MDA/1</option></select></label>
 <div class="mode" id="mode"></div><button id="historyBtn">Cronologia</button>
 </div></header>
 <div id="navigation" class="wrap">
@@ -149,12 +150,12 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 <label>Se uno spazio è<select id="first"></select></label>
 <label>e soddisfa anche<select id="second"></select></label>
 <label>allora è necessariamente<select id="conclusion"></select></label>
-<p class="note">Regolare e normale non includono T₁. Puoi controllare la formula generata o avviare subito il confronto su spazi fino a 4 punti.</p>
+<p class="note">Le formule aggiunte da R₀ in poi sono candidate in revisione bibliografica. Regolare e normale non includono T₁. Puoi controllare la formula generata o avviare subito il confronto su spazi fino a 4 punti.</p>
 <div class="chips"><button id="compose">Mostra formula</button><button id="direct" class="primary">Esplora →</button></div></details>
 <label>Parti da un esempio<select id="preset"></select></label>
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
 <label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label>
-<label>Leggi le formule in<select id="notation"><option value="formal">Simboli matematici</option><option value="human">Italiano</option><option value="code">Codice MDA/1</option></select></label>
+
 <div id="parsed"  class="math"></div>
 <details id="editor"><summary>Modifica una parte della formula</summary>
 <p class="note">Scegli un termine. Le mosse rispettano i tipi, ma possono cambiare il significato.</p>
@@ -738,28 +739,34 @@ for(const k of ['first','second','conclusion']){
  properties.forEach(([label],i)=>add($(k),'option',label).value=i);
 }
 $('first').value=3;$('second').value=0;$('conclusion').value=2;
-function guidedRulesFor(src){
- const r=src.includes('(disj ')?[startRules]:[];
- if(/\b(open|closed)\b/.test(src))r.push('duale_stato: (closed $a) => (open $a)','chiudi_stato: (open $a) => (closed $a)');
- if(/\b(cl|int)\b/.test(src))r.push('interno: (cl $a) => (int $a)','chiusura_id: (int $a) => (cl $a)');
- return r.join('\n');
+function guidedPlan(t){
+ const ops=new Set();
+ let swap=false;
+ function walk(a){
+  if(!Array.isArray(a))return;
+  ops.add(a[0]);
+  if(['all','ex'].includes(a[0])&&['all','ex'].includes(a[3][0])&&a[0]!==a[3][0])swap=true;
+  a.slice(1).forEach(walk)
+ }
+ walk(t);
+ const rules=ops.has('disj')?[startRules]:[];
+ for(const [a,b,name] of [['open','closed','chiudi_stato'],['closed','open','apri_stato'],['cl','int','interno'],['int','cl','chiusura']]){
+  if(ops.has(a))rules.push(name+': ('+a+' $a) => ('+b+' $a)')
+ }
+ return {rules:rules.join('\n'),swap,domains:!swap,flip:!swap}
 }
 
 function guided(){
  const a=properties[+$('first').value],b=+$('second').value>=0?properties[+$('second').value]:null,c=properties[+$('conclusion').value];
  const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
  const source=b?'(and '+a[1]+' '+b[1]+')':a[1];
- const hasAdjQuant=/\((all|ex)\s+\S+\s+\S+\s+\((all|ex)\b/.test(source);
  const cfg={
   name:name.slice(0,80),
   anchor:document.body.dataset.ready?Network.anchor:null,
   source,
   goal:c[1],
   grammar:'',
-  rules:guidedRulesFor(source),
-  swap:true,
-  domains:!hasAdjQuant,
-  flip:!hasAdjQuant,
+  ...guidedPlan(engine.parse(source)),
   depth:2,
   max:30,
   size:4,
@@ -777,7 +784,7 @@ function guided(){
  return true;
 }
 
-$('compose').onclick=()=>{if(guided()){$('guided').open=false;$('source').focus()}};
+$('compose').onclick=()=>{if(guided())$('parsed').scrollIntoView({block:'center'})};
 $('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
@@ -852,7 +859,14 @@ function formatFormula(t){
  return math(t);
 }
 const edits=[];
+try{
+ const saved=localStorage.getItem('mda.notation');
+ if(['human','formal','code'].includes(saved))viewLang=saved
+}catch{}
+$('notation').value=viewLang;
 $('notation').onchange=()=>{
+ try{localStorage.setItem('mda.notation',$('notation').value)}catch{}
+ if(document.body.dataset.ready)queueMicrotask(()=>Network.card());
  viewLang=$('notation').value;preview();if(job)render()
 };
 $('undoMove').onclick=()=>{
@@ -901,7 +915,7 @@ function editor({root,gens}){
    }
    if(seen.size===1)add(pane,'p','Nessuna mossa locale disponibile per questo termine.')
   });
-  item.title=path.join('.')+' · '+engine.print(t);
+  item.dataset.path=path.join(".");item.title=path.join('.')+' · '+engine.print(t);
   if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],[...path,i]);
  }
  visit(root,[0])
@@ -1738,7 +1752,7 @@ async function init(){
   $('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
  }
 }
-return {init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
+return {card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
 })();
 Network.init();
 </script></body></html>

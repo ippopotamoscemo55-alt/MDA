@@ -53,28 +53,34 @@ for(const k of ['first','second','conclusion']){
  properties.forEach(([label],i)=>add($(k),'option',label).value=i);
 }
 $('first').value=3;$('second').value=0;$('conclusion').value=2;
-function guidedRulesFor(src){
- const r=src.includes('(disj ')?[startRules]:[];
- if(/\b(open|closed)\b/.test(src))r.push('duale_stato: (closed $a) => (open $a)','chiudi_stato: (open $a) => (closed $a)');
- if(/\b(cl|int)\b/.test(src))r.push('interno: (cl $a) => (int $a)','chiusura_id: (int $a) => (cl $a)');
- return r.join('\n');
+function guidedPlan(t){
+ const ops=new Set();
+ let swap=false;
+ function walk(a){
+  if(!Array.isArray(a))return;
+  ops.add(a[0]);
+  if(['all','ex'].includes(a[0])&&['all','ex'].includes(a[3][0])&&a[0]!==a[3][0])swap=true;
+  a.slice(1).forEach(walk)
+ }
+ walk(t);
+ const rules=ops.has('disj')?[startRules]:[];
+ for(const [a,b,name] of [['open','closed','chiudi_stato'],['closed','open','apri_stato'],['cl','int','interno'],['int','cl','chiusura']]){
+  if(ops.has(a))rules.push(name+': ('+a+' $a) => ('+b+' $a)')
+ }
+ return {rules:rules.join('\n'),swap,domains:!swap,flip:!swap}
 }
 
 function guided(){
  const a=properties[+$('first').value],b=+$('second').value>=0?properties[+$('second').value]:null,c=properties[+$('conclusion').value];
  const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
  const source=b?'(and '+a[1]+' '+b[1]+')':a[1];
- const hasAdjQuant=/\((all|ex)\s+\S+\s+\S+\s+\((all|ex)\b/.test(source);
  const cfg={
   name:name.slice(0,80),
   anchor:document.body.dataset.ready?Network.anchor:null,
   source,
   goal:c[1],
   grammar:'',
-  rules:guidedRulesFor(source),
-  swap:true,
-  domains:!hasAdjQuant,
-  flip:!hasAdjQuant,
+  ...guidedPlan(engine.parse(source)),
   depth:2,
   max:30,
   size:4,
@@ -92,7 +98,7 @@ function guided(){
  return true;
 }
 
-$('compose').onclick=()=>{if(guided()){$('guided').open=false;$('source').focus()}};
+$('compose').onclick=()=>{if(guided())$('parsed').scrollIntoView({block:'center'})};
 $('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
@@ -167,7 +173,14 @@ function formatFormula(t){
  return math(t);
 }
 const edits=[];
+try{
+ const saved=localStorage.getItem('mda.notation');
+ if(['human','formal','code'].includes(saved))viewLang=saved
+}catch{}
+$('notation').value=viewLang;
 $('notation').onchange=()=>{
+ try{localStorage.setItem('mda.notation',$('notation').value)}catch{}
+ if(document.body.dataset.ready)queueMicrotask(()=>Network.card());
  viewLang=$('notation').value;preview();if(job)render()
 };
 $('undoMove').onclick=()=>{
@@ -216,7 +229,7 @@ function editor({root,gens}){
    }
    if(seen.size===1)add(pane,'p','Nessuna mossa locale disponibile per questo termine.')
   });
-  item.title=path.join('.')+' · '+engine.print(t);
+  item.dataset.path=path.join(".");item.title=path.join('.')+' · '+engine.print(t);
   if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],[...path,i]);
  }
  visit(root,[0])

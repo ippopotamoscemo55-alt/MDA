@@ -19,7 +19,8 @@ with sync_playwright() as pw:
  p.select_option('#first','1')
  p.select_option('#second','-1')
  p.click('#compose')
- assert 'chiudi_stato' in p.input_value('#rules')
+ assert p.locator('#guided').evaluate('e=>e.open')
+ assert 'apri_stato' in p.input_value('#rules')
  p.select_option('#notation','human')
  assert 'per ogni' in p.inner_text('#parsed')
  p.click('#editor summary')
@@ -34,6 +35,10 @@ with sync_playwright() as pw:
  p.get_by_text('Riproduci 92 ricerche').click()
  p.wait_for_function('Network.size===3391',timeout=120000)
  print('92 runs OK')
+ p.reload()
+ p.wait_for_function('document.body.dataset.ready')
+ assert p.input_value('#notation')=='human'
+ assert p.evaluate('Network.size')==3391
  p=create()
  p.click('[data-section=register]')
  p.click('#showFormal')
