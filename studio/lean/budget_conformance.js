@@ -1,5 +1,5 @@
 'use strict';
-// Run after Budget.olean has been built by verify_all.py.
+// Run after Store.olean has been built by verify_all.py.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const engine=require('../engine')(require('../spaces.json'));
 const gen=require('../certificate')(engine,require('../checker')(engine));
@@ -13,10 +13,12 @@ const extra=[
  '(or (ex x X (eq x x)) (all A S (open A)))',
  '(imp (ex x X (not (eq x x))) (all A S (open A)))'
 ].map(s=>engine.validate(engine.parse(s)));
-const code=['import Budget','open MDA.Core MDA.Budget','set_option maxRecDepth 8192',
+const code=['import Store','open MDA.Core MDA.Budget','set_option maxRecDepth 8192',
  'def matchesBudget (m : Space) (f : Formula) (b : Bool) (n : Nat) : Bool :=',
  '  let p := MDA.Budget.compile m (fun _ => 0) f',
- '  execute p n == some (b,0) && execute p (n-1) == none && execute p (n+1) == some (b,1)'];
+ '  let impl := MDA.Store.run m f {}',
+ '  let same := fun fuel expected => execute p fuel == expected && (impl fuel).2 == expected',
+ '  same n (some (b,0)) && same (n-1) none && same (n+1) (some (b,1))'];
 cases.concat(extra).forEach((f,i)=>code.push('def f'+i+' : Formula := '+gen.syntax(f)));
 let count=0,groups=0;
 for(const m of engine.models){

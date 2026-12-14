@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–31 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. La sezione 31 registra il controllo dei singoli esiti e la semantica del budget in P0.3. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–32 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 31–32 documentano la verifica dei singoli esiti, del budget, degli ambienti e delle operazioni a 32 bit in P0.3. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1355,3 +1355,35 @@ Il controllo differenziale studio/lean/budget_conformance.js confronta il codice
 Il test studio/check_local_lean.py attraversa il browser e il server per un caso vero e uno falso, simula un profilo parziale e un timeout del verificatore, controlla il rifiuto di un bit invertito e di un modello non coerente con l’indice. L’indice e la provenienza storica dell’esecuzione restano esterni alla prova Lean. La prova certifica il contenuto matematico della dichiarazione, non chi l’abbia prodotta.
 
 **P0.3 rimane aperta.** Il prossimo obbligo riguarda gli ambienti mutabili. engine.decide riutilizza una Map fra iterazioni e rami mentre Core.bind estende un ambiente funzionale. Dimostrare che ogni scrittura su nomi locali lascia invariati i legami che un ramo successivo può leggere, anche in caso di riuso del nome in ambiti disgiunti, dominio vuoto e arresto anticipato. Seguiranno le operazioni bit a bit a 32 bit, la costruzione dei modelli e il collegamento al programma eseguito. P0.4 riguarda ancora la traduzione dalla sorgente grezza. La prova del modello di costo non sostituisce nessuno di questi passaggi.
+
+## 32. P0.3 · memoria, parole a 32 bit e tabelle finite
+
+### 32.1 Dalla tabella condivisa alla semantica
+
+In studio/lean/Store.lean l’interprete usa una Std.HashMap di nomi e naturali. Ogni ramo riceve la tabella restituita dal precedente. Non avviene alcun ripristino automatico delle variabili locali. L’invariante riguarda soltanto i nomi attivi nell’ambito esterno. Alla fine di un quantificatore possono rimanere valori locali nella tabella. Leggerli fuori dal loro ambito è escluso dal controllo di tipi e legami.
+
+Store.simulation dimostra che per un contesto valido, una formula ben tipata e supportata e qualunque budget, il risultato coincide con quello del programma funzionale Budget e i legami attivi si conservano anche quando il calcolo si interrompe. Store.closed rende il risultato di una formula chiusa indipendente dal contenuto iniziale della tabella. Store.sound collega il valore booleano a General.satisfies e il residuo al costo. Store.exhausted caratterizza l’esaurimento delle visite. Si assumono al massimo cinque punti, ridotti a tre quando compare una quantificazione sulle famiglie.
+
+**Perché serve il controllo degli ambiti.** Sullo spazio di due punti con aperti ∅, {0} e {0,1}, si consideri l’albero volutamente escluso dal linguaggio
+
+```
+(all x X (and (ex x X (eq x x)) (open (sing x))))
+```
+
+La variabile interna riusa un nome ancora attivo. L’interprete funzionale ritrova il punto esterno e fallisce per 1. La tabella senza ripristino trattiene 0 e restituisce vero. Il validatore respinge questo albero. Store.Regression conserva il caso, con un controllo eseguibile per il risultato della tabella. Se si vuole consentire il mascheramento di variabili occorre prima introdurre nomi freschi o ripristinare il legame precedente.
+
+### 32.2 Rappresentazione numerica e costruzione delle tabelle
+
+Word32.lean usa BitVec 32. Dimostra la correttezza degli operatori numerici usati per gli insiemi entro i limiti dichiarati, compreso il criterio di inclusione che usa un complemento bit a bit. evalSet_signed riguarda i termini. atom_correct collega gli otto predicati alla loro interpretazione matematica. Lo spostamento di 31 bit può produrre il segno negativo e la distanza 32 si riduce a zero. Questi sono controlli di confine, non un’autorizzazione ad aumentare la dimensione degli spazi.
+
+Tables.lean confronta due definizioni di interno. Se la lista di aperti è valida e ciascun intorno indicato è aperto, contiene il punto ed è incluso in ogni aperto che lo contiene, il calcolo mediante intorni minimi coincide con il calcolo tramite unione degli aperti contenuti. init_inside e init_union collegano le riduzioni a 32 bit ai corrispondenti risultati su naturali. Store.run usa le tabelle specificate da Core. La loro costruzione è verificata separatamente sotto queste ipotesi.
+
+### 32.3 Controlli riproducibili e limite della conclusione
+
+Il comando python studio/lean/verify_all.py compila i moduli e prepara i file temporanei richiesti dai controlli differenziali.
+
+- store_conformance.js osserva le letture e lo stato finale della Map del motore con dieci formule e cinque modelli, dal budget zero al costo più uno. I 1.167 casi includono 1.067 interruzioni intenzionali. Nessuna lettura di un nome assente è stata osservata.
+- table_conformance.js confronta 186 modelli del catalogo, 5.063 interni e 2.358 unioni di famiglie. Controlla la validità dei modelli e la condizione sugli intorni minimi con valutazione eseguibile Lean. Non dimostra che il catalogo esaurisca le topologie a meno di omeomorfismo.
+- budget_conformance.js confronta i risultati di JavaScript, Budget e Store alle tre soglie della sezione 31. I conteggi dei diversi controlli si sovrappongono.
+
+**P0.3 resta aperta.** Il teorema riguarda un interprete Lean che riproduce le scelte operative del motore. Non è una derivazione dal sorgente ECMAScript. Il controllo eseguibile delle tabelle non autentica un archivio esterno. Prossimo incremento consigliato, collegare l’identità del modello al dato di partenza con un certificato che controlli la lista degli intorni e la ricostruzione delle tabelle prima del trasferimento. Tenere separata la questione della corrispondenza con l’eseguibile. P0.4 resta dedicata alla traduzione dalla sorgente grezza.

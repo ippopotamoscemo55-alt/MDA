@@ -1,6 +1,6 @@
 # Consegna condivisa a Claude e Codex · MDA Studio
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–31 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–32 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit cfadbbb è la base precedente al modello di memoria e alle operazioni a 32 bit. Controlla il diff successivo e le modifiche locali prima di intervenire.
 
 ## Obiettivo di Simone
 
@@ -8,13 +8,14 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 
 ## Punto esatto di ripresa
 
-**P0.2 conclusa. P0.3 in corso.** Leggi la sezione 31 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
+**P0.2 conclusa. P0.3 in corso.** Leggi la sezione 32 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
 
 1. In studio/lean/Transfer.lean, MDA.Transfer.transfer dimostra l’equivalenza fra Core.Formula.run e General.satisfies per ogni modello valido e formula chiusa ben tipata, incluso il caso vuoto. countermodel e reject portano un certificato finito fino alla confutazione dell’implicazione generale. La prova è fra due semantiche Lean.
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
-4. Primo problema aperto. Modellare in Lean le scritture della Map in engine.decide e dimostrare la conservazione dei legami attivi rispetto a Core.bind, inclusi nomi locali riutilizzati in rami disgiunti, arresto anticipato e domini vuoti. Riutilizzare Transfer.Agree, il controllo degli ambiti e Budget.compile_correct dove pertinente. Tenere separati i limiti a 32 bit e la verifica del codice effettivo.
-5. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 resta aperta.
+4. Store.lean dimostra la simulazione della tabella condivisa con budget e arresto anticipato. Word32.lean tratta le maschere e Tables.lean collega intorni minimi, aperti e unioni. Le prove sono circoscritte al modello Lean. Non consentire il riuso di una variabile ancora attiva senza rivedere la prova e il controesempio Store.Regression.
+5. Primo incremento consigliato. Vincolare nei certificati le righe originali degli intorni del catalogo, dimostrare la corrispondenza delle tabelle ricostruite e respingere intorni manomessi. Riutilizzare Tables.check e Tables.open_correct. I test su 186 modelli e sui 1.167 stati sono confronti differenziali. Il comando complessivo prepara automaticamente le dipendenze Lean dei nuovi test.
+6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 resta aperta.
 
 ## Prove e confini
 
