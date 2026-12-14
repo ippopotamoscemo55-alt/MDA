@@ -835,11 +835,20 @@ function MDALean(engine,checker){
  }
  function certificate(left,right,w){
   if(checker.check(left,right,w).status!=='confirmed')throw Error('Testimone non confermato.');
-  const mask=w.opens.map(a=>a.reduce((r,k)=>r+(1<<k),0));
   return [
    '-- MDA/1. This file checks one finite witness, not the general translation.',
    '-- Left: '+engine.print(engine.validate(engine.parse(left))),
    '-- Right: '+engine.print(engine.validate(engine.parse(right))),
+   ...environment(w),
+   'def premise : Bool := '+term(engine.parse(left)),
+   'def conclusion : Bool := '+term(engine.parse(right)),
+   'theorem certificate : (topology && premise && (!conclusion)) = true := by decide',
+   '#print axioms certificate','end MDAWitness',''
+  ].join('\n')
+ }
+ function environment(w){
+  const mask=w.opens.map(a=>a.reduce((r,k)=>r+(1<<k),0));
+  return [
    'namespace MDAWitness','set_option maxHeartbeats 2000000','set_option maxRecDepth 8192',
    'def pts : List Nat := List.range '+w.n,
    'def full : Nat := '+((1<<w.n)-1),
@@ -852,13 +861,9 @@ function MDALean(engine,checker){
    'def topology : Bool := opens.contains 0 && opens.contains full &&',
    '  opens.all (fun a => decide (a ≤ full) && opens.all (fun b =>',
    '    opens.contains (a &&& b) && opens.contains (a ||| b)))',
-   'def premise : Bool := '+term(engine.parse(left)),
-   'def conclusion : Bool := '+term(engine.parse(right)),
-   'theorem certificate : (topology && premise && (!conclusion)) = true := by decide',
-   '#print axioms certificate','end MDAWitness',''
-  ].join('\n')
+  ]
  }
- return {certificate}
+ return {certificate,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;
 </script>

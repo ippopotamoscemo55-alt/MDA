@@ -1089,3 +1089,19 @@ La priorità non è aumentare artificialmente il numero di nodi, di formule o di
 MDA non deve essere un'applicazione che mostra una rete matematica. Deve essere un sistema che costruisce, studia e fa evolvere quella rete.
 
 Comincia adesso dalla Fase 0, ricostruisci lo stato effettivo del repository, completa il lavoro precedente e procedi secondo la roadmap, aggiornandola sulla base delle evidenze emerse durante lo sviluppo.
+
+---
+
+## 19. Registro di sviluppo · 14 dicembre 2026
+
+Il mandato precedente rimane valido. Il ramo operativo è [codex/lean-statement-binding](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). Ogni tappa distingue ciò che è stato verificato dalle condizioni che restano da soddisfare.
+
+### 1. Semantica formale e rappresentazione comune
+
+La base bb1aab9 disponeva di 66 certificati di controesempi finiti e di lemmi sulle mosse. Ora il traduttore e il calcolo JavaScript ricevono la stessa formula validata dal parser MDA/1. Il controllo studio/lean/conformance.js usa le stesse funzioni di traduzione e preparazione del modello dei certificati. Con Lean 4.19 ha verificato 39 formule per 14 modelli fino a tre punti, compreso il vuoto. Un valore di verità invertito deliberatamente è stato respinto.
+
+In studio/lean/Neighborhood.lean i teoremi interior_correct e closure_correct collegano le definizioni per aperti alla semantica per intorni minimi. Le ipotesi sono apertura, appartenenza del punto e minimalità di ciascun intorno. Il secondo teorema usa logica classica. Non si assume che ogni spazio topologico ammetta tali intorni.
+
+Per riprodurre dalla radice con Lean nel PATH eseguire `lean studio/lean/Neighborhood.lean` e `node studio/lean/conformance.js`. Rimangono da provare la rappresentazione degli insiemi mediante maschere, la correttezza degli ambienti delle variabili e l’induzione strutturale sull’intero linguaggio. Il confronto finito da solo non certifica l’interprete.
+
+Prossime dipendenze in ordine di lavoro: portare il corpus nel laboratorio con abbreviazioni eliminabili, poi rendere recuperabile una campagna interrotta confrontandola con una esecuzione continua.

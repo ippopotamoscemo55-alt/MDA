@@ -1,0 +1,314 @@
+[
+  {
+    "id": "T0",
+    "name": "T₀",
+    "formula": "(all x X (all y X (ex U O (ex V O\n (imp (not (eq x y)) (and (in x U)\n (and (in y V) (or (not (in y U)) (not (in x V))))))))))",
+    "query": "Kolmogorov",
+    "note": "Due punti distinti si distinguono mediante un aperto che contiene uno solo dei due.",
+    "area": "Separazione"
+  },
+  {
+    "id": "T1",
+    "name": "T₁",
+    "formula": "(all x X (closed (sing x)))",
+    "query": "T1",
+    "note": "Ogni singoletto è chiuso.",
+    "area": "Separazione"
+  },
+  {
+    "id": "T2",
+    "name": "Hausdorff",
+    "formula": "(all x X (all y X\n  (ex U O (ex V O\n    (imp (not (eq x y))\n      (and (in x U) (and (in y V) (disj U V))))))))",
+    "query": "Hausdorff",
+    "note": "Due punti distinti ammettono intorni aperti disgiunti.",
+    "area": "Separazione"
+  },
+  {
+    "id": "REG",
+    "name": "Regolare",
+    "formula": "(all x X (all F C (ex U O (ex V O\n (imp (not (in x F)) (and (in x U)\n (and (sub F V) (disj U V))))))))",
+    "query": "regular",
+    "note": "Un punto e un chiuso che non lo contiene si separano mediante aperti disgiunti. Qui non si richiede T₁.",
+    "area": "Separazione"
+  },
+  {
+    "id": "NORM",
+    "name": "Normale",
+    "formula": "(all A C (all B C (ex U O (ex V O\n (imp (disj A B) (and (sub A U)\n (and (sub B V) (disj U V))))))))",
+    "query": "normal",
+    "note": "Due chiusi disgiunti si separano mediante aperti disgiunti. Qui non si richiede T₁.",
+    "area": "Separazione"
+  },
+  {
+    "id": "DISC",
+    "name": "Discreto",
+    "formula": "(all A S (open A))",
+    "query": "discrete",
+    "note": "Ogni sottoinsieme è aperto.",
+    "area": "Strutture"
+  },
+  {
+    "id": "INDISC",
+    "name": "Indiscreto",
+    "formula": "(all U O (or (all x X (in x U)) (all x X (not (in x U)))))",
+    "query": "indiscrete",
+    "note": "Gli unici aperti sono il vuoto e lo spazio intero.",
+    "area": "Strutture"
+  },
+  {
+    "id": "CONN",
+    "name": "Connesso",
+    "formula": "(all U O (imp (closed U) (or (all x X (in x U)) (all x X (not (in x U))))))",
+    "query": "connected",
+    "note": "Gli unici insiemi sia aperti sia chiusi sono il vuoto e lo spazio intero.",
+    "area": "Connessione"
+  },
+  {
+    "id": "TD",
+    "name": "T_D",
+    "formula": "(all x X (ex U O (ex F C (same (meet U F) (sing x)))))",
+    "query": "TD locally closed singletons",
+    "note": "Ogni singoletto è intersezione di un aperto e di un chiuso.",
+    "area": "Separazione"
+  },
+  {
+    "id": "THALF",
+    "name": "T₁⁄₂",
+    "formula": "(all x X (or (closed (sing x)) (open (sing x))))",
+    "query": "T1/2 separation",
+    "note": "Ogni singoletto è aperto oppure chiuso.",
+    "area": "Separazione"
+  },
+  {
+    "id": "R0",
+    "name": "R₀",
+    "formula": "(all x X (all y X (imp (in x (cl (sing y))) (in y (cl (sing x))))))",
+    "query": "R₀",
+    "note": "Se x appartiene alla chiusura di {y}, anche y appartiene alla chiusura di {x}.",
+    "area": "Separazione"
+  },
+  {
+    "id": "R1",
+    "name": "R₁",
+    "formula": "(all x X (all y X (imp (not (same (cl (sing x)) (cl (sing y)))) (ex U O (ex V O (and (in x U) (and (in y V) (disj U V))))))))",
+    "query": "R₁",
+    "note": "Due punti con chiusure dei singoletti diverse ammettono intorni aperti disgiunti.",
+    "area": "Separazione"
+  },
+  {
+    "id": "URY",
+    "name": "Urysohn",
+    "formula": "(all x X (all y X (ex U O (ex V O (imp (not (eq x y)) (and (in x U) (and (in y V) (disj (cl U) (cl V)))))))))",
+    "query": "Urysohn",
+    "note": "Due punti distinti ammettono intorni aperti le cui chiusure sono disgiunte.",
+    "area": "Separazione"
+  },
+  {
+    "id": "CNORM",
+    "name": "Completamente normale senza T₁",
+    "formula": "(all A S (all B S (imp (and (disj (cl A) B) (disj A (cl B))) (ex U O (ex V O (and (sub A U) (and (sub B V) (disj U V))))))))",
+    "query": "Completamente normale senza T₁",
+    "note": "Due insiemi separati, ciascuno disgiunto dalla chiusura dell’altro, ammettono aperti disgiunti che li contengono.",
+    "area": "Separazione"
+  },
+  {
+    "id": "SREG",
+    "name": "Semiregolare",
+    "formula": "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (sub (int (cl V)) U))))))",
+    "query": "Semiregolare",
+    "note": "Ogni aperto è unione di aperti regolari. Un aperto regolare coincide con l’interno della propria chiusura.",
+    "area": "Strutture"
+  },
+  {
+    "id": "EXT",
+    "name": "Estremamente sconnesso",
+    "formula": "(all U O (open (cl U)))",
+    "query": "Estremamente sconnesso",
+    "note": "La chiusura di ogni aperto è aperta.",
+    "area": "Strutture"
+  },
+  {
+    "id": "PART",
+    "name": "Topologia a partizione",
+    "formula": "(all U O (closed U))",
+    "query": "Topologia a partizione",
+    "note": "Ogni aperto è anche chiuso.",
+    "area": "Strutture"
+  },
+  {
+    "id": "DOOR",
+    "name": "Spazio porta",
+    "formula": "(all A S (or (open A) (closed A)))",
+    "query": "Spazio porta",
+    "note": "Ogni sottoinsieme è aperto oppure chiuso.",
+    "area": "Strutture"
+  },
+  {
+    "id": "SUBMAX",
+    "name": "Submassimale",
+    "formula": "(all A S (imp (all x X (in x (cl A))) (open A)))",
+    "query": "Submassimale",
+    "note": "Ogni sottoinsieme denso è aperto.",
+    "area": "Strutture"
+  },
+  {
+    "id": "RES",
+    "name": "Risolvibile",
+    "formula": "(ex A S (ex B S (and (disj A B) (and (all x X (in x (cl A))) (all y X (in y (cl B)))))))",
+    "query": "Risolvibile",
+    "note": "Esistono due sottoinsiemi densi e disgiunti. Qui si ammette lo spazio vuoto.",
+    "area": "Strutture"
+  },
+  {
+    "id": "ULTRA",
+    "name": "Ultraconnesso",
+    "formula": "(all A C (all B C (imp (and (ex x X (in x A)) (ex y X (in y B))) (not (disj A B)))))",
+    "query": "Ultraconnesso",
+    "note": "Due chiusi non vuoti hanno sempre un punto in comune.",
+    "area": "Connessione"
+  },
+  {
+    "id": "CROWDED",
+    "name": "Senza punti isolati",
+    "formula": "(all x X (in x (cl (neg (sing x)))))",
+    "query": "Senza punti isolati",
+    "note": "Ogni intorno di un punto contiene almeno un altro punto.",
+    "area": "Strutture"
+  },
+  {
+    "id": "TSEP",
+    "name": "Totalmente separato",
+    "formula": "(all x X (all y X (imp (not (eq x y)) (ex U O (and (closed U) (and (in x U) (not (in y U))))))))",
+    "query": "Totalmente separato",
+    "note": "Due punti distinti sono separati da un insieme aperto e chiuso che contiene solo uno dei due.",
+    "area": "Connessione"
+  },
+  {
+    "id": "TDISC",
+    "name": "Totalmente sconnesso",
+    "formula": "(all K S (imp (all A O (all B O (imp (and (sub K (join A B)) (disj K (meet A B))) (or (sub K A) (sub K B))))) (all x X (all y X (imp (and (in x K) (in y K)) (eq x y))))))",
+    "query": "Totalmente sconnesso",
+    "note": "Ogni sottospazio connesso ha al massimo un punto.",
+    "area": "Connessione"
+  },
+  {
+    "id": "LCONN",
+    "name": "Localmente connesso",
+    "formula": "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (and (sub V U) (all A O (all B O (imp (and (sub V (join A B)) (disj V (meet A B))) (or (sub V A) (sub V B)))))))))))",
+    "query": "Localmente connesso",
+    "note": "Ogni intorno aperto di un punto contiene un intorno aperto connesso del punto.",
+    "area": "Connessione"
+  },
+  {
+    "id": "SOB",
+    "name": "Sobrio",
+    "formula": "(all F C (imp (and (ex z X (in z F)) (all A C (all B C (imp (same F (join A B)) (or (same F A) (same F B)))))) (ex x X (and (same F (cl (sing x))) (all y X (imp (same F (cl (sing y))) (eq x y)))))))",
+    "query": "Sobrio",
+    "note": "Ogni chiuso irriducibile non vuoto è la chiusura di un unico singoletto.",
+    "area": "Separazione"
+  },
+  {
+    "id": "CL_MON",
+    "name": "Monotonia della chiusura",
+    "formula": "(all A S (all B S (imp (sub A B) (sub (cl A) (cl B)))))",
+    "query": "Monotonia della chiusura",
+    "note": "Se A è contenuto in B, la chiusura di A è contenuta nella chiusura di B.",
+    "area": "Operatori"
+  },
+  {
+    "id": "CL_EXT",
+    "name": "Estensività della chiusura",
+    "formula": "(all A S (sub A (cl A)))",
+    "query": "Estensività della chiusura",
+    "note": "Ogni insieme è contenuto nella propria chiusura.",
+    "area": "Operatori"
+  },
+  {
+    "id": "CL_ADD",
+    "name": "Additività della chiusura",
+    "formula": "(all A S (all B S (same (cl (join A B)) (join (cl A) (cl B)))))",
+    "query": "Additività della chiusura",
+    "note": "La chiusura di una unione binaria è l’unione delle chiusure.",
+    "area": "Operatori"
+  },
+  {
+    "id": "CL_ID",
+    "name": "Idempotenza della chiusura",
+    "note": "Chiudere due volte un insieme equivale a chiuderlo una volta.",
+    "formula": "(all A S (same (cl (cl A)) (cl A)))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "CL_ZERO",
+    "name": "Chiusura del vuoto",
+    "note": "La chiusura dell’insieme vuoto è vuota.",
+    "formula": "(all A S (imp (all x X (not (in x A))) (same (cl A) A)))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "INT_ID",
+    "name": "Idempotenza dell’interno",
+    "note": "L’interno di un aperto coincide con l’aperto stesso.",
+    "formula": "(all A S (same (int (int A)) (int A)))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "INT_SUB",
+    "name": "Contrattività dell’interno",
+    "note": "L’interno di A è contenuto in A.",
+    "formula": "(all A S (sub (int A) A))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "INT_MON",
+    "name": "Monotonia dell’interno",
+    "note": "L’inclusione fra due insiemi si conserva passando agli interni.",
+    "formula": "(all A S (all B S (imp (sub A B) (sub (int A) (int B)))))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "INT_MEET",
+    "name": "Interno dell’intersezione",
+    "note": "L’interno di una intersezione binaria è l’intersezione degli interni.",
+    "formula": "(all A S (all B S (same (int (meet A B)) (meet (int A) (int B)))))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "INT_FULL",
+    "name": "Interno dello spazio",
+    "note": "Lo spazio intero coincide con il suo interno.",
+    "formula": "(all A S (imp (all x X (in x A)) (same (int A) A)))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "DUAL",
+    "name": "Dualità fra interno e chiusura",
+    "note": "L’interno è il complemento della chiusura del complemento.",
+    "formula": "(all A S (same (int A) (neg (cl (neg A)))))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "NBD",
+    "name": "Intorno di un punto",
+    "note": "Un insieme contiene un aperto contenente x se e solo se x appartiene al suo interno.",
+    "formula": "(all x X (all A S (iff (in x (int A)) (ex U O (and (in x U) (sub U A))))))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  },
+  {
+    "id": "ADH",
+    "name": "Punto aderente",
+    "note": "Un punto appartiene alla chiusura di A se e solo se ogni suo intorno aperto incontra A.",
+    "formula": "(all x X (all A S (iff (in x (cl A)) (all U O (imp (in x U) (not (disj U A)))))))",
+    "area": "Operatori",
+    "query": "topology closure interior Kuratowski"
+  }
+]
