@@ -218,3 +218,34 @@ with sync_playwright() as pw:
  finished(q)
  assert signature(snapshot(q,'imported'))==expected
  print('Campaign resumed from IndexedDB and JSON',len(expected))
+ # Force a pause at the first saved batch, while the first search is unfinished.
+ t=create()
+ t.click('[data-section=campaign]')
+ t.evaluate("""() => {
+   const watch=new MutationObserver(()=>{
+    if($('planNext').textContent.includes('già verificate')){
+     watch.disconnect();$('cancelCampaign').click()
+    }
+   });
+   watch.observe($('planNext'),{childList:true});
+ }""")
+ t.click('#beginCampaign')
+ t.wait_for_function("!$('resumeBox').hidden && !$('resumeCampaign').disabled",timeout=12000)
+ saved=snapshot(t,'incomplete')
+ assert saved['plan']['replayTo']>0 and not saved['runs']
+ assert 'checkpoint' not in saved['plan']
+ t.reload()
+ t.wait_for_function('document.body.dataset.ready')
+ t.click('#pausedLink')
+ assert 'già verificate' in t.inner_text('#planNext')
+ t.click('#resumeCampaign')
+ finished(t)
+ assert signature(snapshot(t,'local_complete'))==expected
+ u=create()
+ u.set_input_files('#backupFile',work.name+'/incomplete.json')
+ u.wait_for_function("!$('resumeBox').hidden && !$('resumeCampaign').disabled",timeout=12000)
+ assert 'già verificate' in u.inner_text('#planNext')
+ u.click('#resumeCampaign')
+ finished(u)
+ assert signature(snapshot(u,'external_complete'))==expected
+ print('Mid-search resume OK with IDB and recomputed JSON cursor')

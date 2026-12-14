@@ -1181,3 +1181,13 @@ Per le 49 voci si può scegliere il confronto diretto in entrambi i versi. Un co
 Controlli da ripetere con studio/check_browser.py: tre percorsi, confronto T₂ ⇒ T₁, inversione della domanda, riapertura di una ricerca, passaggio al laboratorio, navigazione della Biblioteca e recupero dei due archivi. La verifica su un tablet fisico resta aperta.
 
 Il passo seguente è ridurre il lavoro perso quando una campagna viene interrotta entro una singola ricerca. Conservare anche i budget del verificatore, la frontiera e gli archi. Il ripristino deve riprodurre le stesse righe e le stesse proposte con e senza pausa.
+
+## 22. Ripresa entro una ricerca · 14 dicembre 2026
+
+La sezione 21 è stata pubblicata nel commit 39a2b6f. Per le campagne automatiche il motore offre ora punti di ripresa MDA-SEARCH/1. Registra la prima formula e poi ogni quattro formule, quando resta lavoro. In memoria locale conserva la coda dei termini, l’indice successivo, i profili, gli archi, i risultati già verificati, il costo accumulato, la configurazione e il budget del secondo verificatore. Ricostruisce le chiavi canoniche dai termini. Il processo di calcolo attende il salvataggio prima del blocco successivo.
+
+In caso di pausa esplicita il processo raggiunge un punto di salvataggio o conclude la ricerca. Dopo una chiusura improvvisa può ripetere il blocco non ancora salvato. L’archivio JSON conserva la posizione e la configurazione. Il destinatario ricalcola il prefisso per evitare di accettare risultati esterni come prove. Il laboratorio singolo non ha ancora la stessa modalità di ripresa.
+
+Controlli: studio/test_resume.js confronta gli eventi completi attraversando 60 interruzioni sulle 19 ricerche storiche, più casi con famiglie, riduzione canonica e generatori ricorsivi. studio/check_browser.py interrompe la prima ricerca prima della conclusione, quindi verifica la ripresa locale e quella da JSON. Entrambe riproducono le firme della campagna continua. Occorre ancora collaudare un’interruzione durante la scrittura su un tablet fisico e una quota locale esaurita.
+
+La priorità di interfaccia successiva è far scegliere quali varianti approfondire mostrando prima le differenze verificate, conservando l’accesso agli altri rami e rendendo comprensibile la provenienza di ogni modifica.

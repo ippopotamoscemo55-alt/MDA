@@ -74,11 +74,14 @@ function MDAResearch(engine,checker){
   }
   return found
  }
- function* run(config){
+ function* run(config,resume=null,interval=0){
+  if(resume&&(resume.version!=='MDA-SEARCH/1'||resume.parameters!==JSON.stringify(config)||
+    resume.rows?.length!==resume.cursor?.next||!(resume.cursor?.next>0&&resume.cursor.next<resume.cursor.queue.length)))
+   throw Error('Ripresa incompatibile con questa ricerca.');
   const c=engine.compile(config),goal=engine.print(engine.concrete(c.goal,c.gens));
-  let features;const cache=[];
-  const seen=new Set(),budget={left:4000000};
-  for(const event of engine.run(config)){
+  let features;const cache=resume?structuredClone(resume.rows):[];
+  const seen=new Set(cache.map(r=>r.group)),budget={left:resume?.checkBudget??4000000};
+  for(const event of engine.run(config,resume?.cursor,interval)){
    const r=event.row;
    if(r){
     const fresh=!seen.has(r.group)&&r.group!==null;
@@ -114,6 +117,11 @@ function MDAResearch(engine,checker){
      }
     }
     event.suggestions=suggestions.sort((a,b)=>b.keep-a.keep);
+   }
+   if(event.cursor){
+    event.checkpoint={version:'MDA-SEARCH/1',parameters:JSON.stringify(config),cursor:event.cursor,
+     rows:structuredClone(cache),checkBudget:budget.left};
+    delete event.cursor;
    }
    yield event;
   }

@@ -85,7 +85,7 @@ spaces.json è la proiezione degli aperti minimi di mda.topology.finite.spaces_u
 
 In **Biblioteca** filtra per area o cerca una parola, per esempio “frontiera”. Apri **Formula ed esempi** per vedere la formula, l’espansione delle abbreviazioni e gli eventuali modelli. **Esplora** crea un nuovo punto di partenza. **Usa come obiettivo** mantiene la definizione già impostata nel laboratorio.
 
-In **Esplorazioni**, scegli le definizioni iniziali e avvia la campagna. **Pausa** interrompe il calcolo corrente. **Riprendi ricerca** esegue la prima ricerca incompleta con le impostazioni salvate. Se preferisci fermarti a ogni risultato seleziona **Metti in pausa dopo ogni ricerca**. Rimuovere la coda lascia intatte le ricerche concluse.
+In **Esplorazioni**, scegli le definizioni iniziali e avvia la campagna. **Pausa** ferma il calcolo al prossimo salvataggio. **Riprendi ricerca** continua la prima ricerca incompleta con le impostazioni salvate. Se preferisci fermarti a ogni risultato seleziona **Metti in pausa dopo ogni ricerca**. Rimuovere la coda lascia intatte le ricerche concluse.
 
 La coda è locale al profilo del browser. Prima di cambiare file, browser o dispositivo seleziona **Esporta archivio**. Sul nuovo dispositivo usa **Importa**, attendi il ricalcolo e seleziona **Riprendi ricerca**. Una coda locale già presente ha precedenza su quella importata. Il laboratorio singolo rimane separato dalle campagne.
 
@@ -106,3 +106,7 @@ Con tre punti esistono otto sottoinsiemi e 256 famiglie. Il limite di tre punti 
 All’apertura premi **Cerca un controesempio**. Nel primo esperimento osserva gli aperti dello spazio di due punti. Puoi poi scegliere **Continua dalla variante** per modificarla ancora oppure **Vedi nella rete** per ritrovare la formula precedente. Il laboratorio consente di combinare più mosse e impostare i limiti.
 
 Con **Confronta due proprietà** scegli un’ipotesi e una conclusione. Apri **E nel verso opposto?** per controllare anche la conversa. I risultati sui modelli finiti sono distinti dai commenti matematici preparati per gli esempi. Sotto **Archivio e registro** trovi l’esportazione e l’importazione della rete. Le campagne automatiche sono nella scheda **Campagne**.
+
+### Pausa durante una ricerca
+
+In **Campagne**, il browser salva la prima formula elaborata e in seguito ogni blocco di quattro formule, se restano varianti da studiare. Premi **Pausa**, attendi l’indicazione delle formule salvate e riapri con **Riprendi la campagna** dalla pagina iniziale. Il browser può ripetere il blocco in corso dopo una chiusura improvvisa. Trasferendo il JSON su un altro dispositivo, MDA ricontrolla le formule già elaborate prima di riprendere. Questa funzione è attiva per le campagne.

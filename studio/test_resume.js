@@ -1,0 +1,42 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const engine=require('./engine')(require('./spaces.json'));
+const lab=require('./research')(engine,require('./checker')(engine));
+const archive=require('./examples/campagna-T1.json');
+const family=require('./corpus.json').find(v=>v.id==='OPEN_UNION');
+const copy=x=>JSON.parse(JSON.stringify(x));
+function resumeTest(config){
+ const baseline=[...lab.run(config)];
+ const segments=[];
+ let state=null,pauses=0;
+ for(;;){
+  const first=lab.run(config,state,3);
+  let interrupted=false;
+  for(const event of first){
+   if(event.checkpoint){
+    const {checkpoint,...row}=event;
+    segments.push(row);state=copy(checkpoint);interrupted=true;pauses++;
+    assert.equal(state.cursor.next,segments.length);
+    assert.throws(()=>[...lab.run({...config,size:1},state)],/incompatibile/);
+    break
+   }
+   segments.push(event);
+  }
+  if(!interrupted)break;
+ }
+ assert.deepEqual(segments,baseline);
+ return pauses
+}
+test('Resume every reference search with the same rows, witnesses, moves, edges and budgets',()=>{
+ let n=0;
+ for(const {config} of archive.runs)n+=resumeTest(config);
+ assert.ok(n>20);console.log(n+' checkpoints for 19 historical searches')
+});
+test('Resume with canonical reduction, pairs and family domain',()=>{
+ const config={source:family.formula,goal:'(all x X (closed (sing x)))',depth:2,size:3,max:17,
+   structural:true,flip:true,reduction:'canonical-v1',pairs:true};
+ assert.ok(resumeTest(config)>2);
+});
+test('An interrupted recursive grammar preserves abstract patterns',()=>{
+ assert.ok(resumeTest({source:'(all A S (same (Orbit A) A))',grammar:'gen Orbit S = (cl (Orbit $a)) | (neg (Orbit $a))',depth:4,max:50,size:3})>1);
+});

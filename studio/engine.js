@@ -299,12 +299,14 @@ function compile(c){
  const familyMode=family(root)||family(goal);
  return {root,goal,gens,familyMode,modelSize:familyMode?Math.min(c.size,3):c.size,structural:c.structural===true,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
 }
-function* run(c){
+function* run(c,resume=null,interval=0){
  const cfg=compile(c),pool=models.filter(s=>s.m.length<=cfg.modelSize);
  const identity=c.reduction==="canonical-v1"?key:print;
- const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[identity(cfg.root),0]]);
- const signatures=new Map(),edges=[];
- let skipped=0,cut=false,used=0;
+ // State comes only from the browser's own current campaign, never an imported verdict.
+ const q=resume?structuredClone(resume.queue):[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}];
+ const seen=new Map(q.map((v,i)=>[identity(v.tree),i]));
+ const signatures=new Map(resume?.signatures||[]),edges=resume?structuredClone(resume.edges):[];
+ let skipped=resume?.skipped??0,cut=resume?.cut??false,used=resume?.used??0;
  function signature(t){
   let bits='',budget={left:3000000};
   for(let m of pool){
@@ -312,8 +314,8 @@ function* run(c){
   }
   used+=3000000-budget.left;return bits;
  }
- const target=signature(concrete(cfg.goal,cfg.gens));
- for(let id=0;id<q.length;id++){
+ const target=resume?.target??signature(concrete(cfg.goal,cfg.gens));
+ for(let id=resume?.next??0;id<q.length;id++){
   const item=q[id],resolved=concrete(item.tree,cfg.gens),bits=signature(resolved);
   if(!bits.includes('?')&&!signatures.has(bits))signatures.set(bits,signatures.size+1);
   function check(a,b){
@@ -343,7 +345,11 @@ function* run(c){
     if(edges.length<5000)edges.push([id,seen.get(k),move,pos]);else cut=true;
    }
   }
-  yield {row,queued:q.length};
+  const event={row,queued:q.length};
+  if(interval>0&&id+1<q.length&&used<=60000000&&(id===0||(id+1)%interval===0)){
+   event.cursor={next:id+1,queue:structuredClone(q),signatures:[...signatures],edges:structuredClone(edges),skipped,cut,used,target};
+  }
+  yield event;
   if(used>60000000&&id+1<q.length){cut=true;break}
  }
  yield {done:true,cut,skipped,edges,target,modelSize:cfg.modelSize,models:pool.length,used};

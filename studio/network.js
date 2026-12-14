@@ -529,23 +529,58 @@ function frontier(){
  }
  for(const j of [...runs.values()].reverse())line(saved,index.get(runId(j,0)),j.rows.length+' nodi · '+new Date(j.created).toLocaleString('it-IT'))
 }
-function compute(c){
+// A worker waits for the durable write before calculating the next batch.
+function campaignWorkerMain(){
+ let iterator;
+ self.onmessage=({data})=>{
+  try{
+   if(data.config){
+    const engine=MDA(data.spaces);
+    iterator=MDAResearch(engine,MDACheck(engine)).run(data.config,data.resume,data.interval)
+   }
+   for(;;){
+    const {value,done}=iterator.next();
+    if(done)return;
+    self.postMessage(value);
+    if(value.checkpoint||value.done)return
+   }
+  }catch(error){self.postMessage({error:error.message})}
+ }
+}
+function compute(c,progress=null,resume=null){
  return new Promise((ok,no)=>{
   engine.compile(c);
-  const rows=[];
-  const script=$('engine').textContent+'\nself.onmessage=e=>{try{const m=MDA(e.data.spaces);for(const r of MDAResearch(m,MDACheck(m)).run(e.data.config))postMessage(r)}catch(error){postMessage({error:error.message})}}';
+  const rows=resume?resume.rows.slice():[];
+  const script=$('engine').textContent+'\n('+campaignWorkerMain.toString()+')()';
   const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
   const w=new Worker(url);URL.revokeObjectURL(url);
+  let settled=false,pauseRequested=false;
   const timer=setTimeout(()=>end(null,'Tempo massimo raggiunto'),160000);
-  function end(data,error){clearTimeout(timer);w.terminate();campaignWorker=null;if(error)no(Error(error));else ok(data)}
-  campaignWorker=()=>end(null,'Ciclo fermato');
-  w.onerror=e=>end(null,e.message||'Il browser ha bloccato il processo');
-  w.onmessage=({data:r})=>{
-   if(r.error)end(null,r.error);
-   else if(r.row)rows.push(r.row);
-   else if(r.done)end({id:Date.now().toString(16)+crypto.getRandomValues(new Uint32Array(1))[0].toString(16),created:Date.now(),config:c,rows,status:'done',summary:r})
+  function end(data,error){
+   if(settled)return;
+   settled=true;clearTimeout(timer);w.terminate();campaignWorker=null;
+   if(error)no(Error(error));else ok(data)
+  }
+  campaignWorker=()=>{
+   if(!progress)return end(null,'Ciclo fermato');
+   pauseRequested=true;
+   $('planText').textContent='Salvataggio in corso…'
   };
-  w.postMessage({spaces:SPACES,config:c})
+  w.onerror=e=>end(null,e.message||'Il browser ha bloccato il processo');
+  w.onmessage=async({data:r})=>{
+   if(settled)return;
+   if(r.error)return end(null,r.error);
+   if(r.row)rows.push(r.row);
+   if(r.checkpoint){
+    try{
+     await progress(r.checkpoint);
+     if(settled)return;
+     if(pauseRequested||cancelled)return end(null,'In pausa');
+     w.postMessage({continue:true})
+    }catch(error){end(null,error.message)}
+   }else if(r.done)end({id:Date.now().toString(16)+crypto.getRandomValues(new Uint32Array(1))[0].toString(16),created:Date.now(),config:c,rows,status:'done',summary:r})
+  };
+  w.postMessage({spaces:SPACES,config:c,resume,interval:progress?4:0})
  })
 }
 // One resumable plan. Jobs and the next cursor are committed together.
@@ -563,7 +598,9 @@ function showPlan(){
  $('beginCampaign').disabled=pending||!!plan;
  if(!plan)return;
  $('planText').textContent=(pending?'In corso':'In pausa')+' · '+plan.done.length+' ricerche concluse · '+plan.queue.length+' in coda';
- $('planNext').textContent='Prossima ricerca · '+plan.queue[0].name+' · fino a '+plan.queue[0].size+' punti. '+(db?'Ripresa automatica dell’archivio alla riapertura.':'Solo in memoria. Esporta prima di chiudere.');
+ const saved=plan.checkpoint?.cursor;
+ const part=saved?saved.next+' formule già verificate su '+saved.queue.length+' generate. ':'';
+ $('planNext').textContent=part+'Ricerca · '+plan.queue[0].name+' · fino a '+plan.queue[0].size+' punti. '+(db?'Ripresa automatica dell’archivio alla riapertura.':'Solo in memoria. Esporta prima di chiudere.');
 }
 function checkPlan(value,known,ids){
  if(value.version!=='MDA-PLAN/1'||value.source!==original.provenance[0].sha256||
@@ -620,27 +657,32 @@ async function campaign(resume=false){
   while(plan&&!cancelled){
    const [c,...queue]=plan.queue;
    const msg=add(box,'p',c.name+' · in elaborazione…');
-   const j=await compute(c);
+   const j=await compute(c,async checkpoint=>{
+    await commitPlan({...plan,checkpoint});
+    msg.textContent=c.name+' · '+checkpoint.cursor.next+' formule verificate';
+   },plan.checkpoint);
    const suggestion=j.summary.suggestions?.[0];
    if(plan.follow&&!c.repair&&suggestion)queue.unshift(nextConfig(j,suggestion));
    const done=[...plan.done,j.id];
-   await commitPlan(queue.length?{...plan,queue,done}:null,[j]);
+   await commitPlan(queue.length?{...plan,queue,done,checkpoint:null}:null,[j]);
    msg.textContent=c.name+' · '+j.rows.length+' nodi · '+j.rows.filter(different).length+' distinzioni'+(j.summary.cut?' · limite raggiunto':'');
    button(msg,'Apri',()=>openNode(runId(j,0)),'link');
    if(!plan)add(box,'p','Campagna conclusa · '+done.length+' ricerche.');
    if($('stepCampaign').checked)break
   }
- }catch(e){add(box,'p',cancelled?'In pausa. La ricerca interrotta ripartirà dal suo inizio.':e.message)}
+ }catch(e){add(box,'p',cancelled?'In pausa. Riprendi dall’ultimo salvataggio.':e.message)}
  finally{lock(false)}
 }
 function exportArchive(){
- const archive={format:'MDA-NET/1',plan,source:original.provenance[0].sha256,runs:[...runs.values()]};
+ // External files contain a cursor position only. Recompute the prefix on import.
+ const portable=plan?{...plan,checkpoint:undefined,replayTo:plan.checkpoint?.cursor.next||0}:null;
+ const archive={format:'MDA-NET/1',plan:portable,source:original.provenance[0].sha256,runs:[...runs.values()]};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(archive)],{type:'application/json'}));
  a.download='MDA-rete-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
 }
 async function importArchive(file){
  if(active||pending){notify('Attendi la conclusione del ciclo.',true);return}
- lock(true);
+ lock(true);cancelled=false;
  try{
   if(file.size>50000000)throw Error('Archivio oltre 50 MB.');
   const a=JSON.parse(await file.text());
@@ -662,7 +704,21 @@ async function importArchive(file){
    j.rows.forEach(r=>known.add(runId(j,r.id)));staged.push(j)
   }
   if(a.plan&&!plan){
-   const incoming=checkPlan(a.plan,known,ids);
+   const incoming=checkPlan({...a.plan,checkpoint:null},known,ids);
+   const count=incoming.replayTo||0;
+   delete incoming.replayTo;
+   if(count){
+    if(!Number.isInteger(count)||count<=0||count>=incoming.queue[0].max)throw Error('Posizione di ripresa non valida.');
+    notify('Ricontrollo delle '+count+' formule precedenti alla pausa…');
+    let recovered=null;
+    try{
+     await compute(incoming.queue[0],async state=>{
+      if(state.cursor.next===count){recovered=state;throw Error('Prefisso ricostruito')}
+     })
+    }catch(e){if(!recovered)throw e}
+    if(!recovered)throw Error('La posizione salvata non è riproducibile.');
+    incoming.checkpoint=recovered
+   }
    await commitPlan(incoming,staged)
   }else{
    await remember(staged);
