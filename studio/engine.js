@@ -1,8 +1,8 @@
 "use strict";
 // MDA/1. Immutable syntax trees. No eval, dynamic imports or executable user text.
 function MDA(spaces){
-const operators={and:'bb',or:'bb',imp:'bb',iff:'bb',not:'b',in:'ps',eq:'pp',sub:'ss',disj:'ss',same:'ss',open:'s',closed:'s',cl:'s',int:'s',neg:'s',meet:'ss',join:'ss',sing:'p'};
-const ret={cl:'s',int:'s',neg:'s',meet:'s',join:'s',sing:'s'};
+const operators={'@member':'sf','@union':'f',and:'bb',or:'bb',imp:'bb',iff:'bb',not:'b',in:'ps',eq:'pp',sub:'ss',disj:'ss',same:'ss',open:'s',closed:'s',cl:'s',int:'s',neg:'s',meet:'ss',join:'ss',sing:'p'};
+const ret={'@union':'s',cl:'s',int:'s',neg:'s',meet:'s',join:'s',sing:'s'};
 const fail=m=>{throw new Error(m)};
 const print=t=>Array.isArray(t)?'('+t.map(print).join(' ')+')':t;
 // Derived notation expands before type checking. No new binders.
@@ -36,7 +36,7 @@ function parse(s){
    }
    return parts;
   }
-  if(notation.has(tok))return tok;
+  if(tok==='@member'||tok==='@union'||notation.has(tok))return tok;
   if(!/^\$?[a-zA-Z][a-zA-Z0-9_]{0,30}$/.test(tok))fail('Simbolo non valido: '+tok);
   return tok;
  }
@@ -90,9 +90,9 @@ function validate(t,gens=new Map()){
   }
   let [op,x,k,b]=a;
   if(quant(a)){
-   if(++q>10||a.length!==4||typeof x!=='string'||!(/^[a-zA-Z]/.test(x))||ctx.has(x)||!['X','O','C','S'].includes(k))
+   if(++q>10||a.length!==4||typeof x!=='string'||!(/^[a-zA-Z]/.test(x))||ctx.has(x)||!['X','O','C','S','F'].includes(k))
     fail('Quantificatore non valido. Usa (all x X formula) con variabile nuova. Massimo 10 quantificatori.');
-   if(visit(b,new Map(ctx).set(x,k==='X'?'p':'s'),d+1)!=='b')fail('Serve una proposizione dopo il quantificatore.');
+   if(visit(b,new Map(ctx).set(x,k==='X'?'p':k==='F'?'f':'s'),d+1)!=='b')fail('Serve una proposizione dopo il quantificatore.');
    return 'b';
   }
   if(gens.has(op)){
@@ -102,7 +102,7 @@ function validate(t,gens=new Map()){
   }
   if(!Object.hasOwn(operators,op))fail('Operatore sconosciuto: '+op);
   let args=a.slice(1).map(z=>visit(z,ctx,d+1)).join('');
-  if(args!==operators[op])fail('Argomenti errati per '+op+' (attesi '+operators[op]+': p punto, s insieme, b proposizione).');
+  if(args!==operators[op])fail('Argomenti errati per '+op+' (attesi '+operators[op]+': p punto, s insieme, f famiglia, b proposizione).');
   return ret[op]||'b';
  }
  if(visit(t,new Map(),0)!=='b')fail('La radice deve essere una proposizione.');
@@ -206,7 +206,7 @@ function* localMoves(t,cfg){
   const [op,v,k,b]=t;
   if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1]];
   if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v];
-  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v];
+  if(cfg.domains&&['O','C','S'].includes(k))for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v];
  }else if(cfg.structural){
   if(Array.isArray(t)){
    for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
@@ -250,7 +250,10 @@ function model(m){
  const full=(1<<m.length)-1, S=Array.from({length:full+1},(_,i)=>i),X=m.map((_,i)=>i);
  const interior=S.map(s=>m.reduce((v,o,i)=>(o&s)===o?v|(1<<i):v,0));
  const O=S.filter(s=>interior[s]===s),C=O.map(s=>s^full);
- return {m,X,O,C,S,full,interior};
+ // A family is a mask indexed by subset masks. Never enumerate beyond 3 points.
+ const F=m.length<=3?Array.from({length:2**S.length},(_,i)=>i):null;
+ const unions=F?.map(f=>S.reduce((a,b)=>f&(1<<b)?a|b:a,0));
+ return {m,X,O,C,S,F,unions,full,interior};
 }
 const models=spaces.map(model);
 function decide(tree,s,budget){
@@ -260,12 +263,15 @@ function decide(tree,s,budget){
   if(typeof a==='string')return env.get(a);
   const [op,x,y,z]=a;
   if(quant(a)){
+   if(y==='F'&&!s.F)throw LIMIT;
    let all=op==='all';
    for(const v of s[y]){env.set(x,v);if(ev(z)!==all)return !all}
    return all;
   }
   const u=ev(x);
   switch(op){
+   case '@union':return s.unions[u];
+   case '@member':return Boolean(ev(y)&(1<<u));
    case 'and':return u&&ev(y);case 'or':return u||ev(y);case 'imp':return !u||ev(y);
    case 'not':return !u;case 'iff':case 'eq':case 'same':return u===ev(y);
    case 'in':return Boolean((1<<u)&ev(y));case 'sub':return (u&~ev(y))===0;
@@ -289,10 +295,12 @@ function compile(c){
  }
  const gens=grammar(c.grammar||'');
  const root=validate(parse(c.source),gens),goal=c.goal?.trim()?validate(parse(c.goal),gens):root;
- return {root,goal,gens,structural:c.structural===true,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
+ function family(t){return Array.isArray(t)&&((quant(t)&&t[2]==='F')||t.slice(1).some(family))}
+ const familyMode=family(root)||family(goal);
+ return {root,goal,gens,familyMode,modelSize:familyMode?Math.min(c.size,3):c.size,structural:c.structural===true,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
 }
 function* run(c){
- const cfg=compile(c),pool=models.filter(s=>s.m.length<=c.size);
+ const cfg=compile(c),pool=models.filter(s=>s.m.length<=cfg.modelSize);
  const identity=c.reduction==="canonical-v1"?key:print;
  const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[identity(cfg.root),0]]);
  const signatures=new Map(),edges=[];
@@ -338,7 +346,7 @@ function* run(c){
   yield {row,queued:q.length};
   if(used>60000000&&id+1<q.length){cut=true;break}
  }
- yield {done:true,cut,skipped,edges,target,models:pool.length,used};
+ yield {done:true,cut,skipped,edges,target,modelSize:cfg.modelSize,models:pool.length,used};
 }
 return {key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
 }

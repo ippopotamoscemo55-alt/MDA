@@ -8,6 +8,47 @@ let original,db,current='T2',wide=true,page=0,zoom=1,regPage=0,mode='nodes',anch
 const arr=(map,key)=>map.get(key)||[];
 function append(map,key,value){if(!map.has(key))map.set(key,[]);map.get(key).push(value)}
 function notify(text,bad=false){$('notice').hidden=!text;$('notice').textContent=text;$('notice').classList.toggle('bad',bad)}
+// Concrete family sandbox. Enumerate subsets using the same model as the evaluator.
+function familyLab(){
+ const spaces=engine.models.filter(m=>m.X.length>0&&m.X.length<=3);
+ const select=$('familySpace'),members=$('familySets'),result=$('familyResult');
+ const set=(m,a)=>a?'{'+m.X.filter(i=>a&(1<<i)).join(', ')+'}':'∅';
+ spaces.forEach((m,k)=>{
+  const title=m.O.length===m.S.length?'discreta':m.O.length===2?'indiscreta':'modello '+(k+1);
+  add(select,'option',m.X.length+' punti · '+title+' · '+m.O.length+' aperti').value=k;
+ });
+ select.value=spaces.findIndex(m=>m.X.length===3&&m.O.length===8);
+ function render(f){
+  const m=spaces[+select.value];
+  $('familyOpens').textContent='Aperti di X  ·  '+m.O.map(a=>set(m,a)).join('  ');
+  members.replaceChildren();
+  const chosen=m.S.filter(a=>f&(1<<a));
+  for(const a of m.S){
+   const b=button(members,set(m,a),()=>{render(f^(1<<a));members.children[a].focus({preventScroll:true})});
+   b.setAttribute('aria-pressed',String(chosen.includes(a)));
+  }
+  result.replaceChildren();
+  const covered=m.unions[f],allOpen=chosen.every(a=>m.O.includes(a));
+  const missing=m.X.find(i=>!chosen.includes(m.m[i]));
+  const basis=allOpen&&missing===undefined;
+  const labels=add(result,'div','','chips');
+  add(labels,'b','⋃ B = '+set(m,covered));
+  add(labels,'span',covered===m.full?'Ricoprimento':'Copertura incompleta',covered===m.full?'badge':'badge warn');
+  add(labels,'span',basis?'Base':'Non è una base',basis?'badge':'badge warn');
+  let why;
+  if(!allOpen)why='Il membro '+set(m,chosen.find(a=>!m.O.includes(a)))+' non è aperto. Una base della topologia deve essere formata da aperti.';
+  else if(covered!==m.full)why='Restano scoperti i punti di '+set(m,m.full^covered)+'.';
+  else if(!basis)why='Il punto '+missing+' è coperto, ma il suo intorno aperto minimo '+set(m,m.m[missing])+' manca nella famiglia. Aggiungilo e osserva cosa cambia.';
+  else why='La famiglia contiene l’intorno aperto minimo di ogni punto. Ogni aperto è quindi unione di membri della famiglia.';
+  add(result,'p',why);
+  $('familyRepair').onclick=()=>render(m.m.reduce((a,b)=>a|(1<<b),0));
+  $('familyReset').onclick=()=>render(1<<m.full)
+ }
+ select.onchange=()=>render(1<<spaces[+select.value].full);
+ select.onchange()
+}
+familyLab();
+
 const areas=[...new Set(FORMAL.corpus.map(x=>x.area))];
 for(const name of areas)add($('area'),'option',name).value=name;
 function library(){
@@ -25,7 +66,7 @@ function library(){
    if(active||pending){notify('Attendi la conclusione della ricerca.',true);return}
    const root=engine.validate(engine.parse(v.formula));
    loadConfig({name:v.name,source:v.formula,goal:'',grammar:'',...guidedPlan(root),
-    structural:true,depth:2,max:30,size:4,query:v.query,anchor:base.has(v.id)?v.id:null});
+    structural:true,depth:2,max:30,size:v.area==='Famiglie'?3:4,query:v.query,anchor:base.has(v.id)?v.id:null});
    $('objective').open=false;$('raw').open=false;$('prompt').textContent=v.note;view('lab')
   },'primary');
   button(controls,'Usa come obiettivo',()=>{
@@ -44,9 +85,13 @@ function library(){
    add(detail,'p',v.review,'note');
    const sample=engine.models.filter(m=>m.X.length>0&&m.X.length<=3);
    for(const flag of [true,false]){
-    const m=sample.find(m=>engine.decide(tree,m,{left:300000})===flag);
+    let partial=false;
+    const m=sample.find(m=>{
+     try{return engine.decide(tree,m,{left:3000000})===flag}
+     catch{partial=true;return false}
+    });
     add(detail,'b',flag?'Esempio':'Controesempio');
-    if(!m){add(detail,'p','Nessuno fra i modelli da 1 a 3 punti.','note');continue}
+    if(!m){add(detail,'p',partial?'Campione incompleto.':'Nessuno fra i modelli da 1 a 3 punti.','note');continue}
     const opens=m.O.map(o=>m.X.filter(i=>o&(1<<i)));
     add(detail,'p','Aperti '+opens.map(u=>u.length?'{'+u.join(', ')+'}':'∅').join(', '),'math');
     witnessView(detail,{n:m.X.length,opens})
@@ -81,6 +126,8 @@ function color(n){
 const formula=(k)=>properties[k][1];
 const t2=formula(2),pair=(a,b)=>'(and '+a+' '+b+')';
 const mappings={
+ BASE:[FORMAL.corpus.find(v=>v.id==='BASE_CRITERION').formula,'topological base local characterization','','Criterio locale per una base'],
+ TOP:[FORMAL.corpus.find(v=>v.id==='OPEN_UNION').formula,'topology open sets union','','Assioma di unione degli aperti'],
  INTO:[FORMAL.corpus.find(v=>v.id==='NBD').formula,'neighbourhood topology','interno: (int $a) => (cl $a)','Intorno e interno'],
  T0:[formula(0),'Kolmogorov separation axioms',examples[1][2]],
  T1:[formula(1),'T1 separation topology','aperto: (closed $a) => (open $a)'],
@@ -108,7 +155,7 @@ function configFor(n){
  }
  const m=mappings[n.id];
  return {name:trim(m?.[3]||describe(n),65),source:m?.[0]||'',rules:m?.[2]||'',grammar:'',query:m?.[1]||'',goal:'',
-  depth:3,max:30,size:4,swap:true,domains:false,flip:false,online:false,anchor:n.id,version:'MDA/1'}
+  depth:3,max:30,size:['BASE','TOP'].includes(n.id)?3:4,swap:true,domains:false,flip:false,online:false,anchor:n.id,version:'MDA/1'}
 }
 function anchorTo(id){
  anchor=index.has(id)?id:null;$('anchorBox').hidden=!anchor;$('anchorBox').replaceChildren();
@@ -544,7 +591,10 @@ async function campaign(resume=false){
    const depth=+$('cDepth').value,max=+$('cMax').value,size=+$('cSize').value;
    if(!seeds.length||![depth,max].every(Number.isInteger)||depth<1||depth>8||max<2||max>120)
     throw Error('Scegli una radice, 1–8 passi e 2–120 nodi per radice.');
-   const queue=seeds.map(id=>({...configFor(base.get(id)),depth,max,size,goal,online:false}));
+   const queue=seeds.map(id=>{
+    const c={...configFor(base.get(id)),depth,max,size,goal,online:false};
+    return {...c,size:engine.compile(c).modelSize}
+   });
    await commitPlan({version:'MDA-PLAN/1',source:original.provenance[0].sha256,follow,done:[],queue});
   }
   while(plan&&!cancelled){

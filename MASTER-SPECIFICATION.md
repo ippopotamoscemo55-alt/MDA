@@ -1143,3 +1143,31 @@ Priorità alla ripresa del lavoro:
 3. Per la ripresa interna alla singola ricerca serializzare frontiera, firme canoniche, budget e posizioni di derivazione. Confrontare anche le mosse e i certificati prodotti prima e dopo l’interruzione. Verificare su tablet fisico e simulare quota esaurita.
 
 Ogni ulteriore tappa deve documentare il problema affrontato, la modifica, il controllo riproducibile, i limiti e il criterio per chiuderla.
+
+## 20. Quantificatori e famiglie di sottoinsiemi · 14 dicembre 2026
+
+### Semantica dei legami
+
+Il lavoro iniziato con 08acd1e affronta il primo punto della sezione 19. In studio/lean/Binding.lean, il teorema correct dimostra per induzione strutturale che una valutazione booleana con due liste parallele di nomi e valori concorda con una semantica proposizionale ad ambiente funzionale. L’ipotesi atoms richiede che gli atomi siano interpretati correttamente per tutti gli argomenti. La dimostrazione copre i cinque connettivi e i quantificatori su liste finite, anche vuote. Il lemma extend verifica l’aggiornamento dell’ambiente. Il controllo negativo del traduttore sostituisce y con x in una formula quantificata su due punti e richiede il rifiuto della conclusione alterata.
+
+Limite della prova: i simboli atomici sono astratti. Le formule di Binding non sono ancora il risultato di un compilatore dimostrato corretto a partire dall’AST JavaScript. Le prove su maschere e legami vanno composte mediante una semantica tipata dei termini. Non promuovere automaticamente un risultato sperimentale a teorema.
+
+### Famiglie e basi
+
+Il dominio F è la famiglia di tutti i sottoinsiemi di P(X), inclusa la famiglia vuota. (@member A B) richiede un insieme e una famiglia. (@union B) restituisce un insieme. Per n punti il dominio contiene 2^(2^n) famiglie. Il motore limita il campione a tre punti se una delle formule usa F. Il limite si applica anche quando solo l’obiettivo contiene una famiglia.
+
+Le 49 schede includono ora OPEN_UNION, COVER_DEF, COVER_ONE e BASE_CRITERION. TOP e BASE hanno ricevuto due schede eseguibili, per un totale di 15 radici. TOP esplora l’assioma di unione degli aperti, BASE il criterio di base. La proprietà COVER_ONE richiede uno spazio non vuoto nel quale ogni ricoprimento aperto contenga X. Va tenuta distinta dalla compattezza. Tutti gli spazi finiti sono compatti.
+
+In studio/lean/Families.lean è dimostrata l’interpretazione dell’unione tramite enumerazione delle maschere. In studio/lean/Basis.lean il teorema criterion dimostra l’equivalenza dei due criteri di base per famiglie di aperti. Il teorema minimal giustifica il controllo interattivo quando esistono intorni aperti minimi. Il criterio locale e quello per unioni sono equivalenti anche senza tale ipotesi.
+
+### Evidenza riproducibile
+
+Usare i comandi della sezione 19. I test di conformità contano 650 coppie formula-modello, di cui 630 per le 45 formule precedenti e 20 per le quattro nuove sui cinque modelli fino a due punti. Il confronto indipendente fra maschere e insiemi verifica le quattro formule nuove anche fino a tre punti, per 56 confronti. Il test delle mosse controlla 576 previsioni direzionali, con limite di due punti per le varianti con famiglie e di tre per le altre. La distinzione è necessaria perché l’enumerazione delle varianti del criterio di base raggiunge il budget su tre punti. Il laboratorio segnala le valutazioni parziali.
+
+Chromium offline ha riprodotto le 92 ricerche storiche, la campagna storica di 19 e una nuova campagna di 22 ricerche su tutte le radici eseguibili, con 171 righe e 1.810 nodi complessivi. Ripristino e importazione ripetuta sono stati verificati. Il banco di prova comprende 136 test Python e 21 test Node.
+
+### Prossimi passi in ordine
+
+1. Collegare i termini tipati a Binding con un compilatore e dimostrare la premessa atoms per appartenenza, uguaglianza, inclusione e unione di famiglia. Richiedere casi negativi di scambio di variabili dello stesso tipo e di tipi incompatibili.
+2. Aggiungere sottofamiglie e un vincolo di cardinalità k per studiare la dimensione minima di un sottoricoprimento. Distinguere il vincolo uniforme dalla compattezza generale. Fornire il ricoprimento concreto che confuta il vincolo.
+3. Proseguire la persistenza entro una singola ricerca, includendo il dominio F e il budget residuo nella verifica di compatibilità del salvataggio.

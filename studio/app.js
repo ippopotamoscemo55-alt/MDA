@@ -115,10 +115,11 @@ function loadConfig(c){
 function math(t){
  if(typeof t==='string')return t;
  const [op,x,y,z]=t;
- if(op==='all'||op==='ex')return (op==='all'?'∀':'∃')+x+'∈'+({X:'X',O:'τ',C:'C',S:'℘(X)'})[y]+' '+math(z);
- const sym={and:'∧',or:'∨',imp:'⇒',iff:'⇔',in:'∈',eq:'=',sub:'⊆',same:'=',meet:'∩',join:'∪'};
+ if(op==='all'||op==='ex')return (op==='all'?'∀':'∃')+x+'∈'+({X:'X',O:'τ',C:'C',S:'℘(X)',F:'℘(℘(X))'})[y]+' '+math(z);
+ const sym={'@member':'∈',and:'∧',or:'∨',imp:'⇒',iff:'⇔',in:'∈',eq:'=',sub:'⊆',same:'=',meet:'∩',join:'∪'};
  if(op==='disj')return '('+math(x)+' ∩ '+math(y)+' = ∅)';
  if(sym[op])return '('+math(x)+' '+sym[op]+' '+math(y)+')';
+ if(op==='@union')return '⋃('+math(x)+')';
  if(op==='sing')return '{'+math(x)+'}';
  return ({not:'¬',neg:'X ∖ ',open:'Aperto',closed:'Chiuso'}[op]||op)+'('+math(x)+')'
 }
@@ -127,9 +128,9 @@ let viewLang='formal'; // 'formal' | 'human' | 'code'
 function human(t){
  if(typeof t==='string')return t;
  const [op,x,y,z]=t;
- const dom={X:'punto',O:'aperto',C:'chiuso',S:'sottoinsieme'};
+ const dom={X:'punto',O:'aperto',C:'chiuso',S:'sottoinsieme',F:'famiglia di sottoinsiemi'};
  if(op==='all')return 'per ogni '+dom[y]+' '+x+', '+human(z);
- if(op==='ex')return 'esiste un '+dom[y]+' '+x+' tale che '+human(z);
+ if(op==='ex')return (y==='F'?'esiste una ':'esiste un ')+dom[y]+' '+x+' tale che '+human(z);
  if(op==='not'){
   if(Array.isArray(x)){
    if(x[0]==='eq')return human(x[1])+' ≠ '+human(x[2]);
@@ -145,6 +146,8 @@ function human(t){
   case 'or':return '('+human(x)+' oppure '+human(y)+')';
   case 'imp':return '(se '+human(x)+', allora '+human(y)+')';
   case 'iff':return '('+human(x)+' se e solo se '+human(y)+')';
+  case '@union':return 'l’unione dei membri di '+human(x);
+  case '@member':return human(x)+' appartiene alla famiglia '+human(y);
   case 'in':return human(x)+' appartiene a '+human(y);
   case 'eq':return human(x)+' = '+human(y);
   case 'sub':return human(x)+' è contenuto in '+human(y);
@@ -206,7 +209,7 @@ function editor({root,gens}){
  function visit(t,path){
   const [op,v,d]=typeof t==='string'?[t]:t;
   const quant=op==='all'||op==='ex';
-  const names={cl:'chiusura',int:'interno',neg:'complemento',and:'∧',or:'∨',not:'¬',in:'∈',eq:'=',same:'=',disj:'disgiunti',sub:'⊆',imp:'⇒',iff:'⇔',closed:'chiuso',open:'aperto',meet:'∩',join:'∪',sing:'{·}'};
+  const names={'@member':'membro di','@union':'⋃',cl:'chiusura',int:'interno',neg:'complemento',and:'∧',or:'∨',not:'¬',in:'∈',eq:'=',same:'=',disj:'disgiunti',sub:'⊆',imp:'⇒',iff:'⇔',closed:'chiuso',open:'aperto',meet:'∩',join:'∪',sing:'{·}'};
   const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:Object.hasOwn(names,op)?names[op]:op;
   const item=button($('branches'),label,()=>{
    for(const b of $('branches').children)b.setAttribute('aria-pressed',String(item===b));
@@ -266,8 +269,9 @@ function witnessView(p,w){
 }
 function preview(){
  syncEdits();
+ $('familyLimit').hidden=true;
  $('branches').replaceChildren();$('choices').replaceChildren();
- try{const spec=engine.compile(read());$('parsed').textContent=formatFormula(spec.root);editor(spec)}
+ try{const spec=engine.compile(read());$('familyLimit').hidden=!spec.familyMode;$('parsed').textContent=formatFormula(spec.root);editor(spec)}
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
@@ -392,7 +396,7 @@ function compareCorpus(box,r){
   try{rows=lab.compare(r.formula,properties)}catch{
    add(d,'p','Confronto incompleto. Riduci la complessità della formula.');return
   }
-  add(d,'p','P indica la variante selezionata. Il confronto riguarda solo i '+rows[0].total+' modelli fino a 3 punti. Seleziona una proprietà per verificarla su un campione più ampio.','note');
+  add(d,'p','P indica la variante selezionata. Il confronto riguarda solo i '+rows[0].total+' modelli fino a 3 punti. Seleziona una proprietà per un confronto dedicato. Le famiglie sono limitate a tre punti.','note');
   for(const [status,label] of [['coincident','Stesso profilo finito'],['forward','Solo P ⇒ Q sul campione'],['back','Solo Q ⇒ P sul campione'],['distinct','Controesempi nei due versi']]){
    const group=rows.filter(v=>v.status===status);
    if(!group.length)continue;

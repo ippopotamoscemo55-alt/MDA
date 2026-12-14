@@ -21,7 +21,8 @@ function MDACheck(engine){
   for(const u of O)for(const v of O)
    if(!belongs(meet(u,v),O)||!belongs(join(u,v),O))throw Error('Famiglia non chiusa');
   const domains={X,O,C,S};
-  const ops={not:a=>!a,eq:(x,y)=>x===y,iff:(x,y)=>x===y,same:eq,sub,meet,join,neg,
+  if(X.length<=3)domains.F=S.reduce((fs,a)=>fs.concat(fs.map(f=>[...f,a])),[[]]);
+  const ops={'@member':belongs,'@union':f=>f.reduce(join,new Set()),not:a=>!a,eq:(x,y)=>x===y,iff:(x,y)=>x===y,same:eq,sub,meet,join,neg,
    sing:x=>new Set([x]),open:a=>belongs(a,O),closed:a=>belongs(a,C),
    in:(x,a)=>a.has(x),disj:(a,b)=>meet(a,b).size===0,
    cl:a=>C.filter(c=>sub(a,c)).reduce(meet,new Set(X)),
@@ -33,6 +34,7 @@ function MDACheck(engine){
     if(typeof t==='string')return env.get(t);
     const [op,x,y,z]=t;
     if(op==='all'||op==='ex'){
+     if(!domains[y])throw Error('Famiglie limitate a tre punti');
      const evalAt=v=>go(z,new Map(env).set(x,v));
      return op==='all'?domains[y].every(evalAt):domains[y].some(evalAt);
     }

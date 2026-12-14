@@ -26,7 +26,8 @@
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
 <details id="raw"><summary>Modifica il codice MDA/1</summary><label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label></details>
 
-<div id="parsed"  class="math"></div>
+<p id="familyLimit" class="note" hidden>Questa ricerca usa famiglie di sottoinsiemi. Il motore esamina al massimo 3 punti anche se ne selezioni di più. Un profilo parziale indica un calcolo incompleto.</p>
+<div id="parsed"   class="math"></div>
 <details id="editor"><summary>Modifica una parte della formula</summary>
 <p class="note">Scegli un termine. Le mosse rispettano i tipi, ma possono cambiare il significato.</p>
 <div id="branches" class="chips"></div><div id="choices"></div>
@@ -81,7 +82,7 @@
 <dialog id="manual"><div class="bar"><h2>Il linguaggio MDA/1</h2><button data-close>Chiudi</button></div>
 <p>Abbreviazioni per insiemi e punti. Scrivi (@ext A), (@boundary A), (@clopen A), (@isolated x), (@nbd x A), (@adherent x A) o (@limit x A). L’editor mostra la formula espansa prima della verifica.</p>
 <p>Ogni parentesi contiene un operatore seguito dai suoi argomenti. Prova «Grammatica ricorsiva · Orbita» e modifica una riga alla volta. Non si esegue codice inserito nell’editor.</p>
-<h3>Quantificatori e domini</h3><pre>(all x X (ex U O (in x U)))</pre><p>Per ogni punto x esiste un aperto U contenente x. Usa <code>all</code> per ∀ e <code>ex</code> per ∃. I domini sono X punti, O aperti, C chiusi e S tutti i sottoinsiemi. Le variabili devono essere legate e avere un nome distinto nello stesso ambito.</p>
+<h3>Quantificatori e domini</h3><pre>(all x X (ex U O (in x U)))</pre><p>Per ogni punto x esiste un aperto U contenente x. Usa <code>all</code> per ∀ e <code>ex</code> per ∃. I domini sono X punti, O aperti, C chiusi, S tutti i sottoinsiemi e F tutte le famiglie di sottoinsiemi. Con <code>(@member A B)</code> si chiede se A appartiene alla famiglia B. <code>(@union B)</code> è l’unione dei membri di B. La famiglia vuota ha unione vuota. Le variabili devono essere legate e avere un nome distinto nello stesso ambito.</p>
 <h3>Operatori</h3><p><code>and or imp iff</code> combinano due proposizioni. <code>not</code> ne nega una. <code>eq</code> confronta punti, <code>in</code> è l’appartenenza. <code>sub same disj</code> esprimono inclusione, uguaglianza, disgiunzione di insiemi. <code>open closed</code> verificano apertura e chiusura.</p>
 <p><code>sing</code> forma un singoletto, <code>cl int neg</code> calcolano chiusura, interno, complemento. <code>meet join</code> sono intersezione e unione di due insiemi.</p>
 <h3>Estendi il linguaggio</h3>

@@ -14,7 +14,23 @@ with sync_playwright() as pw:
   return p
  p=create()
  p.click("[data-section=library]")
- assert p.locator("#entries article").count()==45
+ assert p.locator("#entries article").count()==49
+ p.click('#familyLab summary')
+ assert 'Non è una base' in p.inner_text('#familyResult')
+ assert 'Ricoprimento' in p.inner_text('#familyResult')
+ p.click('#familyRepair')
+ assert 'Non è una base' not in p.inner_text('#familyResult')
+ assert p.locator('#familySets [aria-pressed=true]').count()==3
+ p.click('#familyReset')
+ p.select_option('#area','Famiglie')
+ assert p.locator('#entries article').count()==4
+ p.fill('#term','OPEN_UNION')
+ p.click('#entries .primary')
+ assert p.is_visible('#familyLimit') and '℘(℘(X))' in p.inner_text('#parsed')
+ p.select_option('#notation','human')
+ assert 'famiglia' in p.inner_text('#parsed')
+ p.click('[data-section=library]')
+ p.select_option('#area','')
  p.fill("#term","@boundary")
  assert p.locator("#entries article").count()==1
  p.click("#entries summary")
@@ -23,7 +39,7 @@ with sync_playwright() as pw:
  assert "@boundary" in p.input_value("#source")
  p=create()
  p.click('[data-section=lab]')
- assert p.evaluate("properties.map(a=>engine.validate(engine.parse(a[1]))).length")==45
+ assert p.evaluate("properties.map(a=>engine.validate(engine.parse(a[1]))).length")==49
  p.click('#guided summary')
  p.select_option('#first','1')
  p.select_option('#second','-1')

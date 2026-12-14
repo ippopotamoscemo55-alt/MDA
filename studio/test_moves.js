@@ -22,10 +22,10 @@ test('Polarities for disjointness, antecedent, mixed context and empty X',()=>{
  assert.equal(effect('(all x X (eq x x))','0','(ex x X (eq x x))'),'unknown');
 });
 test('Check predicted directions for all first moves on all guided formulas',()=>{
- const formulas=require('./corpus.json').map(v=>[v.name,v.formula]);
+ const formulas=require('./corpus.json');
  let checks=0;
- for(const [,source] of formulas){
-  const events=[...e.run({...base,source,max:250})];
+ for(const {formula:source,area} of formulas){
+  const events=[...e.run({...base,source,max:250,size:area==='Famiglie'?2:3})];
   assert.equal(events.at(-1).cut,false);
   for(const {row} of events.slice(1,-1)){
    const direction=row.transformation.effect;
@@ -49,7 +49,7 @@ test('Comparison exposes the finite T1/discrete coincidence',()=>{
 test('Derived notation is typed and expands without free variables',()=>{
  const corpus=require('./corpus.json');
  assert.equal(new Set(corpus.map(v=>v.id)).size,corpus.length);
- for(const {formula} of corpus)assert.ok(!e.print(tree(formula)).includes('@'));
+ for(const {formula} of corpus)assert.doesNotMatch(e.print(tree(formula)),/@(?!member|union)/);
  assert.throws(()=>tree('(all x X (@clopen x))'));
  assert.throws(()=>tree('(all A S (@limit A))'));
  assert.throws(()=>tree('(all A S (@nbd x A))'));

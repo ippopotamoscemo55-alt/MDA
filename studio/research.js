@@ -47,8 +47,8 @@ function MDAResearch(engine,checker){
  function compare(formula,corpus,size=3){
   const models=engine.models.filter(m=>m.X.length<=size);
   function profile(source){
-   const t=engine.validate(engine.parse(source)),budget={left:300000};
-   return models.map(m=>engine.decide(t,m,budget));
+   const t=engine.validate(engine.parse(source));
+   return models.map(m=>engine.decide(t,m,{left:3000000}));
   }
   const left=profile(formula);
   return corpus.map(([title,h])=>{
@@ -103,7 +103,7 @@ function MDAResearch(engine,checker){
     event.goalFormula=goal;event.verifierVersion='sets-1';
     const suggestions=[];
     for(const row of cache)if(row.evidence.forward?.status==='confirmed'&&!row.conflict){
-     features=features||profiles(config.size);
+     features=features||profiles(event.modelSize);
      const hits=repairs(row,event.target,features);
      if(config.pairs===true)hits.push(...pairs(row,event.target,features));
      for(const candidate of hits){

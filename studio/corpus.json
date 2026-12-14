@@ -448,5 +448,45 @@
     "query": "general topology Aperti e chiusi",
     "kind": "Identità o caratterizzazione",
     "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "OPEN_UNION",
+    "name": "Unione di aperti",
+    "note": "L’unione di una famiglia di aperti è aperta, anche per la famiglia vuota.",
+    "area": "Famiglie",
+    "query": "open covers topology bases",
+    "kind": "Identità o caratterizzazione",
+    "review": "Famiglie fino a 3 punti · revisione bibliografica aperta",
+    "formula": "(all B F (imp (all A S (imp (@member A B) (open A))) (open (@union B))))"
+  },
+  {
+    "id": "COVER_DEF",
+    "name": "Ricoprimento",
+    "note": "Una famiglia ricopre lo spazio se e solo se ogni punto appartiene ad almeno un suo membro.",
+    "area": "Famiglie",
+    "query": "open covers topology bases",
+    "kind": "Identità o caratterizzazione",
+    "review": "Famiglie fino a 3 punti · revisione bibliografica aperta",
+    "formula": "(all B F (iff (all x X (in x (@union B))) (all x X (ex A S (and (@member A B) (in x A))))))"
+  },
+  {
+    "id": "COVER_ONE",
+    "name": "Ricoprimenti con un membro sufficiente",
+    "note": "Su uno spazio non vuoto ogni ricoprimento aperto contiene lo spazio stesso. Si esclude esplicitamente lo spazio vuoto.",
+    "area": "Famiglie",
+    "query": "open covers topology bases",
+    "kind": "Proprietà dello spazio",
+    "review": "Famiglie fino a 3 punti · revisione bibliografica aperta",
+    "formula": "(and (ex z X (eq z z)) (all B F (imp (and (all A S (imp (@member A B) (open A))) (all x X (in x (@union B)))) (ex U O (and (@member U B) (all y X (in y U)))))))"
+  },
+  {
+    "id": "BASE_CRITERION",
+    "name": "Criterio locale per una base",
+    "note": "Una famiglia di aperti è una base se e solo se ciascun aperto è unione di membri della famiglia. Si confrontano il criterio locale e quello per sottofamiglie.",
+    "area": "Famiglie",
+    "query": "open covers topology bases",
+    "kind": "Identità o caratterizzazione",
+    "review": "Famiglie fino a 3 punti · revisione bibliografica aperta",
+    "formula": "(all B F (imp (all A S (imp (@member A B) (open A))) (iff (all U O (all x X (imp (in x U) (ex V O (and (@member V B) (and (in x V) (sub V U))))))) (all U O (ex D F (and (all W S (imp (@member W D) (@member W B))) (same U (@union D))))))))"
   }
 ]

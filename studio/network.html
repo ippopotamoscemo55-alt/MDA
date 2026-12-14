@@ -15,7 +15,15 @@
 <p>Una definizione può diventare il punto di partenza di una ricerca oppure la proprietà da confrontare con la tua formula.</p>
 <div class="bar catalogue"><label>Cerca nel corpus<input id="term" type="search" placeholder="Hausdorff, chiusura, T2…"></label>
 <label>Argomento<select id="area"><option value="">Tutti gli argomenti</option></select></label><span id="numEntries" class="note"></span></div>
-<div id="entries"></div></main>
+<details id="familyLab" class="panel">
+<summary>Quando un ricoprimento è una base? Prova con tre punti</summary>
+<p>Seleziona i sottoinsiemi che vuoi includere nella famiglia B. All’inizio è selezionato solo X.</p>
+<label>Spazio topologico<select id="familySpace"></select></label>
+<p id="familyOpens" class="math"></p>
+<div id="familySets" class="chips" aria-label="Membri di B"></div>
+<div id="familyResult" aria-live="polite"></div>
+<div class="chips"><button id="familyRepair">Usa la base degli intorni minimi</button><button id="familyReset">Solo X</button></div>
+</details><div id="entries"></div></main>
 <main class="wrap" id="atlas">
  <div class="netHead"><div><div class="eyebrow">MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</div><h1>Rete delle variazioni</h1></div>
  <button class="primary" id="startCustom">＋ Nuova ricerca</button></div>

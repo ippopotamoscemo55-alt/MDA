@@ -88,3 +88,15 @@ In **Biblioteca** filtra per area o cerca una parola, per esempio “frontiera�
 In **Esplorazioni**, scegli le definizioni iniziali e avvia la campagna. **Pausa** interrompe il calcolo corrente. **Riprendi ricerca** esegue la prima ricerca incompleta con le impostazioni salvate. Se preferisci fermarti a ogni risultato seleziona **Metti in pausa dopo ogni ricerca**. Rimuovere la coda lascia intatte le ricerche concluse.
 
 La coda è locale al profilo del browser. Prima di cambiare file, browser o dispositivo seleziona **Esporta archivio**. Sul nuovo dispositivo usa **Importa**, attendi il ricalcolo e seleziona **Riprendi ricerca**. Una coda locale già presente ha precedenza su quella importata. Il laboratorio singolo rimane separato dalle campagne.
+
+## Ricoprimenti e basi
+
+Apri **Biblioteca → Quando un ricoprimento è una base?**. All’inizio lo spazio è discreto, con tre punti, e la famiglia contiene soltanto X. La sua unione è X. Non si può ottenere il singoletto {0} come unione di membri di questa famiglia. Seleziona **Usa la base degli intorni minimi** per vedere la differenza. Cambiando topologia cambia anche il criterio concreto che la famiglia deve soddisfare.
+
+Per passare dall’esempio alla ricerca filtra per **Famiglie**. Il dominio F comprende tutte le famiglie di sottoinsiemi. Per esempio, la formula seguente esprime la chiusura degli aperti per unione.
+
+```text
+(all B F (imp (all A S (imp (@member A B) (open A))) (open (@union B))))
+```
+
+Con tre punti esistono otto sottoinsiemi e 256 famiglie. Il limite di tre punti vale anche quando solo l’obiettivo usa F. Le ricerche con più quantificatori possono produrre profili incompleti se il budget si esaurisce. I risultati sui modelli finiti non consentono di dedurre la compattezza di uno spazio infinito.
