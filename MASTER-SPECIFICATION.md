@@ -1089,3 +1089,57 @@ La priorità non è aumentare artificialmente il numero di nodi, di formule o di
 MDA non deve essere un'applicazione che mostra una rete matematica. Deve essere un sistema che costruisce, studia e fa evolvere quella rete.
 
 Comincia adesso dalla Fase 0, ricostruisci lo stato effettivo del repository, completa il lavoro precedente e procedi secondo la roadmap, aggiornandola sulla base delle evidenze emerse durante lo sviluppo.
+
+---
+
+## 19. Registro di sviluppo · 14 dicembre 2026
+
+Il mandato precedente rimane valido. Il ramo operativo è [codex/lean-statement-binding](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). Ogni tappa distingue ciò che è stato verificato dalle condizioni che restano da soddisfare.
+
+### 1. Semantica formale e rappresentazione comune
+
+La base bb1aab9 disponeva di 66 certificati di controesempi finiti e di lemmi sulle mosse. Ora il traduttore e il calcolo JavaScript ricevono la stessa formula validata dal parser MDA/1. Il controllo studio/lean/conformance.js usa le stesse funzioni di traduzione e preparazione del modello dei certificati. Con Lean 4.19 ha verificato 39 formule per 14 modelli fino a tre punti, compreso il vuoto. Un valore di verità invertito deliberatamente è stato respinto.
+
+In studio/lean/Neighborhood.lean i teoremi interior_correct e closure_correct collegano le definizioni per aperti alla semantica per intorni minimi. Le ipotesi sono apertura, appartenenza del punto e minimalità di ciascun intorno. Il secondo teorema usa logica classica. Non si assume che ogni spazio topologico ammetta tali intorni.
+
+Per riprodurre dalla radice con Lean nel PATH eseguire `lean studio/lean/Neighborhood.lean` e `node studio/lean/conformance.js`. Rimangono da provare la rappresentazione degli insiemi mediante maschere, la correttezza degli ambienti delle variabili e l’induzione strutturale sull’intero linguaggio. Il confronto finito da solo non certifica l’interprete.
+
+Prossime dipendenze in ordine di lavoro: portare il corpus nel laboratorio con abbreviazioni eliminabili, poi rendere recuperabile una campagna interrotta confrontandola con una esecuzione continua.
+
+### 2. Corpus strutturato ed estensione conservativa
+
+Dopo 9c886f0, studio/corpus.json diventa la fonte comune per Biblioteca, laboratorio, confronto e verifica Lean. Le 45 schede comprendono le precedenti 29 formule guidate e 16 aggiunte su chiusura, interno, aderenza, frontiera e intorni. Ogni scheda espone identificatore, area, tipo di enunciato, testo italiano, formula e stato bibliografico. Le schede degli operatori esprimono caratterizzazioni o identità. Il laboratorio può usarle come ipotesi o obiettivi. Gli esempi sono calcolati a richiesta sui modelli non vuoti fino a tre punti. INTO diventa la tredicesima radice con formula eseguibile.
+
+Le abbreviazioni @ext, @boundary, @clopen, @isolated, @nbd, @adherent e @limit vengono eliminate dal parser prima dei controlli di tipo. Non introducono variabili legate né richiedono un secondo interprete. I 630 confronti sulle 45 formule sono passati in Lean 4.19 con controllo negativo. Sono stati controllati anche 546 versi previsti delle mosse di primo livello. Si tratta di due test differenti.
+
+Resta aperta la revisione delle fonti. Per compatti, ricoprimenti e continuità fra spazi diversi occorrono domini nuovi. Prima di introdurli definire semantica, regole di tipo e controlli negativi. La prossima tappa riguarda il salvataggio atomico dei risultati con la coda delle ricerche residue e una prova di ripresa dopo la chiusura del browser.
+
+### 3. Persistenza e ripresa delle campagne
+
+Dopo de9f5e7, la modalità Esplorazioni conserva un piano MDA-PLAN/1 con origine, parametri delle ricerche in attesa, scelta M9 e identificativi completati. La versione 2 di IndexedDB mantiene la tabella delle ricerche precedenti. Il risultato di una ricerca e l’avanzamento della coda condividono una transazione. Una revisione impedisce a una scheda con dati superati di avanzare la stessa coda. Sul dispositivo è attiva una sola coda alla volta. Se IndexedDB manca, occorre esportare il JSON prima di uscire.
+
+Il collaudo con Chromium confronta tre esecuzioni della stessa campagna. Una procede senza interruzioni, una riparte dopo la chiusura della pagina e una importa il JSON in un contesto pulito. Le cinque ricerche coincidono per nome, formula, profilo e indice del genitore. L’identificativo della prima ricerca resta invariato alla riapertura. La ripresa avviene fra ricerche. Il singolo calcolo interrotto ricomincia dal primo nodo. La sospensione del browser non garantisce lavoro in background.
+
+### Approfondimento della tappa 1 e consegna
+
+In studio/lean/Masks.lean sono dimostrati otto risultati sulle maschere naturali usate nei certificati, compreso il passo ausiliario per il calcolo dell’interno. La chiusura è caratterizzata mediante intersezione con ogni aperto contenente il punto, sotto le ipotesi esplicite che il punto sia nel dominio e che gli aperti non contengano bit esterni. Questi risultati coprono la semantica matematica delle operazioni Lean. La corrispondenza con l’esecuzione bit a bit del JavaScript resta da dimostrare.
+
+Dalla radice del ramo di sviluppo eseguire:
+
+```sh
+python studio/build.py
+python -m pytest -q
+node --test studio/test*js
+python studio/lean/verify_all.py
+python studio/check_browser.py
+```
+
+Per gli ultimi due comandi impostare LEAN e CHROMIUM se gli eseguibili non sono nelle posizioni predefinite. Il controllo browser richiede Playwright. I file di lavoro che seguono questa specifica si trovano sul ramo di sviluppo.
+
+Priorità alla ripresa del lavoro:
+
+1. Definire in Lean ambienti tipati per punti e insiemi, dimostrare la conservazione del legame fra variabile e quantificatore, quindi procedere per induzione su formule annidate. Includere il dominio vuoto e controlli negativi con scambio di variabili.
+2. Collegare ogni scheda alle fonti, distinguendo convenzioni incompatibili. Per estendere il linguaggio introdurre prima le famiglie di sottoinsiemi con semantica e test propri. Le abbreviazioni attuali non rappresentano famiglie arbitrarie.
+3. Per la ripresa interna alla singola ricerca serializzare frontiera, firme canoniche, budget e posizioni di derivazione. Confrontare anche le mosse e i certificati prodotti prima e dopo l’interruzione. Verificare su tablet fisico e simulare quota esaurita.
+
+Ogni ulteriore tappa deve documentare il problema affrontato, la modifica, il controllo riproducibile, i limiti e il criterio per chiuderla.
