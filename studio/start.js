@@ -1,5 +1,25 @@
 'use strict';
 // The guided view uses the same worker, archive and independent checker as campaigns.
+function infiniteCard(box,hit){
+ const card=add(box,'div','','teach');
+ add(card,'b','Controesempio infinito · ℕ con la topologia cofinita');
+ add(card,'p','Un aperto non vuoto contiene tutti i naturali da una certa soglia in poi. Il complemento di {x} li contiene da x + 1 in poi. Il singoletto è quindi chiuso e non è aperto.');
+ if(hit.conclusion==='.hausdorff')add(card,'p','Due aperti non vuoti contengono entrambi il massimo delle loro soglie. Non si possono separare 0 e 1 con aperti disgiunti.');
+ if(hit.prior){
+  add(card,'b',hit.conclusion==='.hausdorff'?'Risultato noto · precedente esplicito':'Risultato noto · conseguenza del precedente');
+  add(card,'p','La fonte propone di mostrare che la topologia cofinita su un insieme infinito è T₁ e non è di Hausdorff. Uno spazio discreto sarebbe di Hausdorff.');
+  const link=add(card,'a','IIT Guwahati · Topology, esercizio 2.25');
+  link.href='https://www.iitg.ac.in/rksri/MA549%20Topology%20lecture%20notes%202023.pdf#page=16';link.target='_blank';link.rel='noopener noreferrer'
+ }else add(card,'p','Novità bibliografica da verificare. La confutazione usa un modello classico.');
+ verifyLean(card,{kind:'cofinite',left:hit.left,right:hit.right},FORMAL.Cofinite+hit.proof);
+ const d=add(card,'details');add(d,'summary','Controlla la prova in Lean');
+ add(d,'p','Il file include il modello e le due formule. Lean ricostruisce i testi e controlla i valori di verità. Il browser non esegue Lean.');
+ add(d,'pre',hit.proof);
+ button(d,'Scarica la prova',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([FORMAL.Cofinite,hit.proof],{type:'text/plain'}));
+  a.download='Cofinite.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+ })
+}
 function showFailure(p,w,formula){
  const trace=[];
  try{
@@ -115,11 +135,13 @@ function startView({compute,remember,openNode,runId,lock,isBusy,view,runs,rootFo
   const status=k=>r.conflict?'review':r[k].witness?r.evidence[k]?.status==='confirmed'?'false':'review':r[k].status==='unknown'?'unknown':'bounded';
   const state=status(key),opposite=status(reverse);
   const first=pair?a.name:l.left,second=pair?b.name:l.right;
-  const knownNo=(!pair&&['T1','T2'].includes(l.id))||(pair&&a.id==='T1'&&b.id==='DISC');
+  const hit=MDACofinite(engine).separate(j.rows[0].formula,pair?j.summary.goalFormula:r.formula);
+  const knownNo=!!hit||(!pair&&l.id==='T2');
   const knownYes=pair&&(a.id===b.id||(a.id==='T2'&&b.id==='T1'));
   const verdict=state==='false'?(pair?'No. Esiste un controesempio.':l.id==='T0'?'Sì, chiedere entrambi i versi è più forte.':'La modifica cambia il risultato.'):
    state==='bounded'?(knownNo?'No. Serve uno spazio infinito per vederlo.':knownYes?'Sì. Vale per ogni spazio topologico.':'Nessun controesempio nel campione'):state==='unknown'?'Ricerca incompleta':'Risultato da ricontrollare';
   add(p,'div','RISULTATO  /  '+r.total+' SPAZI NEL CAMPIONE','eyebrow');add(p,'h2',verdict);
+  if(hit&&state==='false')infiniteCard(p,hit);
   if(state==='false'){
    add(p,'p','Lo spazio qui sotto soddisfa «'+first+'», ma non «'+second+'».');
    example(p,r[key].witness,a.id,pair?b.id:l.id==='T0'?'T1':'',pair?j.summary.goalFormula:r.formula);
@@ -131,8 +153,9 @@ function startView({compute,remember,openNode,runId,lock,isBusy,view,runs,rootFo
     add(p,'p','Qui esiste anche una prova generale. Fissato x, ogni y diverso da x ha un intorno aperto che esclude x. La loro unione è il complemento di {x}, dunque {x} è chiuso.','teach');
     Network.formalCards(p,'T2')
    }
-   if((!pair&&l.id==='T1')||(pair&&a.id==='T1'&&b.id==='DISC'))
-    add(p,'p','Nel caso generale la risposta è no. Su un insieme infinito con la topologia cofinita ogni singoletto è chiuso, ma nessun singoletto è aperto. Su uno spazio finito T₁, invece, ogni insieme è unione finita di singoletti chiusi, quindi è chiuso e anche aperto.','teach');
+   if(hit)infiniteCard(p,hit);
+   if(hit&&['.discrete','.openSingles'].includes(hit.conclusion)&&hit.prior)
+    add(p,'p','Su uno spazio finito T₁ ogni insieme è unione finita di singoletti chiusi, quindi è chiuso e anche aperto.','teach');
    if(!pair&&l.id==='T2')Network.formalCards(p,'T2-M8');
    if(!pair&&l.id==='T2')add(p,'p','L’intorno scelto in anticipo deve escludere ogni y diverso da x. Deve quindi coincidere con {x}. Sulla retta euclidea, che è di Hausdorff, nessun singoletto è aperto.','teach')
   }else add(p,'p','Il calcolo ha esaurito il budget oppure manca una conferma indipendente. Non si può concludere.')

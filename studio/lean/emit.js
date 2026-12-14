@@ -1,0 +1,22 @@
+'use strict';
+// Trusted generator. The HTTP client supplies mathematical data only.
+const fs=require('node:fs'),path=require('node:path');
+const engine=require('../engine')(require('../spaces.json'));
+const input=JSON.parse(fs.readFileSync(0,'utf8'));
+const canonical=s=>engine.print(engine.validate(engine.parse(s)));
+const left=canonical(input.left),right=canonical(input.right);
+let code;
+if(input.kind==='logic'){
+ code=require('../cofinite').logic(engine,require('../checker')(engine),left,right);
+ if(!code)throw Error('Not a tautology');
+}else if(input.kind==='cofinite'){
+ const hit=require('../cofinite')(engine).separate(left,right);
+ if(!hit)throw Error('Unsupported or not refuted');
+ code=fs.readFileSync(path.join(__dirname,'Cofinite.lean'),'utf8')+hit.proof;
+}else if(input.kind==='finite'){
+ const w=input.witness;
+ if(!Number.isInteger(w.n)||w.n<0||w.n>5||!Array.isArray(w.opens)||w.opens.length>32||
+  w.opens.some(a=>!Array.isArray(a)||a.some(x=>!Number.isInteger(x)||x<0||x>=w.n)))throw Error('Invalid space');
+ code=require('../certificate')(engine,require('../checker')(engine)).certificate(left,right,w)
+}else throw Error('Unsupported');
+process.stdout.write(code);

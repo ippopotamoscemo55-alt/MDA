@@ -110,3 +110,11 @@ Con **Confronta due proprietà** scegli un’ipotesi e una conclusione. Apri **E
 ### Pausa durante una ricerca
 
 In **Campagne**, il browser salva la prima formula elaborata e in seguito ogni blocco di quattro formule, se restano varianti da studiare. Premi **Pausa**, attendi l’indicazione delle formule salvate e riapri con **Riprendi la campagna** dalla pagina iniziale. Il browser può ripetere il blocco in corso dopo una chiusura improvvisa. Trasferendo il JSON su un altro dispositivo, MDA ricontrolla le formule già elaborate prima di riprendere. Questa funzione è attiva per le campagne.
+
+## Controllo Lean integrato
+
+Con Python 3.10+, Node 20+ e Lean 4.19.0 nel PATH, dalla radice eseguire `python3 studio/server.py` e aprire http://127.0.0.1:8765/ sullo stesso dispositivo. Per un eseguibile Lean esterno al PATH impostare LEAN al suo percorso assoluto. Tenere il servizio locale. Non richiede chiavi API. Nel file HTML autonomo si possono esportare le prove.
+
+In **Inizia** scegliere T₁ e passare dai singoletti chiusi a quelli aperti. Il servizio controlla il controesempio su ℕ. In **Laboratorio** aprire la verifica di una variante. Il controllo automatico riguarda i certificati disponibili nel pannello, separatamente per ogni direzione. La dicitura «Verificato da Lean» si riferisce al teorema indicato. Un esito inconcludente lascia la domanda aperta.
+
+Il servizio accetta solo dati MDA, rigenera il sorgente e confronta le impronte nel browser. Il controllo riguarda un testimone finito tradotto, una tautologia con al massimo nove atomi oppure una confutazione nel frammento cofinito. Quest’ultimo riconosce le forme canoniche T₁, T₂, discrezione, singoletti aperti e combinazioni con not, and, or, imp. Le rinomine arbitrarie non sono ancora riconosciute. Il controllo non equivale a una verifica integrale del compilatore.

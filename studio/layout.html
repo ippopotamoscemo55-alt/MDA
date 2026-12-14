@@ -34,6 +34,8 @@
 <div class="chips"><button id="undoMove" disabled>↶ Annulla</button><button id="redoMove" disabled>↷ Ripristina</button></div><p class="note" id="historyMoves"></p></details>
 <details id="objective"><summary>Proprietà da confrontare</summary>
 <label>Se lasci vuoto, ogni variante sarà confrontata con la radice.<textarea id="goal" rows="3" maxlength="2400" spellcheck="false"></textarea></label></details>
+<label>Ordine di esplorazione<select id="strategy"><option value="levels">Per livelli</option><option value="profiles-v1">Alterna i rami per profilo · sperimentale</option></select></label>
+<p id="strategyHint" class="note" hidden>Dal secondo livello il motore alterna i rami, iniziando da quelli che si comportano diversamente sugli spazi finiti. Se il limite di nodi è basso, l’ordine può cambiare i risultati.</p>
 <label>Riduzione dei duplicati<select id="reduction"><option value="canonical-v1">Canonica · rinomine, simmetrie e doppie negazioni</option><option value="syntax">Sintattica · conserva l’ordine dei termini</option></select></label>
 <p class="note">Usa la modalità sintattica se una regola dipende dall’ordine degli argomenti.</p>
 <label class="check"><input id="pairs" type="checkbox" checked>Cerca anche coppie di ipotesi per i casi confutati</label>

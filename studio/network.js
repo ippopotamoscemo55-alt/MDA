@@ -328,6 +328,13 @@ function nextConfig(j,s){
   flip:false,domains:false,online:false,max:10,depth:1,repair:{topics:s.anchors,topic:s.anchor,hypothesis:s.title,kept:s.keep}}
 }
 function proofPanel(box,r,j){
+ const goal=j?.summary?.goalFormula;
+ if(goal&&!r.conflict){
+  for(const [left,right,label] of [[r.formula,goal,'Variante ⇒ obiettivo'],[goal,r.formula,'Obiettivo ⇒ variante']]){
+   const result=MDACofinite(engine).separate(left,right);
+   if(result){add(box,'b',label+' · falsa su ℕ');infiniteCard(box,result)}
+  }
+ }
  for(const [key,label] of [['forward','Variante ⇒ obiettivo'],['back','Obiettivo ⇒ variante']]){
   const v=r[key],e=r.evidence?.[key],a=add(box,'div','','passage');add(a,'b',label);
   if(v.witness){
@@ -341,10 +348,12 @@ function proofPanel(box,r,j){
     if(crypto.subtle){
      const label=add(a,'p','Controllo dell’impronta del certificato…','note');
      try{
-      const data=new TextEncoder().encode(MDALean(engine,MDACheck(engine)).certificate(...args,w));
+      const source=MDALean(engine,MDACheck(engine)).certificate(...args,w);
+      verifyLean(a,{kind:'finite',left:args[0],right:args[1],witness:w},source);
+      const data=new TextEncoder().encode(source);
       crypto.subtle.digest('SHA-256',data).then(bytes=>{
        const hex=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
-       label.textContent=FORMAL.hashes.includes(hex)?'Questo sorgente coincide con un certificato compilato da Lean 4.19.0 nella campagna di riferimento.':'Certificato generato. Compilalo localmente per controllarlo con Lean.';
+       label.textContent=FORMAL.hashes.includes(hex)?'Questo sorgente coincide con un certificato compilato da Lean 4.19.0 nella campagna di riferimento.':'Certificato generato per questa coppia di formule.';
        label.title=hex
       }).catch(()=>label.textContent='Impronta non disponibile.')
      }catch{label.textContent='Certificato non disponibile.'}
@@ -358,7 +367,16 @@ function proofPanel(box,r,j){
    }
   }else if(e?.status==='tautology'){
    add(a,'p','Tautologia proposizionale su '+e.atoms.length+' atomi · '+e.cases+' valutazioni. Le parti quantificate sono trattate come atomi.');
-   add(a,'pre',e.atoms.join('\n'))
+   add(a,'pre',e.atoms.join('\n'));
+   if(goal){
+    const [left,right]=key==='forward'?[r.formula,goal]:[goal,r.formula];
+    const source=MDALogic(engine,MDACheck(engine),left,right);
+    if(source){
+     add(a,'p','La prova considera tutte le assegnazioni di verità, anche per proprietà di spazi infiniti. Non usa gli assiomi della topologia.','note');
+     verifyLean(a,{kind:'logic',left,right},source);
+     button(a,'Esporta prova logica',()=>downloadLean('LogicalImplication',source))
+    }
+   }
   }else add(a,'p',v.status==='unknown'?'Esame parziale.':'Nessun controesempio sul campione finito. Non prova il caso generale.','note')
  }
  for(const s of (j?.summary?.suggestions||[]).filter(s=>s.id===r.id)){
@@ -664,7 +682,7 @@ async function campaign(resume=false){
    if(!seeds.length||![depth,max].every(Number.isInteger)||depth<1||depth>8||max<2||max>120)
     throw Error('Scegli una radice, 1–8 passi e 2–120 nodi per radice.');
    const queue=seeds.map(id=>{
-    const c={...configFor(base.get(id)),depth,max,size,goal,online:false};
+    const c={...configFor(base.get(id)),depth,max,size,goal,online:false,strategy:$('alternate').checked?'profiles-v1':'levels'};
     return {...c,size:engine.compile(c).modelSize}
    });
    await commitPlan({version:'MDA-PLAN/1',source:original.provenance[0].sha256,follow,done:[],queue});
@@ -676,11 +694,15 @@ async function campaign(resume=false){
     await commitPlan({...plan,checkpoint});
     msg.textContent=c.name+' · '+checkpoint.cursor.next+' formule verificate';
    },plan.checkpoint);
-   const suggestion=j.summary.suggestions?.[0];
+   const model=MDACofinite(engine);
+   const suggestion=j.summary.suggestions?.find(s=>!model.separate(nextConfig(j,s).source,j.summary.goalFormula));
    if(plan.follow&&!c.repair&&suggestion)queue.unshift(nextConfig(j,suggestion));
    const done=[...plan.done,j.id];
    await commitPlan(queue.length?{...plan,queue,done,checkpoint:null}:null,[j]);
    msg.textContent=c.name+' · '+j.rows.length+' nodi · '+j.rows.filter(different).length+' distinzioni'+(j.summary.cut?' · limite raggiunto':'');
+   const separated=j.rows.filter(r=>!r.conflict&&
+    (model.separate(r.formula,j.summary.goalFormula)||model.separate(j.summary.goalFormula,r.formula)));
+   if(separated.length)button(msg,separated.length+' confronti distinti su ℕ',()=>openNode(runId(j,separated[0].id)));
    button(msg,'Apri',()=>openNode(runId(j,0)),'link');
    if(!plan)add(box,'p','Campagna conclusa · '+done.length+' ricerche.');
    if($('stepCampaign').checked)break

@@ -55,6 +55,7 @@
  <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la formula iniziale</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Limite per ricerca<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
  <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione</label>
  <p class="note">Al massimo un esperimento aggiuntivo per definizione, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
+ <label class="check"><input type="checkbox" id="alternate">Alterna i rami per profilo dal secondo livello · sperimentale</label>
  <label class="check"><input type="checkbox" id="stepCampaign">Metti in pausa dopo ogni ricerca</label>
  <div id="resumeBox" class="passage" hidden><b id="planText"></b><p id="planNext" class="note"></p>
  <div class="chips"><button id="resumeCampaign" class="primary">Riprendi ricerca</button><button id="clearPlan">Rimuovi coda</button></div></div>

@@ -70,7 +70,7 @@ $('compose').onclick=()=>{if(guided())$('parsed').scrollIntoView({block:'center'
 $('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
- const c={pairs:$('pairs').checked,structural:$('structural').checked,reduction:$('reduction').value,parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
+ const c={strategy:$('strategy').value,pairs:$('pairs').checked,structural:$('structural').checked,reduction:$('reduction').value,parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
  for(const k of fields)c[k]=$(k).value.trim();
  for(const k of flags)c[k]=$(k).checked;
  for(const k of numbers)c[k]=Number($(k).value);
@@ -120,6 +120,7 @@ function loadConfig(c){
  restoreEdits(c);
  $('pairs').checked=c.pairs!==false;
  $('structural').checked=c.structural===true;
+ $('strategy').value=c.strategy==='profiles-v1'?c.strategy:'levels';$('strategy').onchange();
  $('reduction').value=c.reduction||'canonical-v1';
  if(document.body.dataset.ready)Network.anchorTo(c.anchor);
  for(const k of fields)$(k).value=safeText(c[k]);
@@ -290,7 +291,9 @@ function preview(){
  try{const spec=engine.compile(read());$('familyLimit').hidden=!spec.familyMode;$('parsed').textContent=formatFormula(spec.root);editor(spec)}
  catch(e){$('parsed').textContent=e.message}
 }
+$('strategy').onchange=()=>{$('strategyHint').hidden=$('strategy').value!=='profiles-v1'};
 function preset(){
+ $('strategy').value='levels';$('strategy').onchange();
  freshLab();
  edits.length=redo.length=0;
  $('raw').open=+$('preset').value===examples.length-1;
@@ -466,7 +469,7 @@ function inspect(id){
    add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
   }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
  }
- if(r.evidence&&Object.keys(r.evidence).length){
+ if(job.summary?.goalFormula||r.evidence&&Object.keys(r.evidence).length){
   const review=add(box,'details');review.open=true;add(review,'summary','Controllo indipendente e logica');Network.proofPanel(review,r,job)
  }
  const extra=job.summary?.edges?.filter(([from,to])=>to===id&&from!==r.parent&&job.rows[from])||[];
@@ -497,7 +500,7 @@ function persist(){
  alertUser('Archivio locale non disponibile. Esporta la ricerca in JSON prima di chiudere.')
 }
 function showSources(items){
- $('papers').replaceChildren();$('searchState').textContent=items.length?items.length+' riferimenti da esaminare.':'Nessun riferimento restituito.';
+ $('papers').replaceChildren();$('searchState').textContent=items.length?items.length+' riferimenti bibliografici da confrontare. Verifica ipotesi e conclusioni nel testo prima di attribuire un precedente.':'Nessun riferimento restituito. La novità resta da verificare.';
  for(const i of items){
   const p=add($('papers'),'div','','passage');
   const title=i.title?.[0]||i.DOI||'Senza titolo';
@@ -600,3 +603,22 @@ $('upload').onchange=async e=>{
  }catch(err){$('history').close();alertUser('Importazione non riuscita. '+err.message)}
  finally{e.target.value=''}
 };
+
+async function verifyLean(box,data,source){
+ if(!remote){add(box,'p','Modalità offline · verifica Lean disponibile nel server locale.','note');return}
+ const out=add(box,'p','Controllo Lean in corso…','note');
+ out.setAttribute('role','status');
+ try{
+  const result=await api('lean',data);
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+  const hash=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+  if(result.status==='verified'&&hash===result.sha256){
+   out.textContent='Verificato da Lean · '+result.theorem+' · '+hash.slice(0,12);
+   out.title=result.version+' · SHA-256 '+hash;
+   out.className='badge';return
+  }
+  const why={timeout:'tempo esaurito',busy:'server occupato',unsupported:'certificato non generabile',
+   unavailable:'Lean o Node assente',verified:'il sorgente non coincide',unverified:'controllo non concluso'};
+  out.textContent='Non verificato · '+(why[result.status]||'esito assente')
+ }catch{out.textContent='Non verificato · servizio locale non disponibile'}
+}

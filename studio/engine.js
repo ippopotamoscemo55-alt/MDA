@@ -333,16 +333,38 @@ function* run(c,resume=null,interval=0){
    const next=item.path.split('.').slice(1).reduce((a,i)=>a[i],item.tree);
    row.transformation=describe(q[item.parent].tree,item.path,next);
   }
-  if(item.depth<c.depth){
-   for(let [t,move,pos] of mutations(item.tree,cfg)){
+  function* expand(parent){
+   for(let [t,move,pos] of mutations(q[parent].tree,cfg)){
     try{validate(t,cfg.gens)}catch(_){skipped++;continue}
     const k=identity(t);
     if(print(t).length>2400){skipped++;continue}
     if(!seen.has(k)){
      if(q.length>=c.max){cut=true;continue}
-     seen.set(k,q.length);q.push({tree:t,parent:id,depth:item.depth+1,move,path:pos});
+     seen.set(k,q.length);q.push({tree:t,parent,depth:item.depth+1,move,path:pos});
+     yield k;
     }
-    if(edges.length<5000)edges.push([id,seen.get(k),move,pos]);else cut=true;
+    if(edges.length<5000)edges.push([parent,seen.get(k),move,pos]);else cut=true;
+   }
+  }
+  if(item.depth<c.depth){
+   if(c.strategy!=='profiles-v1'){
+    for(const _ of expand(id)){}
+   }else{
+    item.group=row.group;
+    item.variable=row.count>0&&row.count<row.total;
+    // At a level boundary all parent profiles are known. Child IDs stay stable.
+    if(id===q.length-1){
+     const represented=new Set(),parents=[];
+     for(let i=0;i<=id;i++){
+      const v=q[i];
+      if(v.depth!==item.depth)continue;
+      const rank=v.group===null?3:represented.has(v.group)?2:v.variable?0:1;
+      represented.add(v.group);
+      parents.push({i,rank})
+     }
+     let turns=parents.sort((a,b)=>a.rank-b.rank||a.i-b.i).map(p=>expand(p.i));
+     while(turns.length)turns=turns.filter(it=>!it.next().done)
+    }
    }
   }
   const event={row,queued:q.length};

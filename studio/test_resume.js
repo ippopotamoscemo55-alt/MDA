@@ -40,3 +40,13 @@ test('Resume with canonical reduction, pairs and family domain',()=>{
 test('An interrupted recursive grammar preserves abstract patterns',()=>{
  assert.ok(resumeTest({source:'(all A S (same (Orbit A) A))',grammar:'gen Orbit S = (cl (Orbit $a)) | (neg (Orbit $a))',depth:4,max:50,size:3})>1);
 });
+test('Round-robin search resumes mid-level and preserves parent provenance',()=>{
+ const c={source:'(all x X (closed (sing x)))',depth:3,size:3,max:30,
+  strategy:'profiles-v1',structural:true,domains:true,flip:true,reduction:'canonical-v1'};
+ assert.ok(resumeTest(c)>2);
+ const rows=[...lab.run(c)].filter(e=>e.row).map(e=>e.row);
+ for(const r of rows.slice(1)){
+  assert.ok(r.parent<r.id);
+  assert.equal(rows[r.parent].depth+1,r.depth)
+ }
+});

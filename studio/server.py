@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from build import ROOT, render
+from lean_service import verify_request
 
 HOME = Path(os.environ.get("MDA_STUDIO_HOME", Path.home()/".mda-studio"))
 HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -161,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
             j = json.loads(self.rfile.read(length))
             if not isinstance(j,dict):
                 raise ValueError("Richiesta non valida.")
+            if self.path == "/api/lean":
+                return self.reply(verify_request(j))
             if self.path == "/api/start":
                 return self.reply({"id":launch(j)})
             if self.path == "/api/stop":
