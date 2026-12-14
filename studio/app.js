@@ -27,22 +27,73 @@ const properties=[
  ['T_D','(all x X (ex U O (ex F C (same (meet U F) (sing x)))))','TD locally closed singletons'],
  ['T₁⁄₂','(all x X (or (closed (sing x)) (open (sing x))))','T1/2 separation']
 ];
+properties.push(
+["R₀", "(all x X (all y X (imp (in x (cl (sing y))) (in y (cl (sing x))))))", "R₀"],
+["R₁", "(all x X (all y X (imp (not (same (cl (sing x)) (cl (sing y)))) (ex U O (ex V O (and (in x U) (and (in y V) (disj U V))))))))", "R₁"],
+["Urysohn", "(all x X (all y X (ex U O (ex V O (imp (not (eq x y)) (and (in x U) (and (in y V) (disj (cl U) (cl V)))))))))", "Urysohn"],
+["Completamente normale senza T₁", "(all A S (all B S (imp (and (disj (cl A) B) (disj A (cl B))) (ex U O (ex V O (and (sub A U) (and (sub B V) (disj U V))))))))", "Completamente normale senza T₁"],
+["Semiregolare", "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (sub (int (cl V)) U))))))", "Semiregolare"],
+["Estremamente sconnesso", "(all U O (open (cl U)))", "Estremamente sconnesso"],
+["Topologia a partizione", "(all U O (closed U))", "Topologia a partizione"],
+["Spazio porta", "(all A S (or (open A) (closed A)))", "Spazio porta"],
+["Submassimale", "(all A S (imp (all x X (in x (cl A))) (open A)))", "Submassimale"],
+["Risolvibile", "(ex A S (ex B S (and (disj A B) (and (all x X (in x (cl A))) (all y X (in y (cl B)))))))", "Risolvibile"],
+["Ultraconnesso", "(all A C (all B C (imp (and (ex x X (in x A)) (ex y X (in y B))) (not (disj A B)))))", "Ultraconnesso"],
+["Senza punti isolati", "(all x X (in x (cl (neg (sing x)))))", "Senza punti isolati"],
+["Totalmente separato", "(all x X (all y X (imp (not (eq x y)) (ex U O (and (closed U) (and (in x U) (not (in y U))))))))", "Totalmente separato"],
+["Totalmente sconnesso", "(all K S (imp (all A O (all B O (imp (and (sub K (join A B)) (disj K (meet A B))) (or (sub K A) (sub K B))))) (all x X (all y X (imp (and (in x K) (in y K)) (eq x y))))))", "Totalmente sconnesso"],
+["Localmente connesso", "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (and (sub V U) (all A O (all B O (imp (and (sub V (join A B)) (disj V (meet A B))) (or (sub V A) (sub V B)))))))))))", "Localmente connesso"],
+["Sobrio", "(all F C (imp (and (ex z X (in z F)) (all A C (all B C (imp (same F (join A B)) (or (same F A) (same F B)))))) (ex x X (and (same F (cl (sing x))) (all y X (imp (same F (cl (sing y))) (eq x y)))))))", "Sobrio"],
+["Monotonia della chiusura", "(all A S (all B S (imp (sub A B) (sub (cl A) (cl B)))))", "Monotonia della chiusura"],
+["Estensività della chiusura", "(all A S (sub A (cl A)))", "Estensività della chiusura"],
+["Additività della chiusura", "(all A S (all B S (same (cl (join A B)) (join (cl A) (cl B)))))", "Additività della chiusura"]
+);
 for(const k of ['first','second','conclusion']){
  if(k==='second')add($(k),'option','Nessuna seconda ipotesi').value='-1';
  properties.forEach(([label],i)=>add($(k),'option',label).value=i);
 }
 $('first').value=3;$('second').value=0;$('conclusion').value=2;
-function guided(){
- const a=properties[+$('first').value],b=properties[+$('second').value],c=properties[+$('conclusion').value];
- const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
- loadConfig({name,anchor:Network.anchor,source:b?'(and '+a[1]+' '+b[1]+')':a[1],goal:c[1],grammar:'',rules:'',swap:true,domains:false,flip:false,
- depth:2,max:30,size:4,query:[a,b,c].filter(Boolean).map(x=>x[2]).join(' ')+' topology'});
- $('objective').open=true;$('prompt').textContent='Esamina la radice per la tua domanda, poi confronta i discendenti con la stessa conclusione.';
- $('guided').open=false;preview()
+function guidedRulesFor(src){
+ const r=src.includes('(disj ')?[startRules]:[];
+ if(/\b(open|closed)\b/.test(src))r.push('duale_stato: (closed $a) => (open $a)','chiudi_stato: (open $a) => (closed $a)');
+ if(/\b(cl|int)\b/.test(src))r.push('interno: (cl $a) => (int $a)','chiusura_id: (int $a) => (cl $a)');
+ return r.join('\n');
 }
-$('compose').onclick=()=>{guided();$('source').focus()};
-$('direct').onclick=()=>{if(!active){guided();$('go').click()}};
 
+function guided(){
+ const a=properties[+$('first').value],b=+$('second').value>=0?properties[+$('second').value]:null,c=properties[+$('conclusion').value];
+ const name=a[0]+(b?' + '+b[0]:'')+' ⇒ '+c[0];
+ const source=b?'(and '+a[1]+' '+b[1]+')':a[1];
+ const hasAdjQuant=/\((all|ex)\s+\S+\s+\S+\s+\((all|ex)\b/.test(source);
+ const cfg={
+  name:name.slice(0,80),
+  anchor:document.body.dataset.ready?Network.anchor:null,
+  source,
+  goal:c[1],
+  grammar:'',
+  rules:guidedRulesFor(source),
+  swap:true,
+  domains:!hasAdjQuant,
+  flip:!hasAdjQuant,
+  depth:2,
+  max:30,
+  size:4,
+  query:[a,b,c].filter(Boolean).map(x=>x[2]).join(' ') .slice(0,165)+' topology'
+ };
+ try{
+  loadConfig(cfg);
+ }catch(e){
+  alertUser('Combinazione oltre i limiti di MDA/1 (max 10 quantificatori / 180 termini): '+e.message);
+  return false;
+ }
+ $('objective').open=true;
+ $('prompt').textContent='Domanda impostata: controlla in Verifica la radice (#0) per l’implicazione diretta e i discendenti per le sue variazioni.';
+ preview();
+ return true;
+}
+
+$('compose').onclick=()=>{if(guided()){$('guided').open=false;$('source').focus()}};
+$('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
  const c={parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
@@ -70,8 +121,110 @@ function math(t){
  if(op==='sing')return '{'+math(x)+'}';
  return ({not:'¬',neg:'X ∖ ',open:'Aperto',closed:'Chiuso'}[op]||op)+'('+math(x)+')'
 }
+let viewLang='formal'; // 'formal' | 'human' | 'code'
+
+function human(t){
+ if(typeof t==='string')return t;
+ const [op,x,y,z]=t;
+ const dom={X:'punto',O:'aperto',C:'chiuso',S:'sottoinsieme'};
+ if(op==='all')return 'per ogni '+dom[y]+' '+x+', '+human(z);
+ if(op==='ex')return 'esiste un '+dom[y]+' '+x+' tale che '+human(z);
+ if(op==='not'){
+  if(Array.isArray(x)){
+   if(x[0]==='eq')return human(x[1])+' ≠ '+human(x[2]);
+   if(x[0]==='in')return human(x[1])+' non appartiene a '+human(x[2]);
+   if(x[0]==='disj')return human(x[1])+' e '+human(x[2])+' si intersecano';
+   if(x[0]==='sub')return human(x[1])+' non è contenuto in '+human(x[2]);
+   if(x[0]==='same')return human(x[1])+' ≠ '+human(x[2]);
+  }
+  return 'non vale che ('+human(x)+')';
+ }
+ switch(op){
+  case 'and':return '('+human(x)+' e '+human(y)+')';
+  case 'or':return '('+human(x)+' oppure '+human(y)+')';
+  case 'imp':return '(se '+human(x)+', allora '+human(y)+')';
+  case 'iff':return '('+human(x)+' se e solo se '+human(y)+')';
+  case 'in':return human(x)+' appartiene a '+human(y);
+  case 'eq':return human(x)+' = '+human(y);
+  case 'sub':return human(x)+' è contenuto in '+human(y);
+  case 'same':return human(x)+' coincide con '+human(y);
+  case 'disj':return human(x)+' e '+human(y)+' sono disgiunti';
+  case 'open':return human(x)+' è aperto';
+  case 'closed':return human(x)+' è chiuso';
+  case 'sing':return 'il singoletto {'+human(x)+'}';
+  case 'cl':return 'la chiusura di '+human(x);
+  case 'int':return 'l’interno di '+human(x);
+  case 'neg':return 'il complementare di '+human(x);
+  case 'meet':return '('+human(x)+' ∩ '+human(y)+')';
+  case 'join':return '('+human(x)+' ∪ '+human(y)+')';
+  default:return op+'('+human(x)+')';
+ }
+}
+
+function formatFormula(t){
+ if(viewLang==='code')return engine.print(t);
+ if(viewLang==='human')return human(t);
+ return math(t);
+}
+const edits=[];
+$('notation').onchange=()=>{
+ viewLang=$('notation').value;preview();if(job)render()
+};
+$('undoMove').onclick=()=>{
+ const last=edits.pop();
+ if(last && last.after===$('source').value)$('source').value=last.before;
+ preview()
+};
+function editor({root,gens}){
+ const initial=$('source').value;
+ if(edits.at(-1)?.after!==initial)edits.length=0;
+ $('undoMove').disabled=!edits.length;
+ function visit(t,path){
+  const [op,v,d,body]=typeof t==='string'?[t]:t;
+  const quant=op==='all'||op==='ex';
+  const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:op;
+  const item=button($('branches'),label,()=>{
+   const pane=$('choices');pane.replaceChildren();
+   add(pane,'p',path.join('.')+' · '+formatFormula(t),'math');
+   const seen=new Set([engine.print(root)]);
+   function offer(name,next){
+    const copy=structuredClone(root);
+    let at=copy;
+    for(const i of path.slice(1,-1))at=at[i];
+    if(path.length>1)at[path.at(-1)]=next;
+    const candidate=path.length===1?next:copy,source=engine.print(candidate);
+    if(seen.has(source))return;
+    try{engine.compile({...read(),source})}catch{return}
+    seen.add(source);
+    const line=add(pane,'details');
+    add(line,'summary',name);add(line,'p',formatFormula(candidate),'math');
+    button(line,'Applica',()=>{
+     edits.push({before:initial,after:source});
+     $('source').value=source;preview()
+    });
+   }
+   if(quant){
+    offer('Inverti quantificatore',[op==='all'?'ex':'all',v,d,body]);
+    if(d!=='X')for(const k of ['S','O','C'])offer('Dominio '+k,[op,v,k,body]);
+    if(['all','ex'].includes(body[0])&&body[0]!==op)
+     offer('Scambia i quantificatori',[...body.slice(0,3),[op,v,d,body[3]]]);
+   }else{
+    for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
+     if(group.includes(op))for(const k of group)offer('Sostituisci con '+k,[k,...t.slice(1)]);
+    for(const k of ['cl','int','neg','not'])offer('Applica '+k,[k,t]);
+    if(['not','cl','int','neg'].includes(op))offer('Rimuovi '+op,v);
+   }
+   if(seen.size===1)add(pane,'p','Nessuna mossa locale disponibile per questo termine.')
+  });
+  item.title=path.join('.')+' · '+engine.print(t);
+  if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],[...path,i]);
+ }
+ visit(root,[0])
+}
+
 function preview(){
- try{$('parsed').textContent=math(engine.compile(read()).root)}
+ $('branches').replaceChildren();$('choices').replaceChildren();
+ try{const spec=engine.compile(read());$('parsed').textContent=formatFormula(spec.root);editor(spec)}
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
@@ -142,7 +295,7 @@ function drawMap(rs){
   const [x,y]=positions[r.id];
   const g=el('g',{transform:'translate('+x+','+y+')',tabindex:'0',role:'button','aria-label':'Nodo '+r.id+' '+r.move});
   g.style.cursor='pointer';
-  el('title',{},g).textContent=r.move+' · '+math(engine.parse(r.formula));
+  el('title',{},g).textContent=r.move+' · '+formatFormula(engine.parse(r.formula));
   el('rect',{x:-24,y:-13,width:48,height:26,rx:9,fill:r.id===0?'#163a36':different(r)?'#ffd8b9':!r.group?'#e1e4e6':'#d5e9c7'},g);
   el('text',{x:0,y:4,'text-anchor':'middle',fill:r.id===0?'white':'#173e38','font-size':12},g).textContent='#'+r.id;
   g.onclick=()=>{selection=r.id;tab('verify')};
@@ -175,7 +328,7 @@ function render(){
   let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
   b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
   add(b,'span','#'+r.id+' · '+r.move+' · livello '+r.depth,'note');
-  add(b,'div',math(engine.parse(r.formula)),'math');
+  add(b,'div',formatFormula(engine.parse(r.formula)),'math');
   add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
  }
  if(!list.children.length)add(list,'p',rs.length?'Nessun nodo con questo filtro.':'In attesa del primo nodo…','note');
@@ -191,13 +344,13 @@ function inspect(id){
  const path=add(box,'div','','path'),anc=[];
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
  for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
- add(box,'h3','Variante');add(box,'div',math(engine.parse(r.formula)),'math');
+ add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
  const det=add(box,'details');add(det,'summary','Formula MDA/1 e provenienza');add(det,'pre',r.formula);
  if(r.pattern&&r.pattern!==r.formula){add(det,'b','Produzione espandibile');add(det,'pre',r.pattern)}
  if(job.config.grammar)add(det,'pre',job.config.grammar);
  add(det,'pre',job.config.rules||'Solo trasformazioni integrate.');
  add(det,'p','La posizione 0 indica la radice. Ogni numero successivo è l’indice di un argomento, partendo da 1.','note');
- add(box,'h3','Obiettivo');add(box,'div',math(engine.concrete(engine.parse(job.config.goal||job.config.source),engine.compile(job.config).gens)),'math');
+ add(box,'h3','Obiettivo');add(box,'div',formatFormula(engine.concrete(engine.parse(job.config.goal||job.config.source),engine.compile(job.config).gens)),'math');
  for(let [name,v] of [['Variante ⇒ obiettivo',r.forward],['Obiettivo ⇒ variante',r.back]]){
   const block=add(box,'div','','passage');add(block,'b',name);
   if(v.witness){

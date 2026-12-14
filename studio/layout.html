@@ -24,7 +24,12 @@
 <label>Parti da un esempio<select id="preset"></select></label>
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
 <label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label>
-<div id="parsed" class="math"></div>
+<label>Leggi le formule in<select id="notation"><option value="formal">Simboli matematici</option><option value="human">Italiano</option><option value="code">Codice MDA/1</option></select></label>
+<div id="parsed"  class="math"></div>
+<details id="editor"><summary>Modifica una parte della formula</summary>
+<p class="note">Scegli un termine. Le mosse rispettano i tipi, ma possono cambiare il significato.</p>
+<div id="branches" class="chips"></div><div id="choices"></div>
+<button id="undoMove" disabled>Annulla modifica</button></details>
 <details id="objective"><summary>Proprietà da confrontare</summary>
 <label>Se lasci vuoto, ogni variante sarà confrontata con la radice.<textarea id="goal" rows="3" maxlength="2400" spellcheck="false"></textarea></label></details>
 <details open><summary>Grammatica ricorsiva</summary>

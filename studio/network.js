@@ -253,8 +253,8 @@ function card(){
  button(actions,n.local?'Continua da qui':mappings[n.id]?'Esplora la formula':'Collega una formula',()=>explore(n),'primary');
  if(n.local){
   const j=runs.get(n.jobId),r=n.row;
-  add(box,'p',math(engine.parse(r.formula)),'math');
-  add(box,'p','Obiettivo · '+math(engine.parse(j.summary.goalFormula)),'note');
+  add(box,'p',formatFormula(engine.parse(r.formula)),'math');
+  add(box,'p','Obiettivo · '+formatFormula(engine.parse(j.summary.goalFormula)),'note');
   add(box,'p',r.count+' modelli positivi su '+r.total+' · livello '+r.depth+' · priorità '+r.priority,'note');
   if(r.id===0&&j.config.repair)add(box,'p','Ponte tematico · '+j.config.repair.hypothesis+'. La radice collegata può richiedere assiomi aggiuntivi.','note');
   proofPanel(box,r,j);
@@ -265,7 +265,7 @@ function card(){
   if(n.dopo)add(box,'p',n.dopo);
   formalCards(box,n.id);
   if(mappings[n.id]){
-   const d=add(box,'details');add(d,'summary',mappings[n.id][3]||'Formalizzazione proposta · MDA/1');add(d,'div',math(engine.parse(mappings[n.id][0])),'math')
+   const d=add(box,'details');add(d,'summary',mappings[n.id][3]||'Formalizzazione proposta · MDA/1');add(d,'div',formatFormula(engine.parse(mappings[n.id][0])),'math')
   }
   for(const [k,l] of Object.entries({cambio:'Ingrediente modificato',variante:'Variante',definizione:'Definizione',motivo:'Argomento',prova:'Tipo di prova',letteratura:'Letteratura',prossima:'Prossimo passo'}))
    if(n[k]){const d=add(box,'details');add(d,'summary',l);add(d,'p',n[k])}
@@ -499,6 +499,7 @@ function bind(){
   replay.disabled=true;
   try{await importArchive(new Blob([JSON.stringify(FORMAL.reference)]))}finally{replay.disabled=false}
  });
+ button(intro,'Riproduci 92 ricerche · 13 dicembre',()=>importArchive(new Blob([JSON.stringify(FORMAL.archive)])));
  $('lookLocal').onclick=()=>{
   const keys=$('lookup').value.toLowerCase().trim().split(/\s+/).filter(t=>t.length>=2);
   const el=$('localSources');el.replaceChildren();
