@@ -164,6 +164,8 @@ macro "run_tac" : tactic => `(tactic| (repeat (first | rfl | (congr 1; funext _ 
   cases a <;> cases b <;> simp [strictEq, prim]
 
 @[simp] theorem toBool_bool (b : Bool) : toBool (.bool b) = b := Eq.trans rfl rfl
+@[simp] theorem toBool_null : toBool .null = false := Eq.trans rfl rfl
+@[simp] theorem toBool_arr (l : List Val) : toBool (.arr l) = true := Eq.trans rfl rfl
 @[simp] theorem toBool_num (n : Int) : toBool (.num n) = (n != 0) := Eq.trans rfl rfl
 @[simp] theorem typeOf_str (x : String) : typeOf (.str x) = "string" := Eq.trans rfl rfl
 @[simp] theorem typeOf_arr (l : List Val) : typeOf (.arr l) = "object" := Eq.trans rfl rfl
@@ -216,10 +218,12 @@ macro "js_run" : tactic => `(tactic| simp only [bind_run, thenR_ok, thenR_error,
   seq_run, ret_run, exprS_run, letS_run, ifS_run, body_run, notE_run, andE_run, orE_run, eqE_run, neE_run,
   binE_run, unE_run, typeofE_run, getE_run, boolE_run, isArrayE_run, includesE_run, mapGetE_run, mapSetE_run,
   decLeftE_succ, decLeftE_zero, natCast_not_neg, neg_one_neg, decide_False, decide_True, condR_true, condR_false, optR_some, optR_none, resetEnv_skip_run, ltE_num_run, arrE_run, mapM_nil_run, mapM_cons_run, nth_run, strictEq_str,
-  strictEq_num, strictEq_bool, toBool_bool, toBool_num, typeOf_str, typeOf_arr, isArray_arr, includes_nil,
+  strictEq_num, strictEq_bool, toBool_bool, toBool_null, toBool_arr, toBool_num, typeOf_str, typeOf_arr, isArray_arr, includes_nil,
   includes_cons, mapGet_str, mapSet_str, get_obj, get_arr_zero,  switchS_run, go_nil, go_str, run_nil, run_cons, forOf_run,
   forOf_go_nil, forOf_go_cons, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil, List.find?_cons,
   decide_true, decide_false, Bool.not_true, Bool.not_false, ↓reduceIte, if_true, if_false, String.reduceEq,
   beq_self_eq_true, Option.map_some, Option.getD_some, Bool.false_eq_true, true_and, false_and, cond_true, cond_false])
+
+#print axioms go_str
 
 end MDA.Js

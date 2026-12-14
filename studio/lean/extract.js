@@ -176,8 +176,8 @@ function stmt(s, cx) {
     case 'ForOfStatement': {
       const d = s.left;
       if (d.type !== 'VariableDeclaration' || d.kind !== 'const' || d.declarations[0].id.type !== 'Identifier') bad(s, 'for-of');
-      const name = d.declarations[0].id.name, inner = cx.child(); inner.set(name, 'value');
-      return `letS (${expr(s.right, cx)}) fun _xs => forOf _xs fun ${id(name)} => ${stmt(s.body, inner)}`;
+      const name = d.declarations[0].id.name;
+      return `letS (${expr(s.right, cx)}) fun _xs => forOf _xs (${lift(s, name, cx)})`;
     }
     case 'SwitchStatement': {
       const cases = s.cases, dflt = cases.findIndex(c => !c.test);
@@ -192,13 +192,15 @@ function stmt(s, cx) {
 
 // Definizioni emesse, in ordine di dipendenza.
 const defs = [];
+let current = 'top';
 
 function nested(fn, outer) {
   const captured = [...captures(outer)];
   const name = fn.id.name;
   const call = `${name} ${captured.map(id).join(' ')} fuel`;
   const cx = outer.child();
-  cx.set(name, { fn: true, arity: fn.params.length, call });
+  cx.set(name, { fn: true, rec: true, arity: fn.params.length, call });
+  current = name;
   fn.params.forEach(p => cx.set(p.name, 'value'));
   const params = fn.params.map(p => id(p.name)).join(' ');
   const caps = captured.map(c => `(${id(c)} : Val)`).join(' ');
@@ -206,6 +208,38 @@ function nested(fn, outer) {
     `  | 0, ${fn.params.map(() => '_').join(', ')} => throwE .fuel\n` +
     `  | fuel + 1, ${params.split(' ').join(', ')} =>\n    body (${block(fn.body.body, cx)})`);
   return `${name} ${captured.map(id).join(' ')} fuel`;
+}
+
+// Il corpo di un ciclo diventa una definizione separata (lambda lifting): le
+// variabili locali libere e le funzioni ricorsive sono parametri espliciti.
+let lifted = 0;
+function lift(loop, name, cx) {
+  const free = [], recs = [];
+  const seen = new Set([name]);
+  const walk = n => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'Identifier' && !seen.has(n.name)) {
+      const k = cx.get(n.name);
+      if (k === 'value') { seen.add(n.name); free.push(n.name); }
+      else if (k && k.fn && k.rec) { seen.add(n.name); recs.push(n.name); }
+    }
+    for (const key in n) if (key !== 'parent') { const v = n[key]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
+  };
+  walk(loop.body);
+  const def = `${current}_for${++lifted}`;
+  const inner = new Ctx();
+  free.forEach(v => inner.set(v, 'value'));
+  inner.set(name, 'value');
+  recs.forEach(r => inner.set(r, { fn: true, arity: cx.get(r).arity, call: `rec_${r}` }));
+  // Le funzioni non ricorsive (quant) restano visibili.
+  // Le funzioni non ricorsive (quant) e gli oggetti di stato (Map, budget) restano visibili.
+  for (let c = cx; c; c = c.parent) for (const [k, v] of c.vars)
+    if (((v && v.fn && !v.rec) || v === 'map' || v === 'budget') && !inner.get(k)) inner.set(k, v);
+  const params = [...recs.map(r => `(rec_${r} : ${'Val → '.repeat(cx.get(r).arity)}M Val)`),
+    ...free.map(v => `(${id(v)} : Val)`), `(${id(name)} : Val)`];
+  defs.push(`def ${def} ${params.join(' ')} : Stmt :=\n  ${stmt(loop.body, inner)}`);
+  const args = [...recs.map(r => `(${cx.get(r).call})`), ...free.map(id)];
+  return `${def} ${args.join(' ')}`;
 }
 
 function captures(cx) {
@@ -251,6 +285,8 @@ namespace MDA.DecideJs
 open MDA.Js
 
 ${defs.join('\n\n')}
+
+#print axioms decide
 
 end MDA.DecideJs
 `);

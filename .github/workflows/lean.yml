@@ -65,5 +65,6 @@ jobs:
       - name: Prove e conformità di MDA Studio
         run: |
           lean --version
+          npm install --no-save --prefix studio/lean acorn@8.19.2
           node --test studio/test*js
           LEAN=lean python3 studio/lean/verify_all.py

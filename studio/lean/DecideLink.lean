@@ -624,5 +624,667 @@ theorem ev_atom : ∀ (a : Atom) (sc : Scope) (env : Env) (je : String → Optio
         rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
 
 
+/-! ## Formule: esiti con budget e ambiente mutabile -/
+
+/-- Il risultato JS corrisponde a quello di `execTB`; l'ambiente JS cresce e resta coerente. -/
+def Agrees (je : String → Option Val) : Option (Bool × Env × Nat) → Except Exc (Val × St) → Prop
+  | none, .error e => e = .limit
+  | some (b, e', k'), .ok (v, st) => v = .bool b ∧ st.left = (k' : Int) ∧
+      (∀ y, (je y).isSome → (st.env y).isSome) ∧ (∀ y w, st.env y = some w → w = .num (e' y))
+  | _, _ => False
+
+omit hs hp in
+theorem agrees_none {je j} (h : Agrees je none j) : j = .error .limit := by
+  cases j with
+  | error e => simp [Agrees] at h; rw [h]
+  | ok p => simp [Agrees] at h
+
+omit hs hp in
+theorem agrees_some {je b e' k' j} (h : Agrees je (some (b, e', k')) j) :
+    ∃ je', j = .ok (.bool b, ⟨je', k'⟩) ∧ (∀ y, (je y).isSome → (je' y).isSome) ∧
+      (∀ y w, je' y = some w → w = .num (e' y)) := by
+  cases j with
+  | error e => simp [Agrees] at h
+  | ok p =>
+    obtain ⟨v, ⟨je', l⟩⟩ := p
+    simp only [Agrees] at h
+    obtain ⟨rfl, rfl, h1, h2⟩ := h
+    exact ⟨je', rfl, h1, h2⟩
+
+include hs in
+theorem execTB_frame (f : Formula) (sc : Scope) (env : Env) (k : Nat) (b : Bool) (e' : Env) (k' : Nat)
+    (h : f.ok sc = true) (hb : Bounds T sc env) (hr : execTB T f env k = some (b, e', k')) :
+    Frame sc env e' := by
+  have h1 := budget_sound T f env k b e' k' hr
+  have h2 := execT_correct hs f sc env (b, e') h hb h1
+  have h3 := (exec_correct T.space f sc env env h (fun _ _ => rfl)).2
+  rw [← h2] at h3
+  exact h3
+
+omit hs hp in
+theorem rel_next {sc je env je' env'} (hr : Rel sc je env) (hm : ∀ y, (je y).isSome → (je' y).isSome)
+    (hc : ∀ y w, je' y = some w → w = .num (env' y)) : Rel sc je' env' :=
+  ⟨fun y hy => hm y (hr.1 y hy), hc⟩
+
+/-- Esito di un passo del ciclo: `none` se si prosegue, `some` con il valore restituito. -/
+def BodyAgrees (all : Bool) (je : String → Option Val) :
+    Option (Bool × Env × Nat) → Except Exc (Option Val × St) → Prop
+  | none, .error e => e = .limit
+  | some (b, e', k'), .ok (o, st) => o = (if b = all then none else some (.bool b)) ∧ st.left = (k' : Int) ∧
+      (∀ y, (je y).isSome → (st.env y).isSome) ∧ (∀ y w, st.env y = some w → w = .num (e' y))
+  | _, _ => False
+
+omit hs hp in
+theorem bodyAgrees_none {all je j} (h : BodyAgrees all je none j) : j = .error .limit := by
+  cases j with
+  | error e => simp [BodyAgrees] at h; rw [h]
+  | ok p => simp [BodyAgrees] at h
+
+omit hs hp in
+theorem bodyAgrees_some {all je b e' k' j} (h : BodyAgrees all je (some (b, e', k')) j) :
+    ∃ je', j = .ok ((if b = all then none else some (.bool b)), ⟨je', k'⟩) ∧
+      (∀ y, (je y).isSome → (je' y).isSome) ∧ (∀ y w, je' y = some w → w = .num (e' y)) := by
+  cases j with
+  | error e => simp [BodyAgrees] at h
+  | ok p =>
+    obtain ⟨o, ⟨je', l⟩⟩ := p
+    simp only [BodyAgrees] at h
+    obtain ⟨rfl, rfl, h1, h2⟩ := h
+    exact ⟨je', rfl, h1, h2⟩
+
+omit hs hp in
+/-- Il ciclo `for (const v of s[y])` generato coincide con `scanB`, elemento per elemento. -/
+theorem loop (all : Bool) (x : String) (a : Formula) (sc : Scope) (P : Nat → Prop) (body : Val → Stmt)
+    (hbody : ∀ v env je k, P v → Rel sc je env → Bounds T sc env →
+      BodyAgrees all je (execTB T a (Core.bind env x v) k) (body (.num v) ⟨je, k⟩))
+    (hframe : ∀ v env k b e' k', P v → Bounds T sc env →
+      execTB T a (Core.bind env x v) k = some (b, e', k') → Frame sc env e') :
+    ∀ vs : List Nat, (∀ v ∈ vs, P v) → ∀ env je k, Rel sc je env → Bounds T sc env →
+      BodyAgrees all je (scanB all x (execTB T a) vs env k)
+        (forOf.go body (vs.map fun (v : Nat) => Val.num ↑v) ⟨je, k⟩) := by
+  intro vs
+  induction vs with
+  | nil =>
+    intro _ env je k hr _
+    simp only [scanB, List.map_nil, forOf_go_nil, BodyAgrees, if_pos rfl, true_and]
+    exact ⟨by simp, fun _ h => h, hr.2⟩
+  | cons v vs ih =>
+    intro hv env je k hr hb
+    have hP := hv v List.mem_cons_self
+    have h1 := hbody v env je k hP hr hb
+    simp only [List.map_cons, forOf_go_cons, seq_run, scanB]
+    cases hA : execTB T a (Core.bind env x v) k with
+    | none =>
+      rw [hA] at h1
+      rw [bodyAgrees_none h1]
+      simp [thenR_error, BodyAgrees]
+    | some r =>
+      obtain ⟨b, e', k'⟩ := r
+      rw [hA] at h1
+      obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some h1
+      rw [hj, thenR_ok]
+      have hf := hframe v env k b e' k' hP hb hA
+      by_cases hball : b = all
+      · subst hball
+        simp only [if_pos rfl, optR_none]
+        have h2 := ih (fun w hw => hv w (List.mem_cons_of_mem _ hw)) e' je' k'
+          (rel_next hr hm hc) (bounds_frame hb hf)
+        cases hS : scanB b x (execTB T a) vs e' k' with
+        | none => rw [hS] at h2; rw [bodyAgrees_none h2]; simp [BodyAgrees]
+        | some q =>
+          obtain ⟨b2, e2, k2⟩ := q
+          rw [hS] at h2
+          obtain ⟨je2, hj2, hm2, hc2⟩ := bodyAgrees_some h2
+          rw [hj2]
+          simp only [BodyAgrees, true_and]
+          exact ⟨rfl, rfl, fun y hy => hm2 y (hm y hy), hc2⟩
+      · simp only [if_neg hball, optR_some, BodyAgrees, true_and]
+        have : b = !all := by cases b <;> cases all <;> simp_all
+        refine ⟨by simp [this], hm, hc⟩
+
+include hs hp in
+theorem ev_formula : ∀ (f : Formula) (sc : Scope) (env : Env) (je : String → Option Val) (k fuel : Nat),
+    f.ok sc = true → Bounds T sc env → Rel sc je env → Formula.height f < fuel →
+    Agrees je (execTB T f env k) (ev tr (encS T) fuel (encF f) ⟨je, k⟩) := by
+  intro f
+  induction f with
+  | atom a =>
+    intro sc env je k fuel h hb hr hf
+    rw [encF, ev_atom T hs hp tr a sc env je k fuel h hb hr (by simpa [Formula.height] using hf)]
+    by_cases hc : Budget.atomCost a ≤ k
+    · simp [execTB, pay, hc, Agrees]; exact hr.2
+    · simp [execTB, pay, hc, Agrees]
+  | neg a ih =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      have hb1 := hb
+      have hr1 := hr
+      have i1 := ih sc env je k f h hb1 hr1 (by simp [Formula.height] at hf; omega)
+      cases hA1 : execTB T _ env k with
+      | none =>
+        rw [hA1] at i1; rw [agrees_none i1]
+        js_run
+        simp [execTB, pay, hA1, Agrees]
+      | some r =>
+        obtain ⟨b1, e1, k1⟩ := r
+        rw [hA1] at i1
+        obtain ⟨je1, hj1, hm1, hc1⟩ := agrees_some i1
+        rw [hj1]; js_run
+        simp [execTB, pay, hA1, Agrees]
+        exact ⟨hm1, hc1⟩
+  | conj a c iha ihc =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      simp only [Formula.ok, Bool.and_eq_true] at h
+      have hb1 := hb
+      have hr1 := hr
+      have i1 := iha sc env je k f h.1 hb1 hr1 (by simp [Formula.height] at hf; omega)
+      cases hA1 : execTB T _ env k with
+      | none =>
+        rw [hA1] at i1; rw [agrees_none i1]
+        js_run
+        simp [execTB, pay, hA1, Agrees]
+      | some r =>
+        obtain ⟨b1, e1, k1⟩ := r
+        rw [hA1] at i1
+        obtain ⟨je1, hj1, hm1, hc1⟩ := agrees_some i1
+        rw [hj1]; js_run
+        cases b1
+        · js_run
+          simp [execTB, pay, hA1, Agrees]
+          exact ⟨hm1, hc1⟩
+        · js_run
+          have hfr := execTB_frame T hs a sc env k _ e1 k1 h.1 hb hA1
+          have hb2 := bounds_frame hb hfr
+          have hr2 := rel_next hr hm1 hc1
+          have i2 := ihc sc e1 je1 k1 f h.2 hb2 hr2 (by simp [Formula.height] at hf; omega)
+          cases hA2 : execTB T _ e1 k1 with
+          | none =>
+            rw [hA2] at i2; rw [agrees_none i2]
+            js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+          | some r =>
+            obtain ⟨b2, e2, k2⟩ := r
+            rw [hA2] at i2
+            obtain ⟨je2, hj2, hm2, hc2⟩ := agrees_some i2
+            rw [hj2]; js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+            exact ⟨fun y hy => hm2 y (hm1 y hy), hc2⟩
+  | disj a c iha ihc =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      simp only [Formula.ok, Bool.and_eq_true] at h
+      have hb1 := hb
+      have hr1 := hr
+      have i1 := iha sc env je k f h.1 hb1 hr1 (by simp [Formula.height] at hf; omega)
+      cases hA1 : execTB T _ env k with
+      | none =>
+        rw [hA1] at i1; rw [agrees_none i1]
+        js_run
+        simp [execTB, pay, hA1, Agrees]
+      | some r =>
+        obtain ⟨b1, e1, k1⟩ := r
+        rw [hA1] at i1
+        obtain ⟨je1, hj1, hm1, hc1⟩ := agrees_some i1
+        rw [hj1]; js_run
+        cases b1
+        · js_run
+          have hfr := execTB_frame T hs a sc env k _ e1 k1 h.1 hb hA1
+          have hb2 := bounds_frame hb hfr
+          have hr2 := rel_next hr hm1 hc1
+          have i2 := ihc sc e1 je1 k1 f h.2 hb2 hr2 (by simp [Formula.height] at hf; omega)
+          cases hA2 : execTB T _ e1 k1 with
+          | none =>
+            rw [hA2] at i2; rw [agrees_none i2]
+            js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+          | some r =>
+            obtain ⟨b2, e2, k2⟩ := r
+            rw [hA2] at i2
+            obtain ⟨je2, hj2, hm2, hc2⟩ := agrees_some i2
+            rw [hj2]; js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+            exact ⟨fun y hy => hm2 y (hm1 y hy), hc2⟩
+        · js_run
+          simp [execTB, pay, hA1, Agrees]
+          exact ⟨hm1, hc1⟩
+  | imp a c iha ihc =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      simp only [Formula.ok, Bool.and_eq_true] at h
+      have hb1 := hb
+      have hr1 := hr
+      have i1 := iha sc env je k f h.1 hb1 hr1 (by simp [Formula.height] at hf; omega)
+      cases hA1 : execTB T _ env k with
+      | none =>
+        rw [hA1] at i1; rw [agrees_none i1]
+        js_run
+        simp [execTB, pay, hA1, Agrees]
+      | some r =>
+        obtain ⟨b1, e1, k1⟩ := r
+        rw [hA1] at i1
+        obtain ⟨je1, hj1, hm1, hc1⟩ := agrees_some i1
+        rw [hj1]; js_run
+        cases b1
+        · js_run
+          simp [execTB, pay, hA1, Agrees]
+          exact ⟨hm1, hc1⟩
+        · js_run
+          have hfr := execTB_frame T hs a sc env k _ e1 k1 h.1 hb hA1
+          have hb2 := bounds_frame hb hfr
+          have hr2 := rel_next hr hm1 hc1
+          have i2 := ihc sc e1 je1 k1 f h.2 hb2 hr2 (by simp [Formula.height] at hf; omega)
+          cases hA2 : execTB T _ e1 k1 with
+          | none =>
+            rw [hA2] at i2; rw [agrees_none i2]
+            js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+          | some r =>
+            obtain ⟨b2, e2, k2⟩ := r
+            rw [hA2] at i2
+            obtain ⟨je2, hj2, hm2, hc2⟩ := agrees_some i2
+            rw [hj2]; js_run
+            simp [execTB, pay, hA1, hA2, Agrees]
+            exact ⟨fun y hy => hm2 y (hm1 y hy), hc2⟩
+  | iff a c iha ihc =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      simp only [Formula.ok, Bool.and_eq_true] at h
+      have hb1 := hb
+      have hr1 := hr
+      have i1 := iha sc env je k f h.1 hb1 hr1 (by simp [Formula.height] at hf; omega)
+      cases hA1 : execTB T _ env k with
+      | none =>
+        rw [hA1] at i1; rw [agrees_none i1]
+        js_run
+        simp [execTB, pay, hA1, Agrees]
+      | some r =>
+        obtain ⟨b1, e1, k1⟩ := r
+        rw [hA1] at i1
+        obtain ⟨je1, hj1, hm1, hc1⟩ := agrees_some i1
+        rw [hj1]; js_run
+        have hfr := execTB_frame T hs a sc env k _ e1 k1 h.1 hb hA1
+        have hb2 := bounds_frame hb hfr
+        have hr2 := rel_next hr hm1 hc1
+        have i2 := ihc sc e1 je1 k1 f h.2 hb2 hr2 (by simp [Formula.height] at hf; omega)
+        cases hA2 : execTB T _ e1 k1 with
+        | none =>
+          rw [hA2] at i2; rw [agrees_none i2]
+          js_run
+          simp [execTB, pay, hA1, hA2, Agrees]
+        | some r =>
+          obtain ⟨b2, e2, k2⟩ := r
+          rw [hA2] at i2
+          obtain ⟨je2, hj2, hm2, hc2⟩ := agrees_some i2
+          rw [hj2]; js_run
+          simp [execTB, pay, hA1, hA2, Agrees]
+          refine ⟨?_, fun y hy => hm2 y (hm1 y hy), hc2⟩
+          cases b1 <;> cases b2 <;> rfl
+
+  | univ x d a ih =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    simp only [Formula.ok, Bool.and_eq_true] at h
+    obtain ⟨hx, ha⟩ := h
+    have hsx : sc x = none := by simpa using hx
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      cases hd : T.dom d with
+      | none =>
+        have hdF : d = .F := by cases d <;> simp_all [Tables.dom]
+        subst hdF
+        have hTF : T.F = none := by simpa [Tables.dom] using hd
+        simp only [Dom.text]; js_run
+        simp only [get_F, hTF]; js_run
+        simp [execTB, pay, hd, Agrees]
+      | some vs =>
+        obtain ⟨-, hvs⟩ := dom_spec hs hd
+        have hbody : ∀ v env' je' k', (v < bound T.n d ∧ (d = .F → T.F.isSome)) → Rel sc je' env' →
+            Bounds T sc env' →
+            BodyAgrees true je' (execTB T a (Core.bind env' x v) k')
+              (ev_for1 (ev tr (encS T) f) (.str x) (encF a) (.bool true) (.num v) ⟨je', k'⟩) := by
+          intro v env' je' k' hP hr' hb'
+          simp only [ev_for1]; js_run
+          have hr2 : Rel (Core.bind sc x (some d)) (fun y => if y = x then some (Val.num ↑v) else je' y)
+              (Core.bind env' x v) := by
+            refine ⟨fun y hy => ?_, fun y w hw => ?_⟩
+            · by_cases hyx : y = x
+              · simp [hyx]
+              · simp only [hyx, if_false]; exact hr'.1 y (by simpa [Core.bind, hyx] using hy)
+            · by_cases hyx : y = x
+              · simp [hyx] at hw; simp [Core.bind, hyx, ← hw]
+              · simp only [hyx, if_false] at hw; rw [hr'.2 y w hw]; simp [Core.bind, hyx]
+          have hb2 : Bounds T (Core.bind sc x (some d)) (Core.bind env' x v) := by
+            intro y d' hy
+            by_cases hyx : y = x
+            · subst hyx; simp [Core.bind] at hy; subst hy; simpa [Core.bind] using hP
+            · simp only [Core.bind, hyx, if_false] at hy ⊢; exact hb' y d' hy
+          have i := ih (Core.bind sc x (some d)) (Core.bind env' x v) _ k' f ha hb2 hr2
+            (by simp [Formula.height] at hf; omega)
+          cases hA : execTB T a (Core.bind env' x v) k' with
+          | none => rw [hA] at i; rw [agrees_none i]; js_run; simp [BodyAgrees]
+          | some r =>
+            obtain ⟨b, e', k''⟩ := r
+            rw [hA] at i
+            obtain ⟨je3, hj, hm, hc⟩ := agrees_some i
+            rw [hj]; js_run
+            have hm' : ∀ y, (je' y).isSome → (je3 y).isSome := fun y hy => hm y (by
+              by_cases hyx : y = x <;> simp [hyx, hy])
+            cases b <;> simp [BodyAgrees, hm', hc] <;> exact ⟨hm', hc⟩
+        have hframe : ∀ v env' k' b e' k'', (v < bound T.n d ∧ (d = .F → T.F.isSome)) → Bounds T sc env' →
+            execTB T a (Core.bind env' x v) k' = some (b, e', k'') → Frame sc env' e' := by
+          intro v env' k' b e' k'' hP hb' hA
+          have hb2 : Bounds T (Core.bind sc x (some d)) (Core.bind env' x v) := by
+            intro y d' hy
+            by_cases hyx : y = x
+            · subst hyx; simp [Core.bind] at hy; subst hy; simpa [Core.bind] using hP
+            · simp only [Core.bind, hyx, if_false] at hy ⊢; exact hb' y d' hy
+          have hfr := execTB_frame T hs a _ _ k' b e' k'' ha hb2 hA
+          intro y hy
+          have hyx : y ≠ x := by intro e; subst e; simp [hsx] at hy
+          have := hfr y (by simpa [Core.bind, hyx] using hy)
+          simpa [Core.bind, hyx] using this
+        have L := loop T true x a sc _ _ hbody hframe vs hvs env je k hr hb
+        cases d
+        case X =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .X vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB true x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case S =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .S vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB true x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case O =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .O vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB true x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case C =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .C vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB true x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case F =>
+          simp only [Dom.text]; js_run
+          obtain ⟨F, hT⟩ : ∃ F, T.F = some F := by
+            cases hT : T.F with
+            | none => simp [Tables.dom, hT] at hd
+            | some F => exact ⟨F, rfl⟩
+          simp only [get_F, hT]; js_run
+          have hFv : vs = F := by simpa [Tables.dom, hT, eq_comm] using hd
+          rw [← hFv]
+          simp only [nums, forOf_run]; js_run
+          cases hS : scanB true x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+  | exist x d a ih =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨f, rfl⟩ : ∃ f, fuel = f + 1 := ⟨fuel - 1, by simp [Formula.height] at hf; omega⟩
+    simp only [Formula.ok, Bool.and_eq_true] at h
+    obtain ⟨hx, ha⟩ := h
+    have hsx : sc x = none := by simpa using hx
+    cases k with
+    | zero => simp only [encF]; rw [ev.eq_2]; js_run; simp [execTB, pay, Agrees]
+    | succ k =>
+      simp only [encF]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      cases hd : T.dom d with
+      | none =>
+        have hdF : d = .F := by cases d <;> simp_all [Tables.dom]
+        subst hdF
+        have hTF : T.F = none := by simpa [Tables.dom] using hd
+        simp only [Dom.text]; js_run
+        simp only [get_F, hTF]; js_run
+        simp [execTB, pay, hd, Agrees]
+      | some vs =>
+        obtain ⟨-, hvs⟩ := dom_spec hs hd
+        have hbody : ∀ v env' je' k', (v < bound T.n d ∧ (d = .F → T.F.isSome)) → Rel sc je' env' →
+            Bounds T sc env' →
+            BodyAgrees false je' (execTB T a (Core.bind env' x v) k')
+              (ev_for1 (ev tr (encS T) f) (.str x) (encF a) (.bool false) (.num v) ⟨je', k'⟩) := by
+          intro v env' je' k' hP hr' hb'
+          simp only [ev_for1]; js_run
+          have hr2 : Rel (Core.bind sc x (some d)) (fun y => if y = x then some (Val.num ↑v) else je' y)
+              (Core.bind env' x v) := by
+            refine ⟨fun y hy => ?_, fun y w hw => ?_⟩
+            · by_cases hyx : y = x
+              · simp [hyx]
+              · simp only [hyx, if_false]; exact hr'.1 y (by simpa [Core.bind, hyx] using hy)
+            · by_cases hyx : y = x
+              · simp [hyx] at hw; simp [Core.bind, hyx, ← hw]
+              · simp only [hyx, if_false] at hw; rw [hr'.2 y w hw]; simp [Core.bind, hyx]
+          have hb2 : Bounds T (Core.bind sc x (some d)) (Core.bind env' x v) := by
+            intro y d' hy
+            by_cases hyx : y = x
+            · subst hyx; simp [Core.bind] at hy; subst hy; simpa [Core.bind] using hP
+            · simp only [Core.bind, hyx, if_false] at hy ⊢; exact hb' y d' hy
+          have i := ih (Core.bind sc x (some d)) (Core.bind env' x v) _ k' f ha hb2 hr2
+            (by simp [Formula.height] at hf; omega)
+          cases hA : execTB T a (Core.bind env' x v) k' with
+          | none => rw [hA] at i; rw [agrees_none i]; js_run; simp [BodyAgrees]
+          | some r =>
+            obtain ⟨b, e', k''⟩ := r
+            rw [hA] at i
+            obtain ⟨je3, hj, hm, hc⟩ := agrees_some i
+            rw [hj]; js_run
+            have hm' : ∀ y, (je' y).isSome → (je3 y).isSome := fun y hy => hm y (by
+              by_cases hyx : y = x <;> simp [hyx, hy])
+            cases b <;> simp [BodyAgrees, hm', hc] <;> exact ⟨hm', hc⟩
+        have hframe : ∀ v env' k' b e' k'', (v < bound T.n d ∧ (d = .F → T.F.isSome)) → Bounds T sc env' →
+            execTB T a (Core.bind env' x v) k' = some (b, e', k'') → Frame sc env' e' := by
+          intro v env' k' b e' k'' hP hb' hA
+          have hb2 : Bounds T (Core.bind sc x (some d)) (Core.bind env' x v) := by
+            intro y d' hy
+            by_cases hyx : y = x
+            · subst hyx; simp [Core.bind] at hy; subst hy; simpa [Core.bind] using hP
+            · simp only [Core.bind, hyx, if_false] at hy ⊢; exact hb' y d' hy
+          have hfr := execTB_frame T hs a _ _ k' b e' k'' ha hb2 hA
+          intro y hy
+          have hyx : y ≠ x := by intro e; subst e; simp [hsx] at hy
+          have := hfr y (by simpa [Core.bind, hyx] using hy)
+          simpa [Core.bind, hyx] using this
+        have L := loop T false x a sc _ _ hbody hframe vs hvs env je k hr hb
+        cases d
+        case X =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .X vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB false x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case S =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .S vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB false x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case O =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .O vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB false x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case C =>
+          simp only [Dom.text]; js_run
+          have hg := get_dom T .C vs hd
+          simp only [Dom.text] at hg; simp only [hg]; js_run
+          simp only [nums, forOf_run]
+          cases hS : scanB false x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+        case F =>
+          simp only [Dom.text]; js_run
+          obtain ⟨F, hT⟩ : ∃ F, T.F = some F := by
+            cases hT : T.F with
+            | none => simp [Tables.dom, hT] at hd
+            | some F => exact ⟨F, rfl⟩
+          simp only [get_F, hT]; js_run
+          have hFv : vs = F := by simpa [Tables.dom, hT, eq_comm] using hd
+          rw [← hFv]
+          simp only [nums, forOf_run]; js_run
+          cases hS : scanB false x (execTB T a) vs env k with
+          | none =>
+            rw [hS] at L; rw [bodyAgrees_none L]; js_run
+            simp [execTB, pay, hd, hS, Agrees]
+          | some r =>
+            obtain ⟨b, e', k'⟩ := r
+            rw [hS] at L
+            obtain ⟨je', hj, hm, hc⟩ := bodyAgrees_some L
+            rw [hj]
+            cases b <;> (js_run; simp [execTB, pay, hd, hS, Agrees]) <;> exact ⟨hm, hc⟩
+
+include hs hp in
+/-- `decide` estratto da engine.js, su una formula chiusa ben tipata, coincide con `execTB`. -/
+theorem decide_agrees (f : Formula) (hok : f.ok (fun _ => none) = true) (k fuel : Nat)
+    (hfuel : Formula.height f < fuel) (je : String → Option Val) :
+    Agrees (fun _ => none) (execTB T f (fun _ => 0) k) (DecideJs.decide fuel (encF f) (encS T) ⟨je, k⟩) := by
+  have hr : Rel (fun _ => none) (fun _ => none) (fun _ => 0) := ⟨fun _ h => by simp at h, fun _ _ h => by simp at h⟩
+  have hb : Bounds T (fun _ => none) (fun _ => 0) := fun _ _ h => by simp at h
+  have h := ev_formula T hs hp (encF f) f (fun _ => none) (fun _ => 0) (fun _ => none) k fuel hok hb hr hfuel
+  simp only [DecideJs.decide]; js_run
+  cases hA : execTB T f (fun _ => 0) k with
+  | none => rw [hA] at h; rw [agrees_none h]; js_run; simp [Agrees]
+  | some r =>
+    obtain ⟨b, e', k'⟩ := r
+    rw [hA] at h
+    obtain ⟨je', hj, hm, hc⟩ := agrees_some h
+    rw [hj]; js_run
+    simp only [Agrees, true_and]
+    exact ⟨fun _ h => by simp at h, hc⟩
+
+include hs hp in
+/-- Ogni valore restituito da `decide` è il valore di verità della formula nello spazio. -/
+theorem decide_correct (f : Formula) (hok : f.ok (fun _ => none) = true) (k fuel : Nat)
+    (hfuel : Formula.height f < fuel) (st : St) (v : Val) (st' : St)
+    (h : DecideJs.decide fuel (encF f) (encS T) ⟨st.env, k⟩ = .ok (v, st')) :
+    v = .bool (f.run T.space (fun _ => 0)) := by
+  have ha := decide_agrees T hs hp f hok k fuel hfuel st.env
+  rw [h] at ha
+  cases hA : execTB T f (fun _ => 0) k with
+  | none => rw [hA] at ha; simp [Agrees] at ha
+  | some r =>
+    obtain ⟨b, e', k'⟩ := r
+    rw [hA] at ha
+    simp only [Agrees] at ha
+    rw [ha.1, decide_sound T hs f hok _ _ _ _ _ hA]
+
+include hs hp in
+/-- `decide` termina sempre con un valore o con LIMIT: mai `fail`, carburante o costrutti estranei. -/
+theorem decide_limit (f : Formula) (hok : f.ok (fun _ => none) = true) (k fuel : Nat)
+    (hfuel : Formula.height f < fuel) (je : String → Option Val) (e : Exc)
+    (h : DecideJs.decide fuel (encF f) (encS T) ⟨je, k⟩ = .error e) : e = .limit := by
+  have ha := decide_agrees T hs hp f hok k fuel hfuel je
+  rw [h] at ha
+  cases hA : execTB T f (fun _ => 0) k with
+  | none => rw [hA] at ha; simpa [Agrees] using ha
+  | some r => obtain ⟨b, e', k'⟩ := r; rw [hA] at ha; simp [Agrees] at ha
+
 end
+
+#print axioms decide_correct
+#print axioms decide_limit
+
 end MDA.DecideLink

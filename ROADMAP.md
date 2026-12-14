@@ -30,4 +30,4 @@ Prima grammatica per quattro variabili e quattro matrici realizzata. Prossimi pa
 
 ## Lab 03
 
-Catena formale Studio → Core.run completata a meno delle traduzioni manuali di validate, decide e parse (MASTER §32–35). Prossimi passi: ridurre le traduzioni manuali; prove Mathlib per le somme T₁, regolari e normali; decisione sulla promozione delle prove compilate.
+Catena formale Studio → Core.run completata a meno delle traduzioni manuali di validate e parse (MASTER §32–35, 38). `decide` è estratto automaticamente e dimostrato. Prossimi passi: estendere l'estrazione a validate e parse; prove Mathlib per le somme T₁, regolari e normali; decisione sulla promozione delle prove compilate.

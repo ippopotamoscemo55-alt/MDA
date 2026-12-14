@@ -199,4 +199,6 @@ where
     | (t, b) :: cs => do
       if ← strictEq v (← t) then seq b (run cs) else go v cs
 
+#print axioms switchS
+
 end MDA.Js

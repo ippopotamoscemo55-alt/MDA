@@ -1480,3 +1480,40 @@ Run 49247140569 su aa0691f, 14 dicembre 2026, con Lean 4.19.0 e Mathlib v4.19.0.
 Ogni prova accettata usa solo propext, Classical.choice e Quot.sound. Il database non è cambiato. Le prove manuali escono dal sottoinsieme di `verify_proof`, quindi la promozione a proved richiede una decisione di Simone e un modo per registrare l'evidenza prodotta su Actions.
 
 **Primo problema aperto:** decidere la promozione e definire come importare nel database il rapporto di Actions (commit, run, sorgente, assiomi). Poi estendere il generatore alla classe indiscreta.
+
+## 38. P0.4 · decide estratto automaticamente da engine.js e dimostrato · 14 dicembre 2026 (Claude)
+
+La traduzione manuale di `decide` è sostituita da un'estrazione meccanica. La catena dal codice JavaScript a `Core.run` è ora dimostrata in Lean, salvo le ipotesi elencate sotto.
+
+**JsLib.lean.** Semantica del sottoinsieme di JavaScript usato da `decide`:
+- valori: undefined, null, booleani, interi, stringhe, array, oggetti;
+- `ToBoolean`, `===`, `typeof`, accesso a campi e indici, `ToInt32` e gli operatori `& | ^ ~ <<` in complemento a due;
+- stato: la `Map` dell'ambiente e `budget.left`;
+- eccezioni: LIMIT, `fail`, carburante, costrutto non supportato;
+- istruzioni: `return`, `if`, `const`/`let`, destrutturazione, `for...of` con uscita anticipata, `switch` con ricaduta.
+
+**extract.js.** Legge engine.js con acorn 8.19.2, trova `quant` e `decide` e genera DecideJs.lean usando solo JsLib. Il sottoinsieme è chiuso: un costrutto non previsto interrompe la traduzione con un errore. I corpi dei cicli diventano definizioni separate, con la ricorsione passata come parametro. Le definizioni generate sono `quant`, `ev_for1`, `ev` e `decide`. DecideJs.lean riporta lo SHA-256 di engine.js. `verify_all.py` lo rigenera e si ferma se il file nel repository è diverso.
+
+**JsRun.lean.** Regole di esecuzione simbolica per ogni combinatore, valide per qualunque programma generato. Una regola dimostrata con `rfl` sarebbe usata da `simp` come riscrittura definizionale e costringerebbe il kernel a ricontrollare per riduzione l'intero programma. Per questo ogni regola ha una prova non definizionale, e `condR`, `optR` e `thenR` lasciano chiusi i rami non scelti.
+
+**DecideLink.lean.** Codifica `encF`, `encT` e `encA` degli alberi come array, e `encS` dell'oggetto restituito da `model(m)`. Teoremi:
+- `ev_term`: su un termine ben tipato, `ev` restituisce `valT` e consuma `Budget.nodes` visite, oppure LIMIT se il budget non basta;
+- `ev_atom`: su un atomo restituisce `runT` con costo `Budget.atomCost`;
+- `loop`: il ciclo generato coincide con `scanB`, elemento per elemento;
+- `ev_formula`: su una formula `Formula.ok` l'esito coincide con `execTB`, valore, budget residuo e LIMIT, con l'ambiente JS coerente con quello di Lean;
+- `decide_correct`: ogni valore restituito da `decide` estratto è `Formula.run` sullo spazio delle tabelle;
+- `decide_limit`: l'unico errore possibile è LIMIT.
+
+Ipotesi dei teoremi: `Tables.sound`, `shape` (n ≤ 30, lunghezze delle tabelle, famiglie solo con n ≤ 4), formula chiusa `Formula.ok`, carburante maggiore dell'altezza della formula. `tables_conformance.js` verifica `sound` e `shape` con `decide` per i 186 spazi di spaces.json. Assiomi: propext, Classical.choice, Quot.sound.
+
+Comandi provati in locale, con Lean 4.19.0 ufficiale e acorn in `ACORN`: `node studio/lean/extract.js` e la compilazione di JsLib, JsRun, DecideJs e DecideLink (circa 25 secondi), poi `verify_all.py`. In CI il job `studio` installa acorn con npm.
+
+Base fidata rimasta:
+- acorn e la traduzione sintattica di extract.js;
+- la corrispondenza fra le regole di JsLib e la specifica ECMAScript per i valori che il sottoinsieme produce;
+- la codifica `encS` dell'oggetto di `model(m)` per i campi letti da `decide`;
+- il compilatore e il kernel di Lean, il motore JavaScript.
+
+`visits_conformance.js` continua a confrontare `engine.decide` con `execTB` su 12.000 esecuzioni. Con `ev_formula` lo stesso confronto vale anche per il codice estratto.
+
+**Primo problema aperto:** applicare la stessa estrazione a `validate` e a `parse`, che usano `Map`, espressioni regolari e stringhe. Il passo successivo è estendere JsLib a quei costrutti.

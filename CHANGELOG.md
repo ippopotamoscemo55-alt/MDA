@@ -13,6 +13,7 @@
 - GitHub Actions:
   - job `studio` che esegue `verify_all.py`;
   - job `check` con Mathlib v4.19.0, che controlla le congetture in sola lettura e produce un rapporto.
+- Estrazione automatica di `decide` da engine.js in Lean (extract.js, JsLib, JsRun) e prova di correttezza del codice estratto (DecideLink). `verify_all.py` rigenera l'estrazione e fallisce se differisce dal file registrato.
 - Test indipendente delle 24 formule di variations.py. Nessuna migrazione, database invariato.
 
 ## Lab 02 · 2026-12-13

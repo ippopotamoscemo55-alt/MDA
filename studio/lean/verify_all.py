@@ -10,15 +10,21 @@ lean = os.environ.get("LEAN", "lean")
 
 
 def verify():
+    # DecideJs.lean è generato da engine.js: il file nel repository deve coincidere.
+    generated = subprocess.run(["node", str(root / "extract.js")], check=True,
+                               capture_output=True, text=True).stdout
+    if generated != (root / "DecideJs.lean").read_text():
+        raise RuntimeError("DecideJs.lean non corrisponde a engine.js: rigenera con node studio/lean/extract.js")
+    print("DecideJs.lean rigenerato da engine.js: identico", flush=True)
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
-                                    text=True, capture_output=True, timeout=90)
+                                    text=True, capture_output=True, timeout=600)
             log = report.stdout + report.stderr
             print(log, flush=True)
             if report.returncode or "sorry" in log or "axioms" not in log:
