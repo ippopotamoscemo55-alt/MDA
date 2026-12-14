@@ -1435,6 +1435,8 @@ Catena attuale dal testo al valore:
 3. Per le tabelle di spaces.json valgono `Tables.sound` (decide) e `decide_sound` (fino a `Core.run`).
 4. `Transfer.transfer` porta `Core.run` alla semantica generale.
 
+`visits_conformance.js` esegue `execTB` con `#eval` e `engine.decide` sugli stessi casi: 250 alberi (corpus e generatore tipato), 12 spazi, budget 7, 40, 400 e 4000. Le 12.000 esecuzioni coincidono nel valore e nelle visite residue; 7.412 terminano con LIMIT. Budget più alti fanno crescere la catena di chiusure dell'ambiente in `#eval` oltre la pila.
+
 Ipotesi rimaste:
 - le traduzioni manuali `check`, `execTB`, `term`/`items` e `lex` corrispondono al codice JavaScript; i test di conformità le confrontano senza dimostrarlo;
 - la semantica ECMAScript di Number e `Int32`;
@@ -1442,3 +1444,20 @@ Ipotesi rimaste:
 - runtime, compilatore di Lean e motore JavaScript.
 
 **Primo problema aperto:** ridurre le traduzioni manuali, per esempio estraendo `check` e `execTB` in JavaScript da Lean, oppure dimostrando l'equivalenza su un interprete JavaScript formalizzato. In alternativa, tornare alle congetture di preservazione con Mathlib (sezione 33).
+
+## 36. Revisione indipendente delle variazioni e dei casi indecisi
+
+**Le 24 formule di variations.py.** Ho classificato a mano i sei ordini dei quantificatori per le quattro matrici:
+- `xyUV` dà T₀, T₁, T₂ e chiusure disgiunte (Urysohn);
+- `xUyV` dà T_D con la sola distinzione, altrimenti discreto;
+- `xUVy` dà T₁⁄₂ con la sola distinzione, altrimenti discreto;
+- `UxyV` e `UxVy` danno T₁ con la sola distinzione, altrimenti al più un punto;
+- `UVxy` dà sempre al più un punto.
+
+La classificazione coincide con `interpretation()`. `tests/test_variations_independent.py` la confronta per calcolo con definizioni scritte da zero sui soli aperti, su tutti i 186 spazi fino a cinque punti. Lo stesso test controlla le implicazioni della catena sul campione e che nel finito T₁, T₂, chiusure disgiunte e discreto coincidano. È un controllo finito. Le equivalenze T_D e T₁⁄₂ sono dimostrate in Lean da Separation.lean (`oneEarly_iff_TD`, `bothEarly_iff_THalf`).
+
+**I 40 casi indecisi del laboratorio.**
+- I 16 dedotti richiedono solo due lemmi classici: compatto e T₂ implica regolare, compatto e regolare implica normale senza T₁. Entrambi si trovano in Engelking, General Topology, 3.1.9 e dintorni. Nel primo argomento di `COMPACT_RULES` va esplicitato che un chiuso di un compatto è compatto.
+- I 24 confutati hanno tutti come conclusione il discreto e sono confutati da [0,1], che soddisfa tutte le altre proprietà di base. Ho controllato le proprietà di [0,1] nel catalogo.
+
+`lean_ci` compila ora i due lemmi con Mathlib, insieme alle congetture.

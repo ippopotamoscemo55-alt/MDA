@@ -74,7 +74,12 @@ refine ⟨Sum.inl '' U1 ∪ Sum.inr '' U2, Sum.inl '' V1 ∪ Sum.inr '' V2,
 MANUAL = {
     ("normal", "closed_subspace"): ["exact hs.isClosedEmbedding_subtypeVal.normalSpace"],
     ("T0", "disjoint_union"): [_SUM_T0],
-    ("T1", "disjoint_union"): [_SUM_T1],
+    ("T1", "disjoint_union"): [
+        """refine ⟨fun z => ?_⟩
+rcases z with x | y
+· rw [← Set.image_singleton]; exact Topology.IsClosedEmbedding.inl.isClosedMap _ isClosed_singleton
+· rw [← Set.image_singleton]; exact Topology.IsClosedEmbedding.inr.isClosedMap _ isClosed_singleton""",
+        _SUM_T1],
     ("regular", "disjoint_union"): [_SUM_REG],
     ("normal", "disjoint_union"): [_SUM_NOR],
     ("discrete", "quotient"): [
@@ -155,6 +160,9 @@ def run(db):
         for tactic in tactics:
             r = attempt(prefix + indent(tactic), f"mda_statement_{sid}")
             entry["tries"].append({"tactic": tactic, **r})
+            if not r["accepted"] and tactic not in AUTOMATIC:
+                err = [l for l in r["output"].splitlines() if "error" in l][:3]
+                print("  tentativo manuale fallito:", " | ".join(err)[:600], flush=True)
             if r["accepted"]:
                 entry["result"] = "automatic" if tactic in AUTOMATIC else "manual_review"
                 break

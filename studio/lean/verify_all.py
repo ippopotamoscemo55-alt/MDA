@@ -15,7 +15,7 @@ def verify():
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
                      "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=90)
@@ -27,6 +27,7 @@ def verify():
         subprocess.run(["node", str(root/"validate_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"tables_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"parse_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"visits_conformance.js")],env=env,check=True)
         # Reuse the compiled transfer theorem for every historical witness.
         cases = Path(work)/"cases"
         subprocess.run(["node", str(root/"replay.js"), str(root.parent/"examples/campagna-T1.json"),
