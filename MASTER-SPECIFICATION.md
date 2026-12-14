@@ -1,0 +1,1091 @@
+MDA — Mathematical Discovery Automation
+
+Master prompt di sviluppo, audit architetturale e completamento del sistema
+
+0. Mandato generale e contesto del progetto
+
+Riprendiamo lo sviluppo di MDA, un sistema autonomo di esplorazione, variazione e scoperta matematica, inizialmente concentrato sulla topologia generale, ma concepito per essere estensibile ad altri ambiti della matematica.
+
+Repository: https://github.com/ippopotamoscemo55-alt/MDA
+
+Ramo di sviluppo da verificare: "codex/lean-statement-binding"
+
+Non voglio semplicemente un generatore di formule, un verificatore di proprietà topologiche finite o una rappresentazione grafica di risultati matematici. Voglio costruire un ambiente di ricerca nel quale sia possibile partire da oggetti, definizioni, assiomi e teoremi, modificarne sistematicamente la struttura, studiare le conseguenze delle modifiche e accumulare conoscenza matematica attraverso una rete che evolva nel tempo.
+
+L'ambizione architetturale del progetto deve essere paragonabile, pur nella gradualità dello sviluppo e nei limiti delle risorse disponibili, a quella dei moderni sistemi di automated mathematical discovery e formal mathematical reasoning.
+
+Considerati autorizzato a modificare, riorganizzare, sostituire o rifondare qualsiasi componente del progetto, purché le decisioni siano motivate, documentate, verificabili e coerenti con l'obiettivo generale.
+
+Non limitarti a suggerire modifiche: implementale, testale e documentale direttamente nel repository.
+
+---
+
+1. Recupero del lavoro precedente
+
+Prima di qualsiasi nuova implementazione, ricostruisci lo stato effettivo del progetto.
+
+Esamina entrambi i branch, "master" e "codex/lean-statement-binding", e in particolare:
+
+- "docs/CONSEGNA_RETE_CLAUDE.md"
+- "docs/ARCHITETTURA_MDA.md"
+- "studio/README.md"
+- "studio/MDA-Studio.html"
+- "core/"
+- "database/"
+- "networkData", decomprimendone il contenuto;
+- test, certificati formali, campagne di riferimento, registro delle attività e ultimi commit.
+
+Verifica lo stato Git, le eventuali modifiche non integrate, i task incompleti, le divergenze tra branch e le funzionalità lasciate a metà dalle precedenti sessioni.
+
+Le informazioni tecniche riportate nel presente documento derivano da un audit precedente: trattale come una base di lavoro da verificare rispetto allo stato corrente del codice.
+
+Completa prioritariamente il lavoro già avviato, soprattutto quello relativo alla verifica formale, al collegamento degli enunciati ai certificati Lean e all'integrità della rete.
+
+Non ricostruire inutilmente ciò che funziona.
+
+Prima di procedere, restituiscimi:
+
+A. Una spiegazione comprensibile anche a chi non programma, nella quale descrivi lo stato effettivo del progetto, ciò che è stato completato e ciò che manca.
+
+B. Un piano operativo ordinato per priorità, con dipendenze, criteri di completamento e risultati attesi.
+
+Dopo questa restituzione, procedi autonomamente con l'implementazione, senza attendere ulteriori autorizzazioni per ogni singolo passaggio tecnico.
+
+---
+
+2. La dottrina MDA: principio fondativo del sistema
+
+L'intero progetto deve rispettare questa sequenza:
+
+«Definizione → Variazione → Nuovo oggetto matematico → Analisi → Classificazione → Relazioni → Congetture → Dimostrazioni o confutazioni → Espansione cumulativa della rete.»
+
+Più precisamente, il sistema deve essere in grado di:
+
+1. Acquisire una definizione matematica, rappresentandone formalmente la struttura.
+2. Identificarne gli oggetti, i domini, i quantificatori, i predicati, gli operatori, le ipotesi e le relazioni.
+3. Applicare trasformazioni formalmente ammissibili.
+4. Generare nuove definizioni, proprietà, costruzioni o enunciati.
+5. Individuare formulazioni mal tipate, contraddittorie, tautologiche, ridondanti o degeneri.
+6. Verificare se una variazione coincide con una nozione matematica già conosciuta.
+7. Cercare esempi, controesempi e modelli discriminanti.
+8. Studiare implicazioni, equivalenze, indipendenze e incompatibilità.
+9. Formulare congetture matematicamente significative.
+10. Tentare dimostrazioni o confutazioni, eventualmente aggiungendo ipotesi.
+11. Generare teoremi, lemmi e corollari a partire dai risultati acquisiti.
+12. Collegare i risultati alla rete esistente, conservandone provenienza, dipendenze e stato epistemico.
+13. Utilizzare i risultati ottenuti come nuovi punti di partenza.
+
+La rete non deve essere una semplice visualizzazione statica: deve costituire la memoria matematica cumulativa del sistema.
+
+Una definizione nata da una variazione deve poter diventare a sua volta una radice esplorativa, senza perdere la propria genealogia.
+
+2.1 Distinzione fondamentale
+
+Il sistema deve distinguere rigorosamente:
+
+- generazione di una formula;
+- validità sintattica e tipologica;
+- consistenza rispetto a una teoria;
+- soddisfacibilità in un modello;
+- validità su una famiglia finita di modelli;
+- equivalenza sintattica;
+- equivalenza semantica dimostrata;
+- congettura;
+- teorema dimostrato;
+- risultato già presente nella letteratura;
+- candidato risultato originale.
+
+L'assenza di controesempi finiti non costituisce una dimostrazione universale. Analogamente, l'assenza di risultati bibliografici non dimostra l'originalità di una scoperta.
+
+Queste distinzioni devono essere incorporate nei dati, nei motori di ricerca e nell'interfaccia, non soltanto nella documentazione.
+
+---
+
+3. Audit architetturale del sistema esistente
+
+Ricostruisci l'architettura complessiva, spiegando come dialogano "core/", "database/", "studio/", "docs/" e i diversi motori.
+
+Secondo l'audit precedente, "MDA-Studio.html" comprende i seguenti sottosistemi.
+
+3.1 Motore MDA
+
+"MDA(spaces)" implementa un parser e un esploratore BFS per il linguaggio "MDA/1", basato su S-expression tipate.
+
+Domini:
+
+- "X": punti;
+- "O": aperti;
+- "C": chiusi;
+- "S": sottoinsiemi.
+
+Operatori booleani:
+
+"and", "or", "imp", "iff", "not".
+
+Operatori insiemistici e topologici:
+
+"in", "eq", "sub", "disj", "same", "open", "closed", "cl", "int", "neg", "meet", "join", "sing".
+
+Sono inoltre presenti generatori ricorsivi "gen" e regole di riscrittura "=>".
+
+La valutazione avviene mediante bitmask su "SPACES", contenente topologie finite da zero a cinque punti.
+
+3.2 Verificatore indipendente
+
+"MDACheck(engine)" utilizza strutture "Set" JavaScript indipendenti dalle bitmask del motore principale.
+
+Ricontrolla gli assiomi topologici dei testimoni e verifica tautologie proposizionali mediante "propositional", entro determinati limiti computazionali.
+
+Verifica l'effettiva indipendenza dei due motori e amplia i test differenziali.
+
+3.3 Motore di ricerca
+
+"MDAResearch(engine, checker)" comprende:
+
+- rilevamento dei disaccordi tra verificatori;
+- canonicalizzazione mediante indici di De Bruijn;
+- assegnazione di priorità;
+- euristica M9 per la riparazione delle congetture mediante ipotesi ausiliarie.
+
+Il pool di ipotesi M9 comprendeva "T0", "T1", "T3", "T4", "CONN", "T2-M3".
+
+Verifica come estendere tale meccanismo oltre l'aggiunta di una singola ipotesi predefinita.
+
+3.4 Esportatore Lean
+
+"MDALean(engine, checker)" genera certificati ".lean" relativi a controesempi finiti, anche mediante enunciati della forma:
+
+theorem certificate : ... = true := by decide
+
+Sono presenti certificati e impronte SHA-256 in "FORMAL.hashes", nonché riferimenti a Lean 4.19.0.
+
+Verifica:
+
+- quali certificati siano stati effettivamente compilati;
+- quali enunciati matematici certifichino;
+- come siano collegati alla formula originale;
+- se la traduzione preservi la semantica;
+- quali parti del processo siano automatiche;
+- quali richiedano ancora interventi manuali.
+
+Non confondere la certificazione di un calcolo finito con la dimostrazione formale di un enunciato generale.
+
+3.5 Rete e persistenza
+
+L'audit precedente riportava:
+
+- 40 radici matematiche;
+- 1.639 nodi iniziali;
+- 1.805 nodi dopo la campagna di riferimento;
+- 19 esplorazioni riproducibili;
+- 12 radici e 6 varianti dotate di formule eseguibili.
+
+Le viste principali erano "#atlas", "#lab", "#campaign", "#register".
+
+La persistenza utilizzava "localStorage['mdastudio1']" e "IndexedDB['mda.rete.1']".
+
+Verifica questi dati e individua eventuali duplicazioni tra il motore Python e quello JavaScript, problemi di sincronizzazione, limiti di persistenza e rischi di perdita delle informazioni.
+
+3.6 Criticità già individuate
+
+Verifica e affronta prioritariamente:
+
+- deduplicazione BFS basata su "print(t)" anziché sulla forma canonica;
+- esplorazioni ridondanti dovute a rinominazioni e simmetrie;
+- insufficienza della classificazione puramente proposizionale;
+- equivalenze topologiche elementari non riconosciute;
+- identificazione impropria di equivalenze sulla base di profili finiti coincidenti;
+- insufficiente copertura delle radici;
+- ponti limitati all'alfa-equivalenza e alle riparazioni M9;
+- assenza di una pipeline completa per la generazione di teoremi, lemmi e corollari.
+
+Fornisci una valutazione dello stato del progetto per sottosistema, distinguendo prototipo, funzionalità sperimentale, componente stabile e componente mancante.
+
+Non assegnare una percentuale complessiva arbitraria: se utilizzi percentuali, definisci prima i criteri rispetto ai quali sono calcolate.
+
+---
+
+4. Costruzione del corpus matematico di topologia generale
+
+Voglio che MDA disponga di un corpus strutturato, sufficientemente ampio da costituire una base autentica per l'esplorazione matematica.
+
+Non limitarti alle 40 radici esistenti.
+
+4.1 Audit delle radici
+
+Decomprimi "networkData" e confronta tutte le radici con "mappings", "properties", le definizioni formali e gli eventuali dati presenti nel backend.
+
+Secondo l'audit precedente, risultavano mappate le radici:
+
+"T0", "T1", "T2", "T3", "T4", "CONN", "CHIU", "INT", "DENS", "FRON", "ISOL", "DER".
+
+E le varianti:
+
+"T2-M2", "T2-M3", "T2-M5", "T2-M8", "CHIU-M7-V20", "CHIU-M8-V20".
+
+Formalizza tutte le radici attualmente esprimibili in "MDA/1".
+
+4.2 Organizzazione del corpus
+
+Costruisci un corpus che comprenda almeno:
+
+- assiomi e strutture topologiche;
+- aperti, chiusi e intorni;
+- basi e sottobasi;
+- chiusura, interno, frontiera ed esterno;
+- punti isolati, di accumulazione e di aderenza;
+- densità e separabilità;
+- assiomi di separazione;
+- connessione e proprietà correlate;
+- compattezza e sue varianti;
+- proprietà di numerabilità;
+- continuità e applicazioni topologiche;
+- omeomorfismi e immersioni;
+- sottospazi, prodotti, somme e quozienti;
+- topologie iniziali e finali;
+- convergenza di successioni, reti e filtri;
+- proprietà locali, ereditarie e invarianti topologici.
+
+Ogni voce del corpus dovrebbe contenere:
+
+- identificatore stabile;
+- denominazione e sinonimi;
+- definizione matematica;
+- formulazione in linguaggio naturale;
+- rappresentazione formale;
+- tipi e domini;
+- eventuali convenzioni adottate;
+- definizioni equivalenti;
+- dipendenze;
+- esempi e controesempi;
+- riferimenti bibliografici verificabili;
+- eventuale corrispondenza con Mathlib;
+- stato di formalizzazione;
+- limiti della verifica automatica.
+
+4.3 Formule candidate già individuate
+
+Le formule seguenti costituiscono materiale di partenza. Devono essere controllate sintatticamente, semanticamente e bibliograficamente prima dell'integrazione.
+
+R₀ — Simmetrico
+
+(all x X (all y X (imp (in x (cl (sing y))) (in y (cl (sing x))))))
+
+R₁ — Preregolare
+
+(all x X (all y X (imp (not (same (cl (sing x)) (cl (sing y)))) (ex U O (ex V O (and (in x U) (and (in y V) (disj U V))))))))
+
+T₂½ — Urysohn
+
+(all x X (all y X (imp (not (eq x y)) (ex U O (ex V O (and (in x U) (and (in y V) (disj (cl U) (cl V)))))))))
+
+Normalità completa, senza assumere T₁
+
+(all A S (all B S (imp (and (disj (cl A) B) (disj A (cl B))) (ex U O (ex V O (and (sub A U) (and (sub B V) (disj U V))))))))
+
+Semiregolare
+
+(all x X (all U O (imp (in x U) (ex V O (and (in x V) (sub (int (cl V)) U))))))
+
+Estremamente sconnesso
+
+(all U O (open (cl U)))
+
+Topologia a partizione
+
+(all U O (closed U))
+
+Door space
+
+(all A S (or (open A) (closed A)))
+
+Submassimale
+
+(all A S (imp (all x X (in x (cl A))) (open A)))
+
+Risolvibile
+
+(ex A S (ex B S (and (disj A B) (and (all x X (in x (cl A))) (all y X (in y (cl B)))))))
+
+Ultraconnesso
+
+(all A C (all B C (imp (and (ex x X (in x A)) (ex y X (in y B))) (not (disj A B)))))
+
+Privo di punti isolati
+
+(all x X (in x (cl (neg (sing x)))))
+
+Totalmente separato
+
+(all x X (all y X (imp (not (eq x y)) (ex U O (and (closed U) (and (in x U) (not (in y U))))))))
+
+Totalmente sconnesso
+
+(all K S (imp (all A O (all B O (imp (and (sub K (join A B)) (disj K (meet A B))) (or (sub K A) (sub K B))))) (all x X (all y X (imp (and (in x K) (in y K)) (eq x y))))))
+
+Localmente connesso
+
+(all x X (all U O (imp (in x U) (ex V O (and (in x V) (and (sub V U) (all A O (all B O (imp (and (sub V (join A B)) (disj V (meet A B))) (or (sub V A) (sub V B)))))))))))
+
+Sobrio
+
+Formalizzare la proprietà secondo cui ogni chiuso irriducibile non vuoto è la chiusura di un unico punto.
+
+Verificare attentamente la definizione di irriducibilità e l'esprimibilità entro i limiti del parser.
+
+Proprietà dell'operatore di chiusura
+
+Monotonia:
+
+(all A S (all B S (imp (sub A B) (sub (cl A) (cl B)))))
+
+Estensività:
+
+(all A S (sub A (cl A)))
+
+Additività:
+
+(all A S (all B S (same (cl (join A B)) (join (cl A) (cl B)))))
+
+Completa il corpus degli assiomi di Kuratowski e delle proprietà duali dell'interno.
+
+4.4 Estensione del linguaggio
+
+Distingui:
+
+1. Nozioni già esprimibili in "MDA/1".
+2. Nozioni esprimibili mediante abbreviazioni o definizioni derivate.
+3. Nozioni che richiedono nuovi tipi, operatori o domini.
+4. Nozioni che richiedono una semantica non riducibile ai modelli finiti attuali.
+
+Particolare attenzione a:
+
+- famiglie arbitrarie di sottoinsiemi;
+- ricoprimenti e sottoricoprimenti finiti;
+- quantificazione su più spazi;
+- funzioni tra spazi;
+- numerabilità e cardinalità;
+- successioni, reti e filtri;
+- funzioni continue a valori reali;
+- costruzioni di spazi topologici.
+
+Progetta un'eventuale evoluzione verso "MDA/2", preservando la compatibilità con il corpus precedente.
+
+Valuta quali costrutti implementare direttamente e quali delegare a Lean/Mathlib.
+
+Non introdurre formalismi soltanto per aumentare il numero di definizioni: ogni estensione deve essere accompagnata da una semantica precisa.
+
+---
+
+5. Formalizzazione delle mosse matematiche
+
+La variazione delle definizioni costituisce il cuore del progetto. Deve diventare un sottosistema matematicamente strutturato, non una raccolta di sostituzioni testuali.
+
+5.1 Modello dati Move
+
+Progetta una struttura "Move" che includa almeno:
+
+- identificatore;
+- categoria;
+- descrizione matematica;
+- descrizione in linguaggio naturale;
+- sottoalbero bersaglio;
+- condizioni di applicabilità;
+- tipi coinvolti;
+- precondizioni semantiche;
+- trasformazione dell'AST;
+- effetto logico previsto;
+- eventuale certificato di correttezza;
+- costo computazionale;
+- provenienza;
+- reversibilità;
+- risultati delle verifiche.
+
+L'effetto logico deve poter assumere almeno i valori:
+
+"strengthen", "weaken", "equivalent", "incomparable", "unknown".
+
+Non classificare come incomparabili due formule soltanto perché la loro relazione non è ancora conosciuta.
+
+5.2 Tassonomia delle mosse
+
+Formalizza famiglie di trasformazioni relative a:
+
+- quantificatori;
+- ordine e ambito dei quantificatori;
+- domini;
+- connettivi logici;
+- predicati;
+- operatori insiemistici;
+- operatori topologici;
+- introduzione di oggetti ausiliari;
+- aggiunta o rimozione di ipotesi;
+- sostituzione di definizioni equivalenti;
+- dualizzazione;
+- generalizzazione;
+- specializzazione;
+- composizione di proprietà;
+- trasformazione di teoremi;
+- riparazione di congetture confutate.
+
+Ogni famiglia deve essere estensibile mediante un registro di trasformazioni.
+
+5.3 Polarità e monotonia
+
+Implementa un'analisi della polarità sintattica lungo il percorso dalla radice al sottoalbero.
+
+Considera:
+
+- polarità positiva;
+- polarità negativa sotto negazione o antecedente di un'implicazione;
+- contesti misti o privi di monotonia garantita;
+- monotonia e antitonia degli operatori nei singoli argomenti.
+
+Esempi:
+
+- "∀x∃y → ∃y∀x": rafforzamento, sotto le opportune condizioni sui domini e sulle dipendenze.
+- "∃y∀x → ∀x∃y": indebolimento.
+- Sotto un quantificatore universale, restringere il dominio da "S" a "O" indebolisce la formula.
+- Sotto un quantificatore esistenziale, restringere il dominio la rafforza.
+- Sostituire "disj(A,B)" con "disj(cl(A),B)" rafforza la condizione.
+- Sostituire "or" con "and" rafforza una formula in posizione positiva.
+- Sostituire "sub" con "same" rafforza la relazione.
+
+Considera esplicitamente domini vuoti, dipendenze tra variabili, cattura delle variabili e cambiamenti di scope.
+
+Le equivalenze note devono essere utilizzate anche per la canonicalizzazione e la riduzione dello spazio di ricerca:
+
+- doppia negazione;
+- dualità chiusura/interno;
+- dualità aperto/chiuso mediante complementare;
+- commutatività;
+- alfa-rinominazione;
+- ulteriori equivalenze dimostrate.
+
+Non utilizzare l'etichetta "equivalent" senza una giustificazione formale o una regola semanticamente valida.
+
+---
+
+6. Editor matematico interattivo basato sull'AST
+
+Voglio poter manipolare una definizione direttamente, senza conoscere il codice sottostante.
+
+L'editor deve consentire di cliccare su ciascun elemento della formula matematica e visualizzare le trasformazioni applicabili.
+
+Per esempio, data una definizione di Hausdorff, devo poter selezionare un quantificatore, un aperto, una relazione di appartenenza o la condizione di disgiunzione e modificarli attraverso un menu contestuale.
+
+6.1 Interazioni
+
+Selezionando un quantificatore:
+
+- invertirlo;
+- spostarlo nello scope;
+- cambiarne il dominio;
+- introdurre un nuovo quantificatore;
+- modificare le dipendenze.
+
+Selezionando un insieme:
+
+- applicare chiusura, interno o complementare;
+- rimuovere un operatore;
+- combinarlo con un altro insieme;
+- sostituirlo con un termine compatibile.
+
+Selezionando un predicato o un connettivo:
+
+- rafforzarlo;
+- indebolirlo;
+- negarlo;
+- sostituirlo;
+- applicare regole di riscrittura compatibili.
+
+Le operazioni devono essere tipate e rispettare lo scope delle variabili.
+
+Ogni elemento selezionabile può essere identificato mediante un percorso AST, per esempio "data-path="0.3.1"".
+
+6.2 Anteprima e confronto
+
+Prima di applicare una mossa, mostra:
+
+- formula originale;
+- formula risultante;
+- parte modificata;
+- significato matematico della trasformazione;
+- effetto logico previsto;
+- eventuali condizioni necessarie.
+
+Dopo l'applicazione, consentimi di avviare immediatamente la ricerca automatica sulla nuova definizione.
+
+Prevedi annullamento, ripristino, cronologia e composizione di più mosse.
+
+6.3 Suggeritore intelligente
+
+Il sistema deve suggerire le 3–5 mosse più promettenti sul nodo selezionato.
+
+La priorità dovrebbe tenere conto di:
+
+- distanza dalle definizioni note;
+- ridondanza sintattica e semantica;
+- capacità di discriminare modelli;
+- non banalità;
+- connessioni potenziali con altri nodi;
+- costo computazionale;
+- risultati delle esplorazioni precedenti;
+- possibilità di ottenere un enunciato dimostrabile.
+
+Integra M9 come famiglia di mosse di riparazione, estendendolo progressivamente alla ricerca di combinazioni di ipotesi e alla loro minimizzazione.
+
+La ricerca non deve limitarsi alle trasformazioni suggerite: l'utente deve poter esplorare anche mosse alternative.
+
+---
+
+7. Motore autonomo di scoperta matematica
+
+Progetta un ciclo di ricerca che possa funzionare senza il mio intervento continuo.
+
+L'utente deve poter fornire una definizione, una proprietà, una domanda, un teorema o una radice e delegare al sistema l'esplorazione.
+
+7.1 Pipeline
+
+La pipeline dovrebbe comprendere:
+
+1. Acquisizione e formalizzazione dell'input.
+2. Analisi strutturale.
+3. Generazione di mosse ammissibili.
+4. Selezione delle trasformazioni.
+5. Generazione di candidati.
+6. Canonicalizzazione e deduplicazione.
+7. Ricerca di esempi e controesempi.
+8. Confronto con il corpus.
+9. Ricerca di relazioni logiche.
+10. Formulazione di congetture.
+11. Tentativi di dimostrazione.
+12. Ricerca bibliografica.
+13. Classificazione dei risultati.
+14. Inserimento nella rete.
+15. Selezione di nuovi nodi da esplorare.
+
+7.2 Architettura modulare e multiagentica
+
+Valuta un'architettura nella quale i ruoli siano distinti:
+
+- orchestratore della ricerca;
+- generatore di variazioni;
+- selettore delle strategie;
+- analizzatore matematico;
+- ricercatore di controesempi;
+- classificatore;
+- dimostratore;
+- verificatore indipendente;
+- ricercatore bibliografico;
+- curatore della rete.
+
+Questi ruoli non devono necessariamente corrispondere ad altrettanti LLM. Utilizza algoritmi deterministici, procedure simboliche, motori di ricerca, proof assistant e modelli linguistici soltanto dove risultano effettivamente utili.
+
+I moduli devono comunicare mediante interfacce esplicite e risultati strutturati.
+
+7.3 Strategie esplorative
+
+Non affidarti esclusivamente alla BFS.
+
+Valuta e confronta:
+
+- BFS con deduplicazione canonica;
+- best-first search;
+- beam search;
+- ricerca orientata a obiettivi;
+- esplorazione guidata dai controesempi;
+- ricerca di ipotesi minime;
+- strategie adattive basate sui risultati precedenti.
+
+Introduci budget configurabili, checkpoint, possibilità di interrompere e riprendere le esplorazioni, tracciamento delle decisioni e riproducibilità.
+
+Il sistema deve poter lavorare autonomamente per campagne successive, senza dipendere dalla memoria conversazionale di Claude o ChatGPT.
+
+---
+
+8. Rete matematica cumulativa
+
+Recupera pienamente il concetto originario della rete delle variazioni.
+
+La rete deve rappresentare non soltanto la genealogia delle definizioni, ma anche le relazioni matematiche tra oggetti provenienti da radici differenti.
+
+8.1 Tipologie di nodi
+
+Prevedi almeno:
+
+- definizioni;
+- assiomi;
+- proprietà;
+- costruzioni;
+- esempi;
+- controesempi;
+- congetture;
+- lemmi;
+- teoremi;
+- corollari;
+- dimostrazioni;
+- riferimenti bibliografici.
+
+8.2 Tipologie di archi
+
+Prevedi relazioni quali:
+
+- deriva mediante una mossa;
+- implica;
+- è implicato da;
+- è equivalente a;
+- è incompatibile con;
+- generalizza;
+- specializza;
+- utilizza come ipotesi;
+- costituisce un controesempio;
+- è dimostrato mediante;
+- è documentato nella letteratura.
+
+Distingui gli archi genealogici dagli archi semantici.
+
+Ogni relazione deve avere uno stato di verifica, una provenienza e, quando disponibile, un certificato.
+
+8.3 Ponti tra radici
+
+La scoperta di ponti costituisce una funzione centrale.
+
+Una variazione nata dalla definizione di chiusura potrebbe, per esempio, coincidere con una proprietà di separazione oppure implicare una forma di connessione.
+
+Il sistema deve cercare attivamente queste connessioni.
+
+Non voglio quaranta alberi isolati, ma una rete matematica interconnessa che accumuli risultati e li riutilizzi.
+
+---
+
+9. Classificazione epistemica e generazione di teoremi
+
+Implementa un classificatore esplicito, evitando di confondere risultati sperimentali e risultati dimostrati.
+
+Possibili stati:
+
+- non analizzato;
+- mal formato;
+- tautologico, con giustificazione;
+- contraddittorio, con giustificazione;
+- soddisfacibile in almeno un modello;
+- equivalente sintatticamente;
+- equivalente mediante una dimostrazione;
+- coincidente sui modelli finiti esaminati;
+- distinto mediante un controesempio;
+- congettura non confutata;
+- confutato;
+- formalmente dimostrato;
+- noto in letteratura;
+- originalità non accertata;
+- candidato risultato originale.
+
+Questi stati possono appartenere a dimensioni distinte e non devono necessariamente essere mutuamente esclusivi.
+
+9.1 Generazione di enunciati
+
+A partire dalle relazioni emerse durante l'esplorazione, il sistema deve poter generare candidati teoremi della forma:
+
+- "P ⇒ Q";
+- "P ⇔ Q";
+- "P ∧ H ⇒ Q";
+- incompatibilità tra proprietà;
+- esistenza di oggetti con determinate caratteristiche.
+
+Deve inoltre poter identificare ipotesi superflue, formulare risultati intermedi e ricavare conseguenze mediante composizione di relazioni dimostrate.
+
+9.2 Integrazione Lean
+
+Costruisci progressivamente una pipeline che colleghi:
+
+- formula MDA;
+- traduzione semantica;
+- enunciato Lean;
+- tentativo di dimostrazione;
+- verifica mediante il kernel;
+- certificato;
+- nodo e relazioni nella rete.
+
+Sfrutta Mathlib dove opportuno.
+
+Prevedi la generazione automatica di scheletri di dimostrazione e l'uso di tattiche, procedure decisionali o agenti dimostrativi.
+
+Un file Lean contenente "sorry", assiomi non autorizzati o enunciati non corrispondenti alla formula originale non deve essere classificato come dimostrazione completata.
+
+---
+
+10. Ricerca bibliografica e controllo dell'originalità
+
+Potenzia la ricerca bibliografica esistente, attualmente basata almeno in parte su Crossref e dati locali.
+
+Il sistema dovrebbe confrontare i candidati con:
+
+- corpus interno;
+- definizioni equivalenti;
+- sinonimi matematici;
+- Mathlib;
+- articoli e monografie;
+- archivi e banche dati matematiche accessibili.
+
+La ricerca non deve basarsi esclusivamente sulla somiglianza lessicale.
+
+Registra query, fonti consultate, risultati, possibili corrispondenze e limiti della ricerca.
+
+Non inventare riferimenti bibliografici e non dichiarare inedito un risultato soltanto perché non è stato trovato.
+
+Prevedi modalità offline e online, mantenendo facoltativi i servizi esterni.
+
+---
+
+11. Redesign complessivo della UI/UX
+
+L'interfaccia attuale è troppo tecnica, affollata e poco intuitiva.
+
+La mappa radiale con paginazione rigida, i numerosi pannelli "<details>" e la separazione poco chiara tra Rete, Laboratorio e Verifica rendono difficile comprendere il funzionamento complessivo.
+
+Voglio un'applicazione che possa utilizzare anche senza competenze di programmazione.
+
+Non limitarti a modificare colori e font: riprogetta l'architettura dell'informazione e i flussi di interazione.
+
+11.1 Ambiente di lavoro
+
+Organizza l'applicazione attorno a funzioni riconoscibili:
+
+Esplora: consulta il corpus e la rete matematica.
+
+Laboratorio: modifica definizioni, applica mosse e formula domande.
+
+Ricerca: avvia e monitora campagne autonome.
+
+Verifica: analizza esempi, controesempi, congetture e dimostrazioni.
+
+Risultati: consulta e organizza le conoscenze acquisite.
+
+Registro: conserva attività, decisioni, errori e stato delle campagne.
+
+Valuta questa organizzazione e modificala se individui una struttura più funzionale.
+
+11.2 Visualizzazione della rete
+
+Implementa una rete navigabile con:
+
+- zoom e spostamento;
+- ricerca;
+- filtri;
+- espansione progressiva dei nodi;
+- visualizzazione delle genealogie;
+- ponti tra radici;
+- distinzione grafica degli stati epistemici;
+- scheda dettagliata del nodo;
+- navigazione tra antenati, discendenti e relazioni.
+
+Evita di mostrare migliaia di nodi simultaneamente senza una strategia di aggregazione.
+
+11.3 Controesempi visivi
+
+Rendi i modelli topologici finiti comprensibili anche visivamente.
+
+Valuta rappresentazioni mediante:
+
+- punti e sottoinsiemi;
+- aperti e chiusi;
+- intorni minimi;
+- diagrammi dell'ordine di specializzazione;
+- evidenziazione delle variabili coinvolte;
+- confronto tra proprietà soddisfatte e violate.
+
+Il sistema deve spiegare perché un determinato modello costituisca un controesempio, non soltanto mostrarne la codifica.
+
+11.4 Compatibilità
+
+L'interfaccia deve funzionare bene su tablet Android, con interazioni touch, layout adattivo, leggibilità delle formule e navigazione senza mouse.
+
+Privilegia un design sobrio, scientifico e contemporaneo.
+
+---
+
+12. Rifondazione della composizione guidata
+
+La modalità "#guided", denominata «Formula una domanda senza codice», deve essere riprogettata.
+
+Secondo l'audit precedente, "guided()" impostava:
+
+rules: '',
+domains: false,
+flip: false,
+swap: true
+
+Ciò comportava esplorazioni prive di varianti utili quando le formule non contenevano quantificatori adiacenti trasformabili.
+
+Inoltre:
+
+- i valori predefiniti non producevano necessariamente distinzioni significative;
+- il pulsante «Mostra formula» chiudeva la guida;
+- l'utente veniva trasferito al codice grezzo.
+
+12.1 Comportamento desiderato
+
+L'utente deve poter formulare domande come:
+
+- La proprietà P implica Q?
+- Quali ipotesi rendono vera questa implicazione?
+- Cosa accade modificando questa definizione?
+- Esistono spazi che soddisfano P ma non Q?
+- Quali proprietà sono equivalenti a questa?
+- Quali nuove definizioni posso ottenere da questa radice?
+
+La guida deve costruire automaticamente una configurazione di ricerca coerente con la domanda.
+
+Deve selezionare mosse, domini, regole, strategie e budget appropriati.
+
+L'utente deve poter vedere e modificare la formula senza abbandonare la modalità guidata.
+
+12.2 Patch precedente da valutare
+
+Era stata proposta una funzione "guidedRulesFor(src)" che integrava "startRules" con regole quali:
+
+duale_stato: (closed $a) => (open $a)
+chiudi_stato: (open $a) => (closed $a)
+interno: (cl $a) => (int $a)
+chiusura_id: (int $a) => (cl $a)
+
+La configurazione prevedeva:
+
+swap: true,
+domains: !hasAdjQuant,
+flip: false,
+depth: 2,
+max: 30,
+size: 4
+
+Erano inoltre previsti controlli sui limiti del parser, costruzione automatica delle query bibliografiche e avvio diretto dell'esplorazione.
+
+Considera questa patch un possibile intervento transitorio, non la soluzione architetturale definitiva.
+
+La nuova implementazione dovrebbe derivare le trasformazioni dall'AST e dal registro delle mosse, anziché affidarsi prevalentemente a espressioni regolari e regole testuali.
+
+Le sostituzioni tra aperto e chiuso o tra interno e chiusura sono variazioni, non equivalenze in generale: classificale correttamente.
+
+---
+
+13. Tripla rappresentazione delle formule
+
+Introduci un selettore globale e persistente che consenta di passare tra tre rappresentazioni.
+
+Modalità 1 — Codice MDA
+
+Rappresentazione tecnica, utile per modifica avanzata, importazione ed esportazione.
+
+Modalità 2 — Notazione matematica
+
+Utilizzo dei simboli matematici convenzionali:
+
+"∀", "∃", "∈", "⊆", "∩", "∪", "⇒", "⇔", "¬", "∅", chiusura, interno e complementare.
+
+Modalità 3 — Linguaggio naturale
+
+Traduzione in italiano matematicamente rigoroso e leggibile.
+
+La traduzione deve preservare:
+
+- ordine dei quantificatori;
+- scope;
+- dipendenze;
+- implicazioni;
+- negazioni;
+- condizioni necessarie e sufficienti.
+
+Non deve essere una semplice sostituzione dei simboli con parole.
+
+Le tre modalità devono derivare dalla stessa rappresentazione strutturale, evitando divergenze semantiche.
+
+Il selettore deve essere disponibile in tutte le viste, comprese Rete, Editor, Verifica, Risultati e Albero.
+
+---
+
+14. Autonomia, portabilità e indipendenza dai servizi esterni
+
+Il progetto deve essere utilizzabile senza dipendere obbligatoriamente da GitHub Codespaces, Claude, ChatGPT o servizi cloud a pagamento.
+
+Il mio dispositivo di riferimento è un tablet Android. Non possiedo competenze di programmazione sufficienti per amministrare quotidianamente un'infrastruttura complessa.
+
+Progetta quindi un'architettura progressiva:
+
+Livello locale leggero: applicazione browser offline-first, corpus, editor, rete, esplorazione e verifica finita.
+
+Livello locale avanzato: eventuale backend Python eseguibile mediante Termux o altri ambienti compatibili, database persistente e campagne di ricerca più articolate.
+
+Livello formale: integrazione con Lean e Mathlib su un ambiente compatibile, anche separato dal dispositivo principale se necessario.
+
+Livello opzionale AI: possibilità di collegare modelli locali o API esterne mediante adattatori sostituibili.
+
+Valuta realisticamente i limiti hardware e computazionali.
+
+Non sacrificare l'intera architettura per mantenere tutto in un singolo HTML, ma non eliminare la possibilità di utilizzare una versione autonoma e portatile.
+
+Il sistema deve poter funzionare almeno nelle sue componenti essenziali senza costi ricorrenti.
+
+---
+
+15. Roadmap incrementale
+
+Organizza il lavoro in fasi delimitate.
+
+Fase 0 — Recupero e stabilizzazione
+
+- Audit del repository.
+- Completamento del lavoro precedente.
+- Verifica dei certificati.
+- Ripristino dei test.
+- Documentazione dello stato reale.
+
+Fase 1 — Fondamenti matematici
+
+- Audit ed espansione del corpus.
+- Semantica del linguaggio.
+- Canonicalizzazione.
+- Classificazione epistemica.
+- Tassonomia delle mosse.
+
+Fase 2 — Motore esplorativo
+
+- Registro delle trasformazioni.
+- Deduplicazione.
+- Strategie di ricerca.
+- Suggeritore.
+- Riparazione delle congetture.
+- Ricerca di ponti.
+
+Fase 3 — Esperienza utente
+
+- Redesign della UI.
+- Editor AST interattivo.
+- Composizione guidata.
+- Tripla rappresentazione.
+- Visualizzazione dei controesempi.
+
+Fase 4 — Scoperta e formalizzazione
+
+- Generazione di congetture.
+- Generazione di candidati teoremi.
+- Integrazione Lean/Mathlib.
+- Verifica delle dimostrazioni.
+- Ricerca bibliografica.
+
+Fase 5 — Autonomia e consolidamento
+
+- Orchestrazione delle campagne.
+- Checkpoint e ripresa.
+- Persistenza.
+- Benchmark.
+- Portabilità.
+- Distribuzione e documentazione finale.
+
+Puoi modificare l'ordine delle fasi quando esistono dipendenze tecniche che lo richiedano, motivando le decisioni.
+
+---
+
+16. Test, benchmark e criteri di completamento
+
+Non considerare completata una funzionalità soltanto perché compare nell'interfaccia.
+
+Ogni componente deve essere accompagnato da test appropriati.
+
+Costruisci benchmark che misurino:
+
+- correttezza delle trasformazioni;
+- correttezza della traduzione formale;
+- riconoscimento delle equivalenze;
+- capacità di individuare controesempi;
+- riduzione dei duplicati;
+- qualità dei ponti;
+- capacità di riscoprire risultati noti;
+- qualità delle congetture;
+- dimostrazioni formalmente verificate;
+- prestazioni;
+- riproducibilità;
+- usabilità.
+
+Utilizza inizialmente risultati noti della topologia generale come controlli positivi e negativi.
+
+Verifica che il sistema riesca a ricostruire autonomamente almeno una parte delle relazioni matematiche note, senza che tali relazioni siano semplicemente inserite a priori come risultati della ricerca.
+
+La v1 può essere considerata funzionalmente completata quando un utente può:
+
+1. Aprire l'applicazione senza configurazioni complesse.
+2. Selezionare o inserire una definizione.
+3. Modificarla mediante l'editor interattivo.
+4. Avviare una ricerca autonoma.
+5. Ottenere variazioni non ridondanti.
+6. Consultare esempi e controesempi.
+7. Ottenere relazioni e congetture correttamente classificate.
+8. Consultare eventuali dimostrazioni e certificati.
+9. Esplorare i nuovi nodi e i ponti nella rete.
+10. Salvare, esportare e riprendere il lavoro.
+
+La v1 non deve necessariamente risolvere problemi matematici aperti. Deve però costituire un ambiente autenticamente operativo, estensibile e verificabile di ricerca matematica.
+
+---
+
+17. Continuità del lavoro tra agenti AI
+
+Il progetto sarà sviluppato mediante più sessioni e, potenzialmente, più sistemi AI.
+
+Non voglio perdere informazioni ogni volta che termina il contesto o si esaurisce il limite di utilizzo di un modello.
+
+Mantieni nel repository una documentazione aggiornata che includa:
+
+- visione del progetto;
+- architettura;
+- specifica del linguaggio;
+- specifica delle mosse;
+- modello dati della rete;
+- decisioni architetturali;
+- roadmap;
+- attività completate;
+- attività in corso;
+- problemi aperti;
+- test e benchmark;
+- istruzioni per la prossima sessione.
+
+Mantieni aggiornato "docs/CONSEGNA_RETE_CLAUDE.md" oppure crea un documento di handoff più generale, utilizzabile da qualsiasi agente.
+
+Valuta l'introduzione di un file "AGENTS.md" contenente le istruzioni permanenti per gli agenti che lavorano sul repository.
+
+Effettua commit incrementali e comprensibili.
+
+Prima di terminare una sessione, lascia sempre il progetto in uno stato dal quale un altro agente possa riprendere il lavoro senza dover ricostruire l'intero contesto.
+
+---
+
+18. Mandato operativo finale
+
+Non voglio ricevere soltanto un'analisi, una lista di idee o un progetto teorico.
+
+Voglio che tu lavori concretamente alla costruzione del sistema.
+
+Assumi un ruolo congiunto di:
+
+- architetto software;
+- sviluppatore;
+- ricercatore matematico;
+- specialista di formalizzazione;
+- progettista UI/UX;
+- revisore indipendente.
+
+Prendi autonomamente le decisioni tecniche necessarie, documentandole.
+
+Non chiedermi di eseguire manualmente operazioni che puoi effettuare attraverso gli strumenti a tua disposizione.
+
+Non interrompere il lavoro per chiedere conferme su dettagli implementativi ordinari.
+
+Se incontri un limite effettivo, documentalo, individua le alternative e continua sulle componenti indipendenti dal blocco.
+
+Utilizza il contesto disponibile in maniera efficiente, evitando di ripetere analisi già documentate.
+
+La priorità non è aumentare artificialmente il numero di nodi, di formule o di funzionalità dichiarate. È costruire un sistema capace di produrre conoscenza matematica strutturata, verificabile e cumulativa.
+
+MDA non deve essere un'applicazione che mostra una rete matematica. Deve essere un sistema che costruisce, studia e fa evolvere quella rete.
+
+Comincia adesso dalla Fase 0, ricostruisci lo stato effettivo del repository, completa il lavoro precedente e procedi secondo la roadmap, aggiornandola sulla base delle evidenze emerse durante lo sviluppo.
