@@ -21,6 +21,7 @@ namespace MDA.Js
 
 inductive Val where
   | undef
+  | null
   | bool (b : Bool)
   | num (n : Int)
   | str (s : String)
@@ -42,7 +43,7 @@ def throwE {α} (e : Exc) : M α := fun _ => .error e
 /-! ## Conversioni -/
 
 def toBool : Val → Bool
-  | .undef => false
+  | .undef | .null => false
   | .bool b => b
   | .num n => n != 0
   | .str s => s != ""
@@ -57,7 +58,7 @@ def wrap (n : Int) : Int := let r := n % two32; if r ≥ two31 then r - two32 el
 /-- ToInt32 come numero naturale senza segno a 32 bit. -/
 def u32 : Val → Except Exc Nat
   | .num n => .ok (n % two32).toNat
-  | .undef => .ok 0
+  | .undef | .null => .ok 0
   | .bool b => .ok (if b then 1 else 0)
   | _ => .error .unsupported
 
@@ -70,24 +71,28 @@ def bnot (a : Val) : M Val := fun s => do let x ← u32 a; pure (signed (x ^^^ 4
 def shl (a b : Val) : M Val := fun s => do
   let x ← u32 a; let y ← u32 b; pure (signed ((x <<< (y % 32)) % 4294967296), s)
 
+/-- Tag di tipo usato per `===` sui primitivi; `none` per array e oggetti. -/
+def prim : Val → Option (Nat × String × Int)
+  | .undef => some (0, "", 0)
+  | .null => some (1, "", 0)
+  | .bool b => some (2, "", if b then 1 else 0)
+  | .num n => some (3, "", n)
+  | .str s => some (4, s, 0)
+  | _ => none
+
 /-- Uguaglianza stretta `===` sui valori primitivi del sottoinsieme. -/
-def strictEq : Val → Val → M Bool
-  | .undef, .undef => pure true
-  | .bool a, .bool b => pure (a == b)
-  | .num a, .num b => pure (a == b)
-  | .str a, .str b => pure (a == b)
-  | .undef, .bool _ | .undef, .num _ | .undef, .str _
-  | .bool _, .undef | .bool _, .num _ | .bool _, .str _
-  | .num _, .undef | .num _, .bool _ | .num _, .str _
-  | .str _, .undef | .str _, .bool _ | .str _, .num _ => pure false
+def strictEq (a b : Val) : M Bool :=
+  match prim a, prim b with
+  | some p, some q => pure (p == q)
   | _, _ => throwE .unsupported
 
-def typeofIs (tag : String) : Val → Bool
-  | .undef => tag == "undefined"
-  | .bool _ => tag == "boolean"
-  | .num _ => tag == "number"
-  | .str _ => tag == "string"
-  | .arr _ | .obj _ => tag == "object"
+def typeOf : Val → String
+  | .undef => "undefined"
+  | .null => "object"
+  | .bool _ => "boolean"
+  | .num _ => "number"
+  | .str _ => "string"
+  | .arr _ | .obj _ => "object"
 
 /-! ## Accesso -/
 
@@ -145,5 +150,53 @@ def nth (xs : Val) (i : Nat) : M Val :=
   match xs with
   | .arr l => pure (l.getD i .undef)
   | _ => throwE .unsupported
+
+/-! ## Combinatori generati da extract.js -/
+
+def ret (e : M Val) : Stmt := some <$> e
+def skip : Stmt := pure none
+def exprS (e : M Val) : Stmt := e *> pure none
+def letS (e : M Val) (k : Val → Stmt) : Stmt := e >>= k
+def ifS (c : M Val) (t e : Stmt) : Stmt := do if toBool (← c) then t else e
+def body (b : Stmt) : M Val := do
+  match ← b with
+  | some v => pure v
+  | none => pure .undef
+
+def lit (v : Val) : M Val := pure v
+def notE (a : M Val) : M Val := do pure (.bool !(toBool (← a)))
+def andE (a b : M Val) : M Val := do let u ← a; if toBool u then b else pure u
+def orE (a b : M Val) : M Val := do let u ← a; if toBool u then pure u else b
+def eqE (a b : M Val) : M Val := do let x ← a; let y ← b; pure (.bool (← strictEq x y))
+def neE (a b : M Val) : M Val := do let x ← a; let y ← b; pure (.bool !(← strictEq x y))
+def ltE (a b : M Val) : M Val := do
+  match ← a, ← b with
+  | .num x, .num y => pure (.bool (decide (x < y)))
+  | _, _ => throwE .unsupported
+def binE (f : Val → Val → M Val) (a b : M Val) : M Val := do let x ← a; let y ← b; f x y
+def unE (f : Val → M Val) (a : M Val) : M Val := a >>= f
+def typeofE (a : M Val) : M Val := do pure (.str (typeOf (← a)))
+def getE (o k : M Val) : M Val := do let x ← o; let y ← k; get x y
+def arrE (es : List (M Val)) : M Val := .arr <$> es.mapM id
+def isArrayE (a : M Val) : M Val := do pure (.bool (isArray (← a)))
+def includesE (xs v : M Val) : M Val := do let l ← xs; let w ← v; pure (.bool (← includes l w))
+def mapGetE (k : M Val) : M Val := k >>= mapGet
+def mapSetE (k v : M Val) : M Val := do let x ← k; let y ← v; mapSet x y; pure .undef
+def decLeftE : M Val := .num <$> decLeft
+def boolE (a : M Val) : M Val := do pure (.bool (toBool (← a)))
+def resetEnv : M Unit := modify fun s => { s with env := fun _ => none }
+
+/-- `switch` con ricaduta fra i casi; `default` solo in ultima posizione. -/
+def switchS (d : M Val) (cases : List (M Val × Stmt)) (dflt : Stmt) : Stmt := do
+  let v ← d
+  go v cases
+where
+  run : List (M Val × Stmt) → Stmt
+    | [] => dflt
+    | (_, b) :: cs => seq b (run cs)
+  go (v : Val) : List (M Val × Stmt) → Stmt
+    | [] => dflt
+    | (t, b) :: cs => do
+      if ← strictEq v (← t) then seq b (run cs) else go v cs
 
 end MDA.Js
