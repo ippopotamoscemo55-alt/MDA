@@ -10,18 +10,19 @@ lean = os.environ.get("LEAN", "lean")
 
 
 def verify():
-    # DecideJs.lean è generato da engine.js: il file nel repository deve coincidere.
-    generated = subprocess.run(["node", str(root / "extract.js")], check=True,
-                               capture_output=True, text=True).stdout
-    if generated != (root / "DecideJs.lean").read_text():
-        raise RuntimeError("DecideJs.lean non corrisponde a engine.js: rigenera con node studio/lean/extract.js")
-    print("DecideJs.lean rigenerato da engine.js: identico", flush=True)
+    # DecideJs.lean e ValidateJs.lean sono generati da engine.js: i file nel repository devono coincidere.
+    for preset, target in (("decide", "DecideJs.lean"), ("validate", "ValidateJs.lean")):
+        generated = subprocess.run(["node", str(root / "extract.js")], check=True, capture_output=True, text=True,
+                                   env=dict(os.environ, MDA_EXTRACT=preset)).stdout
+        if generated != (root / target).read_text():
+            raise RuntimeError(f"{target} non corrisponde a engine.js: rigenera con MDA_EXTRACT={preset} node studio/lean/extract.js")
+        print(f"{target} rigenerato da engine.js: identico", flush=True)
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=600)
@@ -31,6 +32,7 @@ def verify():
                 raise RuntimeError(f"Unverified Lean module: {name}")
         subprocess.run(["node", str(root/"budget_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"validate_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"validatejs_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"tables_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"parse_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"visits_conformance.js")],env=env,check=True)

@@ -1,5 +1,5 @@
-// Traduce automaticamente in Lean le funzioni di engine.js usate da `decide`.
-// Uso: node extract.js [engine.js] > DecideJs.lean
+// Traduce automaticamente in Lean le funzioni di engine.js usate da `decide` e `validate`.
+// Uso: [MDA_EXTRACT=decide|validate] node extract.js [engine.js] > DecideJs.lean|ValidateJs.lean
 // Il sottoinsieme ammesso è chiuso: ogni costrutto fuori elenco interrompe la
 // traduzione con un errore, così una modifica del motore non passa inosservata.
 'use strict';
@@ -47,6 +47,8 @@ function expr(n, cx) {
       if (n.name === 'undefined') return 'lit .undef';
       const k = cx.get(n.name);
       if (k === 'value') return `pure ${id(n.name)}`;
+      if (k === 'cell') return `cellE ${leanStr(n.name)}`;
+      if (k && k.konst) return k.konst;
       return bad(n, `identificatore ${n.name}`);
     }
     case 'UnaryExpression':
@@ -58,10 +60,12 @@ function expr(n, cx) {
       if (n.operator === '--' && n.prefix && n.argument.type === 'MemberExpression' &&
           !n.argument.computed && cx.get(n.argument.object.name) === 'budget' &&
           n.argument.property.name === 'left') return 'decLeftE';
+      if (n.operator === '++' && n.prefix && n.argument.type === 'Identifier' && cx.get(n.argument.name) === 'cell')
+        return `incE ${leanStr(n.argument.name)}`;
       return bad(n, 'aggiornamento');
     case 'BinaryExpression': {
       const a = expr(n.left, cx), b = expr(n.right, cx);
-      const op = { '===': 'eqE', '!==': 'neE', '<': 'ltE' }[n.operator];
+      const op = { '===': 'eqE', '!==': 'neE', '<': 'ltE', '>': 'gtE', '+': 'addE' }[n.operator];
       if (op) return `${op} (${a}) (${b})`;
       const bit = { '&': 'band', '|': 'bor', '^': 'bxor', '<<': 'shl' }[n.operator];
       if (bit) return `binE ${bit} (${a}) (${b})`;
@@ -76,6 +80,18 @@ function expr(n, cx) {
       const key = n.computed ? expr(n.property, cx) : `lit (.str ${leanStr(n.property.name)})`;
       return `getE (${expr(n.object, cx)}) (${key})`;
     }
+    case 'ConditionalExpression':
+      return `condE (${expr(n.test, cx)}) (${expr(n.consequent, cx)}) (${expr(n.alternate, cx)})`;
+    case 'ObjectExpression':
+      return `objE [${n.properties.map(p => {
+        if (p.type !== 'Property' || p.computed || p.kind !== 'init' || p.method) bad(p, 'proprietà');
+        const k = p.key.type === 'Identifier' ? p.key.name : typeof p.key.value === 'string' ? p.key.value : bad(p, 'chiave');
+        return `(${leanStr(k)}, ${expr(p.value, cx)})`;
+      }).join(', ')}]`;
+    case 'NewExpression':
+      if (n.callee.type === 'Identifier' && n.callee.name === 'Map' && n.arguments.length <= 1)
+        return n.arguments.length ? `newMapE (some (${expr(n.arguments[0], cx)}))` : 'newMapE none';
+      return bad(n, 'new');
     case 'ArrayExpression':
       return `arrE [${n.elements.map(e => expr(e, cx)).join(', ')}]`;
     case 'CallExpression': return call(n, cx);
@@ -84,8 +100,15 @@ function expr(n, cx) {
 }
 
 function call(n, cx) {
-  const args = n.arguments.map(a => expr(a, cx));
   const c = n.callee;
+  if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'map' && n.arguments.length === 1) {
+    const f = n.arguments[0];
+    if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
+        f.body.type === 'BlockStatement') bad(f, 'funzione di map');
+    const inner = cx.child(); inner.set(f.params[0].name, 'value');
+    return `mapArrE (${expr(c.object, cx)}) (fun ${id(f.params[0].name)} => ${expr(f.body, inner)})`;
+  }
+  const args = n.arguments.map(a => a.regex ? null : expr(a, cx));
   if (c.type === 'Identifier') {
     const k = cx.get(c.name);
     if (k && k.fn) {
@@ -108,8 +131,100 @@ function call(n, cx) {
     if (c.object.type === 'Identifier' && c.object.name === 'Array' && m === 'isArray' && args.length === 1)
       return `isArrayE (${args[0]})`;
     if (m === 'includes' && args.length === 1) return `includesE (${expr(c.object, cx)}) (${args[0]})`;
+    if (c.object.type === 'Identifier' && c.object.name === 'Object' && m === 'hasOwn' && args.length === 2)
+      return `hasOwnE (${args[0]}) (${args[1]})`;
+    if (c.object.type === 'Literal' && c.object.regex) {
+      if (m === 'test' && args.length === 1 && c.object.regex.flags === '')
+        return `reTestE (${regex(c.object)}) (${args[0]})`;
+      return bad(n, 'espressione regolare');
+    }
+    if (m === 'match' && n.arguments.length === 1 && n.arguments[0].regex) {
+      if (n.arguments[0].regex.flags !== 'g') bad(n, 'flag');
+      return `reMatchGE (${regex(n.arguments[0])}) (${expr(c.object, cx)})`;
+    }
+    const obj = expr(c.object, cx);
+    if (m === 'has' && args.length === 1) return `mapHasE (${obj}) (${args[0]})`;
+    if (m === 'get' && args.length === 1) return `mapGetVE (${obj}) (${args[0]})`;
+    if (m === 'set' && args.length === 2 && c.object.type === 'NewExpression')
+      return `mapSetVE (${obj}) (${args[0]}) (${args[1]})`;
+    if (m === 'slice' && args.length === 1) return `sliceE (${obj}) (${args[0]})`;
+    if (m === 'join' && args.length === 1) return `joinE (${obj}) (${args[0]})`;
   }
   return bad(n, 'chiamata');
+}
+
+// Espressioni regolari: classi, sequenze, alternative, ripetizioni avide, ancore.
+const SPACE = [[9, 13], [32, 32], [160, 160], [5760, 5760], [8192, 8202], [8232, 8233], [8239, 8239],
+  [8287, 8287], [12288, 12288], [65279, 65279]];
+function regex(node) {
+  const src = node.regex.pattern; let i = 0;
+  const no = what => bad(node, 'espressione regolare: ' + what);
+  const ranges = rs => `[${rs.map(([a, b]) => `(${a}, ${b})`).join(', ')}]`;
+  function escape() {
+    const c = src[i++];
+    if (c === 's') return SPACE;
+    if (c === 'd') return [[48, 57]];
+    if (c === 'w') return [[48, 57], [65, 90], [95, 95], [97, 122]];
+    if (c !== undefined && /[\\^$.*+?()[\]{}|\/-]/.test(c)) return [[c.charCodeAt(0), c.charCodeAt(0)]];
+    return no('escape \\' + c);
+  }
+  function cls() {
+    let neg = false, rs = [];
+    if (src[i] === '^') { neg = true; i++; }
+    while (src[i] !== ']') {
+      if (i >= src.length) no('classe');
+      let lo;
+      if (src[i] === '\\') { i++; const e = escape(); if (e.length !== 1 || e[0][0] !== e[0][1]) { rs.push(...e); continue; } lo = e[0][0]; }
+      else lo = src.charCodeAt(i++);
+      if (src[i] === '-' && src[i + 1] !== ']') {
+        i++; let hi;
+        if (src[i] === '\\') { i++; const e = escape(); if (e.length !== 1 || e[0][0] !== e[0][1]) no('intervallo'); hi = e[0][0]; }
+        else hi = src.charCodeAt(i++);
+        if (hi < lo) no('intervallo');
+        rs.push([lo, hi]);
+      } else rs.push([lo, lo]);
+    }
+    i++;
+    return `.cls ${neg} ${ranges(rs)}`;
+  }
+  function atom() {
+    const c = src[i++];
+    if (c === '^') return '.bol';
+    if (c === '$') return '.eol';
+    if (c === '[') return cls();
+    if (c === '\\') return `.cls false ${ranges(escape())}`;
+    if (c === '.' || c === '(' || c === ')' || c === '|' || c === undefined || /[*+?{}]/.test(c)) return no(c || 'fine');
+    if (c.charCodeAt(0) > 0xFFFF) no('carattere');
+    return `.cls false ${ranges([[c.charCodeAt(0), c.charCodeAt(0)]])}`;
+  }
+  function quant(a) {
+    let lo, hi;
+    const c = src[i];
+    if (c === '*') { lo = 0; hi = 'none'; i++; }
+    else if (c === '+') { lo = 1; hi = 'none'; i++; }
+    else if (c === '?') { lo = 0; hi = 'some 1'; i++; }
+    else if (c === '{') {
+      const m = /^\{(\d+)(,(\d*))?\}/.exec(src.slice(i));
+      if (!m) no('{');
+      i += m[0].length; lo = +m[1];
+      hi = m[2] === undefined ? `some ${lo}` : m[3] === '' ? 'none' : `some ${+m[3]}`;
+      if (m[3] && +m[3] < lo) no('{m,n}');
+    } else return a;
+    if (src[i] === '?') no('quantificatore pigro');
+    if (a === '.bol' || a === '.eol') no('ancora ripetuta');
+    return `(.rep (${a}) ${lo} (${hi}))`;
+  }
+  function seq() {
+    const parts = [];
+    while (i < src.length && src[i] !== '|') parts.push(quant(atom()));
+    return parts.length ? parts.map(p => `(${p})`).reduceRight((acc, p) => `(.seq ${p} ${acc})`) : '.empty';
+  }
+  function alt() {
+    const a = seq();
+    if (src[i] === '|') { i++; return `(.alt ${a} ${alt()})`; }
+    return a;
+  }
+  return alt();
 }
 
 // Un blocco diventa una catena di Stmt; le dichiarazioni avvolgono il resto.
@@ -117,13 +232,23 @@ function block(stmts, cx) {
   if (stmts.length === 0) return 'skip';
   const [s, ...rest] = stmts;
   if (s.type === 'VariableDeclaration') {
-    if (s.declarations.length !== 1) bad(s, 'dichiarazione multipla');
+    if (s.declarations.length !== 1)
+      return block([...s.declarations.map(d => ({ ...s, declarations: [d] })), ...rest], cx);
     const d = s.declarations[0];
     if (d.init && d.init.type === 'NewExpression' && d.init.callee.name === 'Map' && d.init.arguments.length === 0) {
+      if (cellsUsed) bad(s, 'Map dell\'ambiente insieme a celle');
+      mapUsed = true;
       const inner = cx.child(); inner.set(d.id.name, 'map');
       return `seq (resetEnv *> skip) (${block(rest, inner)})`;
     }
-    if (s.kind === 'let' && assigned(rest, d.id.name)) bad(s, 'let riassegnata');
+    if (s.kind === 'let' && d.id.type === 'Identifier' && assigned(rest, d.id.name)) {
+      // Una variabile modificata solo con ++ diventa una cella di stato.
+      if (!onlyIncremented(rest, d.id.name)) bad(s, 'let riassegnata');
+      if (mapUsed) bad(s, 'celle insieme alla Map dell\'ambiente');
+      cellsUsed = true;
+      const inner = cx.child(); inner.set(d.id.name, 'cell');
+      return `letS (${expr(d.init, cx)}) fun _cell => seq (cellInit ${leanStr(d.id.name)} _cell *> skip) (${block(rest, inner)})`;
+    }
     const inner = cx.child();
     if (d.id.type === 'Identifier') {
       inner.set(d.id.name, 'value');
@@ -159,6 +284,18 @@ function assigned(stmts, name) {
   };
   stmts.forEach(walk);
   return found;
+}
+
+function onlyIncremented(stmts, name) {
+  let ok = true;
+  const walk = n => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'AssignmentExpression' && n.left.name === name) ok = false;
+    if (n.type === 'UpdateExpression' && n.argument.name === name && !(n.operator === '++' && n.prefix)) ok = false;
+    for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
+  };
+  stmts.forEach(walk);
+  return ok;
 }
 
 function stmt(s, cx) {
@@ -234,7 +371,7 @@ function lift(loop, name, cx) {
   // Le funzioni non ricorsive (quant) restano visibili.
   // Le funzioni non ricorsive (quant) e gli oggetti di stato (Map, budget) restano visibili.
   for (let c = cx; c; c = c.parent) for (const [k, v] of c.vars)
-    if (((v && v.fn && !v.rec) || v === 'map' || v === 'budget') && !inner.get(k)) inner.set(k, v);
+    if (((v && v.fn && !v.rec) || (v && v.konst) || v === 'map' || v === 'budget' || v === 'cell') && !inner.get(k)) inner.set(k, v);
   const params = [...recs.map(r => `(rec_${r} : ${'Val → '.repeat(cx.get(r).arity)}M Val)`),
     ...free.map(v => `(${id(v)} : Val)`), `(${id(name)} : Val)`];
   defs.push(`def ${def} ${params.join(' ')} : Stmt :=\n  ${stmt(loop.body, inner)}`);
@@ -249,7 +386,12 @@ function captures(cx) {
 }
 
 const top = new Ctx(); top.top = true;
-const wanted = process.env.MDA_EXTRACT || 'quant,decide';
+const presets = {
+  decide: { names: 'quant,decide', module: 'DecideJs', main: 'decide' },
+  validate: { names: 'operators,ret,quant,validate', module: 'ValidateJs', main: 'validate' },
+};
+const preset = presets[process.env.MDA_EXTRACT || 'decide'];
+if (!preset) throw new Error('MDA_EXTRACT: ' + Object.keys(presets).join(', '));
 const nodes = new Map();
 const scopes = [ast.body];
 for (const s of ast.body) if (s.type === 'FunctionDeclaration') scopes.push(s.body.body);
@@ -258,10 +400,16 @@ for (const s of scopes.flat()) {
   if (s.type === 'VariableDeclaration' && s.declarations.length === 1 && s.declarations[0].id.type === 'Identifier')
     nodes.set(s.declarations[0].id.name, s.declarations[0]);
 }
-for (const name of wanted.split(',')) {
+let mapUsed = false, cellsUsed = false;
+for (const name of preset.names.split(',')) {
   const n = nodes.get(name);
   if (!n) throw new Error('funzione assente: ' + name);
-  if (n.type === 'VariableDeclarator') {
+  mapUsed = cellsUsed = false;
+  if (n.type === 'VariableDeclarator' && n.init.type === 'ObjectExpression') {
+    // Costante: un oggetto letterale mai modificato.
+    defs.push(`def k_${name} : M Val :=\n  ${expr(n.init, top.child())}`);
+    top.set(name, { konst: `k_${name}` });
+  } else if (n.type === 'VariableDeclarator') {
     const f = n.init;
     if (f.type !== 'ArrowFunctionExpression' || f.body.type === 'BlockStatement') bad(f, 'funzione freccia');
     const cx = top.child(); f.params.forEach(p => cx.set(p.name, 'value'));
@@ -269,10 +417,17 @@ for (const name of wanted.split(',')) {
     top.set(name, { fn: true, arity: f.params.length, call: name });
   } else {
     const cx = top.child();
-    n.params.forEach(p => cx.set(p.name, p.name === 'budget' ? 'budget' : 'value'));
-    const params = n.params.filter(p => p.name !== 'budget');
-    const text = block(n.body.body, cx);
-    defs.push(`def ${name} (fuel : Nat) ${params.map(p => `(${id(p.name)} : Val)`).join(' ')} : M Val :=\n  body (${text})`);
+    const names = n.params.map(p => p.type === 'AssignmentPattern' ? p.left.name : p.name);
+    names.forEach(p => cx.set(p, p === 'budget' ? 'budget' : 'value'));
+    let text = block(n.body.body, cx);
+    // Parametro con valore predefinito: si applica quando l'argomento è undefined.
+    n.params.forEach((p, i) => {
+      if (p.type !== 'AssignmentPattern') return;
+      const v = id(names[i]);
+      text = `letS (condE (isUndefE (pure ${v})) (${expr(p.right, top.child())}) (pure ${v})) fun ${v} => ${text}`;
+    });
+    const params = names.filter(p => p !== 'budget');
+    defs.push(`def ${name} (fuel : Nat) ${params.map(p => `(${id(p)} : Val)`).join(' ')} : M Val :=\n  body (${text})`);
     top.set(name, { fn: true, arity: n.params.length, call: `${name} fuel` });
   }
 }
@@ -281,12 +436,12 @@ const sha = require('crypto').createHash('sha256').update(source).digest('hex');
 process.stdout.write(`-- Generato da extract.js: non modificare a mano.
 -- Sorgente: engine.js, sha256 ${sha}
 import JsLib
-namespace MDA.DecideJs
+namespace MDA.${preset.module}
 open MDA.Js
 
 ${defs.join('\n\n')}
 
-#print axioms decide
+#print axioms ${preset.main}
 
-end MDA.DecideJs
+end MDA.${preset.module}
 `);

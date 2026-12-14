@@ -189,6 +189,74 @@ macro "run_tac" : tactic => `(tactic| (repeat (first | rfl | (congr 1; funext _ 
 @[simp] theorem get_obj (fs : List (String × Val)) (k : String) (s : St) :
     get (.obj fs) (.str k) s = .ok (((fs.find? (·.1 == k)).map (·.2)).getD .undef, s) := Eq.trans rfl rfl
 
+
+/-! ## Combinatori di validate e parse -/
+
+@[simp] theorem condE_run (c a b : M Val) (s : St) :
+    condE c a b s = thenR (c s) fun v s => condR (toBool v) (a s) (b s) := by
+  simp only [condE, bind_run, condR]; congr; funext v s; split <;> rfl
+@[simp] theorem isUndefE_run (a : M Val) (s : St) :
+    isUndefE a s = thenR (a s) fun v s => .ok (.bool (match v with | .undef => true | _ => false), s) := by
+  simp only [isUndefE, bind_run]; congr; funext v s; cases v <;> rfl
+@[simp] theorem addE_run (a b : M Val) (s : St) :
+    addE a b s = thenR (a s) fun x s => thenR (b s) fun y s => add x y s := binE_run _ _ _ _
+@[simp] theorem gtE_run (a b : M Val) (s : St) :
+    gtE a b s = thenR (a s) fun x s => thenR (b s) fun y s =>
+      match x, y with
+      | .num x, .num y => .ok (.bool (decide (y < x)), s)
+      | _, _ => .error .unsupported := by
+  simp only [gtE, bind_run]; congr; funext x s; simp only [bind_run]; congr; funext y s
+  cases x <;> cases y <;> rfl
+@[simp] theorem mapHasE_run (m k : M Val) (s : St) :
+    mapHasE m k s = thenR (m s) fun x s => thenR (k s) fun y s => thenR (mapHas x y s) fun b s => .ok (.bool b, s) := by
+  simp only [mapHasE, bind_run]; run_tac
+@[simp] theorem mapGetVE_run (m k : M Val) (s : St) :
+    mapGetVE m k s = thenR (m s) fun x s => thenR (k s) fun y s => mapGetV x y s := by
+  simp only [mapGetVE, bind_run]; run_tac
+@[simp] theorem mapSetVE_run (m k v : M Val) (s : St) :
+    mapSetVE m k v s = thenR (m s) fun x s => thenR (k s) fun y s => thenR (v s) fun z s => mapSetV x y z s := by
+  simp only [mapSetVE, bind_run]; run_tac
+@[simp] theorem newMapE_none_run (s : St) : newMapE none s = .ok (.map [], s) := Eq.trans rfl rfl
+@[simp] theorem newMapE_some_run (e : M Val) (s : St) :
+    newMapE (some e) s = thenR (e s) fun v s => newMap (some v) s := by
+  simp only [newMapE, bind_run]
+@[simp] theorem hasOwnE_run (o k : M Val) (s : St) :
+    hasOwnE o k s = thenR (o s) fun x s => thenR (k s) fun y s => thenR (hasOwn x y s) fun b s => .ok (.bool b, s) := by
+  simp only [hasOwnE, bind_run]; run_tac
+@[simp] theorem sliceE_run (xs i : M Val) (s : St) :
+    sliceE xs i s = thenR (xs s) fun x s => thenR (i s) fun y s => sliceV x y s := by
+  simp only [sliceE, bind_run]; run_tac
+@[simp] theorem joinE_run (xs sep : M Val) (s : St) :
+    joinE xs sep s = thenR (xs s) fun x s => thenR (sep s) fun y s => joinV x y s := by
+  simp only [joinE, bind_run]; run_tac
+@[simp] theorem mapArrE_run (xs : M Val) (f : Val → M Val) (s : St) :
+    mapArrE xs f s = thenR (xs s) fun x s => mapArr x f s := bind_run _ _ _
+@[simp] theorem reTestE_run (re : Re) (a : M Val) (s : St) : reTestE re a s = thenR (a s) (reTest re) := bind_run _ _ _
+
+@[simp] theorem newMap_map (kv : List (String × Val)) (s : St) : newMap (some (.map kv)) s = .ok (.map kv, s) :=
+  Eq.trans rfl rfl
+@[simp] theorem mapHas_str (kv : List (String × Val)) (x : String) (s : St) :
+    mapHas (.map kv) (.str x) s = .ok (kv.any (·.1 == x), s) := Eq.trans rfl rfl
+@[simp] theorem mapGetV_str (kv : List (String × Val)) (x : String) (s : St) :
+    mapGetV (.map kv) (.str x) s = .ok (((kv.find? (·.1 == x)).map (·.2)).getD .undef, s) := Eq.trans rfl rfl
+@[simp] theorem mapSetV_str (kv : List (String × Val)) (x : String) (v : Val) (s : St) :
+    mapSetV (.map kv) (.str x) v s = .ok (.map ((x, v) :: kv.filter (·.1 != x)), s) := Eq.trans rfl rfl
+@[simp] theorem mapHas_nil (k : Val) (s : St) : mapHas (.map []) k s = .ok (false, s) := by
+  cases k <;> rfl
+@[simp] theorem hasOwn_str (fs : List (String × Val)) (x : String) (s : St) :
+    hasOwn (.obj fs) (.str x) s = .ok (fs.any (·.1 == x), s) := Eq.trans rfl rfl
+@[simp] theorem sliceV_one (l : List Val) (s : St) : sliceV (.arr l) (.num 1) s = .ok (.arr (l.drop 1), s) :=
+  Eq.trans rfl rfl
+@[simp] theorem mapArr_arr (l : List Val) (f : Val → M Val) (s : St) :
+    mapArr (.arr l) f s = thenR (l.mapM f s) fun r s => .ok (.arr r, s) := by
+  show (StateT.map Val.arr (l.mapM f)) s = _
+  simp only [StateT.map, thenR]; cases l.mapM f s <;> rfl
+@[simp] theorem add_num (x y : Int) (s : St) : add (.num x) (.num y) s = .ok (.num (x + y), s) := Eq.trans rfl rfl
+@[simp] theorem typeOf_map (kv : List (String × Val)) : typeOf (.map kv) = "object" := Eq.trans rfl rfl
+@[simp] theorem toBool_str (x : String) : toBool (.str x) = (x != "") := Eq.trans rfl rfl
+@[simp] theorem toBool_map (kv : List (String × Val)) : toBool (.map kv) = true := Eq.trans rfl rfl
+@[simp] theorem toBool_undef : toBool .undef = false := Eq.trans rfl rfl
+
 /-! ## Switch e cicli -/
 
 @[simp] theorem switchS_run (d : M Val) (cases : List (M Val × Stmt)) (dflt : Stmt) (s : St) :
@@ -214,15 +282,18 @@ macro "run_tac" : tactic => `(tactic| (repeat (first | rfl | (congr 1; funext _ 
     forOf.go f (v :: l) s = seq (f v) (forOf.go f l) s := Eq.trans rfl rfl
 
 /-- Un passo di esecuzione simbolica: solo le regole di questo file. -/
-macro "js_run" : tactic => `(tactic| simp only [bind_run, thenR_ok, thenR_error, pure_run, throwE_run, lit_run, skip_run,
+macro "js_run" l:(Lean.Parser.Tactic.location)? : tactic => `(tactic| simp only [bind_run, thenR_ok, thenR_error, pure_run, throwE_run, lit_run, skip_run,
   seq_run, ret_run, exprS_run, letS_run, ifS_run, body_run, notE_run, andE_run, orE_run, eqE_run, neE_run,
   binE_run, unE_run, typeofE_run, getE_run, boolE_run, isArrayE_run, includesE_run, mapGetE_run, mapSetE_run,
-  decLeftE_succ, decLeftE_zero, natCast_not_neg, neg_one_neg, decide_False, decide_True, condR_true, condR_false, optR_some, optR_none, resetEnv_skip_run, ltE_num_run, arrE_run, mapM_nil_run, mapM_cons_run, nth_run, strictEq_str,
+  decLeftE_succ, decLeftE_zero, natCast_not_neg, neg_one_neg, condR_true, condR_false, optR_some, optR_none, resetEnv_skip_run, ltE_num_run, arrE_run, mapM_nil_run, mapM_cons_run, nth_run, strictEq_str,
   strictEq_num, strictEq_bool, toBool_bool, toBool_null, toBool_arr, toBool_num, typeOf_str, typeOf_arr, isArray_arr, includes_nil,
   includes_cons, mapGet_str, mapSet_str, get_obj, get_arr_zero,  switchS_run, go_nil, go_str, run_nil, run_cons, forOf_run,
   forOf_go_nil, forOf_go_cons, List.getD_cons_zero, List.getD_cons_succ, List.getD_nil, List.find?_cons,
   decide_true, decide_false, Bool.not_true, Bool.not_false, ↓reduceIte, if_true, if_false, String.reduceEq,
-  beq_self_eq_true, Option.map_some, Option.getD_some, Bool.false_eq_true, true_and, false_and, cond_true, cond_false])
+  beq_self_eq_true, Option.map_some, Option.getD_some, Bool.false_eq_true, true_and, false_and, cond_true, cond_false,
+  condE_run, isUndefE_run, addE_run, gtE_run, mapHasE_run, mapGetVE_run, mapSetVE_run, newMapE_none_run, newMapE_some_run,
+  hasOwnE_run, sliceE_run, joinE_run, mapArrE_run, reTestE_run, newMap_map, mapHas_str, mapGetV_str, mapSetV_str,
+  mapHas_nil, hasOwn_str, sliceV_one, mapArr_arr, add_num, typeOf_map, toBool_str, toBool_map, toBool_undef] $(l)?)
 
 #print axioms go_str
 

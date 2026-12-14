@@ -1517,3 +1517,35 @@ Base fidata rimasta:
 `visits_conformance.js` continua a confrontare `engine.decide` con `execTB` su 12.000 esecuzioni. Con `ev_formula` lo stesso confronto vale anche per il codice estratto.
 
 **Primo problema aperto:** applicare la stessa estrazione a `validate` e a `parse`, che usano `Map`, espressioni regolari e stringhe. Il passo successivo è estendere JsLib a quei costrutti.
+
+## 39. P0.4 · validate estratto da engine.js · 14 dicembre 2026 (Claude)
+
+`validate` è ora tradotto in Lean da extract.js (`MDA_EXTRACT=validate`, file ValidateJs.lean), come `decide` nella sezione 38. Il file nel repository deve coincidere con la rigenerazione; `verify_all.py` controlla entrambi i preset.
+
+**JsLib esteso.** I nuovi costrutti valgono per qualunque funzione estratta:
+- `Map` come valore (`Val.map`, chiavi testuali): `new Map()`, `new Map(m)`, `has`, `get`; `set` solo su una Map appena creata, così non ci sono alias;
+- oggetti letterali costanti (`operators`, `ret`), `Object.hasOwn`;
+- `ToPropertyKey` (`toKey`): un array usato come chiave diventa l'elenco dei suoi elementi separati da virgole;
+- `+` fra numeri o fra stringhe, `>`, `?:`, `slice`, `map` con funzione freccia, `join` (`joinWith`);
+- variabili `let` modificate solo con `++` da una funzione annidata: celle nell'ambiente con chiave `%nome`. Il traduttore rifiuta le funzioni che usano anche la Map dell'ambiente;
+- espressioni regolari senza flag `u`, `i`, `m`, `y`: classi, sequenze, alternative, ripetizioni avide, ancore; `test` e `match` con flag `g`. Un testo con caratteri fuori dal piano di base dà `unsupported`;
+- parametri con valore predefinito, applicato quando l'argomento è `undefined`;
+- `===` fra un valore primitivo e un oggetto dà `false`; due oggetti restano `unsupported` (identità).
+
+Correzioni rispetto alla versione della sezione 38: `gtE` valutava l'operando destro per primo; `strictEq` dava `unsupported` fra tipi diversi. DecideLink compila invariato.
+
+**Conformità.** `validatejs_conformance.js` confronta l'esito di `engine.validate` con ValidateJs su 1563 alberi (360 accettati, 1203 rifiutati, 4 con generatori), inclusi i limiti di dimensione, profondità, quantificatori e nome legato, che Validate.lean non modella. Accordo esatto: stesso valore o rifiuto con `fail`. È un confronto `#eval`, non una prova.
+
+**Comportamento trovato.** `engine.validate` accetta alberi con un operatore non testuale, ad esempio `[["not"], ["all","x","X",["eq","x","x"]]]`, perché `Object.hasOwn` e `operators[op]` convertono l'array nella stringa `not`. Validate.lean dichiarava che questi alberi sono sempre rifiutati: l'affermazione è falsa per `validate` preso da solo. `parse` non produce questi alberi, perché richiede una stringa in prima posizione. Gli altri percorsi che chiamano `validate` (grammatiche, mosse) vanno controllati.
+
+**ValidateLink.lean.** `TV` descrive gli alberi di simboli, con una stringa in testa a ogni array; `toTree` li porta nel tipo `Tree` di Validate.lean; `CtxRel` lega la Map dei tipi allo scope. Teoremi:
+- `visit_sound`: ogni chiamata di `visit` che termina restituisce il tipo calcolato da `Validate.check`, per foglie, operatori sconosciuti e i 20 operatori di `operators`;
+- `validate_sound`: se `validate(t)` termina senza eccezione su un albero `TV`, `check` accetta `toTree t` come proposizione e il valore restituito è `t`. Con `Validate.validate_ok` si ottiene `Formula.ok`.
+
+Entrambi valgono sotto l'ipotesi esplicita `QuantStep t`, il passo induttivo per `all` ed `ex`, non ancora dimostrato. Assiomi: propext, Classical.choice, Quot.sound; nessun `sorry`.
+
+La prova usa una tattica di inversione (`inv1`): dall'esecuzione terminata con `ok` apre la prima azione ignota, divide sulle condizioni e scarta i rami che sollevano eccezioni. Gli operatori sono trattati con una sola inversione a `op` simbolico e una divisione finale sui 20 nomi; la firma concatenata dei tipi degli argomenti è invertita da `fin_op` (`tyStrs_parse`). Compilazione circa 75 secondi.
+
+Comandi provati in locale con Lean 4.19.0 ufficiale: rigenerazione dei due preset di extract.js, compilazione di JsLib, JsRun, ValidateJs, DecideLink e ValidateLink, `validatejs_conformance.js`, `verify_all.py`.
+
+**Primo problema aperto:** dimostrare `QuantStep`. Il tentativo diretto con `inv1` si blocca perché le scelte di `orE` lasciano catene di prosecuzioni annidate nell'equazione della testa; spingere la prosecuzione dentro i rami (`thenR_condR`) supera il limite di tempo. Si consiglia un lemma separato per ciascuna forma di argomenti (`[x, k, b]` e le altre lunghezze), con l'ipotesi induttiva applicata subito dopo la chiamata ricorsiva. Poi estendere l'estrazione a `parse`, che ha già le espressioni regolari in JsLib.
