@@ -1,3 +1,47 @@
+# Stato verificato al 14 dicembre 2026
+
+La sezione seguente aggiorna la consegna storica. [Specifica](../MASTER-SPECIFICATION.md) · [Materiali VeryMath](VeryMath.md) · [Architettura](ARCHITETTURA_MDA.md)
+
+## Ripresa
+
+La specifica proviene da master 40fe555. Il ramo di lavoro partiva da 3603d82, con 80 commit esclusivi contro 3 su master. Il vecchio core Python e il database di master restano separati. La versione di sviluppo usa mda/, SQLite e Studio. Recuperati da workspace i due documenti assenti dal ramo. Database invariato. L’HTML allegato era identico a quello iniziale.
+
+Il programma rigenera campagne e verifica controesempi offline. Rimangono distinti 1.639 nodi editoriali, 2.128 ponti, 1.022 cambiamenti e 25 schede di attività. BASE-M4-V100 → BASE-M12-V20 manca della destinazione. Conservare il riferimento finché una fonte non identifica il nodo. Le 92 ricerche del 13 dicembre contengono 44 configurazioni distinte per serializzazione. Preservati identificativi, date e configurazioni, eliminati i verdetti importati. Il ricalcolo ha riprodotto formule e profili di 1.752 righe, con 875 testimoni direzionali, incluse ripetizioni.
+
+## Corpus e limiti
+
+| Radici | Interpretazione operativa |
+|---|---|
+| T0, T1, T2, T3, T4, CONN | Proprietà eseguibili. T3 e T4 includono T1. |
+| CHIU, INT, FRON, DER, ISOL, DENS | Identità e caratterizzazioni eseguibili su uno spazio. |
+| TOP, BASE, SUBB, FINE | Servono famiglie di insiemi o più topologie. TOP è implicita nel generatore. |
+| INTO, SUBS | Si possono espandere singole clausole mediante interno e intersezione. Mancano oggetti autonomi per sistemi di intorni e sottospazi. |
+| NUM1, NUM2, SEPA, COMP | Numerabilità o coperture. Il banco finito non discrimina le nozioni generali. |
+| CONT, OMEO, INIZ, FINA, PROD, METR | Servono funzioni, più spazi, prodotti o valori numerici. |
+| SIMM, NUCL, INVI, SCOM, NFUN, GNUC, PPRO, BSIM, PCON, ISCA, NBLO, PDIC | Radici sperimentali da tipizzare singolarmente prima di assegnare semantica e collegamenti. |
+
+Le 29 formule guidate includono 19 aggiunte, di cui tre leggi di chiusura. Sono formule tipate, senza attestazione automatica di equivalenza alla letteratura. La normalità completa senza T1 non è etichettata T5. La risolvibilità richiede due densi disgiunti, senza clausola di non vacuità. Si include lo spazio vuoto. L’editor propone sostituzioni locali, scambio di quantificatori diversi e aggiunta o rimozione di operatori. Ogni anteprima ricompila la formula. L’annullamento vale nella sessione corrente. Le modifiche manuali precedenti alla ricerca non hanno ancora una genealogia persistente.
+
+## Verifiche e prossime dipendenze
+
+Eseguire dalla radice con Node, Python, Chromium e Lean 4.19.0 disponibili.
+
+```sh
+python studio/build.py
+python -m pytest -q
+node --test studio/test*js
+lean studio/lean/Semantics.lean
+python studio/lean/check.py
+CHROMIUM=/percorso/chromium LEAN=/percorso/lean python studio/check_browser.py
+```
+
+136 test Python e 11 Node superati. Chromium offline ha riprodotto 3.391 nodi dalla campagna estesa, 1.805 dalla campagna breve e il ripristino senza duplicati. Lean ha verificato quattro risultati generali, il caso Sierpiński, 66 certificati nella campagna breve e due lemmi del frammento semantico. Il controllo falso fallisce. La build confronta sorgenti, campagna, coordinate e impronte con le ricevute locali. Queste presuppongono una revisione attendibile del repository. Non costituiscono una firma crittografica. Il benchmark ricostruisce la tabella delle implicazioni fino a quattro punti prima dei controlli. T1 implica T2 su questi modelli, mentre nella topologia cofinita infinita l’implicazione fallisce.
+
+1. Estendere Semantics.lean fino alla corrispondenza tra AST, maschere finite e topologia Mathlib. Richiedere casi negativi per ogni traduzione.
+2. Versionare il formato delle campagne prima di cambiare la deduplicazione della coda da sintattica ad alfa-equivalenza. Riprodurre entrambe le campagne storiche.
+3. Registrare percorso e polarità delle mosse manuali, introdurre ordinamento per potere discriminante e ripresa a metà ricerca. Verificare anche sul tablet fisico.
+4. Integrare la revisione bibliografica con citazioni puntuali e dipendenze. I 70 documenti VeryMath sono consultabili offline. Gli strumenti esterni e i loro aggiornamenti non si avviano automaticamente.
+
 # Consegna a Claude Code · 13 dicembre 2026
 
 Lavora sul ramo codex/lean-statement-binding dopo aver controllato lo stato locale e preservato eventuali modifiche concorrenti. Leggi [architettura](ARCHITETTURA_MDA.md), [manuale](../studio/README.md) e il master del progetto. Il requisito principale è che Simone possa aprire un solo file HTML sul tablet, scegliere una definizione e lasciare evolvere la rete offline. Conserva la storia e le prove precedenti. Mantieni separati archivio editoriale, esperimenti e prove.

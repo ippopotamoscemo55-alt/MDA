@@ -1,5 +1,9 @@
 # MDA Studio · La rete delle variazioni
 
+[Stato verificato e roadmap](docs/CONSEGNA_RETE_CLAUDE.md) · [Materiali VeryMath](docs/VeryMath.md) · [Specifica](MASTER-SPECIFICATION.md)
+
+Nel **Laboratorio** scegli «Formula una domanda senza codice», poi «Mostra formula». Puoi passare dai simboli all’italiano o al codice e modificare un termine con anteprima. In **Esplorazioni → Riproduci la campagna di riferimento** trovi anche le 92 ricerche del 13 dicembre. Da una copia pulita si arriva a 3.391 nodi.
+
 **[Scarica MDA-Studio.html](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/studio/MDA-Studio.html)** · [Manuale](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/studio/README.md) · [Architettura](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/docs/ARCHITETTURA_MDA.md) · [Consegna a Claude](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/docs/CONSEGNA_RETE_CLAUDE.md)
 
 1. Apri il link con il tuo account GitHub e scegli **Download raw file**. Apri il file scaricato nel browser. Puoi scollegarti. Tieni la scheda aperta durante i calcoli.

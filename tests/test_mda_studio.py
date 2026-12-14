@@ -34,3 +34,15 @@ def test_studio_against_python():
         row = json.loads(cmd.stdout.splitlines()[0])["row"]
         expected = ''.join(str(int(finite.has(s, key))) for s in finite.spaces_up_to(5, min_n=0))
         assert row["bits"] == expected, key
+
+
+def test_changed_lean_receipt_rejected():
+    import runpy
+    verify = runpy.run_path(str(STUDIO / 'lean/check.py'))['verify_receipts']
+    audit = json.loads((STUDIO / 'lean/audit.json').read_text())
+    audit['checks'][0]['direction'] = 'back'
+    with pytest.raises(ValueError, match='Mismatched'):
+        verify(audit)
+    audit['general']['sha256'] = '0'*64
+    with pytest.raises(ValueError, match='source'):
+        verify(audit)
