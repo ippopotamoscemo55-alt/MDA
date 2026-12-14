@@ -74,11 +74,51 @@ function MDAResearch(engine,checker){
   }
   return found
  }
+ // Saved nodes bypass parse. Check their shape before print, key or decide.
+ function checkQueue(config,c,state){
+  const q=state.cursor.queue,fail=()=>{throw Error('Ripresa incompatibile: albero o provenienza non validi.')};
+  if(!Array.isArray(q)||q.length>config.max||!Array.isArray(state.rows))fail();
+  for(let i=0;i<q.length;i++){
+   const item=q[i];
+   if(!item||!Number.isInteger(item.depth)||item.depth>config.depth)fail();
+   if(i===0){
+    if(item.parent!==null||item.depth!==0||item.path!=='0')fail();
+   }else if(!Number.isInteger(item.parent)||item.parent<0||item.parent>=state.cursor.next||
+     item.parent>=i||item.depth!==q[item.parent].depth+1)fail();
+   if(i>0){
+    if(typeof item.path!=='string'||!/^0(?:\.[123]){0,32}$/.test(item.path))fail();
+    let before=q[item.parent].tree,after=item.tree;
+    for(const step of item.path.split('.').slice(1)){
+     const j=Number(step);
+     if(!Array.isArray(before)||!Array.isArray(after)||before.length!==after.length||
+        before[0]!==after[0]||j>=before.length||(['all','ex'].includes(before[0])&&j!==3))fail();
+     before=before[j];after=after[j];
+    }
+   }
+   // validate visits at most 180 nodes, excluding two labels per quantifier (at most ten).
+   const pending=[[item.tree,0]];let count=0;
+   while(pending.length){
+    const [t,d]=pending.pop();
+    if(++count>200||d>32)fail();
+    if(typeof t==='string'){if(t.length>2400)fail();continue}
+    if(!Array.isArray(t)||typeof t[0]!=='string'||t[0].length>2400||t.length>4)fail();
+    for(let j=1;j<t.length;j++)pending.push([t[j],d+1]);
+   }
+   const source=engine.print(item.tree);
+   try{
+    const parsed=engine.validate(engine.parse(source),c.gens);
+    if(JSON.stringify(parsed)!==JSON.stringify(item.tree))fail();
+   }catch{fail()}
+   if(i===0&&source!==engine.print(c.root))fail();
+   if(i<state.cursor.next&&(state.rows[i]?.pattern!==source||state.rows[i]?.id!==i))fail();
+  }
+ }
  function* run(config,resume=null,interval=0){
   if(resume&&(resume.version!=='MDA-SEARCH/1'||resume.parameters!==JSON.stringify(config)||
-    resume.rows?.length!==resume.cursor?.next||!(resume.cursor?.next>0&&resume.cursor.next<resume.cursor.queue.length)))
+    !Number.isInteger(resume.cursor?.next)||resume.rows?.length!==resume.cursor?.next||!(resume.cursor?.next>0&&resume.cursor.next<resume.cursor.queue?.length)))
    throw Error('Ripresa incompatibile con questa ricerca.');
   const c=engine.compile(config),goal=engine.print(engine.concrete(c.goal,c.gens));
+  if(resume)checkQueue(config,c,resume);
   let features;const cache=resume?structuredClone(resume.rows):[];
   const seen=new Set(cache.map(r=>r.group)),budget={left:resume?.checkBudget??4000000};
   for(const event of engine.run(config,resume?.cursor,interval)){

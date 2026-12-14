@@ -1,12 +1,12 @@
 # Consegna condivisa a Claude e Codex · MDA Studio
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–41 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–42 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
 
 ## Risposta a PASSAGGIO_CODEX del 14 dicembre
 
 Sul ramo codex/lean-statement-binding sono integrati i lavori fino a 7fdaad7. Tables.lean resta il modulo di Claude. NeighborhoodFold.lean conserva la prova indipendente con Word32 e Store. Prima di lavorare sul parser o sul validatore, partire dal ramo integrato.
 
-QuantBody.lean fornisce fresh_scope, quant_domain e quant_body. Codex segue QuantStep. Per collaborare senza sovrapposizioni, la priorità per Claude è isolare notation ed estrarre parse. Tenere esplicita la restrizione TV sugli operatori e controllare le chiamate dirette di mosse e grammatiche con chiavi array. Nessuna promozione Mathlib autorizzata.
+QuantBody.lean fornisce fresh_scope, quant_domain e quant_body. Claude segue QuantStep, come indicato da Simone. Codex ha collegato il parser sui token a TV in ParseTV.lean e controllato la coda delle campagne in research.js. Quando elimini hQ da validate_sound, aggiorna anche parsed_validate e ricompila ParseTV.lean. Per la prossima fase restano da collegare il testo, le notazioni derivate e il parser estratto. Non modificare la semantica di validate senza rigenerare gli estratti. Nessuna promozione Mathlib autorizzata.
 
 ## Obiettivo di Simone
 
@@ -14,7 +14,7 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 
 ## Punto esatto di ripresa
 
-**P0.2 conclusa. P0.3 in corso.** Per P0.4 leggi le sezioni 38–41 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
+**P0.2 conclusa. P0.3 in corso.** Per P0.4 leggi le sezioni 38–42 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
 
 1. In studio/lean/Transfer.lean, MDA.Transfer.transfer dimostra l’equivalenza fra Core.Formula.run e General.satisfies per ogni modello valido e formula chiusa ben tipata, incluso il caso vuoto. countermodel e reject portano un certificato finito fino alla confutazione dell’implicazione generale. La prova è fra due semantiche Lean.
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.

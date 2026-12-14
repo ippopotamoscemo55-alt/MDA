@@ -50,3 +50,21 @@ test('Round-robin search resumes mid-level and preserves parent provenance',()=>
   assert.equal(rows[r.parent].depth+1,r.depth)
  }
 });
+test('Reject damaged saved syntax and invalid parents before evaluating any queued node',()=>{
+ const c={source:'(all x X (not (eq x x)))',depth:2,size:2,max:12,structural:true,flip:true};
+ const state=lab.run(c,null,1).next().value.checkpoint;
+ for(const edit of [
+  s=>{s.cursor.queue[1].tree=[['not'],engine.parse(c.source)]},
+  s=>{s.cursor.queue[1].tree=['not',['eq','free','free']]},
+  s=>{s.cursor.queue[1].parent=1},
+  s=>{s.cursor.queue[1].path='0.1'},
+  s=>{s.cursor.next='1'},
+  s=>{s.cursor.queue[0].tree=engine.parse('(ex x X (eq x x))')},
+  s=>{s.rows[0].pattern='wrong'},
+  s=>{delete s.cursor.queue}
+ ]){
+  const bad=copy(state);edit(bad);
+  assert.throws(()=>lab.run(c,bad).next(),/Ripresa incompatibile/);
+ }
+ assert.deepEqual([...lab.run(c,copy(state))],[...lab.run(c)].slice(1));
+});
