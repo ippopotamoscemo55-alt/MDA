@@ -143,10 +143,40 @@ def candidates(db):
         yield sid, f, template.removesuffix("  sorry\n")
 
 
+def environment():
+    """Provenienza: run di Actions, commit, versione di Lean e revisione di Mathlib."""
+    import subprocess
+    env = {k.lower(): os.environ.get(k) for k in ("GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_SHA")}
+    try:
+        env["lean"] = subprocess.run([*lean.lean_command(), "--version"], capture_output=True, text=True,
+                                     cwd=os.environ.get("MDA_LEAN_PROJECT") or None, timeout=120).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        env["lean"] = None
+    manifest = os.path.join(os.environ.get("MDA_LEAN_PROJECT", "."), "lake-manifest.json")
+    if os.path.exists(manifest):
+        with open(manifest, encoding="utf-8") as fh:
+            env["mathlib"] = next((p.get("rev") for p in json.load(fh).get("packages", [])
+                                   if p.get("name") == "mathlib"), None)
+    return env
+
+
+def compact(report):
+    """Rapporto senza i registri di compilazione, da stampare nel log del job."""
+    out = {k: v for k, v in report.items() if k != "statements"}
+    out["statements"] = [{**e, "tries": [{k: v for k, v in t.items() if k != "output"} for t in e["tries"]]}
+                         for e in report["statements"]]
+    for group in ("controls", "rules"):
+        out[group] = {k: {x: y for x, y in v.items() if x != "output"} for k, v in report.get(group, {}).items()}
+    return out
+
+
+MARK = "MDA-LEAN-REPORT "
+
+
 def run(db):
     if not lean.lean_available():
         sys.exit("Lean non disponibile: nessun esito registrato")
-    report = {"controls": {}, "statements": []}
+    report = {"controls": {}, "statements": [], "environment": environment()}
     pos, neg = attempt(POSITIVE, "mda_control_pos"), attempt(NEGATIVE, "mda_control_neg")
     report["controls"] = {"T2=>T1": pos, "T1=>T2": neg}
     report["bench_ok"] = pos["accepted"] and neg["outcome"] == "failed"
@@ -181,6 +211,7 @@ def main(argv=None):
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=1)
     print("banco:", "ok" if report["bench_ok"] else "NON valido")
+    print(MARK + json.dumps(compact(report), ensure_ascii=False, separators=(",", ":")), flush=True)
     return 0 if report["bench_ok"] else 1
 
 
