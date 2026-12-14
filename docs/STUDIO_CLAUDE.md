@@ -1,6 +1,6 @@
 # Consegna condivisa a Claude e Codex · MDA Studio
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–32 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–33 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
 
 ## Obiettivo di Simone
 
@@ -14,7 +14,8 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
 4. Ambiente mutabile dimostrato (sezione 32, Claude). Mutable.exec_correct: la Map di engine.decide, senza ripristino e con arresto anticipato, dà lo stesso valore di Core.run su ogni formula che supera Formula.ok. Controllo negativo con nome riusato in Lean e in test_mutable.js. **Primo problema aperto:** dimostrare che validate di JavaScript accetta solo alberi che soddisfano Formula.ok, poi la costruzione di model(m) e le operazioni a 32 bit.
-5. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 resta aperta.
+5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Prima esecuzione da leggere nell'artefatto `lean-report.json`.
+6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 resta aperta.
 
 ## Prove e confini
 
