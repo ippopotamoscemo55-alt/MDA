@@ -74,6 +74,56 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 #map{min-width:310px}#viewport{max-height:510px}#filters label{min-width:42%}#filters label:first-child{min-width:100%}#seeds{grid-template-columns:1fr 1fr}
 #card h2{font-size:25px}#regTabs{gap:4px}#regTabs button{font-size:13px}
 }
+
+/* Workspace and touch controls */
+:root{--ink:#132f3d;--sea:#126761;--mint:#d6f1e7;--edge:#dce4e5;--faint:#526672}
+body{background:#f3f6f7}
+header{background:#112e3b;padding:12px 0}
+header label{margin:0;color:#d9ecee;font-size:12px}
+#notation{background:#213f4c;color:white;border-color:#58717c;margin:2px 0;padding:7px 12px}
+header .brand{margin-right:auto}.mode{margin-left:0}
+#navigation{margin-bottom:20px}
+#navigation .here,.primary{background:#11695f;color:white}
+#navigation .here:hover{background:#145349;color:white}
+#sections{gap:4px}
+#navigation button,button,summary{touch-action:manipulation}
+#navigation button,#branches button,.chips button{min-height:42px}
+h1{font-size:clamp(34px,4vw,48px)}
+.panel{box-shadow:0 6px 20px #16334307;border-radius:18px}
+.netStats{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border:1px solid var(--edge);border-radius:16px;padding:12px 18px;gap:0}
+.netStats button{padding:0 12px;line-height:1.55}
+.netStats b{color:#125d59;font-size:26px;font-variant-numeric:tabular-nums}
+#viewport{border-radius:14px;background-color:#f6fafb}
+#lab .intro{margin-bottom:16px}
+#guided{background:#e8f4ef;border-radius:12px;border:0;margin:16px 0;padding:14px}
+#parsed,.math{background:#f0f5f8;line-height:1.6}
+#parsed{border-left:3px solid #19786d;margin:12px 0}
+#branches{gap:5px;margin:10px 0}
+#branches button{border-bottom:3px solid hsl(calc(170 + var(--level)*12) 36% 63%);font:16px Georgia;min-width:40px}
+#branches button[aria-pressed=true],.witness button[aria-pressed=true]{background:#153b48;color:white}
+#choices:not(:empty){border-radius:13px;background:#f6f9fa;padding:14px;margin:12px 0}
+#choices summary{min-height:32px;overflow-wrap:anywhere}
+#choices .rank{display:inline-block;font:12px system-ui;color:#476174;margin-left:10px}
+.effect{display:inline-block;padding:5px 10px;border-radius:8px;font-size:13px;background:#e6e9ef;color:#284563;margin-top:8px}
+.strengthen{color:#733e1a;background:#ffe8d3}.weaken{background:#d7efe5;color:#16524b}
+.witness{margin:10px 0;padding:12px;background:#f3f8f6;border-radius:12px}
+.witness button{border-radius:50%;width:42px;height:42px;font-size:15px}
+.witness .chips{margin-top:8px}.witness .inside{background:#c9ecdc;border-color:#167568}
+.overview{background:linear-gradient(120deg,#102f3e,#14534f)}
+@media(max-width:950px){
+ .netStats b{display:block}.netStats button{padding:0 8px}
+ #navigation{gap:6px}.mode{display:none}
+}
+@media(max-width:600px){
+ header .brand{font-size:18px}header .brand svg{width:26px}
+ header .bar{gap:8px}header label{order:3;display:flex;align-items:center;gap:10px;max-width:none!important}
+ #notation{width:auto}#navigation button{padding:8px;font-size:13px}
+ #sections{width:100%;justify-content:space-between}
+ .netStats{grid-template-columns:repeat(3,1fr);row-gap:12px;padding:10px}
+ .netStats button:nth-child(4){border:none;padding-left:0}
+ .netStats b{font-size:21px}.panel{padding:15px}
+ #navigation .storageActions{gap:6px}
+}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -140,8 +190,8 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 
 <main class="wrap" id="lab" hidden>
 <div class="eyebrow">01 &nbsp; / &nbsp; TOPOLOGIA GENERALE</div>
-<h1>Esplora una definizione</h1>
-<p class="intro">Scrivi una proprietà, scegli come trasformarla e cerca uno spazio che distingua le varianti.</p>
+<h1>Laboratorio</h1>
+<p class="intro">Scegli una proprietà, modifica un termine e cerca un controesempio.</p>
 <div id="alert" role="alert" hidden></div>
 <div id="anchorBox" hidden></div><div class="workspace">
 <section class="panel editor">
@@ -154,16 +204,20 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 <div class="chips"><button id="compose">Mostra formula</button><button id="direct" class="primary">Esplora →</button></div></details>
 <label>Parti da un esempio<select id="preset"></select></label>
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
-<label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label>
+<details id="raw"><summary>Modifica il codice MDA/1</summary><label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label></details>
 
 <div id="parsed"  class="math"></div>
 <details id="editor"><summary>Modifica una parte della formula</summary>
 <p class="note">Scegli un termine. Le mosse rispettano i tipi, ma possono cambiare il significato.</p>
 <div id="branches" class="chips"></div><div id="choices"></div>
-<button id="undoMove" disabled>Annulla modifica</button></details>
+<div class="chips"><button id="undoMove" disabled>↶ Annulla</button><button id="redoMove" disabled>↷ Ripristina</button></div><p class="note" id="historyMoves"></p></details>
 <details id="objective"><summary>Proprietà da confrontare</summary>
 <label>Se lasci vuoto, ogni variante sarà confrontata con la radice.<textarea id="goal" rows="3" maxlength="2400" spellcheck="false"></textarea></label></details>
-<details open><summary>Grammatica ricorsiva</summary>
+<label>Riduzione dei duplicati<select id="reduction"><option value="canonical-v1">Canonica · rinomine, simmetrie e doppie negazioni</option><option value="syntax">Sintattica · conserva l’ordine dei termini</option></select></label>
+<p class="note">Usa la modalità sintattica se una regola dipende dall’ordine degli argomenti.</p>
+<label class="check"><input id="pairs" type="checkbox" checked>Cerca anche coppie di ipotesi per i casi confutati</label>
+<label class="check"><input id="structural" type="checkbox">Estendi la ricerca alle mosse dell’editor</label>
+<details><summary>Quantificatori e regole avanzate</summary>
 <p class="note">Ogni regola si applica anche ai risultati delle precedenti, in ogni sottoformula compatibile.</p>
 <label class="check"><input type="checkbox" id="swap" checked>Scambia quantificatori adiacenti ∀ / ∃</label>
 <label class="check"><input type="checkbox" id="flip">Inverti ∀ e ∃</label>
@@ -346,14 +400,96 @@ function match(p,t,e){
  return Array.isArray(t)&&p.length===t.length&&p.every((a,i)=>match(a,t[i],e));
 }
 function fill(t,e){return Array.isArray(t)?t.map(x=>fill(x,e)):e.get(t)||t}
-function* mutations(t,cfg,path='0'){
- if(!Array.isArray(t))return;
+// MDA-Move/1. Positive sign means weakening for propositions, enlargement for sets.
+const variance={
+ all:[0,0,1],ex:[0,0,1],not:[-1],imp:[-1,1],and:[1,1],or:[1,1],
+ in:[0,1],sub:[-1,1],disj:[-1,-1],neg:[-1],cl:[1],int:[1],meet:[1,1],join:[1,1]
+};
+const commutative=new Set(['and','or','iff','meet','join','eq','same','disj']);
+function key(t,scope=[]){
+ if(typeof t==='string')return '@'+scope.lastIndexOf(t);
+ if(quant(t))return t[0]+':'+t[2]+'('+key(t[3],scope.concat(t[1]))+')';
+ const [op,x]=t;
+ if(['not','neg'].includes(op)&&Array.isArray(x)&&x[0]===op)return key(x[1],scope);
+ const args=t.slice(1).map(a=>key(a,scope));
+ if(commutative.has(op))args.sort();
+ return op+'('+args.join(',')+')';
+}
+function describe(root,path,next){
+ let t=root,sign=1;
+ for(const i of path.split('.').slice(1)){
+  sign*=variance[t[0]]?.[Number(i)-1]??0;
+  t=t[i];
+ }
+ const before=print(t),after=print(next);
+ const op=Array.isArray(t)?t[0]:'var',to=Array.isArray(next)?next[0]:'var';
+ const same=(a,b)=>print(a)===print(b);
+ let local=0,reason='Nessuna implicazione dedotta da questa regola.',kind='rewrite';
+ if(quant(t)&&quant(next)){
+  kind='quantifier';
+  if(t[1]===next[1]&&same(t[3],next[3])){
+   if(op===to&&t[2]!==next[2]&&[t[2],next[2]].includes('S')){
+    local=(op==='all'?1:-1)*(t[2]==='S'?1:-1);
+    reason='Aperti e chiusi sono sottoinsiemi. La restrizione agisce in versi opposti su ∀ ed ∃.';
+   }else if(op!==to&&t[2]===next[2]){
+    if(t[2]==='X')reason='X può essere vuoto. Il passaggio da ∀ a ∃ richiederebbe un punto.';
+    else{local=op==='all'?1:-1;reason='Il dominio contiene almeno l’insieme vuoto.'}
+   }
+  }else if(quant(t[3])&&op!==t[3][0]&&same(next,[...t[3].slice(0,3),[op,t[1],t[2],t[3][3]]])){
+   local=op==='all'?-1:1;reason='Un testimone uniforme funziona anche come testimone dipendente.';
+  }
+ }else if(Array.isArray(next)&&next.length===2&&same(next[1],t)){
+  kind='wrap';
+  if(to==='cl'){local=1;reason='La chiusura contiene l’insieme originale.'}
+  if(to==='int'){local=-1;reason='L’interno è contenuto nell’insieme originale.'}
+ }else if(Array.isArray(t)&&t.length===2&&same(t[1],next)){
+  kind='unwrap';
+  if(op==='cl'||op==='int'){local=op==='cl'?-1:1;reason='Si elimina un operatore estensivo o contrattivo.'}
+ }else if(Array.isArray(t)&&Array.isArray(next)&&same(t.slice(1),next.slice(1))){
+  kind='operator';
+  const pairs=[['and','or'],['same','sub'],['meet','join'],['int','cl'],['iff','imp']];
+  for(const [a,b] of pairs)if((op===a&&to===b)||(op===b&&to===a)){
+   local=op===a?1:-1;reason='A parità di argomenti, '+a+' implica '+b+' o vi è contenuto.';
+  }
+ }
+ const direction=sign*local;
+ if(!sign)reason='Il contesto non garantisce monotonia.';
+ else if(sign<0&&local)reason+=' Il contesto inverte il verso.';
+ return {id:'MDA-Move/1:'+kind+':'+op+'>'+to,kind,path,before,after,reason,
+  polarity:sign>0?'positive':sign<0?'negative':'mixed',
+  effect:direction>0?'weaken':direction<0?'strengthen':'unknown'};
+}
+function* localMoves(t,cfg){
  if(quant(t)){
   const [op,v,k,b]=t;
-  if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1],path];
-  if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v,path];
-  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v,path];
+  if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1]];
+  if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v];
+  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v];
+ }else if(cfg.structural){
+  if(Array.isArray(t)){
+   for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
+    if(group.includes(t[0]))for(const k of group)if(k!==t[0])yield [[k,...t.slice(1)],'Sostituisci con '+k];
+   if(['not','cl','int','neg'].includes(t[0]))yield [t[1],'Rimuovi '+t[0]];
+  }
+  for(const k of ['cl','int','neg','not'])yield [[k,t],'Applica '+k];
  }
+}
+function* options(root,path,gens){
+ const idx=path.split('.').slice(1).map(Number);
+ const target=idx.reduce((a,i)=>a[i],root);
+ const seen=new Set([print(root)]);
+ for(const [next,label] of localMoves(target,{swap:true,domains:true,flip:true,structural:true})){
+  const replace=(node,d)=>d===idx.length?next:node.map((x,i)=>i===idx[d]?replace(x,d+1):x);
+  const tree=replace(root,0),source=print(tree);
+  if(seen.has(source)||source.length>2400)continue;
+  try{validate(tree,gens)}catch{continue}
+  seen.add(source);
+  yield {tree,source,label,...describe(root,path,next)};
+ }
+}
+function* mutations(t,cfg,path='0'){
+ for(const [next,label] of localMoves(t,cfg))yield [next,label,path];
+ if(!Array.isArray(t))return;
  if(cfg.gens.has(t[0])){
   const opts=cfg.gens.get(t[0]).options;
   for(let i=0;i<opts.length;i++)yield [fill(opts[i],new Map([['$a',t[1]]])),t[0]+' · '+(i+1),path];
@@ -411,11 +547,12 @@ function compile(c){
  }
  const gens=grammar(c.grammar||'');
  const root=validate(parse(c.source),gens),goal=c.goal?.trim()?validate(parse(c.goal),gens):root;
- return {root,goal,gens,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
+ return {root,goal,gens,structural:c.structural===true,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
 }
 function* run(c){
  const cfg=compile(c),pool=models.filter(s=>s.m.length<=c.size);
- const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[print(cfg.root),0]]);
+ const identity=c.reduction==="canonical-v1"?key:print;
+ const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[identity(cfg.root),0]]);
  const signatures=new Map(),edges=[];
  let skipped=0,cut=false,used=0;
  function signature(t){
@@ -440,11 +577,15 @@ function* run(c){
   const row={id,parent:item.parent,depth:item.depth,move:item.move,path:item.path,formula:print(resolved),pattern:print(item.tree),
    bits,group:signatures.get(bits)||null,count:bits.split('1').length-1,total:pool.length,
    forward:check(bits,target),back:check(target,bits)};
+  if(item.parent!==null){
+   const next=item.path.split('.').slice(1).reduce((a,i)=>a[i],item.tree);
+   row.transformation=describe(q[item.parent].tree,item.path,next);
+  }
   if(item.depth<c.depth){
    for(let [t,move,pos] of mutations(item.tree,cfg)){
     try{validate(t,cfg.gens)}catch(_){skipped++;continue}
-    const k=print(t);
-    if(k.length>2400){skipped++;continue}
+    const k=identity(t);
+    if(print(t).length>2400){skipped++;continue}
     if(!seen.has(k)){
      if(q.length>=c.max){cut=true;continue}
      seen.set(k,q.length);q.push({tree:t,parent:id,depth:item.depth+1,move,path:pos});
@@ -457,7 +598,7 @@ function* run(c){
  }
  yield {done:true,cut,skipped,edges,target,models:pool.length,used};
 }
-return {compile,run,print,validate,parse,models,decide,concrete};
+return {key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDA;
 
@@ -589,6 +730,37 @@ function MDAResearch(engine,checker){
   }
   return found.sort((a,b)=>b.keep-a.keep)
  }
+ // Compute directional failures separately. A common profile is not a proof.
+ function compare(formula,corpus,size=3){
+  const models=engine.models.filter(m=>m.X.length<=size);
+  function profile(source){
+   const t=engine.validate(engine.parse(source)),budget={left:300000};
+   return models.map(m=>engine.decide(t,m,budget));
+  }
+  const left=profile(formula);
+  return corpus.map(([title,h])=>{
+   const right=profile(h);
+   const forward=left.findIndex((v,i)=>v&&!right[i]);
+   const back=right.findIndex((v,i)=>v&&!left[i]);
+   const status=forward<0&&back<0?'coincident':forward<0?'forward':back<0?'back':'distinct';
+   return {title,h,status,forward,back,total:left.length,positive:right.filter(Boolean).length};
+  });
+ }
+ function pairs(row,target,features){
+  const found=[];
+  for(const [i,a] of features.entries())for(const b of features.slice(i+1)){
+   // Both premises must individually admit a countermodel.
+   const fails=f=>[...row.bits].some((v,j)=>v==='1'&&target[j]==='0'&&f.bits[j]==='1');
+   if(!fails(a)||!fails(b))continue;
+   const h='(and '+a.h+' '+b.h+')';
+   try{engine.validate(engine.parse('(and '+row.formula+' '+h+')'))}catch{continue}
+   const bits=[...a.bits].map((v,j)=>v==='1'?b.bits[j]:'0').join('');
+   for(const hit of repairs(row,target,[{h,bits,title:a.title+' + '+b.title}])){
+    found.push({...hit,anchors:[a.anchor,b.anchor],minimalOnSample:true});
+   }
+  }
+  return found
+ }
  function* run(config){
   const c=engine.compile(config),goal=engine.print(engine.concrete(c.goal,c.gens));
   let features;const cache=[];
@@ -619,14 +791,21 @@ function MDAResearch(engine,checker){
     const suggestions=[];
     for(const row of cache)if(row.evidence.forward?.status==='confirmed'&&!row.conflict){
      features=features||profiles(config.size);
-     for(const candidate of repairs(row,event.target,features))suggestions.push({...candidate,id:row.id});
+     const hits=repairs(row,event.target,features);
+     if(config.pairs===true)hits.push(...pairs(row,event.target,features));
+     for(const candidate of hits){
+      if(config.pairs===true){
+       try{engine.validate(engine.parse('(and '+row.formula+' '+candidate.h+')'))}catch{continue}
+      }
+      suggestions.push({...candidate,id:row.id});
+     }
     }
     event.suggestions=suggestions.sort((a,b)=>b.keep-a.keep);
    }
    yield event;
   }
  }
- return {canonical,run};
+ return {canonical,run,compare,pairs};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;
 
@@ -788,14 +967,41 @@ $('compose').onclick=()=>{if(guided())$('parsed').scrollIntoView({block:'center'
 $('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
- const c={parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
+ const c={pairs:$('pairs').checked,structural:$('structural').checked,reduction:$('reduction').value,parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
  for(const k of fields)c[k]=$(k).value.trim();
  for(const k of flags)c[k]=$(k).checked;
  for(const k of numbers)c[k]=Number($(k).value);
+ if(edits.length&&edits.at(-1).after===c.source){
+  const chain=edits.slice(-64);
+  c.manual={initial:chain[0].before,steps:chain.map(({path,term})=>({path,term}))};
+ }
  return c;
+}
+// Only accept a trace reconstructed from legal edits, never imported verdicts.
+function restoreEdits(c){
+ edits.length=redo.length=0;
+ const trace=c.manual;
+ if(!trace||!Array.isArray(trace.steps)||trace.steps.length>64)return;
+ try{
+  let before=trace.initial;
+  const rebuilt=[];
+  for(const step of trace.steps){
+   if(typeof step.path!=='string'||!/^0(?:\.[123]){0,32}$/.test(step.path))return;
+   const {root,gens}=engine.compile({...c,source:before});
+   const move=[...engine.options(root,step.path,gens)].find(m=>m.after===step.term);
+   if(!move)return;
+   rebuilt.push({before,after:move.source,path:move.path,term:move.after,label:move.label+' @ '+move.path});
+   before=move.source;
+  }
+  if(before===c.source)edits.push(...rebuilt);
+ }catch{edits.length=0}
 }
 function loadConfig(c){
  engine.compile(c);
+ restoreEdits(c);
+ $('pairs').checked=c.pairs!==false;
+ $('structural').checked=c.structural===true;
+ $('reduction').value=c.reduction||'canonical-v1';
  if(document.body.dataset.ready)Network.anchorTo(c.anchor);
  for(const k of fields)$(k).value=safeText(c[k]);
  for(const k of flags)$(k).checked=k!=='online'&&c[k]===true;
@@ -869,64 +1075,101 @@ $('notation').onchange=()=>{
  if(document.body.dataset.ready)queueMicrotask(()=>Network.card());
  viewLang=$('notation').value;preview();if(job)render()
 };
-$('undoMove').onclick=()=>{
- const last=edits.pop();
- if(last && last.after===$('source').value)$('source').value=last.before;
- preview()
-};
+const redo=[];
+function syncEdits(){
+ const value=$('source').value;
+ if(edits.length&&edits.at(-1).after!==value)edits.length=0;
+ if(redo.length&&redo.at(-1).before!==value)redo.length=0;
+ $('undoMove').disabled=!edits.length;
+ $('redoMove').disabled=!redo.length;
+ $('historyMoves').textContent=(edits.length>64?'Nell’archivio saranno salvate le ultime 64 mosse. ':'')+edits.map(m=>m.label).join(' → ');
+}
+function travel(from,to,k){
+ syncEdits();
+ if(!from.length)return;
+ const m=from.pop();to.push(m);$('source').value=m[k];preview()
+}
+$('undoMove').onclick=()=>travel(edits,redo,'before');
+$('redoMove').onclick=()=>travel(redo,edits,'after');
+function explain(p,m){
+ const effect={strengthen:'Rafforzamento',weaken:'Indebolimento',unknown:'Effetto da verificare'};
+ const polarity={positive:'positiva',negative:'negativa',mixed:'mista'};
+ add(p,'span',effect[m.effect]+' · polarità '+polarity[m.polarity],'effect '+m.effect);
+ add(p,'p',m.reason,'note');
+ if(m.effect!=='unknown')add(p,'p',m.effect==='strengthen'?'La variante implica la formula precedente.':'La formula precedente implica la variante.','note')
+}
 function editor({root,gens}){
  const initial=$('source').value;
- if(edits.at(-1)?.after!==initial)edits.length=0;
- $('undoMove').disabled=!edits.length;
  function visit(t,path){
-  const [op,v,d,body]=typeof t==='string'?[t]:t;
+  const [op,v,d]=typeof t==='string'?[t]:t;
   const quant=op==='all'||op==='ex';
-  const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:op;
+  const names={cl:'chiusura',int:'interno',neg:'complemento',and:'∧',or:'∨',not:'¬',in:'∈',eq:'=',same:'=',disj:'disgiunti',sub:'⊆',imp:'⇒',iff:'⇔',closed:'chiuso',open:'aperto',meet:'∩',join:'∪',sing:'{·}'};
+  const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:Object.hasOwn(names,op)?names[op]:op;
   const item=button($('branches'),label,()=>{
+   for(const b of $('branches').children)b.setAttribute('aria-pressed',String(item===b));
    const pane=$('choices');pane.replaceChildren();
-   add(pane,'p',path.join('.')+' · '+formatFormula(t),'math');
-   const seen=new Set([engine.print(root)]);
-   function offer(name,next){
-    const copy=structuredClone(root);
-    let at=copy;
-    for(const i of path.slice(1,-1))at=at[i];
-    if(path.length>1)at[path.at(-1)]=next;
-    const candidate=path.length===1?next:copy,source=engine.print(candidate);
-    if(seen.has(source))return;
-    try{engine.compile({...read(),source})}catch{return}
-    seen.add(source);
+   add(pane,'div','TERMINE · '+path,'eyebrow');
+   add(pane,'p',formatFormula(t),'math');
+   const options=[...engine.options(root,path,gens)];
+   const pool=engine.models.filter(m=>m.X.length<=3);
+   function profile(tree){
+    const expr=engine.concrete(tree,gens),budget={left:30000};
+    return pool.map(m=>{try{return engine.decide(expr,m,budget)}catch{return null}})
+   }
+   const base=profile(root);
+   for(const m of options){
+    const bits=profile(m.tree);
+    m.changed=bits.filter((b,i)=>b!==null&&base[i]!==null&&b!==base[i]).length;
+    m.count=bits.filter((b,i)=>b!==null&&base[i]!==null).length;
+    m.score=m.changed+Number(bits.includes(true)&&bits.includes(false))*pool.length;
+   }
+   options.sort((a,b)=>b.score-a.score);
+   if(options.length)add(pane,'p','Prima le varianti con casi veri e falsi, poi quelle che distinguono più spazi fino a 3 punti.','note');
+   else add(pane,'p','Nessuna mossa locale disponibile per questo termine.');
+   for(const m of options){
     const line=add(pane,'details');
-    add(line,'summary',name);add(line,'p',formatFormula(candidate),'math');
+    const summary=add(line,'summary',m.label);
+    add(summary,'span',m.changed+' / '+m.count+' diversi','rank');
+    explain(line,m);add(line,'p',formatFormula(m.tree),'math');
     button(line,'Applica',()=>{
-     edits.push({before:initial,after:source});
-     $('source').value=source;preview()
-    });
+     edits.push({before:initial,after:m.source,path:m.path,term:m.after,label:m.label+' @ '+path});redo.length=0;
+     $('source').value=m.source;preview()
+    },'primary');
    }
-   if(quant){
-    offer('Inverti quantificatore',[op==='all'?'ex':'all',v,d,body]);
-    if(d!=='X')for(const k of ['S','O','C'])offer('Dominio '+k,[op,v,k,body]);
-    if(['all','ex'].includes(body[0])&&body[0]!==op)
-     offer('Scambia i quantificatori',[...body.slice(0,3),[op,v,d,body[3]]]);
-   }else{
-    for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
-     if(group.includes(op))for(const k of group)offer('Sostituisci con '+k,[k,...t.slice(1)]);
-    for(const k of ['cl','int','neg','not'])offer('Applica '+k,[k,t]);
-    if(['not','cl','int','neg'].includes(op))offer('Rimuovi '+op,v);
-   }
-   if(seen.size===1)add(pane,'p','Nessuna mossa locale disponibile per questo termine.')
   });
-  item.dataset.path=path.join(".");item.title=path.join('.')+' · '+engine.print(t);
-  if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],[...path,i]);
+  item.dataset.path=path;item.title=path+' · '+engine.print(t);
+  item.style.setProperty('--level',Math.min(6,path.split('.').length-1));
+  if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],path+'.'+i);
  }
- visit(root,[0])
+ visit(root,'0')
 }
-
+function witnessView(p,w){
+ if(!w.n){add(p,'p','Spazio vuoto. Non ci sono punti da selezionare.','note');return}
+ const box=add(p,'section','','witness');
+ add(box,'b','Intorni minimi');
+ const points=add(box,'div','','chips'),desc=add(box,'p','','note');
+ const xs=Array.from({length:w.n},(_,i)=>i);
+ function select(x){
+  const containing=w.opens.filter(u=>u.includes(x));
+  const minimal=xs.filter(y=>containing.every(u=>u.includes(y)));
+  for(const [i,b] of [...points.children].entries()){
+   b.classList.toggle('inside',minimal.includes(i));
+   b.setAttribute('aria-pressed',String(i===x));
+  }
+  desc.textContent='Ogni aperto che contiene '+x+' contiene tutti i punti di {'+minimal.join(', ')+'}. Seleziona un punto per confrontare gli intorni.'
+ }
+ for(const x of xs)button(points,String(x),()=>select(x));
+ select(0)
+}
 function preview(){
+ syncEdits();
  $('branches').replaceChildren();$('choices').replaceChildren();
  try{const spec=engine.compile(read());$('parsed').textContent=formatFormula(spec.root);editor(spec)}
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
+ edits.length=redo.length=0;
+ $('raw').open=+$('preset').value===examples.length-1;
  if(document.body.dataset.ready)Network.anchorTo(null);
  $('objective').open=false;
  const [name,source,rules,q,hint,grammar]=examples[+$('preset').value];
@@ -936,7 +1179,7 @@ function preset(){
  parentRef=null;preview();
 }
 examples.forEach(([s],i)=>add($('preset'),'option',s).value=i);
-$('preset').onchange=preset;$('preset').value='5';preset();
+$('preset').onchange=preset;$('preset').value='0';preset();
 for(let k of [...fields,...numbers])$(k).oninput=preview;
 $('query').oninput=()=>{$('lookup').value=$('query').value};
 $('empty').onclick=()=>{$('rules').value='';preview()};
@@ -1036,6 +1279,34 @@ function render(){
  if(!$('verify').hidden)inspect(selection)
 }
 $('filter').onchange=()=>{if(job)render()};
+function compareCorpus(box,r){
+ const d=add(box,'details');
+ add(d,'summary','Confronta con il corpus · '+properties.length+' formule');
+ d.ontoggle=()=>{
+  if(!d.open||d.children.length>1)return;
+  const lab=MDAResearch(engine,MDACheck(engine));
+  let rows;
+  try{rows=lab.compare(r.formula,properties)}catch{
+   add(d,'p','Confronto incompleto. Riduci la complessità della formula.');return
+  }
+  add(d,'p','P indica la variante selezionata. Il confronto riguarda solo i '+rows[0].total+' modelli fino a 3 punti. Seleziona una proprietà per verificarla su un campione più ampio.','note');
+  for(const [status,label] of [['coincident','Stesso profilo finito'],['forward','Solo P ⇒ Q sul campione'],['back','Solo Q ⇒ P sul campione'],['distinct','Controesempi nei due versi']]){
+   const group=rows.filter(v=>v.status===status);
+   if(!group.length)continue;
+   const block=add(d,'details');
+   add(block,'summary',label+' · '+group.length);
+   const list=add(block,'div','','chips');
+   for(const v of group)button(list,v.title,()=>{
+    if(active)return;
+    const anchor='L-'+job.id+'-'+r.id;
+    loadConfig({...job.config,manual:undefined,source:r.formula,goal:v.h,name:('P ⇒ '+v.title).slice(0,80),
+     parentRef:job.id+' / #'+r.id,anchor,grammar:'',rules:'',depth:0,max:1,size:4,
+     query:v.title+' topology',online:false});
+    $('objective').open=true;Network.view('lab');$('go').click()
+   });
+  }
+ }
+}
 function inspect(id){
  const box=$('verify');box.replaceChildren();let r=job?.rows[id];
  if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
@@ -1043,7 +1314,9 @@ function inspect(id){
  const path=add(box,'div','','path'),anc=[];
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
  for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
+ if(r.transformation)explain(box,r.transformation);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
+ if(job.status==='done')compareCorpus(box,r);
  const det=add(box,'details');add(det,'summary','Formula MDA/1 e provenienza');add(det,'pre',r.formula);
  if(r.pattern&&r.pattern!==r.formula){add(det,'b','Produzione espandibile');add(det,'pre',r.pattern)}
  if(job.config.grammar)add(det,'pre',job.config.grammar);
@@ -1056,6 +1329,7 @@ function inspect(id){
    const w=v.witness;
    add(block,'p','Implicazione falsa · '+w.n+' punti','badge warn');
    add(block,'div','Aperti: '+w.opens.map(a=>a.length?'{'+a.join(', ')+'}':'∅').join(', '),'math');
+   witnessView(block,w);
    add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
   }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
  }
@@ -1074,7 +1348,7 @@ function inspect(id){
   loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
   parentRef=job.id+' / #'+r.id;
   if(document.body.dataset.ready)Network.anchorTo('L-'+job.id+'-'+r.id);preview(); 
-  $('source').focus();$('source').scrollIntoView({block:'center'})
+  $('raw').open=true;$('source').focus();$('source').scrollIntoView({block:'center'})
  },'primary');
  button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
 }
@@ -1187,7 +1461,7 @@ $('upload').onchange=async e=>{
  try{
   const f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('File oltre 8 MB.');
   const data=JSON.parse(await f.text());loadConfig(data.config);$('history').close();
-  $('source').focus();alertUser()
+  $('raw').open=true;$('source').focus();alertUser()
  }catch(err){$('history').close();alertUser('Importazione non riuscita. '+err.message)}
  finally{e.target.value=''}
 };
@@ -1248,7 +1522,7 @@ const mappings={
 function configFor(n){
  if(n.local){
   const job=runs.get(n.jobId);
-  return {...job.config,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
+  return {...job.config,manual:undefined,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
  }
  const m=mappings[n.id];
  return {name:trim(m?.[3]||describe(n),65),source:m?.[0]||'',rules:m?.[2]||'',grammar:'',query:m?.[1]||'',goal:'',
@@ -1296,6 +1570,7 @@ function rebuild(){
    for(const to of same.slice(0,4))if(to!==from&&index.get(to)?.jobId!==j.id){append(links,id,to);append(links,to,id)}
    if(same.length<4)append(exact,sig,id)
   }
+  if(Array.isArray(j.config.repair?.topics))for(const topic of j.config.repair.topics)if(base.has(topic))bridge(runId(j,0),topic);
   if(j.config.repair?.topic&&base.has(j.config.repair.topic))bridge(runId(j,0),j.config.repair.topic);
   for(const [a,b] of j.summary?.edges||[])if(j.rows[a]&&j.rows[b]&&j.rows[b].parent!==a&&a!==b)bridge(runId(j,a),runId(j,b));
  }
@@ -1395,9 +1670,9 @@ function formalCards(el,id){
 }
 function nextConfig(j,s){
  const r=j.rows[s.id];
- return {...j.config,source:'(and '+r.formula+' '+s.h+')',goal:j.summary.goalFormula,
+ return {...j.config,manual:undefined,source:'(and '+r.formula+' '+s.h+')',goal:j.summary.goalFormula,
   name:'M9 · '+s.title+' + #'+r.id,anchor:runId(j,r.id),parentRef:j.id+' / #'+r.id,grammar:'',rules:'',swap:true,
-  flip:false,domains:false,online:false,max:10,depth:1,repair:{topic:s.anchor,hypothesis:s.title,kept:s.keep}}
+  flip:false,domains:false,online:false,max:10,depth:1,repair:{topics:s.anchors,topic:s.anchor,hypothesis:s.title,kept:s.keep}}
 }
 function proofPanel(box,r,j){
  for(const [key,label] of [['forward','Variante ⇒ obiettivo'],['back','Obiettivo ⇒ variante']]){
@@ -1406,6 +1681,7 @@ function proofPanel(box,r,j){
    const w=v.witness;
    add(a,'p',e?.status==='confirmed'?'Controesempio confermato dal calcolo con insiemi.':e?.status==='disagreement'?'Disaccordo fra i due motori.':e?.reason||'Testimone da rivedere.');
    add(a,'div',w.n+' punti · aperti '+w.opens.map(x=>x.length?'{'+x.join(', ')+'}':'∅').join(', '),'math')
+   witnessView(a,w);
    if(e?.status==='confirmed'&&j?.summary?.goalFormula){
     const args=key==='forward'?[r.formula,j.summary.goalFormula]:[j.summary.goalFormula,r.formula];
     if(crypto.subtle){
@@ -1433,6 +1709,7 @@ function proofPanel(box,r,j){
  }
  for(const s of (j?.summary?.suggestions||[]).filter(s=>s.id===r.id)){
   const a=add(box,'div','','passage');
+  if(s.minimalOnSample)add(a,'p','Ciascuna ipotesi presa da sola lascia almeno un controesempio nel campione.','note');
   add(a,'b','M9 · Aggiungi '+s.title);
   add(a,'p','Ipotesi suggerita dal campione. Elimina i controesempi osservati e conserva '+s.keep+' modelli positivi. Da verificare fuori campione.');
   button(a,'Prova questa ipotesi',()=>{try{loadConfig(nextConfig(j,s));$('objective').open=true;view('lab')}catch(e){notify(e.message,true)}})
@@ -1448,6 +1725,7 @@ function card(){
  if(n.local){
   const j=runs.get(n.jobId),r=n.row;
   add(box,'p',formatFormula(engine.parse(r.formula)),'math');
+  if(r.transformation)explain(box,r.transformation);
   add(box,'p','Obiettivo · '+formatFormula(engine.parse(j.summary.goalFormula)),'note');
   add(box,'p',r.count+' modelli positivi su '+r.total+' · livello '+r.depth+' · priorità '+r.priority,'note');
   if(r.id===0&&j.config.repair)add(box,'p','Ponte tematico · '+j.config.repair.hypothesis+'. La radice collegata può richiedere assiomi aggiuntivi.','note');

@@ -10,8 +10,8 @@
 /*NETWORK*/
 <main class="wrap" id="lab" hidden>
 <div class="eyebrow">01 &nbsp; / &nbsp; TOPOLOGIA GENERALE</div>
-<h1>Esplora una definizione</h1>
-<p class="intro">Scrivi una proprietà, scegli come trasformarla e cerca uno spazio che distingua le varianti.</p>
+<h1>Laboratorio</h1>
+<p class="intro">Scegli una proprietà, modifica un termine e cerca un controesempio.</p>
 <div id="alert" role="alert" hidden></div>
 <div id="anchorBox" hidden></div><div class="workspace">
 <section class="panel editor">
@@ -24,16 +24,20 @@
 <div class="chips"><button id="compose">Mostra formula</button><button id="direct" class="primary">Esplora →</button></div></details>
 <label>Parti da un esempio<select id="preset"></select></label>
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
-<label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label>
+<details id="raw"><summary>Modifica il codice MDA/1</summary><label>Definizione di partenza<textarea id="source" rows="5" spellcheck="false" maxlength="2400"></textarea></label></details>
 
 <div id="parsed"  class="math"></div>
 <details id="editor"><summary>Modifica una parte della formula</summary>
 <p class="note">Scegli un termine. Le mosse rispettano i tipi, ma possono cambiare il significato.</p>
 <div id="branches" class="chips"></div><div id="choices"></div>
-<button id="undoMove" disabled>Annulla modifica</button></details>
+<div class="chips"><button id="undoMove" disabled>↶ Annulla</button><button id="redoMove" disabled>↷ Ripristina</button></div><p class="note" id="historyMoves"></p></details>
 <details id="objective"><summary>Proprietà da confrontare</summary>
 <label>Se lasci vuoto, ogni variante sarà confrontata con la radice.<textarea id="goal" rows="3" maxlength="2400" spellcheck="false"></textarea></label></details>
-<details open><summary>Grammatica ricorsiva</summary>
+<label>Riduzione dei duplicati<select id="reduction"><option value="canonical-v1">Canonica · rinomine, simmetrie e doppie negazioni</option><option value="syntax">Sintattica · conserva l’ordine dei termini</option></select></label>
+<p class="note">Usa la modalità sintattica se una regola dipende dall’ordine degli argomenti.</p>
+<label class="check"><input id="pairs" type="checkbox" checked>Cerca anche coppie di ipotesi per i casi confutati</label>
+<label class="check"><input id="structural" type="checkbox">Estendi la ricerca alle mosse dell’editor</label>
+<details><summary>Quantificatori e regole avanzate</summary>
 <p class="note">Ogni regola si applica anche ai risultati delle precedenti, in ogni sottoformula compatibile.</p>
 <label class="check"><input type="checkbox" id="swap" checked>Scambia quantificatori adiacenti ∀ / ∃</label>
 <label class="check"><input type="checkbox" id="flip">Inverti ∀ e ∃</label>

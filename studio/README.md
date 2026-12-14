@@ -2,6 +2,20 @@
 
 [File autonomo](MDA-Studio.html) · [Architettura](../docs/ARCHITETTURA_MDA.md)
 
+## Un esperimento da provare
+
+1. Apri **Laboratorio**. La prima formula è quella di Hausdorff. Espandi **Modifica una parte della formula**, seleziona ∀y e poi **Scambia y / U**. Un solo intorno di x deve ora funzionare per tutti gli altri punti. La nuova condizione implica quella di partenza.
+2. Applica la mossa. Per confrontarla con la versione iniziale puoi anche usare **Annulla** e **Ripristina**. All’avvio di una ricerca il programma include nella configurazione le ultime 64 mosse consecutive. Se modifichi direttamente il codice, inizia una nuova sequenza.
+3. Avvia la ricerca e seleziona il nodo iniziale in **Verifica**. Apri **Confronta con il corpus**. P indica la variante, Q la proprietà scelta. Il primo confronto usa i modelli fino a tre punti. Toccando Q avvii una verifica dedicata fino a quattro punti. Una coincidenza finita può svanire su spazi più grandi o infiniti.
+4. Se compare un controesempio, tocca un punto. I punti evidenziati appartengono all’intersezione di tutti gli aperti che lo contengono. Negli spazi finiti questa intersezione è aperta ed è l’intorno minimo.
+
+## Scelte di ricerca
+
+- **Canonica** accorpa rinomine di variabili legate, permutazioni di due argomenti commutativi e doppie negazioni logiche o insiemistiche. Una regola sensibile all’ordine può produrre meno discendenti. **Sintattica** conserva quelle differenze. Gli archivi privi di `reduction` sono ricalcolati in modalità sintattica.
+- **Estendi la ricerca alle mosse dell’editor** aggiunge agli scambi e ai cambi di dominio abilitati le variazioni di operatori e sottoinsiemi. Il numero massimo di nodi resta vincolante.
+- **Coppie di ipotesi** cerca nel repertorio M9 anche coppie che eliminano insieme i controesempi osservati quando nessuna delle due, da sola, vi riesce. Il suggerimento resta una congettura. Il repertorio è limitato a sei proprietà e ai vincoli di MDA/1.
+- L’ordine delle proposte dell’editor privilegia i profili con esempi sia positivi sia negativi, poi il numero di modelli sui quali cambia il risultato. Il denominatore esclude i calcoli incompleti. Il numero di differenze osservate non determina il verso logico della mossa.
+
 ## Avvio sul tablet
 
 Scarica il file con **Download raw file** e aprilo in un browser moderno con JavaScript, Web Worker e DecompressionStream. Tieni la pagina aperta durante i calcoli. La persistenza in IndexedDB dipende dal browser e dal percorso. Esporta la rete in JSON prima di aggiornare il file. Per ripristinarla importa la copia e attendi la ripetizione delle ricerche.

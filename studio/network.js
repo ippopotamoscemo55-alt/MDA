@@ -54,7 +54,7 @@ const mappings={
 function configFor(n){
  if(n.local){
   const job=runs.get(n.jobId);
-  return {...job.config,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
+  return {...job.config,manual:undefined,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
  }
  const m=mappings[n.id];
  return {name:trim(m?.[3]||describe(n),65),source:m?.[0]||'',rules:m?.[2]||'',grammar:'',query:m?.[1]||'',goal:'',
@@ -102,6 +102,7 @@ function rebuild(){
    for(const to of same.slice(0,4))if(to!==from&&index.get(to)?.jobId!==j.id){append(links,id,to);append(links,to,id)}
    if(same.length<4)append(exact,sig,id)
   }
+  if(Array.isArray(j.config.repair?.topics))for(const topic of j.config.repair.topics)if(base.has(topic))bridge(runId(j,0),topic);
   if(j.config.repair?.topic&&base.has(j.config.repair.topic))bridge(runId(j,0),j.config.repair.topic);
   for(const [a,b] of j.summary?.edges||[])if(j.rows[a]&&j.rows[b]&&j.rows[b].parent!==a&&a!==b)bridge(runId(j,a),runId(j,b));
  }
@@ -201,9 +202,9 @@ function formalCards(el,id){
 }
 function nextConfig(j,s){
  const r=j.rows[s.id];
- return {...j.config,source:'(and '+r.formula+' '+s.h+')',goal:j.summary.goalFormula,
+ return {...j.config,manual:undefined,source:'(and '+r.formula+' '+s.h+')',goal:j.summary.goalFormula,
   name:'M9 · '+s.title+' + #'+r.id,anchor:runId(j,r.id),parentRef:j.id+' / #'+r.id,grammar:'',rules:'',swap:true,
-  flip:false,domains:false,online:false,max:10,depth:1,repair:{topic:s.anchor,hypothesis:s.title,kept:s.keep}}
+  flip:false,domains:false,online:false,max:10,depth:1,repair:{topics:s.anchors,topic:s.anchor,hypothesis:s.title,kept:s.keep}}
 }
 function proofPanel(box,r,j){
  for(const [key,label] of [['forward','Variante ⇒ obiettivo'],['back','Obiettivo ⇒ variante']]){
@@ -212,6 +213,7 @@ function proofPanel(box,r,j){
    const w=v.witness;
    add(a,'p',e?.status==='confirmed'?'Controesempio confermato dal calcolo con insiemi.':e?.status==='disagreement'?'Disaccordo fra i due motori.':e?.reason||'Testimone da rivedere.');
    add(a,'div',w.n+' punti · aperti '+w.opens.map(x=>x.length?'{'+x.join(', ')+'}':'∅').join(', '),'math')
+   witnessView(a,w);
    if(e?.status==='confirmed'&&j?.summary?.goalFormula){
     const args=key==='forward'?[r.formula,j.summary.goalFormula]:[j.summary.goalFormula,r.formula];
     if(crypto.subtle){
@@ -239,6 +241,7 @@ function proofPanel(box,r,j){
  }
  for(const s of (j?.summary?.suggestions||[]).filter(s=>s.id===r.id)){
   const a=add(box,'div','','passage');
+  if(s.minimalOnSample)add(a,'p','Ciascuna ipotesi presa da sola lascia almeno un controesempio nel campione.','note');
   add(a,'b','M9 · Aggiungi '+s.title);
   add(a,'p','Ipotesi suggerita dal campione. Elimina i controesempi osservati e conserva '+s.keep+' modelli positivi. Da verificare fuori campione.');
   button(a,'Prova questa ipotesi',()=>{try{loadConfig(nextConfig(j,s));$('objective').open=true;view('lab')}catch(e){notify(e.message,true)}})
@@ -254,6 +257,7 @@ function card(){
  if(n.local){
   const j=runs.get(n.jobId),r=n.row;
   add(box,'p',formatFormula(engine.parse(r.formula)),'math');
+  if(r.transformation)explain(box,r.transformation);
   add(box,'p','Obiettivo · '+formatFormula(engine.parse(j.summary.goalFormula)),'note');
   add(box,'p',r.count+' modelli positivi su '+r.total+' · livello '+r.depth+' · priorità '+r.priority,'note');
   if(r.id===0&&j.config.repair)add(box,'p','Ponte tematico · '+j.config.repair.hypothesis+'. La radice collegata può richiedere assiomi aggiuntivi.','note');

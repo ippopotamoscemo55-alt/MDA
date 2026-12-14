@@ -20,7 +20,7 @@ Il programma rigenera campagne e verifica controesempi offline. Rimangono distin
 | CONT, OMEO, INIZ, FINA, PROD, METR | Servono funzioni, più spazi, prodotti o valori numerici. |
 | SIMM, NUCL, INVI, SCOM, NFUN, GNUC, PPRO, BSIM, PCON, ISCA, NBLO, PDIC | Radici sperimentali da tipizzare singolarmente prima di assegnare semantica e collegamenti. |
 
-Le 29 formule guidate includono 19 aggiunte, di cui tre leggi di chiusura. Sono formule tipate, senza attestazione automatica di equivalenza alla letteratura. La normalità completa senza T1 non è etichettata T5. La risolvibilità richiede due densi disgiunti, senza clausola di non vacuità. Si include lo spazio vuoto. L’editor propone sostituzioni locali, scambio di quantificatori diversi e aggiunta o rimozione di operatori. Ogni anteprima ricompila la formula. L’annullamento vale nella sessione corrente. Le modifiche manuali precedenti alla ricerca non hanno ancora una genealogia persistente.
+Le 29 formule guidate includono 19 aggiunte, di cui tre leggi di chiusura. Sono formule tipate, senza attestazione automatica di equivalenza alla letteratura. La normalità completa senza T1 non è etichettata T5. La risolvibilità richiede due densi disgiunti, senza clausola di non vacuità. Si include lo spazio vuoto. L’editor propone sostituzioni locali, scambio di quantificatori diversi e aggiunta o rimozione di operatori. Ogni anteprima ricompila la formula. Le configurazioni conservano sino a 64 modifiche manuali ricostruite al caricamento. Vedi il [manuale](../studio/README.md).
 
 ## Verifiche e prossime dipendenze
 
@@ -31,15 +31,29 @@ python studio/build.py
 python -m pytest -q
 node --test studio/test*js
 lean studio/lean/Semantics.lean
+lean studio/lean/Moves.lean
 python studio/lean/check.py
 CHROMIUM=/percorso/chromium LEAN=/percorso/lean python studio/check_browser.py
 ```
 
-136 test Python e 11 Node superati. Chromium offline ha riprodotto 3.391 nodi dalla campagna estesa, 1.805 dalla campagna breve e il ripristino senza duplicati. Lean ha verificato quattro risultati generali, il caso Sierpiński, 66 certificati nella campagna breve e due lemmi del frammento semantico. Il controllo falso fallisce. La build confronta sorgenti, campagna, coordinate e impronte con le ricevute locali. Queste presuppongono una revisione attendibile del repository. Non costituiscono una firma crittografica. Il benchmark ricostruisce la tabella delle implicazioni fino a quattro punti prima dei controlli. T1 implica T2 su questi modelli, mentre nella topologia cofinita infinita l’implicazione fallisce.
+136 test Python e 16 Node superati. Chromium offline ha riprodotto 3.391 nodi dalla campagna estesa, 1.805 dalla campagna breve e il ripristino senza duplicati. Lean ha verificato quattro risultati generali, il caso Sierpiński, 66 certificati nella campagna breve e due lemmi del frammento semantico. Il controllo falso fallisce. La build confronta sorgenti, campagna, coordinate e impronte con le ricevute locali. Queste presuppongono una revisione attendibile del repository. Non costituiscono una firma crittografica. Il benchmark ricostruisce la tabella delle implicazioni fino a quattro punti prima dei controlli. T1 implica T2 su questi modelli, mentre nella topologia cofinita infinita l’implicazione fallisce.
+
+### Registro delle evidenze e limiti
+
+| Risultato | Evidenza | Limite |
+|---|---|---|
+| Scambio, polarità, restrizione e disgiunzione | Sette lemmi in studio/lean/Moves.lean, inclusa l’ostruzione su Empty, compilati con Lean 4.19 senza assiomi | Schemi generali. Nessun certificato automatico di corrispondenza tra singola mossa JS e lemma. |
+| 450 previsioni direzionali sulle 29 formule guidate | studio/test_moves.js, tutte le mosse di primo livello con verso previsto, fino a tre punti | Test finito, senza garanzia di implicazione stretta. |
+| M9 a due ipotesi | Controllo sintetico dei profili e della minimalità per inclusione sulla coppia | Nessun risultato universale o di originalità. |
+| Confronto con il corpus | Prova in Chromium e controllo della coincidenza T1/discreto | I confronti sono calcolati a richiesta. Solo la ricerca dedicata viene salvata. |
+
+MDA-Move/1 registra famiglia, percorso, termine precedente e successivo, polarità, effetto e motivazione per la prima derivazione di ogni nodo. Il contesto propaga i segni lungo il cammino. L’antecedente, il complemento e i due argomenti della disgiunzione insiemistica invertono il segno. Uguaglianza ed equivalenza logica lo rendono indeterminato. Il valore unknown lascia aperta la relazione. Le ulteriori derivazioni nel grafo conservano etichetta e percorso. I profili finiti non entrano nella chiave canonica.
+
+### Priorità successive
 
 1. Estendere Semantics.lean fino alla corrispondenza tra AST, maschere finite e topologia Mathlib. Richiedere casi negativi per ogni traduzione.
-2. Versionare il formato delle campagne prima di cambiare la deduplicazione della coda da sintattica ad alfa-equivalenza. Riprodurre entrambe le campagne storiche.
-3. Registrare percorso e polarità delle mosse manuali, introdurre ordinamento per potere discriminante e ripresa a metà ricerca. Verificare anche sul tablet fisico.
+2. Confrontare BFS e ricerca a priorità a parità di budget. Misurare i discendenti persi con regole asimmetriche e reduction=canonical-v1.
+3. Aggiungere checkpoint della coda a metà ricerca e provare su Android fisico. Chromium offline ha controllato le larghezze 412, 800 e 1024 px.
 4. Integrare la revisione bibliografica con citazioni puntuali e dipendenze. I 70 documenti VeryMath sono consultabili offline. Gli strumenti esterni e i loro aggiornamenti non si avviano automaticamente.
 
 # Consegna a Claude Code · 13 dicembre 2026

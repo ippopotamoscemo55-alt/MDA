@@ -35,3 +35,53 @@ body{background:#f6f3eb}header{margin-bottom:0}#navigation,#sections,.netHead,.n
 #map{min-width:310px}#viewport{max-height:510px}#filters label{min-width:42%}#filters label:first-child{min-width:100%}#seeds{grid-template-columns:1fr 1fr}
 #card h2{font-size:25px}#regTabs{gap:4px}#regTabs button{font-size:13px}
 }
+
+/* Workspace and touch controls */
+:root{--ink:#132f3d;--sea:#126761;--mint:#d6f1e7;--edge:#dce4e5;--faint:#526672}
+body{background:#f3f6f7}
+header{background:#112e3b;padding:12px 0}
+header label{margin:0;color:#d9ecee;font-size:12px}
+#notation{background:#213f4c;color:white;border-color:#58717c;margin:2px 0;padding:7px 12px}
+header .brand{margin-right:auto}.mode{margin-left:0}
+#navigation{margin-bottom:20px}
+#navigation .here,.primary{background:#11695f;color:white}
+#navigation .here:hover{background:#145349;color:white}
+#sections{gap:4px}
+#navigation button,button,summary{touch-action:manipulation}
+#navigation button,#branches button,.chips button{min-height:42px}
+h1{font-size:clamp(34px,4vw,48px)}
+.panel{box-shadow:0 6px 20px #16334307;border-radius:18px}
+.netStats{display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border:1px solid var(--edge);border-radius:16px;padding:12px 18px;gap:0}
+.netStats button{padding:0 12px;line-height:1.55}
+.netStats b{color:#125d59;font-size:26px;font-variant-numeric:tabular-nums}
+#viewport{border-radius:14px;background-color:#f6fafb}
+#lab .intro{margin-bottom:16px}
+#guided{background:#e8f4ef;border-radius:12px;border:0;margin:16px 0;padding:14px}
+#parsed,.math{background:#f0f5f8;line-height:1.6}
+#parsed{border-left:3px solid #19786d;margin:12px 0}
+#branches{gap:5px;margin:10px 0}
+#branches button{border-bottom:3px solid hsl(calc(170 + var(--level)*12) 36% 63%);font:16px Georgia;min-width:40px}
+#branches button[aria-pressed=true],.witness button[aria-pressed=true]{background:#153b48;color:white}
+#choices:not(:empty){border-radius:13px;background:#f6f9fa;padding:14px;margin:12px 0}
+#choices summary{min-height:32px;overflow-wrap:anywhere}
+#choices .rank{display:inline-block;font:12px system-ui;color:#476174;margin-left:10px}
+.effect{display:inline-block;padding:5px 10px;border-radius:8px;font-size:13px;background:#e6e9ef;color:#284563;margin-top:8px}
+.strengthen{color:#733e1a;background:#ffe8d3}.weaken{background:#d7efe5;color:#16524b}
+.witness{margin:10px 0;padding:12px;background:#f3f8f6;border-radius:12px}
+.witness button{border-radius:50%;width:42px;height:42px;font-size:15px}
+.witness .chips{margin-top:8px}.witness .inside{background:#c9ecdc;border-color:#167568}
+.overview{background:linear-gradient(120deg,#102f3e,#14534f)}
+@media(max-width:950px){
+ .netStats b{display:block}.netStats button{padding:0 8px}
+ #navigation{gap:6px}.mode{display:none}
+}
+@media(max-width:600px){
+ header .brand{font-size:18px}header .brand svg{width:26px}
+ header .bar{gap:8px}header label{order:3;display:flex;align-items:center;gap:10px;max-width:none!important}
+ #notation{width:auto}#navigation button{padding:8px;font-size:13px}
+ #sections{width:100%;justify-content:space-between}
+ .netStats{grid-template-columns:repeat(3,1fr);row-gap:12px;padding:10px}
+ .netStats button:nth-child(4){border:none;padding-left:0}
+ .netStats b{font-size:21px}.panel{padding:15px}
+ #navigation .storageActions{gap:6px}
+}

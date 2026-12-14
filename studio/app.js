@@ -102,14 +102,41 @@ $('compose').onclick=()=>{if(guided())$('parsed').scrollIntoView({block:'center'
 $('direct').onclick=()=>{if(!active&&guided())$('go').click()};
 function alertUser(m=''){$('alert').hidden=!m;$('alert').textContent=m;if(m)$('alert').scrollIntoView({block:'center'})}
 function read(){
- const c={parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
+ const c={pairs:$('pairs').checked,structural:$('structural').checked,reduction:$('reduction').value,parentRef,anchor:document.body.dataset.ready?Network.anchor:null,version:'MDA/1'};
  for(const k of fields)c[k]=$(k).value.trim();
  for(const k of flags)c[k]=$(k).checked;
  for(const k of numbers)c[k]=Number($(k).value);
+ if(edits.length&&edits.at(-1).after===c.source){
+  const chain=edits.slice(-64);
+  c.manual={initial:chain[0].before,steps:chain.map(({path,term})=>({path,term}))};
+ }
  return c;
+}
+// Only accept a trace reconstructed from legal edits, never imported verdicts.
+function restoreEdits(c){
+ edits.length=redo.length=0;
+ const trace=c.manual;
+ if(!trace||!Array.isArray(trace.steps)||trace.steps.length>64)return;
+ try{
+  let before=trace.initial;
+  const rebuilt=[];
+  for(const step of trace.steps){
+   if(typeof step.path!=='string'||!/^0(?:\.[123]){0,32}$/.test(step.path))return;
+   const {root,gens}=engine.compile({...c,source:before});
+   const move=[...engine.options(root,step.path,gens)].find(m=>m.after===step.term);
+   if(!move)return;
+   rebuilt.push({before,after:move.source,path:move.path,term:move.after,label:move.label+' @ '+move.path});
+   before=move.source;
+  }
+  if(before===c.source)edits.push(...rebuilt);
+ }catch{edits.length=0}
 }
 function loadConfig(c){
  engine.compile(c);
+ restoreEdits(c);
+ $('pairs').checked=c.pairs!==false;
+ $('structural').checked=c.structural===true;
+ $('reduction').value=c.reduction||'canonical-v1';
  if(document.body.dataset.ready)Network.anchorTo(c.anchor);
  for(const k of fields)$(k).value=safeText(c[k]);
  for(const k of flags)$(k).checked=k!=='online'&&c[k]===true;
@@ -183,64 +210,101 @@ $('notation').onchange=()=>{
  if(document.body.dataset.ready)queueMicrotask(()=>Network.card());
  viewLang=$('notation').value;preview();if(job)render()
 };
-$('undoMove').onclick=()=>{
- const last=edits.pop();
- if(last && last.after===$('source').value)$('source').value=last.before;
- preview()
-};
+const redo=[];
+function syncEdits(){
+ const value=$('source').value;
+ if(edits.length&&edits.at(-1).after!==value)edits.length=0;
+ if(redo.length&&redo.at(-1).before!==value)redo.length=0;
+ $('undoMove').disabled=!edits.length;
+ $('redoMove').disabled=!redo.length;
+ $('historyMoves').textContent=(edits.length>64?'Nell’archivio saranno salvate le ultime 64 mosse. ':'')+edits.map(m=>m.label).join(' → ');
+}
+function travel(from,to,k){
+ syncEdits();
+ if(!from.length)return;
+ const m=from.pop();to.push(m);$('source').value=m[k];preview()
+}
+$('undoMove').onclick=()=>travel(edits,redo,'before');
+$('redoMove').onclick=()=>travel(redo,edits,'after');
+function explain(p,m){
+ const effect={strengthen:'Rafforzamento',weaken:'Indebolimento',unknown:'Effetto da verificare'};
+ const polarity={positive:'positiva',negative:'negativa',mixed:'mista'};
+ add(p,'span',effect[m.effect]+' · polarità '+polarity[m.polarity],'effect '+m.effect);
+ add(p,'p',m.reason,'note');
+ if(m.effect!=='unknown')add(p,'p',m.effect==='strengthen'?'La variante implica la formula precedente.':'La formula precedente implica la variante.','note')
+}
 function editor({root,gens}){
  const initial=$('source').value;
- if(edits.at(-1)?.after!==initial)edits.length=0;
- $('undoMove').disabled=!edits.length;
  function visit(t,path){
-  const [op,v,d,body]=typeof t==='string'?[t]:t;
+  const [op,v,d]=typeof t==='string'?[t]:t;
   const quant=op==='all'||op==='ex';
-  const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:op;
+  const names={cl:'chiusura',int:'interno',neg:'complemento',and:'∧',or:'∨',not:'¬',in:'∈',eq:'=',same:'=',disj:'disgiunti',sub:'⊆',imp:'⇒',iff:'⇔',closed:'chiuso',open:'aperto',meet:'∩',join:'∪',sing:'{·}'};
+  const label=quant?(op==='all'?'∀':'∃')+v+' ∈ '+d:Object.hasOwn(names,op)?names[op]:op;
   const item=button($('branches'),label,()=>{
+   for(const b of $('branches').children)b.setAttribute('aria-pressed',String(item===b));
    const pane=$('choices');pane.replaceChildren();
-   add(pane,'p',path.join('.')+' · '+formatFormula(t),'math');
-   const seen=new Set([engine.print(root)]);
-   function offer(name,next){
-    const copy=structuredClone(root);
-    let at=copy;
-    for(const i of path.slice(1,-1))at=at[i];
-    if(path.length>1)at[path.at(-1)]=next;
-    const candidate=path.length===1?next:copy,source=engine.print(candidate);
-    if(seen.has(source))return;
-    try{engine.compile({...read(),source})}catch{return}
-    seen.add(source);
+   add(pane,'div','TERMINE · '+path,'eyebrow');
+   add(pane,'p',formatFormula(t),'math');
+   const options=[...engine.options(root,path,gens)];
+   const pool=engine.models.filter(m=>m.X.length<=3);
+   function profile(tree){
+    const expr=engine.concrete(tree,gens),budget={left:30000};
+    return pool.map(m=>{try{return engine.decide(expr,m,budget)}catch{return null}})
+   }
+   const base=profile(root);
+   for(const m of options){
+    const bits=profile(m.tree);
+    m.changed=bits.filter((b,i)=>b!==null&&base[i]!==null&&b!==base[i]).length;
+    m.count=bits.filter((b,i)=>b!==null&&base[i]!==null).length;
+    m.score=m.changed+Number(bits.includes(true)&&bits.includes(false))*pool.length;
+   }
+   options.sort((a,b)=>b.score-a.score);
+   if(options.length)add(pane,'p','Prima le varianti con casi veri e falsi, poi quelle che distinguono più spazi fino a 3 punti.','note');
+   else add(pane,'p','Nessuna mossa locale disponibile per questo termine.');
+   for(const m of options){
     const line=add(pane,'details');
-    add(line,'summary',name);add(line,'p',formatFormula(candidate),'math');
+    const summary=add(line,'summary',m.label);
+    add(summary,'span',m.changed+' / '+m.count+' diversi','rank');
+    explain(line,m);add(line,'p',formatFormula(m.tree),'math');
     button(line,'Applica',()=>{
-     edits.push({before:initial,after:source});
-     $('source').value=source;preview()
-    });
+     edits.push({before:initial,after:m.source,path:m.path,term:m.after,label:m.label+' @ '+path});redo.length=0;
+     $('source').value=m.source;preview()
+    },'primary');
    }
-   if(quant){
-    offer('Inverti quantificatore',[op==='all'?'ex':'all',v,d,body]);
-    if(d!=='X')for(const k of ['S','O','C'])offer('Dominio '+k,[op,v,k,body]);
-    if(['all','ex'].includes(body[0])&&body[0]!==op)
-     offer('Scambia i quantificatori',[...body.slice(0,3),[op,v,d,body[3]]]);
-   }else{
-    for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
-     if(group.includes(op))for(const k of group)offer('Sostituisci con '+k,[k,...t.slice(1)]);
-    for(const k of ['cl','int','neg','not'])offer('Applica '+k,[k,t]);
-    if(['not','cl','int','neg'].includes(op))offer('Rimuovi '+op,v);
-   }
-   if(seen.size===1)add(pane,'p','Nessuna mossa locale disponibile per questo termine.')
   });
-  item.dataset.path=path.join(".");item.title=path.join('.')+' · '+engine.print(t);
-  if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],[...path,i]);
+  item.dataset.path=path;item.title=path+' · '+engine.print(t);
+  item.style.setProperty('--level',Math.min(6,path.split('.').length-1));
+  if(Array.isArray(t))for(let i=quant?3:1;i<t.length;i++)visit(t[i],path+'.'+i);
  }
- visit(root,[0])
+ visit(root,'0')
 }
-
+function witnessView(p,w){
+ if(!w.n){add(p,'p','Spazio vuoto. Non ci sono punti da selezionare.','note');return}
+ const box=add(p,'section','','witness');
+ add(box,'b','Intorni minimi');
+ const points=add(box,'div','','chips'),desc=add(box,'p','','note');
+ const xs=Array.from({length:w.n},(_,i)=>i);
+ function select(x){
+  const containing=w.opens.filter(u=>u.includes(x));
+  const minimal=xs.filter(y=>containing.every(u=>u.includes(y)));
+  for(const [i,b] of [...points.children].entries()){
+   b.classList.toggle('inside',minimal.includes(i));
+   b.setAttribute('aria-pressed',String(i===x));
+  }
+  desc.textContent='Ogni aperto che contiene '+x+' contiene tutti i punti di {'+minimal.join(', ')+'}. Seleziona un punto per confrontare gli intorni.'
+ }
+ for(const x of xs)button(points,String(x),()=>select(x));
+ select(0)
+}
 function preview(){
+ syncEdits();
  $('branches').replaceChildren();$('choices').replaceChildren();
  try{const spec=engine.compile(read());$('parsed').textContent=formatFormula(spec.root);editor(spec)}
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
+ edits.length=redo.length=0;
+ $('raw').open=+$('preset').value===examples.length-1;
  if(document.body.dataset.ready)Network.anchorTo(null);
  $('objective').open=false;
  const [name,source,rules,q,hint,grammar]=examples[+$('preset').value];
@@ -250,7 +314,7 @@ function preset(){
  parentRef=null;preview();
 }
 examples.forEach(([s],i)=>add($('preset'),'option',s).value=i);
-$('preset').onchange=preset;$('preset').value='5';preset();
+$('preset').onchange=preset;$('preset').value='0';preset();
 for(let k of [...fields,...numbers])$(k).oninput=preview;
 $('query').oninput=()=>{$('lookup').value=$('query').value};
 $('empty').onclick=()=>{$('rules').value='';preview()};
@@ -350,6 +414,34 @@ function render(){
  if(!$('verify').hidden)inspect(selection)
 }
 $('filter').onchange=()=>{if(job)render()};
+function compareCorpus(box,r){
+ const d=add(box,'details');
+ add(d,'summary','Confronta con il corpus · '+properties.length+' formule');
+ d.ontoggle=()=>{
+  if(!d.open||d.children.length>1)return;
+  const lab=MDAResearch(engine,MDACheck(engine));
+  let rows;
+  try{rows=lab.compare(r.formula,properties)}catch{
+   add(d,'p','Confronto incompleto. Riduci la complessità della formula.');return
+  }
+  add(d,'p','P indica la variante selezionata. Il confronto riguarda solo i '+rows[0].total+' modelli fino a 3 punti. Seleziona una proprietà per verificarla su un campione più ampio.','note');
+  for(const [status,label] of [['coincident','Stesso profilo finito'],['forward','Solo P ⇒ Q sul campione'],['back','Solo Q ⇒ P sul campione'],['distinct','Controesempi nei due versi']]){
+   const group=rows.filter(v=>v.status===status);
+   if(!group.length)continue;
+   const block=add(d,'details');
+   add(block,'summary',label+' · '+group.length);
+   const list=add(block,'div','','chips');
+   for(const v of group)button(list,v.title,()=>{
+    if(active)return;
+    const anchor='L-'+job.id+'-'+r.id;
+    loadConfig({...job.config,manual:undefined,source:r.formula,goal:v.h,name:('P ⇒ '+v.title).slice(0,80),
+     parentRef:job.id+' / #'+r.id,anchor,grammar:'',rules:'',depth:0,max:1,size:4,
+     query:v.title+' topology',online:false});
+    $('objective').open=true;Network.view('lab');$('go').click()
+   });
+  }
+ }
+}
 function inspect(id){
  const box=$('verify');box.replaceChildren();let r=job?.rows[id];
  if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
@@ -357,7 +449,9 @@ function inspect(id){
  const path=add(box,'div','','path'),anc=[];
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
  for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
+ if(r.transformation)explain(box,r.transformation);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
+ if(job.status==='done')compareCorpus(box,r);
  const det=add(box,'details');add(det,'summary','Formula MDA/1 e provenienza');add(det,'pre',r.formula);
  if(r.pattern&&r.pattern!==r.formula){add(det,'b','Produzione espandibile');add(det,'pre',r.pattern)}
  if(job.config.grammar)add(det,'pre',job.config.grammar);
@@ -370,6 +464,7 @@ function inspect(id){
    const w=v.witness;
    add(block,'p','Implicazione falsa · '+w.n+' punti','badge warn');
    add(block,'div','Aperti: '+w.opens.map(a=>a.length?'{'+a.join(', ')+'}':'∅').join(', '),'math');
+   witnessView(block,w);
    add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
   }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
  }
@@ -388,7 +483,7 @@ function inspect(id){
   loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
   parentRef=job.id+' / #'+r.id;
   if(document.body.dataset.ready)Network.anchorTo('L-'+job.id+'-'+r.id);preview(); 
-  $('source').focus();$('source').scrollIntoView({block:'center'})
+  $('raw').open=true;$('source').focus();$('source').scrollIntoView({block:'center'})
  },'primary');
  button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
 }
@@ -501,7 +596,7 @@ $('upload').onchange=async e=>{
  try{
   const f=e.target.files[0];if(!f)return;if(f.size>8000000)throw Error('File oltre 8 MB.');
   const data=JSON.parse(await f.text());loadConfig(data.config);$('history').close();
-  $('source').focus();alertUser()
+  $('raw').open=true;$('source').focus();alertUser()
  }catch(err){$('history').close();alertUser('Importazione non riuscita. '+err.message)}
  finally{e.target.value=''}
 };

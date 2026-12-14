@@ -30,6 +30,38 @@ with sync_playwright() as pw:
  assert p.input_value('#source').startswith('(ex ')
  p.click('#undoMove')
  assert p.input_value('#source').startswith('(all ')
+ p.click('#redoMove')
+ assert p.evaluate('''() => {
+   const c=read();loadConfig(c);
+   if(edits.length!==1)return false;
+   c.manual.steps[0].term='(all Z S (open Z))';restoreEdits(c);
+   if(edits.length)return false;
+   return true
+ }''')
+ p.evaluate("loadConfig({...read(),source:'(all x X (closed (sing x)))'})")
+ p.locator('#branches button').first.click()
+ p.locator('#choices summary').first.click()
+ p.locator('#choices button').first.click()
+ assert p.input_value('#source').startswith('(ex ')
+ p.click('#undoMove')
+ p.check('#structural')
+ p.click('#go')
+ p.wait_for_function("job?.status==='done'")
+ p.click('[data-tab=verify]')
+ p.get_by_text('Confronta con il corpus',exact=False).first.click()
+ p.get_by_text('Stesso profilo finito',exact=False).first.click()
+ assert p.evaluate("job.rows.some(r=>r.transformation)")
+ p.get_by_role('button',name='Discreto',exact=True).first.click()
+ p.wait_for_function("job?.status==='done' && job.config.depth===0")
+ assert p.evaluate("job.rows.length===1 && job.config.goal==='(all A S (open A))'")
+ p.evaluate("witnessView(document.body,{n:2,opens:[[],[0],[0,1]]})")
+ p.locator('body > .witness button').last.click()
+ assert p.locator('body > .witness .inside').count()==2
+ for width in [412,800,1024]:
+  p.set_viewport_size(dict(width=width,height=820))
+  assert p.evaluate('document.body.scrollWidth <= innerWidth')
+ p=create()
+ p.select_option('#notation','human')
  p.click('[data-section=campaign]')
  p.get_by_text('Riproduci la campagna di riferimento').click()
  p.get_by_text('Riproduci 92 ricerche').click()
@@ -44,12 +76,14 @@ with sync_playwright() as pw:
  p.click('#showFormal')
  assert p.locator('#regList .passage').count()==4
  p.click('#showIssues');print(p.locator('#regList').inner_text()[:180])
+ p.select_option('#notation','human')
  p.click('[data-section=campaign]')
  p.get_by_text('Riproduci la campagna di riferimento').click()
  p.get_by_text('Riproduci 19 ricerche').click()
  p.wait_for_function('Network.size===1805',timeout=120000)
  assert p.evaluate('Network.size')==1805
  p=create()
+ p.select_option('#notation','human')
  p.click('[data-section=campaign]')
  p.click('#setAll')
  p.click('#beginCampaign')
