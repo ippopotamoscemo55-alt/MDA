@@ -157,6 +157,82 @@ theorem get_dom (T : Tables) (d : Dom) (vs : List Nat) (h : T.dom d = some vs) (
     Js.get (encS T) (.str d.text) s = .ok (nums vs, s) := by
   cases d <;> simp_all [encS, get_obj, Tables.dom, Dom.text]
 
+/-! ## Bit e operatori a 32 bit sugli atomi -/
+
+theorem testBit_hi {x j : Nat} (hx : x < 2 ^ 32) (hj : 32 ≤ j) : x.testBit j = false :=
+  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) hj))
+
+theorem pow_and_ne (i v : Nat) : (((1 <<< i) &&& v) != 0) = v.testBit i := by
+  rw [Nat.one_shiftLeft]
+  cases h : v.testBit i
+  · have : (2 ^ i &&& v) = 0 := by
+      apply Nat.eq_of_testBit_eq; intro j
+      simp only [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
+      by_cases hij : i = j
+      · subst hij; simp [h]
+      · simp [hij]
+    simp [this]
+  · have : (2 ^ i &&& v) ≠ 0 := by
+      intro h0
+      have := congrArg (·.testBit i) h0
+      simp [Nat.testBit_and, Nat.testBit_two_pow, h] at this
+    simp [this]
+
+theorem and_pow_ne (i v : Nat) : ((v &&& (1 <<< i)) != 0) = v.testBit i := by
+  rw [Nat.and_comm]; exact pow_and_ne i v
+
+theorem sub_bits (u w : Nat) (hu : u < 2 ^ 32) :
+    ((u &&& (w ^^^ 4294967295)) = 0) ↔ ((u &&& w) = u) := by
+  have m : (4294967295 : Nat) = 2 ^ 32 - 1 := rfl
+  constructor
+  · intro h
+    apply Nat.eq_of_testBit_eq; intro j
+    have := congrArg (·.testBit j) h
+    simp only [m, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow_sub_one, Nat.zero_testBit] at this ⊢
+    by_cases hj : j < 32
+    · cases hu' : u.testBit j <;> cases hw : w.testBit j <;> simp_all
+    · rw [testBit_hi (j := j) hu (by omega)]; simp
+  · intro h
+    apply Nat.eq_of_testBit_eq; intro j
+    have := congrArg (·.testBit j) h
+    simp only [m, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_two_pow_sub_one, Nat.zero_testBit] at this ⊢
+    by_cases hj : j < 32
+    · cases hu' : u.testBit j <;> cases hw : w.testBit j <;> simp_all
+    · rw [testBit_hi (j := j) hu (by omega)]; simp
+
+theorem bnot_nat (w : Nat) (hw : w < 2 ^ 32) : bnot (.num (w : Int)) = pure (signed (w ^^^ 4294967295)) := by
+  funext s
+  simp only [bnot, u32_nat w hw]
+  rfl
+
+theorem band_signed (u r : Nat) (hu : u < 2 ^ 31) (hr : r < 2 ^ 32) :
+    band (.num (u : Int)) (signed r) = pure (.num ((u &&& r : Nat) : Int)) := by
+  funext s
+  have hu32 : u32 (signed r) = .ok r := by
+    simp only [signed, wrap, two32, two31]
+    have e : ((r : Int) % 4294967296) = r := Int.emod_eq_of_lt (Int.ofNat_nonneg r) (by omega)
+    rw [e]
+    split
+    · simp only [u32, two32]; congr 1
+      have : ((r : Int) - 4294967296) % 4294967296 = r := by omega
+      rw [this]; rfl
+    · exact u32_nat r hr
+  have hl : u &&& r < 2 ^ 31 := Nat.lt_of_le_of_lt Nat.and_le_left hu
+  simp only [band, u32_nat u (by omega), hu32]
+  show Except.ok (signed (u &&& r), s) = _
+  rw [signed_nat _ hl]; rfl
+
+theorem decide_cast_eq (a b : Nat) : decide ((a : Int) = b) = (a == b) := by
+  rw [Bool.eq_iff_iff]; simp [Int.ofNat_inj]
+theorem decide_cast_zero (a : Nat) : decide ((a : Int) = 0) = (a == 0) := by
+  rw [Bool.eq_iff_iff]; simp; omega
+theorem cast_bne_zero (a : Nat) : ((a : Int) != 0) = (a != 0) := by
+  rw [Bool.eq_iff_iff]; simp; omega
+
+theorem sub_beq (u w : Nat) (hu : u < 2 ^ 32) :
+    (u &&& (w ^^^ 4294967295) == 0) = (u &&& w == u) := by
+  rw [Bool.eq_iff_iff]; simp only [beq_iff_eq]; exact sub_bits u w hu
+
 section
 variable (T : Tables) (hs : T.sound = true) (hp : shape T = true) (tr : Val)
 
@@ -336,6 +412,217 @@ theorem ev_term : ∀ (t : Term) (sc : Scope) (env : Env) (je : String → Optio
         simp [valT, Budget.nodes]
       · simp only [if_neg hc, thenR_error]
         rw [if_neg (by simp [Budget.nodes]; omega)]
+
+include hs hp in
+theorem ev_atom : ∀ (a : Atom) (sc : Scope) (env : Env) (je : String → Option Val) (k fuel : Nat),
+    a.ok sc = true → Bounds T sc env → Rel sc je env → Atom.height a < fuel →
+    ev tr (encS T) fuel (encA a) ⟨je, k⟩ =
+      if Budget.atomCost a ≤ k then .ok (.bool (runT T env a), ⟨je, ↑(k - Budget.atomCost a)⟩)
+      else .error .limit := by
+  obtain ⟨hn, hil, hun⟩ := shape_parts T hs hp
+  obtain ⟨-, -, -, -, -, hint, huni⟩ := sound_parts hs
+  have h31 := pow_le31 hn
+  have hfl := full_lt hs
+  intro a
+  cases a with
+  | eq x y =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true, beq_iff_eq] at h
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_var T tr x sc env je (k) g hr (by simp [h.1])]
+      by_cases hc2 : 1 ≤ k
+      · simp only [if_pos hc2]; js_run
+        rw [ev_var T tr y sc env je (k - 1) g hr (by simp [h.2])]
+        by_cases hc1 : 1 ≤ k - 1
+        · simp only [if_pos hc1]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | mem x a =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true, beq_iff_eq] at h
+    have hx := (hb x .X h.1).1
+    simp only [bound] at hx
+    have hv := (term_valT hs sc env hb a h.2).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_var T tr x sc env je (k) g hr (by simp [h.1])]
+      by_cases hc2 : 1 ≤ k
+      · simp only [if_pos hc2]; js_run
+        simp only [shl_nat (env x) (by omega)]; js_run
+        rw [ev_term T hs hp tr a sc env je (k - 1) (g + 1) h.2 hb hr (by simp [Atom.height] at hf; omega)]
+        by_cases hc1 : Budget.nodes a ≤ k - 1
+        · simp only [if_pos hc1]; js_run
+          have h2 : 1 <<< env x < 2 ^ 31 := by rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_of_lt (by decide) (by omega)
+          simp only [band_nat (1 <<< env x) (valT T env a) h2 (by omega)]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, ← pow_and_ne, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | member a x =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true, beq_iff_eq] at h
+    obtain ⟨hx, hF⟩ := hb x .F h.2
+    simp only [bound] at hx
+    obtain ⟨F, hT⟩ := Option.isSome_iff_exists.1 (hF rfl)
+    obtain ⟨hn4, -⟩ := hun (by simp [hT])
+    have h16 : 2 ^ 2 ^ T.n ≤ 2 ^ 2 ^ 4 := Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right (by decide) hn4)
+    have h4 : 2 ^ T.n ≤ 2 ^ 4 := Nat.pow_le_pow_right (by decide) hn4
+    have hv := (term_valT hs sc env hb a h.1).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h.1 hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc2 : Budget.nodes a ≤ k
+      · simp only [if_pos hc2]; js_run
+        rw [ev_var T tr x sc env je (k - Budget.nodes a) g hr (by simp [h.2])]
+        by_cases hc1 : 1 ≤ k - Budget.nodes a
+        · simp only [if_pos hc1]; js_run
+          simp only [shl_nat (valT T env a) (by omega)]; js_run
+          have h2 : 1 <<< valT T env a < 2 ^ 31 := by rw [Nat.one_shiftLeft]; exact Nat.pow_lt_pow_of_lt (by decide) (by omega)
+          simp only [band_nat' (env x) (1 <<< valT T env a) (by omega) h2]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, ← and_pow_ne, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | sub a b =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true] at h
+    have hv := (term_valT hs sc env hb a h.1).2
+    have hw := (term_valT hs sc env hb b h.2).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h.1 hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc2 : Budget.nodes a ≤ k
+      · simp only [if_pos hc2]; js_run
+        rw [ev_term T hs hp tr b sc env je (k - Budget.nodes a) (g + 1) h.2 hb hr (by simp [Atom.height] at hf; omega)]
+        by_cases hc1 : Budget.nodes b ≤ k - Budget.nodes a
+        · simp only [if_pos hc1]; js_run
+          simp only [bnot_nat (valT T env b) (by omega)]; js_run
+          simp only [band_signed (valT T env a) (valT T env b ^^^ 4294967295) (by omega) (Nat.xor_lt_two_pow (by omega) (by decide))]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, sub_beq (valT T env a) (valT T env b) (by omega), Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | disj a b =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true] at h
+    have hv := (term_valT hs sc env hb a h.1).2
+    have hw := (term_valT hs sc env hb b h.2).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h.1 hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc2 : Budget.nodes a ≤ k
+      · simp only [if_pos hc2]; js_run
+        rw [ev_term T hs hp tr b sc env je (k - Budget.nodes a) (g + 1) h.2 hb hr (by simp [Atom.height] at hf; omega)]
+        by_cases hc1 : Budget.nodes b ≤ k - Budget.nodes a
+        · simp only [if_pos hc1]; js_run
+          simp only [band_nat (valT T env a) (valT T env b) (by omega) (by omega)]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | same a b =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok, Bool.and_eq_true] at h
+    have hv := (term_valT hs sc env hb a h.1).2
+    have hw := (term_valT hs sc env hb b h.2).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h.1 hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc2 : Budget.nodes a ≤ k
+      · simp only [if_pos hc2]; js_run
+        rw [ev_term T hs hp tr b sc env je (k - Budget.nodes a) (g + 1) h.2 hb hr (by simp [Atom.height] at hf; omega)]
+        by_cases hc1 : Budget.nodes b ≤ k - Budget.nodes a
+        · simp only [if_pos hc1]; js_run
+          rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+          simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+          refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+          simp [runT, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+        · simp only [if_neg hc1]; js_run
+          rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+      · simp only [if_neg hc2]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | opened a =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok] at h
+    have hv := (term_valT hs sc env hb a h).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc1 : Budget.nodes a ≤ k
+      · simp only [if_pos hc1]; js_run
+        simp only [get_interior, thenR_ok, get_nums T.interior (valT T env a) (by omega)]; js_run
+        rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+        simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+        refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+        simp [runT, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+      · simp only [if_neg hc1]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+  | closed a =>
+    intro sc env je k fuel h hb hr hf
+    obtain ⟨g, rfl⟩ : ∃ g, fuel = g + 2 := ⟨fuel - 2, by simp [Atom.height] at hf; omega⟩
+    simp only [Atom.ok] at h
+    have hv := (term_valT hs sc env hb a h).2
+    cases k with
+    | zero => simp only [encA]; rw [ev.eq_2]; js_run; simp [Budget.atomCost]
+    | succ k =>
+      simp only [encA]; rw [ev.eq_2]; js_run; simp only [quant]; js_run
+      rw [ev_term T hs hp tr a sc env je (k) (g + 1) h hb hr (by simp [Atom.height] at hf; omega)]
+      by_cases hc1 : Budget.nodes a ≤ k
+      · simp only [if_pos hc1]; js_run
+        have hx := Nat.xor_lt_two_pow hfl hv
+        simp only [get_full, get_interior, thenR_ok, bxor_nat T.full (valT T env a) (by omega) (by omega), get_nums T.interior (T.full ^^^ valT T env a) (by omega)]; js_run
+        simp only [get_nums T.interior (T.full ^^^ valT T env a) (by omega)]; js_run
+        rw [if_pos (by simp [Budget.atomCost, Budget.nodes]; omega)]
+        simp only [Except.ok.injEq, Prod.mk.injEq, St.mk.injEq, true_and, Val.bool.injEq]
+        refine ⟨?_, Int.ofNat_inj.mpr (by simp [Budget.atomCost, Budget.nodes]; omega)⟩
+        simp [runT, Budget.atomCost, Budget.nodes, decide_cast_eq, decide_cast_zero, cast_bne_zero]
+      · simp only [if_neg hc1]; js_run
+        rw [if_neg (by simp [Budget.atomCost, Budget.nodes]; omega)]
+
 
 end
 end MDA.DecideLink
