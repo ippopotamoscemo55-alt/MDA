@@ -13,9 +13,9 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=90)
@@ -23,6 +23,27 @@ def verify():
             print(log, flush=True)
             if report.returncode or "sorry" in log or "axioms" not in log:
                 raise RuntimeError(f"Unverified Lean module: {name}")
+        # Reuse the compiled transfer theorem for every historical witness.
+        cases = Path(work)/"cases"
+        subprocess.run(["node", str(root/"replay.js"), str(root.parent/"examples/campagna-T1.json"),
+                        str(cases)],check=True)
+        batch = ["import Transfer"]
+        for file in sorted(cases.glob("Case*.lean")):
+            source = file.read_text()
+            if not source.startswith((root/"Core.lean").read_text()):
+                raise RuntimeError("Unexpected certificate prelude")
+            batch.extend(["namespace "+file.stem,source[source.index("namespace MDAWitness"):],
+                          "open MDAWitness",
+                          "example : ¬ (∀ (X : Type) (s : MDA.Space X), MDA.General.satisfies s premise → MDA.General.satisfies s conclusion) := MDA.Transfer.reject certificate",
+                          "end "+file.stem])
+        if len(batch)!=1+66*5:
+            raise RuntimeError("Unexpected transfer count")
+        suite = Path(work)/"Refutations.lean"
+        suite.write_text("\n".join(batch))
+        result = subprocess.run([lean,str(suite)],env=env,capture_output=True,text=True,timeout=120)
+        if result.returncode or "sorry" in result.stdout+result.stderr:
+            raise RuntimeError((result.stdout+result.stderr)[:900])
+        print("66 universal implications refuted from finite certificates",flush=True)
     subprocess.run(["node", str(root / "conformance.js")], check=True)
     subprocess.run(["node", str(root / "core_conformance.js")], check=True)
     subprocess.run([sys.executable, str(root / "check.py"), "--lean", lean], check=True)

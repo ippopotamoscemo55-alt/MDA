@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–29 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La semantica finita dispone di un nucleo verificato in Lean. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–30 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La sezione 30 chiude P0.2 collegando in Lean le due semantiche per le formule chiuse ben tipate. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1299,3 +1299,32 @@ Eseguire dalla radice con Node, Python e Lean 4.19.0. LEAN e CHROMIUM possono in
 ## 29. Coordinamento tra Claude e Codex
 
 Il [messaggio di ripresa](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/docs/STUDIO_CLAUDE.md) è condiviso. AGENTS.md e CLAUDE.md indirizzano allo stesso obiettivo. A ogni modifica sostanziale del codice, delle priorità, dei risultati formali o delle procedure, aggiornare contestualmente la consegna e questa specifica. Conservare la cronologia dei risultati e distinguere i piani dalle verifiche eseguite. Quando una tappa è conclusa indicare la successiva con un criterio verificabile. Il repository è il mezzo di coordinamento. Le sessioni già aperte devono acquisire gli aggiornamenti prima di lavorare sullo stesso codice.
+
+## 30. P0.2 conclusa per le formule chiuse di Core · 14 dicembre 2026
+
+Il modulo [Transfer.lean](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/studio/lean/Transfer.lean) collega l’interprete booleano finito di Core alla semantica generale della sezione 28. Per ogni modello codificato m con prova h di Space.valid e ogni formula f con controllo di tipi e ambiti superato nell’ambiente vuoto, MDA.Transfer.transfer stabilisce
+
+```lean
+f.run m (fun _ => 0) = true ↔ General.satisfies (space m h) f
+```
+
+La prova è uniforme nella cardinalità finita, compreso zero. Non richiede che esista un punto scelto nell’insieme di partenza. La struttura di destinazione è MDA.Space (Fin m.n), definita nel progetto. La dimostrazione non ipotizza la disponibilità di Mathlib.
+
+### Costruzione e dipendenze
+
+1. Gli aperti sono i predicati ottenuti decodificando gli elementi della lista di aperti. Per un’unione arbitraria si selezionano dalla lista finita i codici dei membri della famiglia. L’induzione sulla lista usa il vuoto e la chiusura per unioni binarie. Anche una famiglia vuota è ammessa.
+2. Rep impone che non vi siano bit esterni al supporto e che il predicato decodificato coincida con quello richiesto. I lemmi op e closed identificano aperti e chiusi. Il teorema domains prova in entrambi i versi la copertura di punti, parti, aperti, chiusi e famiglie.
+3. Agree mette in relazione i due ambienti. changeEnv conserva l’accordo all’introduzione di una variabile. terms, atoms e formulas trasferiscono rispettivamente i termini, gli otto predicati e le formule composte. Il teorema finale usa anche Core.correct.
+4. countermodel trasforma un certificato Core.Refuted in una topologia con premessa vera e conclusione falsa, conservando i due testi canonici. reject ne deduce la negazione dell’implicazione universale su tutti gli spazi di tipo Type. La conclusione non afferma che l’implicazione sia falsa in ogni spazio.
+
+### Utilizzo e verifiche
+
+Nel pannello di verifica di un controesempio confermato, aprire «Perché questo esempio confuta la regola generale». Il server locale ricostruisce e controlla MDAWitness.refutation. Il documento autonomo esporta una prova completa in un unico file. Il certificato breve rimane invariato. Il percorso esteso si attiva su richiesta per contenere il costo.
+
+Il comando python studio/lean/verify_all.py compila Transfer.lean con le dipendenze in una cartella temporanea e applica reject ai 66 certificati di riferimento, riutilizzando il modulo compilato. Sono 66 casi di verifica, con ripetizioni. Il test locale controlla anche l’esito e l’impronta della prova completa nell’interfaccia. Lean 4.19.0 riporta propext, Classical.choice e Quot.sound per il teorema di trasferimento.
+
+### Prossimo obiettivo P0.3
+
+Entrambi i lati di transfer sono scritti in Lean. L’equivalenza con il codice JavaScript reale è ancora aperta. Per avvicinarsi all’obiettivo introdurre un percorso che possa verificare anche una valutazione singola vera o falsa, indipendentemente dalla presenza di un controesempio a un’implicazione. Vincolare nel teorema l’albero, il testo canonico, il modello e il valore dichiarato. Una risposta parziale o un timeout deve restare indeterminato. Controlli negativi necessari includono inversione del valore, alterazione del testo e modifica del modello rispetto alla richiesta.
+
+Questa verifica per istanza non esaurisce P0.3. Per dichiarare la corrispondenza universale bisogna ancora giustificare la semantica del programma eseguito, inclusi interi a 32 bit, ambienti mutabili, valutazione con cortocircuito e budget. L’alternativa architetturale è delegare la decisione autorevole al nucleo verificato, dichiarando esplicitamente le parti residue e la catena di fiducia. P0.4 resta aperta per il passaggio dalla sorgente grezza all’albero.

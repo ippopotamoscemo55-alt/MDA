@@ -29,6 +29,8 @@ with tempfile.TemporaryDirectory() as home:
         p.wait_for_function("job?.status==='done'")
         p.click("[data-tab=verify]")
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean')")
+        p.locator('#verify summary').filter(has_text='confuta la regola generale').first.click()
+        p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · MDAWitness.refutation')",timeout=30000)
         assert p.evaluate("job.config.strategy==='profiles-v1'")
         p.evaluate("""() => {loadConfig({...read(),source:'(and (all x X (closed (sing x))) (all A S (open A)))',
          goal:'(all x X (closed (sing x)))'})}""")

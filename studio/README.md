@@ -130,3 +130,9 @@ Nel file esportato il teorema MDAWitness.certificate riguarda il modello, i due 
 In **Biblioteca**, cerca BASE_CRITERION, OPEN_UNION o COVER_DEF e apri **Prova generale in Lean**. In **Inizia** puoi anche confrontare T₂ con T₁. Il file scaricato include le definizioni e la prova, compilabile con Lean 4.19.0 senza Mathlib. Sul server locale il controllo si avvia all’apertura del pannello. Questi teoremi valgono anche per spazi infiniti. Il pulsante di esplorazione continua a usare un campione finito.
 
 [General.lean](lean/General.lean) interpreta il linguaggio su spazi arbitrari. [Encoding.lean](lean/Encoding.lean) dimostra l’unicità della rappresentazione finita per sottoinsiemi e famiglie e la corrispondenza dell’unione.
+
+## Dal singolo esempio alla confutazione generale
+
+Nel Laboratorio apri un risultato con un controesempio confermato. Nella verifica scegli **Perché questo esempio confuta la regola generale**. Il pannello permette di scaricare un unico file Lean con la topologia, la premessa, la conclusione e la dimostrazione. Sul server locale il controllo parte all’apertura. Il certificato breve continua a essere disponibile separatamente.
+
+[Transfer.lean](lean/Transfer.lean) dimostra che l’interprete finito Lean e la semantica generale coincidono su ogni modello finito valido e ogni formula chiusa ben tipata. Questo consente di confutare la frase «in ogni spazio, se vale P allora vale Q» trovando un solo spazio con P vera e Q falsa. Se la ricerca non trova un tale spazio, la questione può restare aperta.

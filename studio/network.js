@@ -360,6 +360,17 @@ function proofPanel(box,r,j){
       }).catch(()=>label.textContent='Impronta non disponibile.')
      }catch{label.textContent='Certificato non disponibile.'}
     }else add(a,'p','Compila il certificato in Lean per controllarlo.','note');
+    const transfer=add(a,'details');
+    add(transfer,'summary','Perché questo esempio confuta la regola generale');
+    transfer.ontoggle=()=>{
+     if(!transfer.open||transfer.children.length>1)return;
+     add(transfer,'p','Lean costruisce uno spazio topologico a partire dagli aperti del testimone. Su questo spazio la premessa vale e la conclusione fallisce. Basta un solo caso per confutare l’implicazione universale.');
+     try{
+      const proof=MDALean(engine,MDACheck(engine)).transfer(...args,w);
+      verifyLean(transfer,{kind:'transfer',left:args[0],right:args[1],witness:w},proof);
+      button(transfer,'Scarica la confutazione completa',()=>downloadLean('Refutation',proof))
+     }catch(err){add(transfer,'p',err.message,'note')}
+    };
     button(a,'Esporta certificato Lean',()=>{
      const [left,right]=key==='forward'?[r.formula,j.summary.goalFormula]:[j.summary.goalFormula,r.formula];
      try{downloadLean('MDA-'+j.id+'-'+r.id+'-'+key,MDALean(engine,MDACheck(engine)).certificate(left,right,w))}

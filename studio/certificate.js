@@ -74,6 +74,19 @@ function MDALean(engine,checker){
    '    opens.contains (a &&& b) && opens.contains (a ||| b)))',
   ]
  }
- return {certificate,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ function transfer(left,right,w){
+  const modules=['Masks','Families','Extensional','Separation','Cofinite','General','Encoding','Transfer'];
+  const sources=modules.map(name=>{
+   const text=typeof FORMAL!=='undefined'?FORMAL[name]:
+    require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/'+name+'.lean'),'utf8');
+   return text.replace(/^import [A-Za-z]+$/gm,'')
+  });
+  return [certificate(left,right,w),...sources,'namespace MDAWitness',
+   'theorem refutation : ¬ (∀ (X : Type) (t : MDA.Space X),',
+   '    MDA.General.satisfies t premise → MDA.General.satisfies t conclusion) :=',
+   '  MDA.Transfer.reject certificate',
+   '#print axioms refutation','end MDAWitness',''].join('\n')
+ }
+ return {certificate,transfer,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;
