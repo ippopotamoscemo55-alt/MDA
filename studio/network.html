@@ -1,6 +1,7 @@
 <div id="navigation" class="wrap">
  <nav id="sections" aria-label="Spazio di ricerca">
   <button data-section="atlas" class="here">Rete</button>
+  <button data-section="library">Biblioteca</button>
   <button data-section="lab">Laboratorio</button>
   <button data-section="campaign">Esplorazioni</button>
   <button data-section="register">Registro</button>
@@ -8,6 +9,13 @@
  <div class="bar storageActions"><button id="backup">Esporta archivio ↓</button><button id="recover">Importa</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
 </div>
 <div class="wrap" id="notice" role="status" hidden></div>
+<main class="wrap" id="library" hidden>
+<div class="eyebrow">MDA / TOPOLOGIA GENERALE</div>
+<h1>Biblioteca</h1>
+<p>Una definizione può diventare il punto di partenza di una ricerca oppure la proprietà da confrontare con la tua formula.</p>
+<div class="bar catalogue"><label>Cerca nel corpus<input id="term" type="search" placeholder="Hausdorff, chiusura, T2…"></label>
+<label>Argomento<select id="area"><option value="">Tutti gli argomenti</option></select></label><span id="numEntries" class="note"></span></div>
+<div id="entries"></div></main>
 <main class="wrap" id="atlas">
  <div class="netHead"><div><div class="eyebrow">MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</div><h1>Rete delle variazioni</h1></div>
  <button class="primary" id="startCustom">＋ Nuova ricerca</button></div>

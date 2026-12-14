@@ -1105,3 +1105,11 @@ In studio/lean/Neighborhood.lean i teoremi interior_correct e closure_correct co
 Per riprodurre dalla radice con Lean nel PATH eseguire `lean studio/lean/Neighborhood.lean` e `node studio/lean/conformance.js`. Rimangono da provare la rappresentazione degli insiemi mediante maschere, la correttezza degli ambienti delle variabili e l’induzione strutturale sull’intero linguaggio. Il confronto finito da solo non certifica l’interprete.
 
 Prossime dipendenze in ordine di lavoro: portare il corpus nel laboratorio con abbreviazioni eliminabili, poi rendere recuperabile una campagna interrotta confrontandola con una esecuzione continua.
+
+### 2. Corpus strutturato ed estensione conservativa
+
+Dopo 9c886f0, studio/corpus.json diventa la fonte comune per Biblioteca, laboratorio, confronto e verifica Lean. Le 45 schede comprendono le precedenti 29 formule guidate e 16 aggiunte su chiusura, interno, aderenza, frontiera e intorni. Ogni scheda espone identificatore, area, tipo di enunciato, testo italiano, formula e stato bibliografico. Le schede degli operatori esprimono caratterizzazioni o identità. Il laboratorio può usarle come ipotesi o obiettivi. Gli esempi sono calcolati a richiesta sui modelli non vuoti fino a tre punti. INTO diventa la tredicesima radice con formula eseguibile.
+
+Le abbreviazioni @ext, @boundary, @clopen, @isolated, @nbd, @adherent e @limit vengono eliminate dal parser prima dei controlli di tipo. Non introducono variabili legate né richiedono un secondo interprete. I 630 confronti sulle 45 formule sono passati in Lean 4.19 con controllo negativo. Sono stati controllati anche 546 versi previsti delle mosse di primo livello. Si tratta di due test differenti.
+
+Resta aperta la revisione delle fonti. Per compatti, ricoprimenti e continuità fra spazi diversi occorrono domini nuovi. Prima di introdurli definire semantica, regole di tipo e controlli negativi. La prossima tappa riguarda il salvataggio atomico dei risultati con la coda delle ricerche residue e una prova di ripresa dopo la chiusura del browser.

@@ -13,8 +13,17 @@ with sync_playwright() as pw:
   p.wait_for_function('document.body.dataset.ready')
   return p
  p=create()
+ p.click("[data-section=library]")
+ assert p.locator("#entries article").count()==45
+ p.fill("#term","@boundary")
+ assert p.locator("#entries article").count()==1
+ p.click("#entries summary")
+ p.wait_for_selector("#entries .witness")
+ p.click("#entries .primary")
+ assert "@boundary" in p.input_value("#source")
+ p=create()
  p.click('[data-section=lab]')
- assert p.evaluate("properties.map(a=>engine.validate(engine.parse(a[1]))).length")==29
+ assert p.evaluate("properties.map(a=>engine.validate(engine.parse(a[1]))).length")==45
  p.click('#guided summary')
  p.select_option('#first','1')
  p.select_option('#second','-1')

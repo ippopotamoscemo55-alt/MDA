@@ -85,3 +85,8 @@ h1{font-size:clamp(34px,4vw,48px)}
  .netStats b{font-size:21px}.panel{padding:15px}
  #navigation .storageActions{gap:6px}
 }
+.catalogue{padding:10px 0 20px;align-items:end}.catalogue label{margin:0;flex:1;min-width:190px}
+#entries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
+#entries h2{margin-top:8px;font:26px Georgia}#entries article>p{min-height:4.5em}
+#entries details{border:0;padding-bottom:0}#entries .primary{flex:0 1 auto;padding:10px 18px}
+#entries .math{font-size:16px}#entries .chips{margin-top:14px}

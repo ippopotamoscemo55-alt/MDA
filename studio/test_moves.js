@@ -21,9 +21,8 @@ test('Polarities for disjointness, antecedent, mixed context and empty X',()=>{
  assert.equal(effect('(all A S (same A A))','0.3.1','(cl A)'),'unknown');
  assert.equal(effect('(all x X (eq x x))','0','(ex x X (eq x x))'),'unknown');
 });
-test('Check predicted directions for all first moves on 29 guided formulas',()=>{
- const vm=require('node:vm'),src=require('node:fs').readFileSync(__dirname+'/app.js','utf8');
- const formulas=vm.runInNewContext(src.slice(src.indexOf('const startRules'),src.indexOf('let job='))+src.slice(src.indexOf('const properties='),src.indexOf("for(const k of ['first'"))+'properties');
+test('Check predicted directions for all first moves on all guided formulas',()=>{
+ const formulas=require('./corpus.json').map(v=>[v.name,v.formula]);
  let checks=0;
  for(const [,source] of formulas){
   const events=[...e.run({...base,source,max:250})];
@@ -46,4 +45,13 @@ test('M9 requires two individually insufficient hypotheses and nonvacuous suppor
 test('Comparison exposes the finite T1/discrete coincidence',()=>{
  const t1='(all x X (closed (sing x)))';
  assert.equal(lab.compare(t1,[['Discrete','(all A S (open A))']])[0].status,'coincident');
+});
+test('Derived notation is typed and expands without free variables',()=>{
+ const corpus=require('./corpus.json');
+ assert.equal(new Set(corpus.map(v=>v.id)).size,corpus.length);
+ for(const {formula} of corpus)assert.ok(!e.print(tree(formula)).includes('@'));
+ assert.throws(()=>tree('(all x X (@clopen x))'));
+ assert.throws(()=>tree('(all A S (@limit A))'));
+ assert.throws(()=>tree('(all A S (@nbd x A))'));
+ assert.deepEqual(tree('(all x X (@isolated x))'),tree('(all x X (open (sing x)))'));
 });

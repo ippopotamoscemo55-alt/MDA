@@ -20,7 +20,7 @@
 <label>Se uno spazio è<select id="first"></select></label>
 <label>e soddisfa anche<select id="second"></select></label>
 <label>allora è necessariamente<select id="conclusion"></select></label>
-<p class="note">Le formule aggiunte da R₀ in poi sono candidate in revisione bibliografica. Regolare e normale non includono T₁. Puoi controllare la formula generata o avviare subito il confronto su spazi fino a 4 punti.</p>
+<p class="note">Le schede sono in revisione bibliografica. Regolare e normale non includono T₁. Puoi controllare la formula generata o avviare subito il confronto su spazi fino a 4 punti.</p>
 <div class="chips"><button id="compose">Mostra formula</button><button id="direct" class="primary">Esplora →</button></div></details>
 <label>Parti da un esempio<select id="preset"></select></label>
 <label>Nome della ricerca<input id="name" maxlength="80" value="Studio di separazione"></label>
@@ -79,6 +79,7 @@
 </main>
 <dialog id="history"><div class="bar"><h2>Le tue ricerche</h2><button data-close>Chiudi</button></div><p class="note" id="storage"></p><label>Importa una configurazione da JSON<input type="file" id="upload" accept=".json,application/json"></label><div id="jobs"></div></dialog>
 <dialog id="manual"><div class="bar"><h2>Il linguaggio MDA/1</h2><button data-close>Chiudi</button></div>
+<p>Abbreviazioni per insiemi e punti. Scrivi (@ext A), (@boundary A), (@clopen A), (@isolated x), (@nbd x A), (@adherent x A) o (@limit x A). L’editor mostra la formula espansa prima della verifica.</p>
 <p>Ogni parentesi contiene un operatore seguito dai suoi argomenti. Prova «Grammatica ricorsiva · Orbita» e modifica una riga alla volta. Non si esegue codice inserito nell’editor.</p>
 <h3>Quantificatori e domini</h3><pre>(all x X (ex U O (in x U)))</pre><p>Per ogni punto x esiste un aperto U contenente x. Usa <code>all</code> per ∀ e <code>ex</code> per ∃. I domini sono X punti, O aperti, C chiusi e S tutti i sottoinsiemi. Le variabili devono essere legate e avere un nome distinto nello stesso ambito.</p>
 <h3>Operatori</h3><p><code>and or imp iff</code> combinano due proposizioni. <code>not</code> ne nega una. <code>eq</code> confronta punti, <code>in</code> è l’appartenenza. <code>sub same disj</code> esprimono inclusione, uguaglianza, disgiunzione di insiemi. <code>open closed</code> verificano apertura e chiusura.</p>

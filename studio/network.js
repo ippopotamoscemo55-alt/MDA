@@ -8,7 +8,56 @@ let original,db,current='T2',wide=true,page=0,zoom=1,regPage=0,mode='nodes',anch
 const arr=(map,key)=>map.get(key)||[];
 function append(map,key,value){if(!map.has(key))map.set(key,[]);map.get(key).push(value)}
 function notify(text,bad=false){$('notice').hidden=!text;$('notice').textContent=text;$('notice').classList.toggle('bad',bad)}
+const areas=[...new Set(FORMAL.corpus.map(x=>x.area))];
+for(const name of areas)add($('area'),'option',name).value=name;
+function library(){
+ const list=$('entries'),q=$('term').value.trim().toLowerCase();
+ list.replaceChildren();
+ const filtered=FORMAL.corpus.filter(v=>(!$('area').value||v.area===$('area').value)&&
+  [v.name,v.note,v.id,v.query,v.formula].join(' ').toLowerCase().includes(q));
+ $('numEntries').textContent=filtered.length+' di '+FORMAL.corpus.length+' voci';
+ for(const v of filtered){
+  const card=add(list,'article','','panel');
+  add(card,'div',v.area+' · '+v.id,'eyebrow');add(card,'h2',v.name);
+  add(card,'p',v.note);
+  const controls=add(card,'div','','chips');
+  button(controls,'Esplora',()=>{
+   if(active||pending){notify('Attendi la conclusione della ricerca.',true);return}
+   const root=engine.validate(engine.parse(v.formula));
+   loadConfig({name:v.name,source:v.formula,goal:'',grammar:'',...guidedPlan(root),
+    structural:true,depth:2,max:30,size:4,query:v.query,anchor:base.has(v.id)?v.id:null});
+   $('objective').open=false;$('raw').open=false;$('prompt').textContent=v.note;view('lab')
+  },'primary');
+  button(controls,'Usa come obiettivo',()=>{
+   if(active||pending)return;
+   $('goal').value=v.formula;$('objective').open=true;preview();view('lab');
+   $('objective').scrollIntoView({block:'center'})
+  });
+  const detail=add(card,'details');
+  add(detail,'summary','Formula ed esempi');
+  detail.ontoggle=()=>{
+   if(!detail.open||detail.children.length>1)return;
+   const tree=engine.validate(engine.parse(v.formula));
+   add(detail,'p',v.kind,'note');add(detail,'p',formatFormula(tree),'math');
+   add(detail,'pre',v.formula);
+   if(v.formula.includes('@'))add(detail,'pre',engine.print(tree));
+   add(detail,'p',v.review,'note');
+   const sample=engine.models.filter(m=>m.X.length>0&&m.X.length<=3);
+   for(const flag of [true,false]){
+    const m=sample.find(m=>engine.decide(tree,m,{left:300000})===flag);
+    add(detail,'b',flag?'Esempio':'Controesempio');
+    if(!m){add(detail,'p','Nessuno fra i modelli da 1 a 3 punti.','note');continue}
+    const opens=m.O.map(o=>m.X.filter(i=>o&(1<<i)));
+    add(detail,'p','Aperti '+opens.map(u=>u.length?'{'+u.join(', ')+'}':'∅').join(', '),'math');
+    witnessView(detail,{n:m.X.length,opens})
+   }
+  };
+ }
+}
+
+$('term').oninput=library;$('area').onchange=library;
 function view(name){
+ if(name==='library')library();
  for(const el of document.querySelectorAll('[data-section]')){
   el.classList.toggle('here',el.dataset.section===name);$(el.dataset.section).hidden=el.dataset.section!==name
  }
@@ -32,6 +81,7 @@ function color(n){
 const formula=(k)=>properties[k][1];
 const t2=formula(2),pair=(a,b)=>'(and '+a+' '+b+')';
 const mappings={
+ INTO:[FORMAL.corpus.find(v=>v.id==='NBD').formula,'neighbourhood topology','interno: (int $a) => (cl $a)','Intorno e interno'],
  T0:[formula(0),'Kolmogorov separation axioms',examples[1][2]],
  T1:[formula(1),'T1 separation topology','aperto: (closed $a) => (open $a)'],
  T2:[t2,'Hausdorff separation axioms topology',startRules],
@@ -562,6 +612,6 @@ async function init(){
   $('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
  }
 }
-return {card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
+return {library,card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
 })();
 Network.init();

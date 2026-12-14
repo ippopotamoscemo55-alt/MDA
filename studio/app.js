@@ -15,39 +15,7 @@ const fields=['source','goal','rules','grammar','name','query'],flags=['swap','f
 const safeText=x=>typeof x==='string'?x:'';
 function add(p,tag,s='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=s;p.append(e);return e}
 function button(p,text,fn,cls){let b=add(p,'button',text,cls);b.onclick=fn;return b}
-const properties=[
- ['T₀',examples[1][1],'Kolmogorov'],
- ['T₁','(all x X (closed (sing x)))','T1'],
- ['Hausdorff',examples[0][1],'Hausdorff'],
- ['Regolare',examples[2][1],'regular'],
- ['Normale',examples[3][1],'normal'],
- ['Discreto','(all A S (open A))','discrete'],
- ['Indiscreto','(all U O (or (all x X (in x U)) (all x X (not (in x U)))))','indiscrete'],
- ['Connesso','(all U O (imp (closed U) (or (all x X (in x U)) (all x X (not (in x U))))))','connected'],
- ['T_D','(all x X (ex U O (ex F C (same (meet U F) (sing x)))))','TD locally closed singletons'],
- ['T₁⁄₂','(all x X (or (closed (sing x)) (open (sing x))))','T1/2 separation']
-];
-properties.push(
-["R₀", "(all x X (all y X (imp (in x (cl (sing y))) (in y (cl (sing x))))))", "R₀"],
-["R₁", "(all x X (all y X (imp (not (same (cl (sing x)) (cl (sing y)))) (ex U O (ex V O (and (in x U) (and (in y V) (disj U V))))))))", "R₁"],
-["Urysohn", "(all x X (all y X (ex U O (ex V O (imp (not (eq x y)) (and (in x U) (and (in y V) (disj (cl U) (cl V)))))))))", "Urysohn"],
-["Completamente normale senza T₁", "(all A S (all B S (imp (and (disj (cl A) B) (disj A (cl B))) (ex U O (ex V O (and (sub A U) (and (sub B V) (disj U V))))))))", "Completamente normale senza T₁"],
-["Semiregolare", "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (sub (int (cl V)) U))))))", "Semiregolare"],
-["Estremamente sconnesso", "(all U O (open (cl U)))", "Estremamente sconnesso"],
-["Topologia a partizione", "(all U O (closed U))", "Topologia a partizione"],
-["Spazio porta", "(all A S (or (open A) (closed A)))", "Spazio porta"],
-["Submassimale", "(all A S (imp (all x X (in x (cl A))) (open A)))", "Submassimale"],
-["Risolvibile", "(ex A S (ex B S (and (disj A B) (and (all x X (in x (cl A))) (all y X (in y (cl B)))))))", "Risolvibile"],
-["Ultraconnesso", "(all A C (all B C (imp (and (ex x X (in x A)) (ex y X (in y B))) (not (disj A B)))))", "Ultraconnesso"],
-["Senza punti isolati", "(all x X (in x (cl (neg (sing x)))))", "Senza punti isolati"],
-["Totalmente separato", "(all x X (all y X (imp (not (eq x y)) (ex U O (and (closed U) (and (in x U) (not (in y U))))))))", "Totalmente separato"],
-["Totalmente sconnesso", "(all K S (imp (all A O (all B O (imp (and (sub K (join A B)) (disj K (meet A B))) (or (sub K A) (sub K B))))) (all x X (all y X (imp (and (in x K) (in y K)) (eq x y))))))", "Totalmente sconnesso"],
-["Localmente connesso", "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (and (sub V U) (all A O (all B O (imp (and (sub V (join A B)) (disj V (meet A B))) (or (sub V A) (sub V B)))))))))))", "Localmente connesso"],
-["Sobrio", "(all F C (imp (and (ex z X (in z F)) (all A C (all B C (imp (same F (join A B)) (or (same F A) (same F B)))))) (ex x X (and (same F (cl (sing x))) (all y X (imp (same F (cl (sing y))) (eq x y)))))))", "Sobrio"],
-["Monotonia della chiusura", "(all A S (all B S (imp (sub A B) (sub (cl A) (cl B)))))", "Monotonia della chiusura"],
-["Estensività della chiusura", "(all A S (sub A (cl A)))", "Estensività della chiusura"],
-["Additività della chiusura", "(all A S (all B S (same (cl (join A B)) (join (cl A) (cl B)))))", "Additività della chiusura"]
-);
+const properties=FORMAL.corpus.map(({name,formula,query})=>[name,formula,query]);
 for(const k of ['first','second','conclusion']){
  if(k==='second')add($(k),'option','Nessuna seconda ipotesi').value='-1';
  properties.forEach(([label],i)=>add($(k),'option',label).value=i);
@@ -207,7 +175,7 @@ try{
 $('notation').value=viewLang;
 $('notation').onchange=()=>{
  try{localStorage.setItem('mda.notation',$('notation').value)}catch{}
- if(document.body.dataset.ready)queueMicrotask(()=>Network.card());
+ if(document.body.dataset.ready)queueMicrotask(()=>{Network.card();if(!$('library').hidden)Network.library()});
  viewLang=$('notation').value;preview();if(job)render()
 };
 const redo=[];

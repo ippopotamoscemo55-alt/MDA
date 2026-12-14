@@ -5,6 +5,16 @@ const operators={and:'bb',or:'bb',imp:'bb',iff:'bb',not:'b',in:'ps',eq:'pp',sub:
 const ret={cl:'s',int:'s',neg:'s',meet:'s',join:'s',sing:'s'};
 const fail=m=>{throw new Error(m)};
 const print=t=>Array.isArray(t)?'('+t.map(print).join(' ')+')':t;
+// Derived notation expands before type checking. No new binders.
+const notation=new Map([
+ ['@ext',[1,a=>['int',['neg',a]]]],
+ ['@boundary',[1,a=>['meet',['cl',a],['cl',['neg',a]]]]],
+ ['@clopen',[1,a=>['and',['open',a],['closed',a]]]],
+ ['@isolated',[1,x=>['open',['sing',x]]]],
+ ['@adherent',[2,(x,a)=>['in',x,['cl',a]]]],
+ ['@nbd',[2,(x,a)=>['in',x,['int',a]]]],
+ ['@limit',[2,(x,a)=>['in',x,['cl',['meet',a,['neg',['sing',x]]]]]]]
+]);
 function parse(s){
  if(typeof s!=='string'||s.length>2400)fail('Inserisci una formula di massimo 2400 caratteri.');
  const ts=s.match(/[^\s()]+|[()]/g)||[];let at=0;
@@ -17,8 +27,16 @@ function parse(s){
    while(at<ts.length&&ts[at]!==')')parts.push(term(depth+1));
    if(ts[at++]!==')'||!parts.length)fail('Parentesi mancante o vuota.');
    if(typeof parts[0]!=='string')fail('Il primo elemento deve essere un operatore.');
+   if(notation.has(parts[0])){
+    const [arity,expand]=notation.get(parts[0]);
+    if(parts.length!==arity+1)fail('Numero di argomenti errato per '+parts[0]);
+    const tree=expand(...parts.slice(1));
+    if(print(tree).length>2400)fail('Espansione oltre 2400 caratteri.');
+    return tree;
+   }
    return parts;
   }
+  if(notation.has(tok))return tok;
   if(!/^\$?[a-zA-Z][a-zA-Z0-9_]{0,30}$/.test(tok))fail('Simbolo non valido: '+tok);
   return tok;
  }

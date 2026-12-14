@@ -5,7 +5,9 @@
     "formula": "(all x X (all y X (ex U O (ex V O\n (imp (not (eq x y)) (and (in x U)\n (and (in y V) (or (not (in y U)) (not (in x V))))))))))",
     "query": "Kolmogorov",
     "note": "Due punti distinti si distinguono mediante un aperto che contiene uno solo dei due.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "T1",
@@ -13,7 +15,9 @@
     "formula": "(all x X (closed (sing x)))",
     "query": "T1",
     "note": "Ogni singoletto è chiuso.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "T2",
@@ -21,7 +25,9 @@
     "formula": "(all x X (all y X\n  (ex U O (ex V O\n    (imp (not (eq x y))\n      (and (in x U) (and (in y V) (disj U V))))))))",
     "query": "Hausdorff",
     "note": "Due punti distinti ammettono intorni aperti disgiunti.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "REG",
@@ -29,7 +35,9 @@
     "formula": "(all x X (all F C (ex U O (ex V O\n (imp (not (in x F)) (and (in x U)\n (and (sub F V) (disj U V))))))))",
     "query": "regular",
     "note": "Un punto e un chiuso che non lo contiene si separano mediante aperti disgiunti. Qui non si richiede T₁.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "NORM",
@@ -37,7 +45,9 @@
     "formula": "(all A C (all B C (ex U O (ex V O\n (imp (disj A B) (and (sub A U)\n (and (sub B V) (disj U V))))))))",
     "query": "normal",
     "note": "Due chiusi disgiunti si separano mediante aperti disgiunti. Qui non si richiede T₁.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "DISC",
@@ -45,7 +55,9 @@
     "formula": "(all A S (open A))",
     "query": "discrete",
     "note": "Ogni sottoinsieme è aperto.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INDISC",
@@ -53,7 +65,9 @@
     "formula": "(all U O (or (all x X (in x U)) (all x X (not (in x U)))))",
     "query": "indiscrete",
     "note": "Gli unici aperti sono il vuoto e lo spazio intero.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CONN",
@@ -61,7 +75,9 @@
     "formula": "(all U O (imp (closed U) (or (all x X (in x U)) (all x X (not (in x U))))))",
     "query": "connected",
     "note": "Gli unici insiemi sia aperti sia chiusi sono il vuoto e lo spazio intero.",
-    "area": "Connessione"
+    "area": "Connessione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "TD",
@@ -69,7 +85,9 @@
     "formula": "(all x X (ex U O (ex F C (same (meet U F) (sing x)))))",
     "query": "TD locally closed singletons",
     "note": "Ogni singoletto è intersezione di un aperto e di un chiuso.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "THALF",
@@ -77,7 +95,9 @@
     "formula": "(all x X (or (closed (sing x)) (open (sing x))))",
     "query": "T1/2 separation",
     "note": "Ogni singoletto è aperto oppure chiuso.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "R0",
@@ -85,7 +105,9 @@
     "formula": "(all x X (all y X (imp (in x (cl (sing y))) (in y (cl (sing x))))))",
     "query": "R₀",
     "note": "Se x appartiene alla chiusura di {y}, anche y appartiene alla chiusura di {x}.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "R1",
@@ -93,7 +115,9 @@
     "formula": "(all x X (all y X (imp (not (same (cl (sing x)) (cl (sing y)))) (ex U O (ex V O (and (in x U) (and (in y V) (disj U V))))))))",
     "query": "R₁",
     "note": "Due punti con chiusure dei singoletti diverse ammettono intorni aperti disgiunti.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "URY",
@@ -101,7 +125,9 @@
     "formula": "(all x X (all y X (ex U O (ex V O (imp (not (eq x y)) (and (in x U) (and (in y V) (disj (cl U) (cl V)))))))))",
     "query": "Urysohn",
     "note": "Due punti distinti ammettono intorni aperti le cui chiusure sono disgiunte.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CNORM",
@@ -109,7 +135,9 @@
     "formula": "(all A S (all B S (imp (and (disj (cl A) B) (disj A (cl B))) (ex U O (ex V O (and (sub A U) (and (sub B V) (disj U V))))))))",
     "query": "Completamente normale senza T₁",
     "note": "Due insiemi separati, ciascuno disgiunto dalla chiusura dell’altro, ammettono aperti disgiunti che li contengono.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "SREG",
@@ -117,7 +145,9 @@
     "formula": "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (sub (int (cl V)) U))))))",
     "query": "Semiregolare",
     "note": "Ogni aperto è unione di aperti regolari. Un aperto regolare coincide con l’interno della propria chiusura.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "EXT",
@@ -125,7 +155,9 @@
     "formula": "(all U O (open (cl U)))",
     "query": "Estremamente sconnesso",
     "note": "La chiusura di ogni aperto è aperta.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "PART",
@@ -133,7 +165,9 @@
     "formula": "(all U O (closed U))",
     "query": "Topologia a partizione",
     "note": "Ogni aperto è anche chiuso.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "DOOR",
@@ -141,7 +175,9 @@
     "formula": "(all A S (or (open A) (closed A)))",
     "query": "Spazio porta",
     "note": "Ogni sottoinsieme è aperto oppure chiuso.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "SUBMAX",
@@ -149,7 +185,9 @@
     "formula": "(all A S (imp (all x X (in x (cl A))) (open A)))",
     "query": "Submassimale",
     "note": "Ogni sottoinsieme denso è aperto.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "RES",
@@ -157,7 +195,9 @@
     "formula": "(ex A S (ex B S (and (disj A B) (and (all x X (in x (cl A))) (all y X (in y (cl B)))))))",
     "query": "Risolvibile",
     "note": "Esistono due sottoinsiemi densi e disgiunti. Qui si ammette lo spazio vuoto.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "ULTRA",
@@ -165,7 +205,9 @@
     "formula": "(all A C (all B C (imp (and (ex x X (in x A)) (ex y X (in y B))) (not (disj A B)))))",
     "query": "Ultraconnesso",
     "note": "Due chiusi non vuoti hanno sempre un punto in comune.",
-    "area": "Connessione"
+    "area": "Connessione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CROWDED",
@@ -173,7 +215,9 @@
     "formula": "(all x X (in x (cl (neg (sing x)))))",
     "query": "Senza punti isolati",
     "note": "Ogni intorno di un punto contiene almeno un altro punto.",
-    "area": "Strutture"
+    "area": "Strutture",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "TSEP",
@@ -181,7 +225,9 @@
     "formula": "(all x X (all y X (imp (not (eq x y)) (ex U O (and (closed U) (and (in x U) (not (in y U))))))))",
     "query": "Totalmente separato",
     "note": "Due punti distinti sono separati da un insieme aperto e chiuso che contiene solo uno dei due.",
-    "area": "Connessione"
+    "area": "Connessione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "TDISC",
@@ -189,7 +235,9 @@
     "formula": "(all K S (imp (all A O (all B O (imp (and (sub K (join A B)) (disj K (meet A B))) (or (sub K A) (sub K B))))) (all x X (all y X (imp (and (in x K) (in y K)) (eq x y))))))",
     "query": "Totalmente sconnesso",
     "note": "Ogni sottospazio connesso ha al massimo un punto.",
-    "area": "Connessione"
+    "area": "Connessione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "LCONN",
@@ -197,7 +245,9 @@
     "formula": "(all x X (all U O (imp (in x U) (ex V O (and (in x V) (and (sub V U) (all A O (all B O (imp (and (sub V (join A B)) (disj V (meet A B))) (or (sub V A) (sub V B)))))))))))",
     "query": "Localmente connesso",
     "note": "Ogni intorno aperto di un punto contiene un intorno aperto connesso del punto.",
-    "area": "Connessione"
+    "area": "Connessione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "SOB",
@@ -205,7 +255,9 @@
     "formula": "(all F C (imp (and (ex z X (in z F)) (all A C (all B C (imp (same F (join A B)) (or (same F A) (same F B)))))) (ex x X (and (same F (cl (sing x))) (all y X (imp (same F (cl (sing y))) (eq x y)))))))",
     "query": "Sobrio",
     "note": "Ogni chiuso irriducibile non vuoto è la chiusura di un unico singoletto.",
-    "area": "Separazione"
+    "area": "Separazione",
+    "kind": "Proprietà dello spazio",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CL_MON",
@@ -213,7 +265,9 @@
     "formula": "(all A S (all B S (imp (sub A B) (sub (cl A) (cl B)))))",
     "query": "Monotonia della chiusura",
     "note": "Se A è contenuto in B, la chiusura di A è contenuta nella chiusura di B.",
-    "area": "Operatori"
+    "area": "Operatori",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CL_EXT",
@@ -221,7 +275,9 @@
     "formula": "(all A S (sub A (cl A)))",
     "query": "Estensività della chiusura",
     "note": "Ogni insieme è contenuto nella propria chiusura.",
-    "area": "Operatori"
+    "area": "Operatori",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CL_ADD",
@@ -229,7 +285,9 @@
     "formula": "(all A S (all B S (same (cl (join A B)) (join (cl A) (cl B)))))",
     "query": "Additività della chiusura",
     "note": "La chiusura di una unione binaria è l’unione delle chiusure.",
-    "area": "Operatori"
+    "area": "Operatori",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CL_ID",
@@ -237,7 +295,9 @@
     "note": "Chiudere due volte un insieme equivale a chiuderlo una volta.",
     "formula": "(all A S (same (cl (cl A)) (cl A)))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "CL_ZERO",
@@ -245,7 +305,9 @@
     "note": "La chiusura dell’insieme vuoto è vuota.",
     "formula": "(all A S (imp (all x X (not (in x A))) (same (cl A) A)))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INT_ID",
@@ -253,7 +315,9 @@
     "note": "L’interno di un aperto coincide con l’aperto stesso.",
     "formula": "(all A S (same (int (int A)) (int A)))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INT_SUB",
@@ -261,7 +325,9 @@
     "note": "L’interno di A è contenuto in A.",
     "formula": "(all A S (sub (int A) A))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INT_MON",
@@ -269,7 +335,9 @@
     "note": "L’inclusione fra due insiemi si conserva passando agli interni.",
     "formula": "(all A S (all B S (imp (sub A B) (sub (int A) (int B)))))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INT_MEET",
@@ -277,7 +345,9 @@
     "note": "L’interno di una intersezione binaria è l’intersezione degli interni.",
     "formula": "(all A S (all B S (same (int (meet A B)) (meet (int A) (int B)))))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "INT_FULL",
@@ -285,7 +355,9 @@
     "note": "Lo spazio intero coincide con il suo interno.",
     "formula": "(all A S (imp (all x X (in x A)) (same (int A) A)))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "DUAL",
@@ -293,7 +365,9 @@
     "note": "L’interno è il complemento della chiusura del complemento.",
     "formula": "(all A S (same (int A) (neg (cl (neg A)))))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "NBD",
@@ -301,7 +375,9 @@
     "note": "Un insieme contiene un aperto contenente x se e solo se x appartiene al suo interno.",
     "formula": "(all x X (all A S (iff (in x (int A)) (ex U O (and (in x U) (sub U A))))))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   },
   {
     "id": "ADH",
@@ -309,6 +385,68 @@
     "note": "Un punto appartiene alla chiusura di A se e solo se ogni suo intorno aperto incontra A.",
     "formula": "(all x X (all A S (iff (in x (cl A)) (all U O (imp (in x U) (not (disj U A)))))))",
     "area": "Operatori",
-    "query": "topology closure interior Kuratowski"
+    "query": "topology closure interior Kuratowski",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "FRON",
+    "name": "Frontiera",
+    "note": "La frontiera è la parte della chiusura esterna all’interno.",
+    "formula": "(all A S (same (@boundary A) (meet (cl A) (neg (int A)))))",
+    "area": "Operatori",
+    "query": "general topology Frontiera",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "EXT_OP",
+    "name": "Esterno",
+    "note": "L’esterno di A coincide con il complemento della chiusura di A.",
+    "formula": "(all A S (same (@ext A) (neg (cl A))))",
+    "area": "Operatori",
+    "query": "general topology Esterno",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "ISOL",
+    "name": "Punto isolato",
+    "note": "Un punto è isolato se e solo se il suo singoletto è un suo intorno.",
+    "formula": "(all x X (iff (@isolated x) (@nbd x (sing x))))",
+    "area": "Operatori",
+    "query": "general topology Punto isolato",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "DER",
+    "name": "Punto di accumulazione",
+    "note": "Ogni intorno aperto di x incontra A in almeno un punto diverso da x.",
+    "formula": "(all A S (all x X (iff (@limit x A) (all U O (imp (in x U) (not (disj U (meet A (neg (sing x))))))))) )",
+    "area": "Operatori",
+    "query": "general topology Punto di accumulazione",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "ADH_EXT",
+    "name": "Aderenza ed esterno",
+    "note": "Un punto aderisce ad A se e solo se non appartiene all’esterno di A.",
+    "formula": "(all A S (all x X (iff (@adherent x A) (not (in x (@ext A))))))",
+    "area": "Operatori",
+    "query": "general topology Aderenza ed esterno",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
+  },
+  {
+    "id": "CLOPEN",
+    "name": "Aperti e chiusi",
+    "note": "Un insieme aperto e chiuso coincide sia con il suo interno sia con la sua chiusura.",
+    "formula": "(all A S (iff (@clopen A) (and (same A (int A)) (same A (cl A)))))",
+    "area": "Operatori",
+    "query": "general topology Aperti e chiusi",
+    "kind": "Identità o caratterizzazione",
+    "review": "Formula eseguibile · revisione bibliografica aperta"
   }
 ]

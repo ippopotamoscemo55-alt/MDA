@@ -20,6 +20,7 @@ def render():
     formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski")}
     audit = json.loads(read("lean/audit.json"))
     runpy.run_path(str(ROOT/"lean/check.py"))["verify_receipts"](audit)
+    formal["corpus"] = json.loads(read("corpus.json"))
     formal["archive"] = json.loads(read("examples/rete-92.json"))
     formal['hashes'] = sorted({item['sha256'] for item in audit['checks']})
     formal['version'] = audit['version']
