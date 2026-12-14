@@ -7,3 +7,4 @@ database/backups/*.db
 exports/*.html
 exports/*.json
 lean/build/
+lean/.lake/

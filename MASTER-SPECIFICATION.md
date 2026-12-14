@@ -1369,3 +1369,11 @@ Il test studio/check_local_lean.py attraversa il browser e il server per un caso
 **Limiti.** `exec` è una traduzione manuale di `decide`, non estratta dal codice: la corrispondenza riga per riga va riletta a ogni modifica di engine.js. Il budget resta in Budget.lean e non è combinato con lo stato mutabile in un solo modello. Restano aperti per P0.3 le operazioni bit a bit a 32 bit, la costruzione dei modelli (`model(m)`: interior, O, C, F, unions) e il collegamento fra `validate` di JavaScript e `Formula.ok` di Lean, su cui questo teorema si appoggia. P0.4 invariata.
 
 **Primo problema aperto.** Dimostrare che `validate` accetta solo alberi la cui traduzione soddisfa `Formula.ok` nell'ambito vuoto (oggi verificato solo sui 49 testi e tre casi negativi di core_conformance.js), poi la costruzione di `model(m)` rispetto a `Space.domain` e `Space.inside`.
+
+## 33. Controllo Lean con Mathlib su GitHub Actions
+
+Il flusso `.github/workflows/lean.yml` installa Lean 4.19.0 con elan e scarica Mathlib v4.19.0 precompilata (`lean/lakefile.toml`, stessa versione di Lean usata in `studio/lean`). Poi esegue `python3 -m mda.verification.lean_ci`, che legge il database in sola lettura e prova ogni congettura con forma supportata. Prima tenta `infer_instance`, l'unica tattica che `verify_proof` accetta in automatico. Per #39 c'è anche una prova manuale (`hs.isClosedEmbedding_subtypeVal.normalSpace`). Ogni tentativo stampa `#print axioms` e viene accettato solo se gli assiomi sono un sottoinsieme di propext, Classical.choice e Quot.sound. Il banco è valido solo se T2 => T1 compila e T1 => T2 fallisce. Il rapporto `lean-report.json` è un artefatto del job. Nessuno stato viene promosso: la promozione resta una decisione separata, da registrare con `mda lean ID --file` dove Lean e Mathlib sono disponibili.
+
+Verificato in locale: 138 test pytest, inclusi due test del rapporto con Lean simulato. Il flusso su GitHub non è ancora stato eseguito al momento di questa sezione.
+
+**Primo problema aperto:** leggere il rapporto della prima esecuzione e confrontare gli esiti con `mda/exploration/preservation_notes.py`.
