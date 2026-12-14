@@ -54,3 +54,23 @@ if __name__ == '__main__':
     if args.save:
         (ROOT/'audit.json').write_text(json.dumps(result,indent=2)+'\n')
     print(result['version'],len(result['checks']),'witnesses accepted; negative control rejected')
+
+
+def verify_receipts(receipts):
+    """Check exact sources and witness coordinates, without trusting file names."""
+    if (receipts['sample_sha256'] != sha(SAMPLE)
+            or receipts['general']['sha256'] != sha(ROOT/'Separation.lean')
+            or receipts['example']['sha256'] != sha(ROOT/'Sierpinski.lean')
+            or receipts['negative_control'] != 'rejected'):
+        raise ValueError('Lean source or campaign changed. Repeat the Lean audit.')
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp)/'certs'
+        subprocess.run(['node',str(ROOT/'replay.js'),str(SAMPLE),str(dest)],
+                       check=True, capture_output=True)
+        cases = json.loads((dest/'index.json').read_text())
+        if len(cases) != 66 or len(receipts['checks']) != len(cases):
+            raise ValueError('Incomplete Lean receipts')
+        for case, receipt in zip(cases,receipts['checks']):
+            if (any(receipt[k] != v for k,v in case.items())
+                    or sha(dest/case['name']) != receipt['sha256']):
+                raise ValueError('Mismatched Lean receipt '+case['name'])
