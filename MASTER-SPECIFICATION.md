@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26 e 27 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La semantica finita dispone di un nucleo verificato in Lean. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–29 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La semantica finita dispone di un nucleo verificato in Lean. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1283,3 +1283,19 @@ Eseguire dalla radice con Node, Python e Lean 4.19.0. LEAN e CHROMIUM possono in
 | `python studio/build.py` | Ricostruire il documento e verificare la coerenza delle impronte, senza compilare Lean |
 | `python studio/check_local_lean.py` | Verificare il percorso browser, servizio locale e compilatore |
 | `python studio/check_browser.py` | Controllare il documento offline, la rete e la ripresa |
+
+## 28. Semantica su spazi arbitrari e avanzamento P0.2 · 14 dicembre 2026
+
+**P0.1 implementata per la sintassi Core dopo l’espansione.** General.lean assegna agli alberi esistenti un significato proposizionale su qualsiasi MDA.Space X. Punti, sottoinsiemi e famiglie sono rispettivamente elementi di X, predicati su X e predicati sui sottoinsiemi. O e C restringono la quantificazione con le condizioni di apertura e chiusura. Un ambiente iniziale privo di punti assegnati evita di postulare un abitante di X. La semantica comprende il caso vuoto e non esegue un’enumerazione dell’infinito. Non fornisce un algoritmo decisionale per ogni formula su X.
+
+**Risultati.** Lean collega le formule T₁, T₂ e discrezione alle rispettive definizioni matematiche. MDA.General.separation dimostra T₂ ⇒ T₁ per ogni spazio. MDA.General.infinite_counterexample interpreta i medesimi alberi sulla topologia cofinita di ℕ e dimostra T₁ insieme alle negazioni di T₂ e della discrezione. Il modello su ℕ confuta il verso inverso. Le proposizioni openUnion_valid, coverDef_valid e basis_valid dimostrano l’apertura delle unioni di aperti, la caratterizzazione puntuale dei ricoprimenti e l’equivalenza tra raffinamento locale ed espressione di ogni aperto come unione di una sottofamiglia. Per il criterio di base si assume che i membri della famiglia siano aperti.
+
+**Uso.** La biblioteca offre le prove generali per le tre formule sulle famiglie. Il confronto guidato T₂ ⇒ T₁ offre la prova di separazione. Il file autonomo esporta una prova completa. Il servizio locale ricostruisce e controlla MDA.General.selected. Il generatore verifica mediante uguaglianze Lean i testi canonici di sei voci del corpus. La selezione avviene fra teoremi già dimostrati. Una formula non riconosciuta non ottiene la stessa certificazione.
+
+**P0.2 parziale.** In Encoding.lean, per ogni naturale n incluso zero, la decodifica da Fin (2^n) ai predicati su Fin n è suriettiva e iniettiva. Anche le famiglie hanno una rappresentazione unica in Fin (2^(2^n)). Il teorema union_transfer collega l’accumulazione dell’unione su maschere all’appartenenza all’unione della famiglia decodificata. Il verso di codifica usa scelta classica per la dimostrazione. Non amplia il limite numerico di JavaScript.
+
+**Prossima condizione di accettazione.** Costruire da Space.valid una topologia su Fin n dimostrando l’equivalenza fra aperti astratti e codificati, poi i chiusi. Trasferire le assegnazioni ben tipate, tutti i termini, gli atomi e i quantificatori fino a ottenere l’equivalenza fra Core.Formula.run e General.satisfies per formule chiuse. La prova riguarderà ancora due interpretazioni Lean. Il collegamento all’esecuzione JavaScript e la correttezza del passaggio dal testo grezzo restano P0.3 e P0.4.
+
+## 29. Coordinamento tra Claude e Codex
+
+Il [messaggio di ripresa](https://github.com/ippopotamoscemo55-alt/MDA/blob/codex/lean-statement-binding/docs/STUDIO_CLAUDE.md) è condiviso. AGENTS.md e CLAUDE.md indirizzano allo stesso obiettivo. A ogni modifica sostanziale del codice, delle priorità, dei risultati formali o delle procedure, aggiornare contestualmente la consegna e questa specifica. Conservare la cronologia dei risultati e distinguere i piani dalle verifiche eseguite. Quando una tappa è conclusa indicare la successiva con un criterio verificabile. Il repository è il mezzo di coordinamento. Le sessioni già aperte devono acquisire gli aggiornamenti prima di lavorare sullo stesso codice.

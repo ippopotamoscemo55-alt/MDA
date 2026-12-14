@@ -36,12 +36,24 @@ with tempfile.TemporaryDirectory() as home:
         p.wait_for_function("job?.status==='done' && job.config.source.startsWith('(and ')")
         p.click("[data-tab=verify]")
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · general')")
+        p.click('[data-section=library]')
+        p.fill('#term','BASE_CRITERION')
+        p.get_by_text('Prova generale in Lean',exact=False).first.click()
+        p.wait_for_selector("#entries .badge:has-text('Verificato da Lean · MDA.General.selected')")
+        p.click('[data-section=start]')
+        p.click('#tryPair')
+        p.select_option('#assume','T2')
+        p.select_option('#requireProp','T1')
+        p.click('#solve')
+        p.locator('#answer summary').filter(has_text='Prova generale in Lean').first.click()
+        p.wait_for_selector("#answer .badge:has-text('Verificato da Lean · MDA.General.selected')")
         browser.close()
     http.shutdown()
     http.server_close()
     case = dict(kind="cofinite",left="(all x X (closed (sing x)))",right="(all A S (open A))")
     assert verify_request(case)["status"]=="verified"
     assert verify_request(case)["status"]=="verified" and check_source.cache_info().hits
+    assert verify_request(dict(case,kind="general"))["status"]=="unsupported"
     assert verify_request(dict(case,kind="logic"))["status"]=="unsupported"
     assert verify_request(dict(case,right=case["left"]))["status"]=="unsupported"
     assert verify_request(dict(case,left="(all x X (open x))"))["status"]=="unsupported"

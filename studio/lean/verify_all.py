@@ -13,9 +13,9 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=90)

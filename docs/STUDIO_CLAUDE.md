@@ -1,20 +1,31 @@
-# Consegna a Claude Code · MDA Studio
+# Consegna condivisa a Claude e Codex · MDA Studio
 
-Simone vuole un’applicazione che lavori autonomamente sui suoi input. Dai priorità al percorso di utilizzo dal tablet e da GitHub. L'atlante Lab 02 rimane un esperimento di riferimento. L'app attuale è MDA Studio, nel ramo codex/lean-statement-binding del repository ippopotamoscemo55-alt/MDA.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–29 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 63d7141 è la base precedente alla semantica generale. Controlla il diff successivo e le modifiche locali prima di intervenire.
 
-Prima di cambiare ramo salva separatamente il lavoro Lean non ancora pubblicato e controlla i file non tracciati. Usa un worktree nuovo come spiegato in CLAUDE.md. Leggi studio/README.md. Evita di sovrascrivere database, credenziali o prove pregresse. Non attivare servizi a pagamento. Il ramo master contiene il collegamento per avviare lo Studio. Non cambiare il ramo di destinazione senza aggiornare e verificare anche quel collegamento.
+## Obiettivo di Simone
 
-## Cosa c'è
+Dimostrare che per ogni formula ammessa e ogni modello valido il valore restituito dal motore, quando termina con un booleano, coincide con la semantica matematica. La topologia è il primo dominio. Conservare la possibilità di studiare strutture infinite e di esplorare una modifica alla volta dal tablet. Il percorso dell’utente parte da una definizione, applica una mossa, confronta le conseguenze nelle due direzioni, cerca prove, controesempi e precedenti, poi collega i risultati nella rete.
 
-- studio/engine.js implementa il linguaggio MDA/1, i generatori di insiemi e proposizioni a ricorsione anche mutua, le riscritture su sottoformule, l'esplorazione in ampiezza, la deduplicazione sintattica, la semantica dei modelli finiti e i controesempi nelle due direzioni. I generatori hanno come caso base il parametro, non sono definizioni per minimo punto fisso.
-- studio/app.js, layout.html e style.css gestiscono l'editor, la compilazione guidata, la mappa, la riapertura di un nodo come nuova radice, la cronologia e Crossref. Esegui python3 studio/build.py dopo ogni modifica a queste sorgenti o a engine.js, poi pubblica anche studio/MDA-Studio.html. Non modificare direttamente il file generato.
-- studio/server.py e runner.js eseguono il ciclo in background. L'archivio SQLite è separato da database/mda.db. Il file HTML usa un Web Worker. La ricerca remota dei riferimenti usa solo una query visibile e facoltativa. Le schede Crossref non sono prove.
-- In locale sono passati 115 test Python disponibili (cinque sottocasi e un avviso di deprecazione) e sette test Node. Controllate le sei proprietà di riferimento sulle 186 classi. In Chromium sono stati provati avvio locale e server, grafico, esportazione e importazione, ripartenza da un figlio, domanda T₀ ⇒ T₁, ricerca bibliografica automatica e persistenza. Una ricerca di 200 nodi ha terminato il lavoro dopo la chiusura della pagina, poi è stata riletta dopo il riavvio del server. Il comando postStartCommand è stato collaudato localmente. Restano da verificare la creazione e la porta nel Codespace reale dell'utente, il browser Android e l'integrazione Lean.
+## Punto esatto di ripresa
 
-## Prossimo lavoro richiesto
+**P0.2 è in corso.** Il prossimo lavoro è costruire in Lean la topologia su Fin n associata a un modello finito valido e trasferire l’appartenenza agli aperti e ai chiusi. Non ripartire da una seconda sintassi. Leggi solo le definizioni coinvolte.
 
-1. Riproduci la suite completa e i test in studio/README.md. Rivedi parser, scoping, budget, operatori e riscritture. Verifica gli esiti indeterminati, il dominio vuoto e il rischio che un'implicazione risulti vera per vacuità.
-2. Crea un adattatore tra MDA/1 e Lean iniziando da un sottoinsieme esplicitamente supportato. Le formule non supportate devono restare tali. Verifica tipo atteso, dipendenze, assiomi e identità della formula, mai il solo codice di uscita. Recupera le prove precedenti senza ridurre le protezioni di mda/verification/lean.py. Testa almeno un caso negativo.
-3. Progetta la registrazione delle derivazioni in MDA con provenienza, hash e stato epistemico, inizialmente su una copia SQLite. Mantieni distinti test finiti, prove informali, certificazioni Lean e letteratura. Evita la promozione automatica basata sul solo profilo.
-4. Sviluppa l'estensione del linguaggio secondo le esigenze di Simone. Un primo obiettivo è rappresentare funzioni e controimmagini tra due spazi, poi la continuità. Non dichiarare universale una ricerca limitata alle topologie finite. Non introdurre servizi a consumo o l'esecuzione di input arbitrari.
-5. Consegna a Codex un ramo, i commit, una demo eseguibile, il registro delle verifiche reali e docs/PASSAGGIO_CODEX.md. Prima di concludere prova la procedura dal punto di vista dell'utente.
+1. In studio/lean/Core.lean la sintassi comune usa Term, Atom e Formula. Space.valid verifica gli aperti codificati. Core.correct riguarda l’interprete Lean su maschere. MDA.Core.on_space in Extensional.lean e interpreta i termini punto per punto.
+2. In studio/lean/General.lean, MDA.General.satisfies interpreta gli stessi alberi su MDA.Space X definito in Separation.lean, anche se X è vuoto o infinito. La prova di separazione, l’esempio cofinito e tre risultati sulle famiglie sono già collegati a questa semantica.
+3. In studio/lean/Encoding.lean sono disponibili roundtrip, inverse, families, family_unique e union_transfer. La codifica è non computabile e serve alle prove. Usare l’equivalenza per quantificare su tutte le famiglie senza costruirle nel browser.
+4. Per costruire gli aperti su Fin n, una strada è definirli come unioni di aperti codificati. Dimostrare anche la reciproca sfruttando la finitezza degli aperti disponibili. Trasferire il complemento, poi gli ambienti e ciascun costruttore. Concludere con un teorema per formule chiuse ben tipate. Includere il caso n = 0 e domini vuoti.
+5. P0.3 rimane separato. Va dimostrata la corrispondenza con l’eseguibile o va introdotto un percorso autorevole derivato dal nucleo, dichiarando cosa rimane esterno. P0.4 riguarda parser, espansione, sostituzioni e normalizzazione. Nessuno dei due è concluso.
+
+## Prove e confini
+
+I 686 confronti del corpus e i 650 del traduttore storico si sovrappongono. I 66 certificati di riferimento appartengono a una campagna. Non dedurre una prova universale da questi conteggi. Un timeout resta indeterminato. Una fonte bibliografica va verificata sul contenuto. Non dichiarare una scoperta sulla sola base di una ricerca senza risultati.
+
+Per l’esperimento registra ipotesi, configurazione, dipendenze, risultato in entrambe le direzioni, eventuale testimone minimo osservato, certificato, fonte e limiti. Usa le procedure pertinenti di [VeryMath.md](VeryMath.md) e preserva attribuzioni e licenze. Non attivare servizi a pagamento. Non eseguire sorgenti Lean arbitrari ricevuti dal client.
+
+## Controlli mirati e consegna
+
+- Ambiente di riferimento con Lean 4.19.0, Node e Python. Comandi nella sezione 27.3. Per modifiche a General.lean rigenerare anche il documento autonomo tramite `python studio/build.py`.
+- Verificati i moduli Lean, il confronto sul corpus, i certificati, il server locale e il browser offline. Il test locale copre anche il criterio di base e T₂ ⇒ T₁. Un dispositivo Android fisico resta da collaudare.
+- La dimostrazione generale si apre in Biblioteca per OPEN_UNION, COVER_DEF e BASE_CRITERION oppure in Inizia confrontando T₂ con T₁. La selezione delle prove è esplicita, senza ricerca automatica di nuovi teoremi.
+- Conserva prove pendenti, dati utente e credenziali fuori dai commit. Le procedure storiche di recupero sono in CLAUDE.md. Verifica prima di riutilizzare eventuali file locali più vecchi.
+- A ogni tappa aggiorna questo messaggio e la specifica nello stesso commit. Riporta il primo problema aperto, i file pertinenti, i comandi eseguiti e i limiti. Verifica il ramo pubblicato. Se una modifica di un altro collaboratore è successiva alla consegna, riconcilia le due versioni prima di procedere.

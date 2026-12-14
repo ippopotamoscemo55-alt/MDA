@@ -151,7 +151,7 @@ function startView({compute,remember,openNode,runId,lock,isBusy,view,runs,rootFo
    if(pair&&a.id===b.id)add(p,'p','Hai scelto la stessa formula nei due campi. Ogni proposizione implica se stessa.','teach');
    if(pair&&a.id==='T2'&&b.id==='T1'){
     add(p,'p','Qui esiste anche una prova generale. Fissato x, ogni y diverso da x ha un intorno aperto che esclude x. La loro unione è il complemento di {x}, dunque {x} è chiuso.','teach');
-    Network.formalCards(p,'T2')
+    generalPanel(p,r.formula,j.summary.goalFormula)
    }
    if(hit)infiniteCard(p,hit);
    if(hit&&['.discrete','.openSingles'].includes(hit.conclusion)&&hit.prior)

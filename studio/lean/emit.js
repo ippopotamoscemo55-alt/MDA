@@ -6,7 +6,13 @@ const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const canonical=s=>engine.print(engine.validate(engine.parse(s)));
 const left=canonical(input.left),right=canonical(input.right);
 let code;
-if(input.kind==='logic'){
+if(input.kind==='general'){
+ const files={corpus:require('../corpus.json')};
+ for(const name of ['Core','Separation','Cofinite','General'])
+  files[name]=fs.readFileSync(path.join(__dirname,name+'.lean'),'utf8');
+ code=require('../general')(engine,files,left,right);
+ if(!code)throw Error('No matching theorem')
+}else if(input.kind==='logic'){
  code=require('../cofinite').logic(engine,require('../checker')(engine),left,right);
  if(!code)throw Error('Not a tautology');
 }else if(input.kind==='cofinite'){

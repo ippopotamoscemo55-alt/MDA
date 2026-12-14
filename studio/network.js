@@ -90,6 +90,8 @@ function library(){
    $('goal').value=v.formula;$('objective').open=true;preview();view('lab');
    $('objective').scrollIntoView({block:'center'})
   });
+  if(['OPEN_UNION','COVER_DEF','BASE_CRITERION'].includes(v.id))
+   generalPanel(card,v.formula,v.formula);
   const detail=add(card,'details');
   add(detail,'summary','Formula ed esempi');
   detail.ontoggle=()=>{

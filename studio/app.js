@@ -622,3 +622,20 @@ async function verifyLean(box,data,source){
   out.textContent='Non verificato · '+(why[result.status]||'esito assente')
  }catch{out.textContent='Non verificato · servizio locale non disponibile'}
 }
+
+function generalPanel(box,left,right){
+ const d=add(box,'details');
+ add(d,'summary','Prova generale in Lean · anche su spazi infiniti');
+ d.ontoggle=()=>{
+  if(!d.open||d.children.length>1)return;
+  const source=MDAGeneral(engine,FORMAL,left,right);
+  if(!source){add(d,'p','Nessun teorema associato.');return}
+  add(d,'p','La prova usa gli assiomi di una topologia su un insieme arbitrario, anche vuoto. Lean controlla che i testi delle formule corrispondano alle voci del corpus.');
+  add(d,'pre',source.slice(source.lastIndexOf('theorem selected')));
+  verifyLean(d,{kind:'general',left,right},source);
+  button(d,'Scarica la prova generale',()=>{
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
+   a.download='GeneralProof.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+  })
+ }
+}

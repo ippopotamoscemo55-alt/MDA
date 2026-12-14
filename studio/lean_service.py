@@ -25,7 +25,7 @@ def check_source(binary, version, source, expected):
 
 
 def verify_request(data):
-    if not isinstance(data, dict) or data.get("kind") not in ("finite", "cofinite", "logic"):
+    if not isinstance(data, dict) or data.get("kind") not in ("finite", "cofinite", "logic", "general"):
         raise ValueError("Tipo di verifica non supportato.")
     if set(data) != ({"kind","left","right","witness"} if data["kind"] == "finite"
                      else {"kind","left","right"}):
@@ -40,7 +40,7 @@ def verify_request(data):
         binary = os.environ.get("LEAN", "lean")
         version = subprocess.run([binary, "--version"], capture_output=True, text=True,
                                  timeout=5, check=True).stdout.strip()
-        expected = {"logic":"general","cofinite":"experiment","finite":"MDAWitness.certificate"}[data["kind"]]
+        expected = {"general":"MDA.General.selected","logic":"general","cofinite":"experiment","finite":"MDAWitness.certificate"}[data["kind"]]
         status = check_source(binary, version, built.stdout, expected)
         return {"status":status, "version":version, "theorem":expected,
                 "sha256":hashlib.sha256(built.stdout).hexdigest()}

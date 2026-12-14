@@ -124,3 +124,9 @@ Il servizio accetta solo dati MDA, rigenera il sorgente e confronta le impronte 
 Nel file esportato il teorema MDAWitness.certificate riguarda il modello, i due alberi e il testo canonico di ciascuna formula. Lean controlla che i nomi siano legati e usati con il tipo corretto, che la topologia codificata superi il controllo e che la premessa valga mentre la conclusione fallisce. Invertire il confronto cambia il problema.
 
 [Core.lean](lean/Core.lean) contiene la prova generale per l’interprete finito scritto in Lean. [Extensional.lean](lean/Extensional.lean) ne collega i termini alle condizioni di appartenenza. Questi teoremi non certificano l’intero programma JavaScript. Per confrontare i due interpreti sul corpus eseguire `node studio/lean/core_conformance.js` dalla radice.
+
+## Spazi arbitrari
+
+In **Biblioteca**, cerca BASE_CRITERION, OPEN_UNION o COVER_DEF e apri **Prova generale in Lean**. In **Inizia** puoi anche confrontare T₂ con T₁. Il file scaricato include le definizioni e la prova, compilabile con Lean 4.19.0 senza Mathlib. Sul server locale il controllo si avvia all’apertura del pannello. Questi teoremi valgono anche per spazi infiniti. Il pulsante di esplorazione continua a usare un campione finito.
+
+[General.lean](lean/General.lean) interpreta il linguaggio su spazi arbitrari. [Encoding.lean](lean/Encoding.lean) dimostra l’unicità della rappresentazione finita per sottoinsiemi e famiglie e la corrispondenza dell’unione.
