@@ -13,7 +13,7 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable"):
             cmd = [lean]
             if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
