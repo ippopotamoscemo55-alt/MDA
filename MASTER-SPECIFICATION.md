@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–41 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 38–41 documentano la prova per decide estratto, la verifica delle tabelle e i lemmi per validate. Il passo QuantStep resta aperto. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–42 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 38–42 documentano la prova per decide estratto, la verifica delle tabelle e i lemmi per validate. Il passo QuantStep resta aperto. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1593,3 +1593,17 @@ In QuantBody.lean, nello spazio dei nomi MDA.ValidateLink, tre lemmi preparano i
 - quant_body usa IH sul corpo con la Map estesa. Se la chiamata restituisce il tipo b, check assegna b al quantificatore completo, sia per all sia per ex.
 
 Rimane da dedurre dall’esecuzione di visit la forma a tre argomenti, la natura di stringa dei due nomi, il superamento dei controlli e il risultato della chiamata interna. Solo allora si potrà eliminare QuantStep dalle ipotesi di validate_sound. Restano distinti il vincolo TV, la correttezza dell’estrattore e il passaggio dal testo a un albero ammesso.
+
+## 42. P0.4 · dal parser sui token al validatore e ripresa delle campagne
+
+Claude segue QuantStep. Codex ha verificato il confine sintattico indicato in PASSAGGIO_CODEX, sulla base di 7fdaad7 integrata in 0e92780.
+
+In ParseTV.lean, value e values traducono le espressioni del parser in valori di JsLib. Il teorema parsed_shape dimostra per induzione simultanea sul carburante che ogni successo di term produce un valore TV e ogni successo di items una lista di valori TV. Il risultato ammette token arbitrari e un suffisso residuo. In particolare un operatore rappresentato da un array non può comparire nella posizione di testa di un nodo prodotto da term.
+
+Per un consumo completo dei token, parsed_validate ricava il controllo di tipo e la restituzione dell’albero iniziale dal successo del validatore estratto senza generatori, sotto QuantStep. La precondizione TV è ora dedotta. Resta da dimostrare la corrispondenza del parser sui token con il testo JavaScript, comprese le espansioni di notation. La validità sintattica non implica che la formula sia vera.
+
+Il parser JavaScript controlla il primo elemento delle liste. Le regole ammettono operatori fissi e le mosse interne sostituiscono argomenti o ricostruiscono nodi. La chiamata diretta a validate su valori arbitrari conserva il comportamento di conversione delle chiavi descritto nella sezione 39.
+
+MDAResearch.run ora controlla la coda salvata prima di riprendere la ricerca. Verifica limiti, forma, rilettura e tipi con la grammatica corrente, radice, indici dei genitori, profondità, percorsi e corrispondenza dei pattern già visitati. Il controllo riguarda il percorso di ripresa di Studio. Non verifica la correttezza di ogni mossa né ricalcola firme, verdetti e contatori memorizzati. Per importare in futuro campagne esterne servirà una verifica separata della provenienza e delle evidenze.
+
+Controlli mirati con Lean 4.19.0 su ParseTV.lean, compilazione del documento autonomo e 30 test JavaScript superati, inclusi otto casi di ripresa alterata. Il modulo è incluso in verify_all.py.
