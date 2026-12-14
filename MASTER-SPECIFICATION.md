@@ -2,6 +2,8 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26 e 27 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La semantica finita dispone di un nucleo verificato in Lean. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+
 0. Mandato generale e contesto del progetto
 
 Riprendiamo lo sviluppo di MDA, un sistema autonomo di esplorazione, variazione e scoperta matematica, inizialmente concentrato sulla topologia generale, ma concepito per essere estensibile ad altri ambiti della matematica.
@@ -1219,3 +1221,65 @@ In modalità server, aprendo un risultato supportato Studio invia a /api/lean le
 Il precedente esplicito per T₁ senza T₂ è l’esercizio 2.25 delle [dispense di topologia IIT Guwahati](https://www.iitg.ac.in/rksri/MA549%20Topology%20lecture%20notes%202023.pdf#page=16). Il caso della discrezione ne è conseguenza. La classificazione è curata manualmente. Le risposte Crossref restano riferimenti da leggere.
 
 Prossimo passo verso la corrispondenza generale. Introdurre una sintassi tipata condivisa con legami espliciti, interpretarla su spazi arbitrari e dimostrare la conservazione per costruttore. Collegare la codifica finita e i modelli simbolici a tale semantica. Generare obblighi e prove di regressione dalla stessa tabella degli operatori. Usare il nucleo Lean per ricontrollare i risultati, evitando che un errore di JavaScript possa cambiare silenziosamente l’enunciato. Una prova dell’intero runtime JavaScript resta distinta da questa architettura.
+
+## 26. Audit tecnico del 14 dicembre 2026
+
+Questa sezione aggiorna la valutazione delle sezioni 19–25. I numeri delle prove precedenti restano dati storici. Il codice di riferimento è sul ramo [codex/lean-statement-binding](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). Il ramo master riceve la specifica e può avere un’applicazione diversa.
+
+### 26.1 Obiettivo e criterio di completamento
+
+Per ogni sorgente ammesso, modello ammesso e ambiente ben tipato, se il valutatore JavaScript termina con un booleano, quel valore deve coincidere con il valore dell’enunciato matematico corrispondente. L’esaurimento del budget è un terzo esito operativo. Non equivale a falso. Per una pretesa di completezza occorre inoltre caratterizzare quando l’esecuzione produce necessariamente una risposta. La correttezza di una ricerca limitata non implica che l’assenza di un controesempio dimostri l’implicazione generale.
+
+**Giudizio complessivo.** La corrispondenza universale fra il programma JavaScript eseguito e la semantica matematica resta aperta. Il nuovo nucleo verifica nel linguaggio di Lean le formule su domini finiti codificati. Il salto ancora necessario riguarda il passaggio dal programma reale a quella rappresentazione e la sua interpretazione su strutture matematiche astratte.
+
+| Componente | Evidenza acquisita | Rischio residuo |
+|---|---|---|
+| Formule e tipi | Lean distingue termini insiemistici, predicati, formule e cinque domini di quantificazione. Controlla chiusura, tipi dei nomi e assenza di ridefinizioni attive | Il parser, le macro, le grammatiche e la normalizzazione originari sono in JavaScript |
+| Certificati finiti | Il teorema vincola modello, entrambi gli alberi, entrambi i testi canonici e direzione | L’input precedente all’espansione resta esterno al teorema |
+| Semantica su maschere | Prove per induzione su formule e termini. Le operazioni usano naturali in Lean | JavaScript utilizza operazioni bit a bit a 32 bit. Aumentare il limite senza cambiare rappresentazione è rischioso |
+| Modello cofinito | Prova simbolica su ℕ con quattro proprietà e quattro connettivi | Una sola interpretazione infinita. Il riconoscimento dipende dai testi canonici |
+| Tautologie | Tutte le assegnazioni di al massimo nove atomi | La scelta degli atomi e la loro traduzione sono affidate a JavaScript |
+| Ricerca autonoma | Confronto a budget di nodi fissato, strategia opzionale e ripresa controllata | Il beneficio di cinque profili aggiuntivi non dimostra un aumento delle scoperte. Servono casi esterni al corpus e costi comparabili |
+| Novità | Un precedente curato e ricerca bibliografica per parole chiave | Nessuna verifica sistematica di equivalenza, ipotesi o priorità storica. Vietato dedurre novità da una ricerca vuota |
+| Interfaccia e persistenza | Test del servizio locale, documento offline, ripresa da archivio e stato locale | Mancano test su tablet fisico e quota esaurita. Il server verifica i risultati aperti, non ogni nodo generato |
+
+### 26.2 Correzioni al lavoro precedente
+
+1. Il vecchio certificato riportava premessa e conclusione in due commenti. Una modifica del commento lasciava valida la prova. Ora il generatore produce due alberi espliciti e Lean esige l’uguaglianza con le due stringhe canoniche. Alterare il testo mantenendo invariato l’albero fa fallire la compilazione. Il modello è una costante esplicita nel certificato.
+2. Binding.correct ipotizzava la correttezza dei predicati. Il nuovo Core.correct dimostra il caso di ciascuno degli otto predicati della rappresentazione finita tramite Atom.correct. Non si trasferisce automaticamente alle altre implementazioni dell’interprete.
+3. I 650 confronti storici riguardavano il vecchio traduttore diretto e omettevano 36 casi di famiglie su tre punti. La nuova verifica usa il valutatore effettivo di engine.js e Core.lean per tutte le 49 formule sui 14 modelli fino a tre punti, inclusi lo spazio vuoto e i 36 casi prima omessi. Sono 686 confronti, con sovrapposizione ai precedenti. Il confronto usa #eval per misurare la concordanza e non è una dimostrazione per ogni input.
+4. Le 66 esportazioni sono casi di una campagna di riferimento, con possibili ripetizioni. Non vanno presentate come 66 risultati matematici indipendenti. La revisione modifica i sorgenti e richiede nuove impronte. Il servizio verifica il teorema previsto e il browser confronta il digest.
+5. Il mancato completamento di Lean lascia il risultato non verificato. L’etichetta di verifica indica la portata del singolo teorema. Un controllo della topologia codificata rimane distinto dalla costruzione di un oggetto TopologicalSpace di Mathlib.
+
+## 27. Nucleo formale finito e piano di collegamento
+
+### 27.1 Risultati dimostrati
+
+- In studio/lean/Core.lean, Formula.run esegue il calcolo booleano. Formula.holds esprime una proposizione sui domini codificati. Per ogni spazio codificato m, ambiente e e formula f, MDA.Core.correct dimostra che il primo restituisce vero se e solo se vale la seconda. I termini insiemistici sono condivisi.
+- MDA.Core.refute usa tale equivalenza per certificare una premessa vera e una conclusione falsa. Richiede validità della topologia codificata, controllo degli ambiti e dei tipi, uguaglianza di entrambi i testi e risultati delle valutazioni. L’enunciato menziona direttamente gli alberi premise e conclusion.
+- In studio/lean/Extensional.lean, MDA.Core.on_space dimostra, per ogni modello che supera Space.valid, ambiente, termine e punto del supporto, che il bit del termine valutato coincide con l’appartenenza descritta da Term.denote. Quest’ultima definisce interno mediante esistenza di un aperto e chiusura mediante intersezione con ogni intorno aperto. La prova usa Masks e Families. È un teorema separato dal singolo certificato esportato.
+- Si quantifica su tutte le dimensioni finite nella prova Lean. Il motore attuale conserva i limiti di cinque punti e tre punti per le famiglie. I risultati non autorizzano a estendere tali limiti senza controllare il formato e il costo.
+
+### 27.2 Ordine delle attività e criteri di accettazione
+
+| Priorità | Lavoro | Evidenza richiesta |
+|---|---|---|
+| P0.1 | Definire un interprete con punti di un tipo arbitrario, insiemi come predicati, famiglie come predicati su insiemi e topologia esplicita | Gli stessi alberi esprimono le definizioni su Fin n e su ℕ. La semantica infinita non enumera il dominio |
+| P0.2 | Collegare i domini codificati a Fin n, sottoinsiemi, aperti, chiusi e famiglie | Prove di copertura, correttezza e assenza di bit estranei per ambienti ben tipati. Trasferire on_space ai predicati e poi a ogni formula |
+| P0.3 | Collegare il valutatore eseguito alla specifica | Formalizzare il sottoinsieme effettivo di JavaScript oppure sostituire il percorso autorevole con un valutatore derivato dal nucleo verificato. Nel secondo caso dichiarare separatamente il JavaScript residuo, senza attribuirgli una prova inesistente |
+| P0.4 | Dimostrare la conservazione nei passaggi dalla sorgente all’albero | Parser, macro, sostituzioni senza cattura, rinomina e identificazione dei duplicati. Verificare anche la direzione dell’implicazione e la rappresentazione del modello importato |
+| P1 | Ridurre il costo delle prove | Compilare il nucleo condiviso una volta per versione e misurare la latenza su una campagna, conservando certificati autonomi riproducibili |
+| P1 | Verificare la ricerca e la novità su un insieme di problemi indipendente | Registrare costo, problemi risolti, precedenti letti, equivalenze dimostrate, risultati inconcludenti ed errori |
+
+### 27.3 Riproducibilità
+
+Eseguire dalla radice con Node, Python e Lean 4.19.0. LEAN e CHROMIUM possono indicare percorsi assoluti. Usare il controllo mirato quando cambia un solo livello.
+
+| Comando | Scopo |
+|---|---|
+| `node studio/lean/core_conformance.js` | 49 testi e controlli di ambito, 686 confronti e tre casi mal tipati o aperti |
+| `python studio/lean/verify_all.py` | Moduli formali, due verifiche differenziali, compilazione dei certificati e controlli negativi |
+| `python studio/lean/check.py --lean lean --save` | Rigenerare le ricevute solo dopo una modifica intenzionale ai certificati |
+| `python studio/build.py` | Ricostruire il documento e verificare la coerenza delle impronte, senza compilare Lean |
+| `python studio/check_local_lean.py` | Verificare il percorso browser, servizio locale e compilatore |
+| `python studio/check_browser.py` | Controllare il documento offline, la rete e la ripresa |
