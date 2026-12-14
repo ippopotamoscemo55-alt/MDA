@@ -46,8 +46,11 @@
  <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la propria radice</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Nodi per radice<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
  <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione (M9)</label>
  <p class="note">Al massimo un esperimento aggiuntivo per radice, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
- <div class="actions"><button id="beginCampaign" class="primary">Esplora la rete →</button><button id="cancelCampaign" disabled>Ferma</button></div>
- <p class="note">Il ciclo non usa Internet. Lascia la pagina aperta durante la campagna. Le esplorazioni sono bozze separate. Nessun verdetto storico viene cambiato.</p>
+ <label class="check"><input type="checkbox" id="stepCampaign">Metti in pausa dopo ogni ricerca</label>
+ <div id="resumeBox" class="passage" hidden><b id="planText"></b><p id="planNext" class="note"></p>
+ <div class="chips"><button id="resumeCampaign" class="primary">Riprendi ricerca</button><button id="clearPlan">Rimuovi coda</button></div></div>
+ <div class="actions"><button id="beginCampaign" class="primary">Esplora la rete →</button><button id="cancelCampaign" disabled>Pausa</button></div>
+ <p class="note">Il ciclo non usa Internet. Alla riapertura riprendi dalla prima ricerca incompleta. Le ricerche concluse restano nella rete. Le esplorazioni sono bozze separate. Nessun verdetto storico viene cambiato.</p>
  <div id="campaignState" role="status"></div>
  </section>
  <section class="panel"><h2>Frontiera di ricerca</h2><p class="note">In cima trovi i conflitti e le nuove combinazioni di proprietà che distinguono i modelli. La priorità vale solo nel campione.</p>

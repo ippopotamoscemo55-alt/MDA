@@ -1113,3 +1113,33 @@ Dopo 9c886f0, studio/corpus.json diventa la fonte comune per Biblioteca, laborat
 Le abbreviazioni @ext, @boundary, @clopen, @isolated, @nbd, @adherent e @limit vengono eliminate dal parser prima dei controlli di tipo. Non introducono variabili legate né richiedono un secondo interprete. I 630 confronti sulle 45 formule sono passati in Lean 4.19 con controllo negativo. Sono stati controllati anche 546 versi previsti delle mosse di primo livello. Si tratta di due test differenti.
 
 Resta aperta la revisione delle fonti. Per compatti, ricoprimenti e continuità fra spazi diversi occorrono domini nuovi. Prima di introdurli definire semantica, regole di tipo e controlli negativi. La prossima tappa riguarda il salvataggio atomico dei risultati con la coda delle ricerche residue e una prova di ripresa dopo la chiusura del browser.
+
+### 3. Persistenza e ripresa delle campagne
+
+Dopo de9f5e7, la modalità Esplorazioni conserva un piano MDA-PLAN/1 con origine, parametri delle ricerche in attesa, scelta M9 e identificativi completati. La versione 2 di IndexedDB mantiene la tabella delle ricerche precedenti. Il risultato di una ricerca e l’avanzamento della coda condividono una transazione. Una revisione impedisce a una scheda con dati superati di avanzare la stessa coda. Sul dispositivo è attiva una sola coda alla volta. Se IndexedDB manca, occorre esportare il JSON prima di uscire.
+
+Il collaudo con Chromium confronta tre esecuzioni della stessa campagna. Una procede senza interruzioni, una riparte dopo la chiusura della pagina e una importa il JSON in un contesto pulito. Le cinque ricerche coincidono per nome, formula, profilo e indice del genitore. L’identificativo della prima ricerca resta invariato alla riapertura. La ripresa avviene fra ricerche. Il singolo calcolo interrotto ricomincia dal primo nodo. La sospensione del browser non garantisce lavoro in background.
+
+### Approfondimento della tappa 1 e consegna
+
+In studio/lean/Masks.lean sono dimostrati otto risultati sulle maschere naturali usate nei certificati, compreso il passo ausiliario per il calcolo dell’interno. La chiusura è caratterizzata mediante intersezione con ogni aperto contenente il punto, sotto le ipotesi esplicite che il punto sia nel dominio e che gli aperti non contengano bit esterni. Questi risultati coprono la semantica matematica delle operazioni Lean. La corrispondenza con l’esecuzione bit a bit del JavaScript resta da dimostrare.
+
+Dalla radice del ramo di sviluppo eseguire:
+
+```sh
+python studio/build.py
+python -m pytest -q
+node --test studio/test*js
+python studio/lean/verify_all.py
+python studio/check_browser.py
+```
+
+Per gli ultimi due comandi impostare LEAN e CHROMIUM se gli eseguibili non sono nelle posizioni predefinite. Il controllo browser richiede Playwright. I file di lavoro che seguono questa specifica si trovano sul ramo di sviluppo.
+
+Priorità alla ripresa del lavoro:
+
+1. Definire in Lean ambienti tipati per punti e insiemi, dimostrare la conservazione del legame fra variabile e quantificatore, quindi procedere per induzione su formule annidate. Includere il dominio vuoto e controlli negativi con scambio di variabili.
+2. Collegare ogni scheda alle fonti, distinguendo convenzioni incompatibili. Per estendere il linguaggio introdurre prima le famiglie di sottoinsiemi con semantica e test propri. Le abbreviazioni attuali non rappresentano famiglie arbitrarie.
+3. Per la ripresa interna alla singola ricerca serializzare frontiera, firme canoniche, budget e posizioni di derivazione. Confrontare anche le mosse e i certificati prodotti prima e dopo l’interruzione. Verificare su tablet fisico e simulare quota esaurita.
+
+Ogni ulteriore tappa deve documentare il problema affrontato, la modifica, il controllo riproducibile, i limiti e il criterio per chiuderla.

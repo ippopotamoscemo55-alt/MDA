@@ -119,3 +119,44 @@ with sync_playwright() as pw:
  q.wait_for_function("!$('recover').disabled")
  assert q.evaluate('Network.size')==p.evaluate('Network.size')
  print('duplicate import OK')
+ # Run the same campaign uninterrupted, paused + reopened, and via JSON.
+ def snapshot(page,name):
+  with page.expect_download() as save:page.click('#backup')
+  file=work.name+'/'+name+'.json'
+  save.value.save_as(file)
+  return json.load(open(file))
+ def signature(archive):
+  return [(j['config']['name'],[(r['formula'],r['bits'],r['parent']) for r in j['rows']]) for j in archive['runs']]
+ def finished(page):
+  page.wait_for_function("!$('beginCampaign').disabled && $('resumeBox').hidden",timeout=120000)
+ p=create()
+ p.click('[data-section=campaign]')
+ p.click('#beginCampaign')
+ finished(p)
+ expected=signature(snapshot(p,'baseline'))
+ assert len(expected)>=3
+ p=create()
+ p.click('[data-section=campaign]')
+ p.check('#stepCampaign')
+ p.click('#beginCampaign')
+ p.wait_for_function("!$('resumeBox').hidden && !$('resumeCampaign').disabled")
+ partial=snapshot(p,'partial')
+ assert len(partial['runs'])==1 and partial['plan']['queue']
+ ctx=p.context
+ url=p.url
+ p.close()
+ p=ctx.new_page()
+ p.goto(url)
+ p.wait_for_function('document.body.dataset.ready')
+ p.click('[data-section=campaign]')
+ p.click('#resumeCampaign')
+ finished(p)
+ reopened=snapshot(p,'reopened')
+ assert signature(reopened)==expected and reopened['runs'][0]['id']==partial['runs'][0]['id']
+ q=create()
+ q.set_input_files('#backupFile',work.name+'/partial.json')
+ q.wait_for_function("!$('resumeBox').hidden && !$('resumeCampaign').disabled")
+ q.click('#resumeCampaign')
+ finished(q)
+ assert signature(snapshot(q,'imported'))==expected
+ print('Campaign resumed from IndexedDB and JSON',len(expected))

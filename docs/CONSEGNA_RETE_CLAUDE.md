@@ -1,3 +1,5 @@
+> **Aggiornamento del 14 dicembre 2026** · La sezione 19 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md) aggiorna il quadro storico qui sotto. Il corpus comprende ora 45 schede e 13 radici eseguibili. Sono disponibili la prova sugli intorni minimi, le proprietà delle maschere e la ripresa tra ricerche. Eseguire anche `python studio/lean/verify_all.py`.
+
 # Stato verificato al 14 dicembre 2026
 
 La sezione seguente aggiorna la consegna storica. [Specifica](../MASTER-SPECIFICATION.md) · [Materiali VeryMath](VeryMath.md) · [Architettura](ARCHITETTURA_MDA.md)

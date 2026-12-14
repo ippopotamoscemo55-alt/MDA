@@ -1,5 +1,7 @@
 # MDA Studio · La rete delle variazioni
 
+Apri **Biblioteca** per esplorare 45 schede. In **Esplorazioni** puoi sospendere e riprendere la campagna. Leggi il [registro di sviluppo](MASTER-SPECIFICATION.md#19-registro-di-sviluppo--14-dicembre-2026).
+
 [Stato verificato e roadmap](docs/CONSEGNA_RETE_CLAUDE.md) · [Materiali VeryMath](docs/VeryMath.md) · [Specifica](MASTER-SPECIFICATION.md)
 
 Nel **Laboratorio** scegli «Formula una domanda senza codice», poi «Mostra formula». Puoi passare dai simboli all’italiano o al codice e modificare un termine con anteprima. In **Esplorazioni → Riproduci la campagna di riferimento** trovi anche le 92 ricerche del 13 dicembre. Da una copia pulita si arriva a 3.391 nodi.
@@ -10,7 +12,7 @@ Nel **Laboratorio** scegli «Formula una domanda senza codice», poi «Mostra fo
 2. Esplora la mappa di 40 radici. Per un primo esperimento scegli **Esplorazioni → Riproduci la campagna di riferimento → Riproduci 19 ricerche**. La rete passa da 1.639 a 1.805 nodi in una copia pulita.
 3. Per una domanda personale scegli una radice o scrivi una formula MDA/1. Esporta la rete in JSON prima di spostare il file o cancellare i dati del browser.
 
-Le 12 radici con schede eseguibili sono il primo nucleo di topologia. Una verifica su modelli finiti non basta a dimostrare un enunciato universale. Solo la ricerca facoltativa su Crossref richiede la rete. Il codice si trova sul [ramo di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding/).
+Le 13 radici con schede eseguibili sono il primo nucleo di topologia. Una verifica su modelli finiti non basta a dimostrare un enunciato universale. Solo la ricerca facoltativa su Crossref richiede la rete. Il codice si trova sul [ramo di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding/).
 
 
 ## Lab 02 · Variazioni di una definizione

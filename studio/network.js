@@ -159,9 +159,13 @@ function rebuild(){
 }
 function openDB(){
  return new Promise((ok,no)=>{
-  const req=indexedDB.open(storeName,1);
-  req.onupgradeneeded=()=>req.result.createObjectStore('runs',{keyPath:'id'});
-  req.onerror=()=>no(req.error);req.onsuccess=()=>ok(req.result)
+  const req=indexedDB.open(storeName,2);
+  req.onupgradeneeded=()=>{
+   if(!req.result.objectStoreNames.contains('runs'))req.result.createObjectStore('runs',{keyPath:'id'});
+   req.result.createObjectStore('plans')
+  };
+  req.onblocked=()=>notify('Chiudi le altre schede di MDA per aggiornare l’archivio.',true);
+  req.onerror=()=>no(req.error);req.onsuccess=()=>{req.result.onversionchange=()=>req.result.close();ok(req.result)}
  })
 }
 function access(write,values=[]){
@@ -173,10 +177,10 @@ function access(write,values=[]){
   tr.oncomplete=()=>ok(result?.result);tr.onabort=()=>no(tr.error);
  })
 }
-async function remember(batch){
+async function remember(batch,committed=false){
  if(!batch.length)return;
  let persisted=false;
- try{if(db){await access(true,batch);persisted=true}}catch{}
+ try{if(db){if(!committed)await access(true,batch);persisted=true}}catch{}
  for(const j of batch)runs.set(j.id,j);
  rebuild();stats();
  if(!persisted)notify('Salvataggio del browser non disponibile. Esporta l’archivio prima di chiudere.',true)
@@ -477,42 +481,90 @@ function compute(c){
   w.postMessage({spaces:SPACES,config:c})
  })
 }
-function lock(flag){
- pending=flag;$('cancelCampaign').disabled=!flag;$('beginCampaign').disabled=flag;
- $('recover').disabled=flag;$('go').disabled=flag||active;$('direct').disabled=flag||active;
+// One resumable plan. Jobs and the next cursor are committed together.
+let plan=null;
+function readPlan(){
+ return new Promise((ok,no)=>{
+  const req=db.transaction('plans').objectStore('plans').get('current');
+  req.onsuccess=()=>ok(req.result||null);req.onerror=()=>no(req.error)
+ })
 }
-async function campaign(){
- if(active||pending){notify('Attendi il completamento dell’esperimento corrente.',true);return}
- const seeds=[...$('seeds').querySelectorAll('input:checked')].map(e=>e.value);
- const goal=$('cGoal').value===''?'':formula(+$('cGoal').value),follow=$('autoFollow').checked;
- const depth=+$('cDepth').value,max=+$('cMax').value,size=+$('cSize').value;
- const box=$('campaignState');box.replaceChildren();
- if(!seeds.length||![depth,max].every(Number.isInteger)||depth<1||depth>8||max<2||max>120){
-  add(box,'p','Scegli una radice, 1–8 passi e 2–120 nodi per radice.');return
+function showPlan(){
+ $('resumeBox').hidden=!plan;
+ $('resumeCampaign').disabled=pending;
+ $('clearPlan').disabled=pending;
+ $('beginCampaign').disabled=pending||!!plan;
+ if(!plan)return;
+ $('planText').textContent=(pending?'In corso':'In pausa')+' · '+plan.done.length+' ricerche concluse · '+plan.queue.length+' in coda';
+ $('planNext').textContent='Prossima ricerca · '+plan.queue[0].name+' · fino a '+plan.queue[0].size+' punti. '+(db?'Ripresa automatica dell’archivio alla riapertura.':'Solo in memoria. Esporta prima di chiudere.');
+}
+function checkPlan(value,known,ids){
+ if(value.version!=='MDA-PLAN/1'||value.source!==original.provenance[0].sha256||
+    !Array.isArray(value.queue)||!value.queue.length||value.queue.length>40||
+    !Array.isArray(value.done)||value.done.length>80||!value.done.every(id=>ids.has(id))||
+    typeof value.follow!=='boolean')throw Error('Piano di ricerca incompatibile.');
+ for(const c of value.queue){
+  if(!known.has(c.anchor)||typeof c.name!=='string'||c.name.length>200||
+     c.depth>8||c.max>120||c.online!==false)throw Error('Ricerca in coda non valida.');
+  engine.compile(c)
  }
+ return value
+}
+async function commitPlan(next,batch=[]){
+ const updated=next?{...next,revision:crypto.getRandomValues(new Uint32Array(4)).join('-')}:null;
+ if(db)await new Promise((ok,no)=>{
+  const tx=db.transaction(['plans','runs'],'readwrite'),plans=tx.objectStore('plans');
+  const req=plans.get('current');
+  let conflict=false;
+  req.onsuccess=()=>{
+   if(req.result?.revision!==plan?.revision){conflict=true;tx.abort();return}
+   for(const job of batch)tx.objectStore('runs').add(job);
+   if(updated)plans.put(updated,'current');else plans.delete('current')
+  };
+  tx.oncomplete=()=>ok();
+  tx.onabort=()=>no(Error(conflict?'Campagna modificata in un’altra scheda. Riapri la pagina.':'Salvataggio fallito. La coda precedente è conservata.'))
+ });
+ plan=updated;
+ if(batch.length)await remember(batch,true);
+ showPlan()
+}
+function lock(flag){
+ pending=flag;$('cancelCampaign').disabled=!flag;
+ $('recover').disabled=flag;$('go').disabled=flag||active;$('direct').disabled=flag||active;
+ showPlan()
+}
+async function campaign(resume=false){
+ if(active||pending||resume!==!!plan){notify('Attendi il completamento della ricerca corrente.',true);return}
+ const box=$('campaignState');box.replaceChildren();
  lock(true);cancelled=false;
  try{
-  for(const id of seeds){
-   if(cancelled)break;
-   const msg=add(box,'p',id+' · in elaborazione…');
-   const c={...configFor(base.get(id)),depth,max,size,goal,online:false};
-   const j=await compute(c);
-   await remember([j]);
-   msg.textContent=id+' · '+j.rows.length+' nodi · '+j.rows.filter(different).length+' distinzioni'+(j.summary.cut?' · limite raggiunto':'');
-   button(msg,'Apri',()=>openNode(runId(j,0)),'link');
-   const s=j.summary.suggestions?.[0];
-   if(!cancelled&&s&&follow){
-    const c2=nextConfig(j,s);
-    const child=await compute(c2);
-    await remember([child]);
-    const line=add(box,'p','↳ M9 · '+s.title+' · '+child.rows.length+' nodi di controllo');
-    button(line,'Apri',()=>openNode(runId(child,0)),'link')
-   }
+  if(!resume){
+   const seeds=[...$('seeds').querySelectorAll('input:checked')].map(e=>e.value);
+   const goal=$('cGoal').value===''?'':formula(+$('cGoal').value),follow=$('autoFollow').checked;
+   const depth=+$('cDepth').value,max=+$('cMax').value,size=+$('cSize').value;
+   if(!seeds.length||![depth,max].every(Number.isInteger)||depth<1||depth>8||max<2||max>120)
+    throw Error('Scegli una radice, 1–8 passi e 2–120 nodi per radice.');
+   const queue=seeds.map(id=>({...configFor(base.get(id)),depth,max,size,goal,online:false}));
+   await commitPlan({version:'MDA-PLAN/1',source:original.provenance[0].sha256,follow,done:[],queue});
   }
- }catch(e){add(box,'p',e.message)}finally{lock(false)}
+  while(plan&&!cancelled){
+   const [c,...queue]=plan.queue;
+   const msg=add(box,'p',c.name+' · in elaborazione…');
+   const j=await compute(c);
+   const suggestion=j.summary.suggestions?.[0];
+   if(plan.follow&&!c.repair&&suggestion)queue.unshift(nextConfig(j,suggestion));
+   const done=[...plan.done,j.id];
+   await commitPlan(queue.length?{...plan,queue,done}:null,[j]);
+   msg.textContent=c.name+' · '+j.rows.length+' nodi · '+j.rows.filter(different).length+' distinzioni'+(j.summary.cut?' · limite raggiunto':'');
+   button(msg,'Apri',()=>openNode(runId(j,0)),'link');
+   if(!plan)add(box,'p','Campagna conclusa · '+done.length+' ricerche.');
+   if($('stepCampaign').checked)break
+  }
+ }catch(e){add(box,'p',cancelled?'In pausa. La ricerca interrotta ripartirà dal suo inizio.':e.message)}
+ finally{lock(false)}
 }
 function exportArchive(){
- const archive={format:'MDA-NET/1',source:original.provenance[0].sha256,runs:[...runs.values()]};
+ const archive={format:'MDA-NET/1',plan,source:original.provenance[0].sha256,runs:[...runs.values()]};
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(archive)],{type:'application/json'}));
  a.download='MDA-rete-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
 }
@@ -539,7 +591,13 @@ async function importArchive(file){
    if(Array.isArray(obj.papers))j.papers=obj.papers.slice(0,6).map(p=>({title:[safeText(p.title?.[0])],DOI:safeText(p.DOI)}));
    j.rows.forEach(r=>known.add(runId(j,r.id)));staged.push(j)
   }
-  await remember(staged);
+  if(a.plan&&!plan){
+   const incoming=checkPlan(a.plan,known,ids);
+   await commitPlan(incoming,staged)
+  }else{
+   await remember(staged);
+   if(a.plan&&plan)notify('La coda locale è stata conservata. Importati soltanto i risultati.')
+  }
   if(!staged.length)notify('Nessuna nuova ricerca da importare.');
   view('campaign')
  }catch(e){notify('Importazione annullata. '+e.message,true)}finally{lock(false);$('backupFile').value=''}
@@ -590,7 +648,14 @@ function bind(){
   const label=add($('seeds'),'label','','check'),ck=add(label,'input');ck.type='checkbox';ck.value=n.id;ck.checked=['T0','T2','CHIU'].includes(n.id);label.append(describe(n))
  }
  $('setAll').onclick=()=>{let cs=[...$('seeds').querySelectorAll('input')],v=cs.some(c=>!c.checked);cs.forEach(c=>c.checked=v);$('setAll').textContent=v?'Deseleziona':'Seleziona tutte'};
- $('beginCampaign').onclick=campaign;
+ $('beginCampaign').onclick=()=>campaign(false);
+ $('resumeCampaign').onclick=()=>campaign(true);
+ $('clearPlan').onclick=async()=>{
+  if(pending||!plan||!confirm('Rimuovere le ricerche ancora in coda? I risultati conclusi resteranno nella rete.'))return;
+  lock(true);
+  try{await commitPlan(null)}catch(e){notify(e.message,true)}finally{lock(false)}
+ };
+ showPlan();
  $('cancelCampaign').onclick=()=>{cancelled=true;campaignWorker?.()};
  $('backup').onclick=exportArchive;$('recover').onclick=()=>$('backupFile').click();
  $('backupFile').onchange=e=>{if(e.target.files[0])importArchive(e.target.files[0])};
@@ -605,7 +670,12 @@ async function init(){
    db=await openDB();
    for(const j of (await access(false)).sort((x,y)=>x.created-y.created))runs.set(j.id,j)
   }catch{notify('Archivio del browser non disponibile. Esporta i dati prima di chiudere.',true)}
-  rebuild();bind();stats();paint();
+  rebuild();
+  if(db)try{
+   const saved=await readPlan();
+   if(saved)plan=checkPlan(saved,new Set(index.keys()),new Set(runs.keys()))
+  }catch(e){notify('Impossibile ripristinare la coda. '+e.message,true)}
+  bind();stats();paint();
   $('archiveStatus').textContent=original.changes.length+' revisioni · '+original.tasks.length+' compiti · '+(db?'Archivio del browser attivo.':'Memoria temporanea.')+' Esporta l’archivio delle esplorazioni prima di spostare il file. I nodi storici sono inclusi nell’app.';
   document.body.dataset.ready='true'
  }catch(e){

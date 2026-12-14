@@ -80,3 +80,11 @@ python3 -m pytest -q tests/test_mda_studio.py
 ```
 
 spaces.json è la proiezione degli aperti minimi di mda.topology.finite.spaces_up_to(5, min_n=0). Il test confronta lo snapshot e il file portatile con le sorgenti. Il confronto con il motore Python usa sei proprietà su 186 classi.
+
+## Biblioteca e campagne interrompibili
+
+In **Biblioteca** filtra per area o cerca una parola, per esempio “frontiera”. Apri **Formula ed esempi** per vedere la formula, l’espansione delle abbreviazioni e gli eventuali modelli. **Esplora** crea un nuovo punto di partenza. **Usa come obiettivo** mantiene la definizione già impostata nel laboratorio.
+
+In **Esplorazioni**, scegli le definizioni iniziali e avvia la campagna. **Pausa** interrompe il calcolo corrente. **Riprendi ricerca** esegue la prima ricerca incompleta con le impostazioni salvate. Se preferisci fermarti a ogni risultato seleziona **Metti in pausa dopo ogni ricerca**. Rimuovere la coda lascia intatte le ricerche concluse.
+
+La coda è locale al profilo del browser. Prima di cambiare file, browser o dispositivo seleziona **Esporta archivio**. Sul nuovo dispositivo usa **Importa**, attendi il ricalcolo e seleziona **Riprendi ricerca**. Una coda locale già presente ha precedenza su quella importata. Il laboratorio singolo rimane separato dalle campagne.
