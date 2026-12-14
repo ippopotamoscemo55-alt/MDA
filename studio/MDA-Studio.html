@@ -372,7 +372,7 @@ body[data-screen=start] .mode{display:none}
 <div id="welcome"><div class="eyebrow">DAL SIMBOLO AL CONTROESEMPIO</div>
 <svg viewBox="0 0 440 150" style="width:100%" role="img" aria-label="Una formula si ramifica in tre famiglie di variazioni"><g fill="none" stroke="#829c96" stroke-width="1.4"><path d="M56 77C125 77 102 29 195 29M56 77H195M56 77C125 77 102 125 195 125M195 29H354M195 77C260 77 264 51 325 51M195 77C260 77 264 103 325 103M195 125H354"/></g><g fill="#193e3a"><circle cx="56" cy="77" r="25"/><circle cx="195" cy="29" r="16"/><circle cx="195" cy="77" r="16"/><circle cx="195" cy="125" r="16"/></g><g fill="#c7ed9f" font-size="18" text-anchor="middle" font-family="Georgia"><text x="56" y="83">φ</text><text x="195" y="35">∀</text><text x="195" y="83">∃</text><text x="195" y="131">τ</text></g><g fill="#e19267"><circle cx="354" cy="29" r="6"/><circle cx="325" cy="51" r="6"/><circle cx="325" cy="103" r="6"/><circle cx="354" cy="125" r="6"/></g></svg>
 <h3>Inizia con una domanda</h3><p id="prompt"></p><p class="note">Puoi modificare anche una sola condizione. MDA genera i discendenti, elimina i duplicati sintattici e confronta ciascuna formula con il tuo obiettivo.</p></div>
-<div id="listBox" hidden><div class="bar"><h3>Rami esplorati</h3><select id="filter" aria-label="Filtra le formule"><option value="all">Tutti</option><option value="different">Con testimone</option><option value="profiles">Un esempio per profilo</option><option value="unknown">Incompleti</option></select></div>
+<div id="listBox" hidden><div class="bar"><h3>Rami esplorati</h3><select id="filter" aria-label="Filtra le formule"><option value="best">Da esaminare</option><option value="all">Tutti</option><option value="different">Con testimone</option><option value="profiles">Un esempio per profilo</option><option value="unknown">Incompleti</option></select></div>
 <p class="note">Le distinzioni contano i nodi per cui un esempio separa le due formule, anche nella direzione inversa. Seleziona un nodo per vedere la sua storia, controllarlo o farne una nuova radice.</p><details id="mapBox"><summary>Albero di derivazione</summary><p class="note">Ogni nodo mostra il primo percorso trovato. Arancione indica un testimone di differenza, grigio un calcolo parziale, verde un profilo completo senza differenze osservate. Seleziona un numero per ispezionarlo.</p><div id="graph" style="overflow:auto;max-height:360px"></div></details><div id="rows"></div></div>
 </div>
 <div id="verify" class="panel" hidden></div>
@@ -757,7 +757,17 @@ function* run(c,resume=null,interval=0){
  }
  yield {done:true,cut,skipped,edges,target,modelSize:cfg.modelSize,models:pool.length,used};
 }
-return {key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
+function minimumCover(m,f){
+ if(!m.F?.includes(f))throw Error('Famiglia fuori dominio');
+ if(m.unions[f]!==m.full)return null;
+ const cost=g=>m.S.filter(a=>g&(1<<a)).length;
+ let best=f;
+ for(const g of m.F){
+  if((g&f)===g&&m.unions[g]===m.full&&cost(g)<cost(best))best=g
+ }
+ return best
+}
+return {minimumCover,key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDA;
 
@@ -994,7 +1004,23 @@ function MDAResearch(engine,checker){
    yield event;
   }
  }
- return {canonical,run,compare,pairs};
+ function recommend(rows){
+  const root=rows[0];
+  if(!root||root.conflict||root.bits.includes('?'))return [];
+  const seen=new Set([root.bits]),out=[];
+  const confirmed=(r,k)=>r[k]?.witness&&r.evidence?.[k]?.status==='confirmed';
+  const score=r=>2*Number(r.bits.includes('0')&&r.bits.includes('1'))+
+   Number(!!confirmed(r,'forward'))+Number(!!confirmed(r,'back'));
+  const pool=rows.filter(r=>!r.conflict&&!r.bits.includes('?')&&
+   (confirmed(r,'forward')||confirmed(r,'back')));
+  pool.sort((a,b)=>score(b)-score(a)||a.depth-b.depth||a.id-b.id);
+  for(const r of pool)if(!seen.has(r.bits)){
+   seen.add(r.bits);out.push(r);
+   if(out.length===3)break
+  }
+  return out
+ }
+ return {canonical,run,compare,pairs,recommend};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;
 
@@ -1162,8 +1188,24 @@ function restoreEdits(c){
   if(before===c.source)edits.push(...rebuilt);
  }catch{edits.length=0}
 }
+function freshLab(){
+ if(!job||active)return;
+ job=null;resetResults();$('listBox').hidden=true;$('welcome').hidden=false;
+ $('verify').replaceChildren();$('download').disabled=true;
+ for(const k of ['num','classes','counter'])$(k).textContent='0';
+ $('info').textContent=$('state').textContent='';$('progress').style.width='0%'
+}
+function continuation(config,r,id,name){
+ const source=r.pattern||r.formula;
+ const c={...config,manual:undefined,source,name,online:false,parentRef:id,anchor:id};
+ if(config.guide||config.depth===0||config.max===1){
+  Object.assign(c,guidedPlan(engine.parse(source)),{guide:undefined,goal:'',structural:true,
+   swap:true,domains:true,flip:true,reduction:'canonical-v1',pairs:true,depth:1,max:50})
+ }
+ return c
+}
 function loadConfig(c){
- engine.compile(c);
+ engine.compile(c);freshLab();
  restoreEdits(c);
  $('pairs').checked=c.pairs!==false;
  $('structural').checked=c.structural===true;
@@ -1338,6 +1380,7 @@ function preview(){
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
+ freshLab();
  edits.length=redo.length=0;
  $('raw').open=+$('preset').value===examples.length-1;
  if(document.body.dataset.ready)Network.anchorTo(null);
@@ -1434,12 +1477,21 @@ function render(){
  $('welcome').hidden=true;$('listBox').hidden=false;
  const list=$('rows'),scroll=list.scrollTop, seen=new Set(),filter=$('filter').value;
  list.replaceChildren();
- for(const r of rs){
+ const best=filter==='best';
+ const shown=best?MDAResearch(engine,MDACheck(engine)).recommend(rs):rs;
+ if(best&&shown.length)add(list,'p','Fino a tre profili diversi dalla partenza. Due verificatori concordano sul controesempio. Scegli «Tutti» per vedere ogni ramo.','note');
+ for(const r of shown){
+
   if(filter==='different'&&!different(r)||filter==='unknown'&&!r.bits.includes('?')||filter==='profiles'&&r.group&&seen.has(r.group))continue;
   seen.add(r.group);
   let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
   b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
   add(b,'span',r.id===0?'Formula iniziale':'Variante '+r.id+' · '+r.move,'note');
+  if(best){
+   const target=job.config.goal?'l’obiettivo':'la formula iniziale';
+   const f=r.evidence.forward?.status==='confirmed',g=r.evidence.back?.status==='confirmed';
+   add(b,'div',f&&g?'Nessuna delle due formule implica l’altra.':f?'La variante può valere anche quando '+target+' non vale.':'Può valere '+target+' senza che valga la variante.','passage')
+  }
   add(b,'div',formatFormula(engine.parse(r.formula)),'math');
   add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
  }
@@ -1515,10 +1567,11 @@ function inspect(id){
  const controls=add(box,'div','','actions');
  if(job.status==='done'&&job.summary?.verifierVersion)button(controls,'Apri nella rete',()=>Network.openNode('L-'+job.id+'-'+r.id));
  button(controls,'Riparti da qui',()=>{
-  loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
-  parentRef=job.id+' / #'+r.id;
-  if(document.body.dataset.ready)Network.anchorTo('L-'+job.id+'-'+r.id);preview(); 
-  $('raw').open=true;$('source').focus();$('source').scrollIntoView({block:'center'})
+  if(active)return;
+  loadConfig(continuation(job.config,r,'L-'+job.id+'-'+r.id,('Ramo '+r.id+' · '+job.config.name).slice(0,80)));
+  $('objective').open=!!$('goal').value;$('raw').open=false;
+  $('prompt').textContent='La variante scelta è ora il punto di partenza. Avvia la ricerca per esplorarne le conseguenze.';
+  $('go').focus()
  },'primary');
  button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
 }
@@ -1557,6 +1610,7 @@ $('search').onclick=async()=>{
 };
 function complete(){
  if(document.body.dataset.ready)Network.record(job).catch(e=>alertUser(e.message));
+ if(job.status==='done'&&$('filter').value==='all'&&MDAResearch(engine,MDACheck(engine)).recommend(job.rows).length)$('filter').value='best';
  busy(false);render();
  if(job.papers)showSources(job.papers);
  if(job.searchError)$('searchState').textContent=job.searchError;
@@ -1862,6 +1916,21 @@ function familyLab(){
   else if(!basis)why='Il punto '+missing+' è coperto, ma il suo intorno aperto minimo '+set(m,m.m[missing])+' manca nella famiglia. Aggiungilo e osserva cosa cambia.';
   else why='La famiglia contiene l’intorno aperto minimo di ogni punto. Ogni aperto è quindi unione di membri della famiglia.';
   add(result,'p',why);
+  const best=engine.minimumCover(m,f);
+  if(best!==null){
+   const keep=m.S.filter(a=>best&(1<<a));
+   const drop=chosen.filter(a=>!keep.includes(a));
+   add(result,'b','Numero minimo di insiemi per coprire X con membri di B · '+keep.length);
+   if(drop.length){
+    add(result,'p','Basta conservare '+keep.map(a=>set(m,a)).join(' e ')+'. Nessuna sottofamiglia più piccola copre X.');
+    if(basis&&m.m.some(a=>!keep.includes(a)))add(result,'p','Con questa scelta perderai almeno un intorno aperto minimo. X resterà coperto, ma la sottofamiglia non sarà più una base.','note');
+    button(result,'Riduci il ricoprimento',()=>{
+     render(best);
+     const undo=button(result,'Ripristina la famiglia',()=>{render(f);members.firstChild.focus()});
+     undo.focus()
+    })
+   }else add(result,'p','La famiglia ha già cardinalità minima fra le sue sottofamiglie che coprono X.','note')
+  }
   $('familyRepair').onclick=()=>render(m.m.reduce((a,b)=>a|(1<<b),0));
   $('familyReset').onclick=()=>render(1<<m.full)
  }
@@ -1977,7 +2046,7 @@ const mappings={
 function configFor(n){
  if(n.local){
   const job=runs.get(n.jobId);
-  return {...job.config,manual:undefined,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
+  return continuation(job.config,n.row,n.id,trim(n.titolo,60))
  }
  const m=mappings[n.id];
  return {name:trim(m?.[3]||describe(n),65),source:m?.[0]||'',rules:m?.[2]||'',grammar:'',query:m?.[1]||'',goal:'',

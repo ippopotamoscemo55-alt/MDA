@@ -28,6 +28,14 @@ with sync_playwright() as pw:
  p.click('[data-section=start]')
  p.get_by_text('Continua dalla variante').click()
  assert p.is_visible('#lab')
+ assert p.input_value('#rules')=='' and p.input_value('#max')=='50'
+ p.click('#go')
+ p.wait_for_function("job?.status==='done' && job.rows.length>2")
+ assert p.evaluate("job.config.parentRef && job.config.goal===''")
+ assert p.input_value('#filter')=='best'
+ assert 0<p.locator('#rows .node').count()<=3
+ p.select_option('#filter','all')
+ assert p.locator('#rows .node').count()==p.evaluate('job.rows.length')
  p.click('[data-section=start]')
  for i in ['1','2']:
   p.select_option('#scenario',i)
@@ -60,6 +68,13 @@ with sync_playwright() as pw:
  p.click('#familyRepair')
  assert 'Non è una base' not in p.inner_text('#familyResult')
  assert p.locator('#familySets [aria-pressed=true]').count()==3
+ p.locator('#familySets button').last.click()
+ assert 'non sarà più una base' in p.inner_text('#familyResult')
+ p.get_by_text('Riduci il ricoprimento',exact=True).click()
+ assert 'Non è una base' in p.inner_text('#familyResult')
+ assert p.locator('#familySets [aria-pressed=true]').count()==1
+ p.get_by_text('Ripristina la famiglia',exact=True).click()
+ assert p.locator('#familySets [aria-pressed=true]').count()==4
  p.click('#familyReset')
  p.select_option('#area','Famiglie')
  assert p.locator('#entries article').count()==4

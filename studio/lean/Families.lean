@@ -28,3 +28,38 @@ theorem cover_iff (n f : Nat) :
 #print axioms member_union
 #print axioms cover_iff
 end MDA.Families
+
+namespace MDA.Families
+-- Keep the incumbent on ties, as in the Studio scan.
+def best (cost : Nat → Nat) (seed : Nat) : List Nat → Nat
+  | [] => seed
+  | x :: xs => best cost (if cost x < cost seed then x else seed) xs
+
+theorem optimal (cost : Nat → Nat) (seed : Nat) (xs : List Nat) :
+    best cost seed xs ∈ seed :: xs ∧
+    ∀ y ∈ seed :: xs, cost (best cost seed xs) ≤ cost y := by
+  induction xs generalizing seed with
+  | nil => simp [best]
+  | cons x xs ih =>
+    let next := if cost x < cost seed then x else seed
+    have bounds : cost next ≤ cost seed ∧ cost next ≤ cost x := by
+      unfold next
+      split <;> omega
+    obtain ⟨hm, hl⟩ := ih next
+    rw [best]
+    constructor
+    · rcases List.mem_cons.mp hm with h | h
+      · rw [h]
+        unfold next
+        split <;> simp
+      · exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)
+    · intro y hy
+      have h := hl next (by simp)
+      simp only [List.mem_cons] at hy
+      rcases hy with rfl | rfl | hy
+      · exact Nat.le_trans h bounds.1
+      · exact Nat.le_trans h bounds.2
+      · exact hl y (List.mem_cons_of_mem _ hy)
+
+#print axioms optimal
+end MDA.Families

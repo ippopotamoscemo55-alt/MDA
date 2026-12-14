@@ -41,6 +41,21 @@ function familyLab(){
   else if(!basis)why='Il punto '+missing+' è coperto, ma il suo intorno aperto minimo '+set(m,m.m[missing])+' manca nella famiglia. Aggiungilo e osserva cosa cambia.';
   else why='La famiglia contiene l’intorno aperto minimo di ogni punto. Ogni aperto è quindi unione di membri della famiglia.';
   add(result,'p',why);
+  const best=engine.minimumCover(m,f);
+  if(best!==null){
+   const keep=m.S.filter(a=>best&(1<<a));
+   const drop=chosen.filter(a=>!keep.includes(a));
+   add(result,'b','Numero minimo di insiemi per coprire X con membri di B · '+keep.length);
+   if(drop.length){
+    add(result,'p','Basta conservare '+keep.map(a=>set(m,a)).join(' e ')+'. Nessuna sottofamiglia più piccola copre X.');
+    if(basis&&m.m.some(a=>!keep.includes(a)))add(result,'p','Con questa scelta perderai almeno un intorno aperto minimo. X resterà coperto, ma la sottofamiglia non sarà più una base.','note');
+    button(result,'Riduci il ricoprimento',()=>{
+     render(best);
+     const undo=button(result,'Ripristina la famiglia',()=>{render(f);members.firstChild.focus()});
+     undo.focus()
+    })
+   }else add(result,'p','La famiglia ha già cardinalità minima fra le sue sottofamiglie che coprono X.','note')
+  }
   $('familyRepair').onclick=()=>render(m.m.reduce((a,b)=>a|(1<<b),0));
   $('familyReset').onclick=()=>render(1<<m.full)
  }
@@ -156,7 +171,7 @@ const mappings={
 function configFor(n){
  if(n.local){
   const job=runs.get(n.jobId);
-  return {...job.config,manual:undefined,source:n.row.pattern||n.row.formula,name:trim(n.titolo,60),online:false,parentRef:n.id,anchor:n.id}
+  return continuation(job.config,n.row,n.id,trim(n.titolo,60))
  }
  const m=mappings[n.id];
  return {name:trim(m?.[3]||describe(n),65),source:m?.[0]||'',rules:m?.[2]||'',grammar:'',query:m?.[1]||'',goal:'',

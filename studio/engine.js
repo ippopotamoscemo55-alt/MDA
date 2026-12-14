@@ -354,6 +354,16 @@ function* run(c,resume=null,interval=0){
  }
  yield {done:true,cut,skipped,edges,target,modelSize:cfg.modelSize,models:pool.length,used};
 }
-return {key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
+function minimumCover(m,f){
+ if(!m.F?.includes(f))throw Error('Famiglia fuori dominio');
+ if(m.unions[f]!==m.full)return null;
+ const cost=g=>m.S.filter(a=>g&(1<<a)).length;
+ let best=f;
+ for(const g of m.F){
+  if((g&f)===g&&m.unions[g]===m.full&&cost(g)<cost(best))best=g
+ }
+ return best
+}
+return {minimumCover,key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDA;

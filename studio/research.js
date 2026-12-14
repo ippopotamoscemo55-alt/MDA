@@ -126,6 +126,22 @@ function MDAResearch(engine,checker){
    yield event;
   }
  }
- return {canonical,run,compare,pairs};
+ function recommend(rows){
+  const root=rows[0];
+  if(!root||root.conflict||root.bits.includes('?'))return [];
+  const seen=new Set([root.bits]),out=[];
+  const confirmed=(r,k)=>r[k]?.witness&&r.evidence?.[k]?.status==='confirmed';
+  const score=r=>2*Number(r.bits.includes('0')&&r.bits.includes('1'))+
+   Number(!!confirmed(r,'forward'))+Number(!!confirmed(r,'back'));
+  const pool=rows.filter(r=>!r.conflict&&!r.bits.includes('?')&&
+   (confirmed(r,'forward')||confirmed(r,'back')));
+  pool.sort((a,b)=>score(b)-score(a)||a.depth-b.depth||a.id-b.id);
+  for(const r of pool)if(!seen.has(r.bits)){
+   seen.add(r.bits);out.push(r);
+   if(out.length===3)break
+  }
+  return out
+ }
+ return {canonical,run,compare,pairs,recommend};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;

@@ -99,8 +99,24 @@ function restoreEdits(c){
   if(before===c.source)edits.push(...rebuilt);
  }catch{edits.length=0}
 }
+function freshLab(){
+ if(!job||active)return;
+ job=null;resetResults();$('listBox').hidden=true;$('welcome').hidden=false;
+ $('verify').replaceChildren();$('download').disabled=true;
+ for(const k of ['num','classes','counter'])$(k).textContent='0';
+ $('info').textContent=$('state').textContent='';$('progress').style.width='0%'
+}
+function continuation(config,r,id,name){
+ const source=r.pattern||r.formula;
+ const c={...config,manual:undefined,source,name,online:false,parentRef:id,anchor:id};
+ if(config.guide||config.depth===0||config.max===1){
+  Object.assign(c,guidedPlan(engine.parse(source)),{guide:undefined,goal:'',structural:true,
+   swap:true,domains:true,flip:true,reduction:'canonical-v1',pairs:true,depth:1,max:50})
+ }
+ return c
+}
 function loadConfig(c){
- engine.compile(c);
+ engine.compile(c);freshLab();
  restoreEdits(c);
  $('pairs').checked=c.pairs!==false;
  $('structural').checked=c.structural===true;
@@ -275,6 +291,7 @@ function preview(){
  catch(e){$('parsed').textContent=e.message}
 }
 function preset(){
+ freshLab();
  edits.length=redo.length=0;
  $('raw').open=+$('preset').value===examples.length-1;
  if(document.body.dataset.ready)Network.anchorTo(null);
@@ -371,12 +388,21 @@ function render(){
  $('welcome').hidden=true;$('listBox').hidden=false;
  const list=$('rows'),scroll=list.scrollTop, seen=new Set(),filter=$('filter').value;
  list.replaceChildren();
- for(const r of rs){
+ const best=filter==='best';
+ const shown=best?MDAResearch(engine,MDACheck(engine)).recommend(rs):rs;
+ if(best&&shown.length)add(list,'p','Fino a tre profili diversi dalla partenza. Due verificatori concordano sul controesempio. Scegli «Tutti» per vedere ogni ramo.','note');
+ for(const r of shown){
+
   if(filter==='different'&&!different(r)||filter==='unknown'&&!r.bits.includes('?')||filter==='profiles'&&r.group&&seen.has(r.group))continue;
   seen.add(r.group);
   let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
   b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
   add(b,'span',r.id===0?'Formula iniziale':'Variante '+r.id+' · '+r.move,'note');
+  if(best){
+   const target=job.config.goal?'l’obiettivo':'la formula iniziale';
+   const f=r.evidence.forward?.status==='confirmed',g=r.evidence.back?.status==='confirmed';
+   add(b,'div',f&&g?'Nessuna delle due formule implica l’altra.':f?'La variante può valere anche quando '+target+' non vale.':'Può valere '+target+' senza che valga la variante.','passage')
+  }
   add(b,'div',formatFormula(engine.parse(r.formula)),'math');
   add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
  }
@@ -452,10 +478,11 @@ function inspect(id){
  const controls=add(box,'div','','actions');
  if(job.status==='done'&&job.summary?.verifierVersion)button(controls,'Apri nella rete',()=>Network.openNode('L-'+job.id+'-'+r.id));
  button(controls,'Riparti da qui',()=>{
-  loadConfig(job.config);$('source').value=r.pattern||r.formula;$('name').value='Ramo #'+r.id+' · '+job.config.name;
-  parentRef=job.id+' / #'+r.id;
-  if(document.body.dataset.ready)Network.anchorTo('L-'+job.id+'-'+r.id);preview(); 
-  $('raw').open=true;$('source').focus();$('source').scrollIntoView({block:'center'})
+  if(active)return;
+  loadConfig(continuation(job.config,r,'L-'+job.id+'-'+r.id,('Ramo '+r.id+' · '+job.config.name).slice(0,80)));
+  $('objective').open=!!$('goal').value;$('raw').open=false;
+  $('prompt').textContent='La variante scelta è ora il punto di partenza. Avvia la ricerca per esplorarne le conseguenze.';
+  $('go').focus()
  },'primary');
  button(controls,'Usa come obiettivo',()=>{$('goal').value=r.formula;$('objective').open=true;preview();$('goal').focus()});
 }
@@ -494,6 +521,7 @@ $('search').onclick=async()=>{
 };
 function complete(){
  if(document.body.dataset.ready)Network.record(job).catch(e=>alertUser(e.message));
+ if(job.status==='done'&&$('filter').value==='all'&&MDAResearch(engine,MDACheck(engine)).recommend(job.rows).length)$('filter').value='best';
  busy(false);render();
  if(job.papers)showSources(job.papers);
  if(job.searchError)$('searchState').textContent=job.searchError;
