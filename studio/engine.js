@@ -124,14 +124,96 @@ function match(p,t,e){
  return Array.isArray(t)&&p.length===t.length&&p.every((a,i)=>match(a,t[i],e));
 }
 function fill(t,e){return Array.isArray(t)?t.map(x=>fill(x,e)):e.get(t)||t}
-function* mutations(t,cfg,path='0'){
- if(!Array.isArray(t))return;
+// MDA-Move/1. Positive sign means weakening for propositions, enlargement for sets.
+const variance={
+ all:[0,0,1],ex:[0,0,1],not:[-1],imp:[-1,1],and:[1,1],or:[1,1],
+ in:[0,1],sub:[-1,1],disj:[-1,-1],neg:[-1],cl:[1],int:[1],meet:[1,1],join:[1,1]
+};
+const commutative=new Set(['and','or','iff','meet','join','eq','same','disj']);
+function key(t,scope=[]){
+ if(typeof t==='string')return '@'+scope.lastIndexOf(t);
+ if(quant(t))return t[0]+':'+t[2]+'('+key(t[3],scope.concat(t[1]))+')';
+ const [op,x]=t;
+ if(['not','neg'].includes(op)&&Array.isArray(x)&&x[0]===op)return key(x[1],scope);
+ const args=t.slice(1).map(a=>key(a,scope));
+ if(commutative.has(op))args.sort();
+ return op+'('+args.join(',')+')';
+}
+function describe(root,path,next){
+ let t=root,sign=1;
+ for(const i of path.split('.').slice(1)){
+  sign*=variance[t[0]]?.[Number(i)-1]??0;
+  t=t[i];
+ }
+ const before=print(t),after=print(next);
+ const op=Array.isArray(t)?t[0]:'var',to=Array.isArray(next)?next[0]:'var';
+ const same=(a,b)=>print(a)===print(b);
+ let local=0,reason='Nessuna implicazione dedotta da questa regola.',kind='rewrite';
+ if(quant(t)&&quant(next)){
+  kind='quantifier';
+  if(t[1]===next[1]&&same(t[3],next[3])){
+   if(op===to&&t[2]!==next[2]&&[t[2],next[2]].includes('S')){
+    local=(op==='all'?1:-1)*(t[2]==='S'?1:-1);
+    reason='Aperti e chiusi sono sottoinsiemi. La restrizione agisce in versi opposti su ∀ ed ∃.';
+   }else if(op!==to&&t[2]===next[2]){
+    if(t[2]==='X')reason='X può essere vuoto. Il passaggio da ∀ a ∃ richiederebbe un punto.';
+    else{local=op==='all'?1:-1;reason='Il dominio contiene almeno l’insieme vuoto.'}
+   }
+  }else if(quant(t[3])&&op!==t[3][0]&&same(next,[...t[3].slice(0,3),[op,t[1],t[2],t[3][3]]])){
+   local=op==='all'?-1:1;reason='Un testimone uniforme funziona anche come testimone dipendente.';
+  }
+ }else if(Array.isArray(next)&&next.length===2&&same(next[1],t)){
+  kind='wrap';
+  if(to==='cl'){local=1;reason='La chiusura contiene l’insieme originale.'}
+  if(to==='int'){local=-1;reason='L’interno è contenuto nell’insieme originale.'}
+ }else if(Array.isArray(t)&&t.length===2&&same(t[1],next)){
+  kind='unwrap';
+  if(op==='cl'||op==='int'){local=op==='cl'?-1:1;reason='Si elimina un operatore estensivo o contrattivo.'}
+ }else if(Array.isArray(t)&&Array.isArray(next)&&same(t.slice(1),next.slice(1))){
+  kind='operator';
+  const pairs=[['and','or'],['same','sub'],['meet','join'],['int','cl'],['iff','imp']];
+  for(const [a,b] of pairs)if((op===a&&to===b)||(op===b&&to===a)){
+   local=op===a?1:-1;reason='A parità di argomenti, '+a+' implica '+b+' o vi è contenuto.';
+  }
+ }
+ const direction=sign*local;
+ if(!sign)reason='Il contesto non garantisce monotonia.';
+ else if(sign<0&&local)reason+=' Il contesto inverte il verso.';
+ return {id:'MDA-Move/1:'+kind+':'+op+'>'+to,kind,path,before,after,reason,
+  polarity:sign>0?'positive':sign<0?'negative':'mixed',
+  effect:direction>0?'weaken':direction<0?'strengthen':'unknown'};
+}
+function* localMoves(t,cfg){
  if(quant(t)){
   const [op,v,k,b]=t;
-  if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1],path];
-  if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v,path];
-  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v,path];
+  if(cfg.swap&&quant(b)&&b[0]!==op)yield [[b[0],b[1],b[2],[op,v,k,b[3]]],'Scambia '+v+' / '+b[1]];
+  if(cfg.flip)yield [[op==='ex'?'all':'ex',v,k,b],'Inverti '+op+' '+v];
+  if(cfg.domains&&k!=='X')for(let kind of ['O','C','S'])if(k!==kind)yield [[op,v,kind,b],k+' → '+kind+' per '+v];
+ }else if(cfg.structural){
+  if(Array.isArray(t)){
+   for(const group of [['and','or','imp','iff'],['open','closed'],['same','sub','disj'],['meet','join'],['cl','int','neg']])
+    if(group.includes(t[0]))for(const k of group)if(k!==t[0])yield [[k,...t.slice(1)],'Sostituisci con '+k];
+   if(['not','cl','int','neg'].includes(t[0]))yield [t[1],'Rimuovi '+t[0]];
+  }
+  for(const k of ['cl','int','neg','not'])yield [[k,t],'Applica '+k];
  }
+}
+function* options(root,path,gens){
+ const idx=path.split('.').slice(1).map(Number);
+ const target=idx.reduce((a,i)=>a[i],root);
+ const seen=new Set([print(root)]);
+ for(const [next,label] of localMoves(target,{swap:true,domains:true,flip:true,structural:true})){
+  const replace=(node,d)=>d===idx.length?next:node.map((x,i)=>i===idx[d]?replace(x,d+1):x);
+  const tree=replace(root,0),source=print(tree);
+  if(seen.has(source)||source.length>2400)continue;
+  try{validate(tree,gens)}catch{continue}
+  seen.add(source);
+  yield {tree,source,label,...describe(root,path,next)};
+ }
+}
+function* mutations(t,cfg,path='0'){
+ for(const [next,label] of localMoves(t,cfg))yield [next,label,path];
+ if(!Array.isArray(t))return;
  if(cfg.gens.has(t[0])){
   const opts=cfg.gens.get(t[0]).options;
   for(let i=0;i<opts.length;i++)yield [fill(opts[i],new Map([['$a',t[1]]])),t[0]+' · '+(i+1),path];
@@ -189,11 +271,12 @@ function compile(c){
  }
  const gens=grammar(c.grammar||'');
  const root=validate(parse(c.source),gens),goal=c.goal?.trim()?validate(parse(c.goal),gens):root;
- return {root,goal,gens,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
+ return {root,goal,gens,structural:c.structural===true,defs:rules(c.rules||''),swap:c.swap===true,flip:c.flip===true,domains:c.domains===true};
 }
 function* run(c){
  const cfg=compile(c),pool=models.filter(s=>s.m.length<=c.size);
- const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[print(cfg.root),0]]);
+ const identity=c.reduction==="canonical-v1"?key:print;
+ const q=[{tree:cfg.root,parent:null,depth:0,move:'Radice',path:'0'}],seen=new Map([[identity(cfg.root),0]]);
  const signatures=new Map(),edges=[];
  let skipped=0,cut=false,used=0;
  function signature(t){
@@ -218,11 +301,15 @@ function* run(c){
   const row={id,parent:item.parent,depth:item.depth,move:item.move,path:item.path,formula:print(resolved),pattern:print(item.tree),
    bits,group:signatures.get(bits)||null,count:bits.split('1').length-1,total:pool.length,
    forward:check(bits,target),back:check(target,bits)};
+  if(item.parent!==null){
+   const next=item.path.split('.').slice(1).reduce((a,i)=>a[i],item.tree);
+   row.transformation=describe(q[item.parent].tree,item.path,next);
+  }
   if(item.depth<c.depth){
    for(let [t,move,pos] of mutations(item.tree,cfg)){
     try{validate(t,cfg.gens)}catch(_){skipped++;continue}
-    const k=print(t);
-    if(k.length>2400){skipped++;continue}
+    const k=identity(t);
+    if(print(t).length>2400){skipped++;continue}
     if(!seen.has(k)){
      if(q.length>=c.max){cut=true;continue}
      seen.set(k,q.length);q.push({tree:t,parent:id,depth:item.depth+1,move,path:pos});
@@ -235,6 +322,6 @@ function* run(c){
  }
  yield {done:true,cut,skipped,edges,target,models:pool.length,used};
 }
-return {compile,run,print,validate,parse,models,decide,concrete};
+return {key,options,describe,compile,run,print,validate,parse,models,decide,concrete};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDA;

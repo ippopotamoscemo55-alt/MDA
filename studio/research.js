@@ -43,6 +43,37 @@ function MDAResearch(engine,checker){
   }
   return found.sort((a,b)=>b.keep-a.keep)
  }
+ // Compute directional failures separately. A common profile is not a proof.
+ function compare(formula,corpus,size=3){
+  const models=engine.models.filter(m=>m.X.length<=size);
+  function profile(source){
+   const t=engine.validate(engine.parse(source)),budget={left:300000};
+   return models.map(m=>engine.decide(t,m,budget));
+  }
+  const left=profile(formula);
+  return corpus.map(([title,h])=>{
+   const right=profile(h);
+   const forward=left.findIndex((v,i)=>v&&!right[i]);
+   const back=right.findIndex((v,i)=>v&&!left[i]);
+   const status=forward<0&&back<0?'coincident':forward<0?'forward':back<0?'back':'distinct';
+   return {title,h,status,forward,back,total:left.length,positive:right.filter(Boolean).length};
+  });
+ }
+ function pairs(row,target,features){
+  const found=[];
+  for(const [i,a] of features.entries())for(const b of features.slice(i+1)){
+   // Both premises must individually admit a countermodel.
+   const fails=f=>[...row.bits].some((v,j)=>v==='1'&&target[j]==='0'&&f.bits[j]==='1');
+   if(!fails(a)||!fails(b))continue;
+   const h='(and '+a.h+' '+b.h+')';
+   try{engine.validate(engine.parse('(and '+row.formula+' '+h+')'))}catch{continue}
+   const bits=[...a.bits].map((v,j)=>v==='1'?b.bits[j]:'0').join('');
+   for(const hit of repairs(row,target,[{h,bits,title:a.title+' + '+b.title}])){
+    found.push({...hit,anchors:[a.anchor,b.anchor],minimalOnSample:true});
+   }
+  }
+  return found
+ }
  function* run(config){
   const c=engine.compile(config),goal=engine.print(engine.concrete(c.goal,c.gens));
   let features;const cache=[];
@@ -73,13 +104,20 @@ function MDAResearch(engine,checker){
     const suggestions=[];
     for(const row of cache)if(row.evidence.forward?.status==='confirmed'&&!row.conflict){
      features=features||profiles(config.size);
-     for(const candidate of repairs(row,event.target,features))suggestions.push({...candidate,id:row.id});
+     const hits=repairs(row,event.target,features);
+     if(config.pairs===true)hits.push(...pairs(row,event.target,features));
+     for(const candidate of hits){
+      if(config.pairs===true){
+       try{engine.validate(engine.parse('(and '+row.formula+' '+candidate.h+')'))}catch{continue}
+      }
+      suggestions.push({...candidate,id:row.id});
+     }
     }
     event.suggestions=suggestions.sort((a,b)=>b.keep-a.keep);
    }
    yield event;
   }
  }
- return {canonical,run};
+ return {canonical,run,compare,pairs};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;
