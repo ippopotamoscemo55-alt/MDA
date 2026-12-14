@@ -1548,4 +1548,13 @@ La prova usa una tattica di inversione (`inv1`): dall'esecuzione terminata con `
 
 Comandi provati in locale con Lean 4.19.0 ufficiale: rigenerazione dei due preset di extract.js, compilazione di JsLib, JsRun, ValidateJs, DecideLink e ValidateLink, `validatejs_conformance.js`, `verify_all.py`.
 
-**Primo problema aperto:** dimostrare `QuantStep`. Il tentativo diretto con `inv1` si blocca perché le scelte di `orE` lasciano catene di prosecuzioni annidate nell'equazione della testa; spingere la prosecuzione dentro i rami (`thenR_condR`) supera il limite di tempo. Si consiglia un lemma separato per ciascuna forma di argomenti (`[x, k, b]` e le altre lunghezze), con l'ipotesi induttiva applicata subito dopo la chiamata ricorsiva. Poi estendere l'estrazione a `parse`, che ha già le espressioni regolari in JsLib.
+**Aggiornamento, stessa giornata: `QuantStep` dimostrato.** ValidateQuant.lean contiene:
+- `quant_step`: il passo induttivo per `all` ed `ex`, per ogni forma degli argomenti. Le forme diverse da `[x, k, b]` e i casi con `x` o `k` non testuali sono esclusi dall'inversione; nel caso principale l'ipotesi induttiva si applica alla chiamata ricorsiva con lo scope esteso (`ctx_bind`) e la Map senza `x` dà `sc x = none` (`fresh_none`);
+- `validate_correct`: se `validate(t)` estratto da engine.js termina senza eccezione su un albero `TV`, `Validate.check` accetta `toTree t` come proposizione e il valore restituito è `t`. Nessuna ipotesi aperta;
+- `validate_formula_ok`: con `Validate.validate_ok`, la traduzione dell'albero è una formula chiusa con `Formula.ok`.
+
+Assiomi: propext, Classical.choice, Quot.sound. Nessun `sorry`. Per il caso principale la tattica `inv2` spinge la prosecuzione dentro i rami di `condR` e `optR` (`thenR_condR`, `thenR_optR`); usata solo qui, resta nei tempi. ValidateQuant compila in circa 7 minuti: il limite per modulo di `verify_all.py` passa a 30 minuti e quello del job `studio` a 90.
+
+La catena è ora: `parse` (manuale, Parse.lean e Lex.lean) → `validate` estratto (`validate_correct`) → `Formula.ok` → `decide` estratto (`decide_correct`) → `Formula.run`. L'ipotesi `TV` vale per ogni albero prodotto da `parse`, ma il collegamento formale richiede `parse` estratto.
+
+**Primo problema aperto:** estrarre `parse`. Le espressioni regolari e `match` con flag `g` sono già in JsLib. Mancano `notation` (Map con funzioni come valori, spread `...parts.slice(1)`) e la chiamata a `print`. Va poi dimostrato che l'albero restituito soddisfa `TV` e coincide con `Parse.lean`.
