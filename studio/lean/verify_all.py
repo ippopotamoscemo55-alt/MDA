@@ -9,7 +9,7 @@ lean = os.environ.get("LEAN", "lean")
 
 
 def verify():
-    for name in ("Semantics", "Moves", "Neighborhood", "Masks"):
+    for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families"):
         report = subprocess.run([lean, str(root / (name + ".lean"))],
                                 text=True, capture_output=True, timeout=90)
         log = report.stdout + report.stderr
