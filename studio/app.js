@@ -452,7 +452,7 @@ function inspect(id){
  for(const n of anc)button(path,n.id===0?'Partenza':'→ '+n.move,()=>{selection=n.id;inspect(n.id)});
  if(r.transformation)explain(box,r.transformation);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
- if(job.status==='done')compareCorpus(box,r);
+ if(job.status==='done'){decisionPanel(box,r,job);compareCorpus(box,r)}
  const det=add(box,'details');add(det,'summary','Formula MDA/1 e provenienza');add(det,'pre',r.formula);
  if(r.pattern&&r.pattern!==r.formula){add(det,'b','Produzione espandibile');add(det,'pre',r.pattern)}
  if(job.config.grammar)add(det,'pre',job.config.grammar);
@@ -637,5 +637,59 @@ function generalPanel(box,left,right){
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
    a.download='GeneralProof.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
   })
+ }
+}
+
+// Use the stored profile bit. Re-evaluating here could hide a disagreement.
+function decisionPanel(box,row,run){
+ const panel=add(box,'details');
+ add(panel,'summary','Controlla la formula su un singolo spazio');
+ panel.ontoggle=()=>{
+  if(!panel.open||panel.children.length>1)return;
+  const pool=engine.models.filter(m=>m.X.length<=run.summary?.modelSize);
+  if(!pool.length||row.bits.length!==pool.length){
+   add(panel,'p','Profilo incompatibile con il campione attuale. Ripeti la ricerca.');return
+  }
+  const lab=add(panel,'label','Spazio del campione');
+  const select=add(lab,'select');select.id='decisionSpace';
+  const display=add(panel,'div');display.id='decisionResult';
+  display.setAttribute('aria-live','polite');
+  const word=b=>b==='1'?'Vero':b==='0'?'Falso':'Indeterminato';
+  pool.forEach((m,k)=>{
+   const n=m.X.length;
+   const name=n===0?'Spazio vuoto':n===1?'Un punto':n+' punti · '+(m.O.length===m.S.length?'discreto':m.O.length===2?'indiscreto':m.O.length+' aperti');
+   add(select,'option',(k+1)+' · '+name+' · '+word(row.bits[k])).value=k
+  });
+  const first=row.bits.indexOf('0');
+  select.value=String(first<0?0:first);
+  select.onchange=()=>{
+   display.replaceChildren();
+   const k=Number(select.value),m=pool[k],bit=row.bits[k];
+   add(display,'b','Risultato JavaScript · '+word(bit));
+   const sets=m.O.map(a=>a?'{'+m.X.filter(i=>a&(1<<i)).join(', ')+'}':'∅');
+   add(display,'p','Aperti dello spazio · '+sets.join('  '),'math');
+   if(bit!=='0'&&bit!=='1'){
+    add(display,'p','Nessun valore da certificare. La ricerca non ha completato questa valutazione.','note');return
+   }
+   const data={kind:'decision',index:engine.models.indexOf(m),n:m.X.length,opens:m.O.slice(),source:row.formula,value:bit==='1'};
+   add(display,'p','Il controllo riguarda solo la formula e lo spazio selezionati. Un esito falso può essere certificato esattamente come uno vero.','note');
+   const controls=add(display,'div','','chips');
+   let source;
+   try{source=MDALean(engine,MDACheck(engine)).decision(data)}
+   catch(err){add(display,'p',err.message);return}
+   if(remote){
+    const check=button(controls,'Verifica con Lean',async()=>{
+     check.disabled=true;
+     const status=add(display,'div');
+     await verifyLean(status,data,source);
+     check.hidden=true
+    },'primary')
+   }else add(display,'p','Modalità offline · apri la prova con Lean 4.19.0 per verificarla.','note');
+   button(controls,'Scarica la prova',()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source],{type:'text/plain'}));
+    a.download='Valutazione-'+(k+1)+'.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+   })
+  };
+  select.onchange()
  }
 }

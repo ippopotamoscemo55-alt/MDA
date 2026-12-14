@@ -74,19 +74,38 @@ function MDALean(engine,checker){
    '    opens.contains (a &&& b) && opens.contains (a ||| b)))',
   ]
  }
- function transfer(left,right,w){
+ function dependencies(decision=false){
   const modules=['Masks','Families','Extensional','Separation','Cofinite','General','Encoding','Transfer'];
-  const sources=modules.map(name=>{
+  if(decision){modules.unshift('Core');modules.push('Decision')}
+  return modules.map(name=>{
    const text=typeof FORMAL!=='undefined'?FORMAL[name]:
     require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/'+name+'.lean'),'utf8');
    return text.replace(/^import [A-Za-z]+$/gm,'')
   });
-  return [certificate(left,right,w),...sources,'namespace MDAWitness',
+ }
+ function decision({index,n,opens,source,value},onlyBody=false){
+  if(!Number.isInteger(index)||index<0||index>=engine.models.length||typeof value!=='boolean')throw Error('Esito o modello assente.');
+  const m=engine.models[index];
+  if(n!==m.X.length||!Array.isArray(opens)||m.O.length!==opens.length||!m.O.every((a,k)=>a===opens[k]))throw Error('Modello diverso da quello selezionato.');
+  const f=engine.validate(engine.parse(source));
+  if(engine.print(f)!==source||n>3&&engine.compile({source,depth:0,size:n,max:1}).familyMode)throw Error('Formula non canonica o fuori dominio.');
+  const body=['namespace MDAResult','open MDA.Core MDA.Decision',
+   'set_option maxHeartbeats 4000000','set_option maxRecDepth 8192',
+   'def model : Space := ⟨'+m.X.length+', ['+m.O.join(', ')+']⟩',
+   'def formula : Formula := '+syntax(f),
+   'def claim : Claim := ⟨'+n+', ['+opens.join(', ')+'], '+JSON.stringify(source)+', '+value+'⟩',
+   'theorem result : Exact model formula claim :=',
+   '  (MDA.Decision.correct model formula claim).mp (by decide)',
+   '#print axioms result','end MDAResult',''].join('\n');
+  return onlyBody?body:[...dependencies(true),body].join('\n')
+ }
+ function transfer(left,right,w){
+  return [certificate(left,right,w),...dependencies(),'namespace MDAWitness',
    'theorem refutation : ¬ (∀ (X : Type) (t : MDA.Space X),',
    '    MDA.General.satisfies t premise → MDA.General.satisfies t conclusion) :=',
    '  MDA.Transfer.reject certificate',
    '#print axioms refutation','end MDAWitness',''].join('\n')
  }
- return {certificate,transfer,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ return {certificate,transfer,decision,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;

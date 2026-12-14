@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–30 per l’audit più recente, la portata dei teoremi e i criteri di completamento. La sezione 30 chiude P0.2 collegando in Lean le due semantiche per le formule chiuse ben tipate. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–31 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. La sezione 31 registra il controllo dei singoli esiti e la semantica del budget in P0.3. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1328,3 +1328,30 @@ Il comando python studio/lean/verify_all.py compila Transfer.lean con le dipende
 Entrambi i lati di transfer sono scritti in Lean. L’equivalenza con il codice JavaScript reale è ancora aperta. Per avvicinarsi all’obiettivo introdurre un percorso che possa verificare anche una valutazione singola vera o falsa, indipendentemente dalla presenza di un controesempio a un’implicazione. Vincolare nel teorema l’albero, il testo canonico, il modello e il valore dichiarato. Una risposta parziale o un timeout deve restare indeterminato. Controlli negativi necessari includono inversione del valore, alterazione del testo e modifica del modello rispetto alla richiesta.
 
 Questa verifica per istanza non esaurisce P0.3. Per dichiarare la corrispondenza universale bisogna ancora giustificare la semantica del programma eseguito, inclusi interi a 32 bit, ambienti mutabili, valutazione con cortocircuito e budget. L’alternativa architetturale è delegare la decisione autorevole al nucleo verificato, dichiarando esplicitamente le parti residue e la catena di fiducia. P0.4 resta aperta per il passaggio dalla sorgente grezza all’albero.
+
+## 31. P0.3 in corso · controllo di un singolo esito e semantica del budget
+
+### 31.1 Quale affermazione viene controllata
+
+La voce «Controlla la formula su un singolo spazio» si trova nella scheda di verifica del Laboratorio. Legge il bit registrato nella ricerca conclusa. Ricalcolarlo al momento del clic potrebbe nascondere una discordanza. Il pannello mostra la topologia selezionata, consente l’esportazione offline e offre il controllo locale su richiesta. Il valore indeterminato non produce una dichiarazione booleana. La mancanza di Lean, un tempo esaurito o una prova respinta non autorizzano a invertire il valore.
+
+In studio/lean/Decision.lean, Claim specifica numero di punti, lista ordinata delle maschere degli aperti, testo canonico e valore dichiarato. Il servizio controlla che l’indice di catalogo richiesto corrisponda ai dati del modello e rigenera il sorgente. Lean lega la dichiarazione al modello e all’albero con un controllo indipendente del testo, degli ambiti, dei tipi e di Space.valid. Il teorema MDAResult.result del file esportato conclude Exact per quella specifica istanza. La lista è confrontata nell’ordine indicato. Non è un confronto a meno di omeomorfismo.
+
+- Decision.correct dimostra che l’accettazione equivale a Exact. In particolare un certificato con valore falso dimostra che la formula non vale sul modello selezionato.
+- Decision.unique dimostra che, fissati modello e albero, due dichiarazioni accettate coincidono in ogni campo.
+- Decision.accepted caratterizza l’accettazione in presenza di dati opzionali. L’assenza di un risultato non è un esito falso della formula.
+- DecisionChecks.lean verifica il caso vuoto, una topologia invalida, una variabile libera e modifiche al valore, al numero di punti, al testo e agli aperti. Il controllo dello scambio dei modelli usa due spazi sui quali la formula ha lo stesso valore.
+
+### 31.2 Costo e arresto anticipato
+
+In studio/lean/Budget.lean, Program descrive pagamenti di visite, diramazioni e risultati. La compilazione di una formula riproduce l’ordine dei connettivi e il cortocircuito dei quantificatori su liste. Gli atomi usano l’interprete Core e addebitano il costo dei loro nodi. Il tempo di esecuzione fisico e le risorse del compilatore Lean non sono espressi in queste unità.
+
+Il teorema exact_cost caratterizza il risultato e il residuo in funzione del costo del ramo effettivamente seguito. compile_correct collega il valore del programma alla valutazione Core. sound stabilisce per ogni formula chiusa ben tipata, su un modello valido, che una risposta conclusiva coincide con General.satisfies e che il budget residuo più le visite effettuate è il budget iniziale. exhausted caratterizza l’assenza di risultato per insufficienza di visite. Il caso del dominio F oltre tre punti resta un limite operativo separato del motore JavaScript.
+
+### 31.3 Evidenze e lacune
+
+Il controllo differenziale studio/lean/budget_conformance.js confronta il codice JavaScript di produzione con execute. Per ogni caso si misura il costo c in JavaScript e si prova il comportamento a c−1, c e c+1 in entrambi gli interpreti. Le 686 coppie del corpus fino a tre punti sono integrate da sette formule su quattro modelli, discreto e indiscreto di quattro e cinque punti. I 714 casi danno 2.142 confronti di soglia, inclusi esito e budget residuo quando il calcolo termina. Sono test differenziali, non una dimostrazione per ogni programma JavaScript. Il controllo mirato ampliato è stato eseguito separatamente dopo la prima prova sulle 686 coppie. Il comando complessivo python studio/lean/verify_all.py lo include.
+
+Il test studio/check_local_lean.py attraversa il browser e il server per un caso vero e uno falso, simula un profilo parziale e un timeout del verificatore, controlla il rifiuto di un bit invertito e di un modello non coerente con l’indice. L’indice e la provenienza storica dell’esecuzione restano esterni alla prova Lean. La prova certifica il contenuto matematico della dichiarazione, non chi l’abbia prodotta.
+
+**P0.3 rimane aperta.** Il prossimo obbligo riguarda gli ambienti mutabili. engine.decide riutilizza una Map fra iterazioni e rami mentre Core.bind estende un ambiente funzionale. Dimostrare che ogni scrittura su nomi locali lascia invariati i legami che un ramo successivo può leggere, anche in caso di riuso del nome in ambiti disgiunti, dominio vuoto e arresto anticipato. Seguiranno le operazioni bit a bit a 32 bit, la costruzione dei modelli e il collegamento al programma eseguito. P0.4 riguarda ancora la traduzione dalla sorgente grezza. La prova del modello di costo non sostituisce nessuno di questi passaggi.

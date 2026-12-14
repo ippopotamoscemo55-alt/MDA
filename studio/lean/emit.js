@@ -4,9 +4,12 @@ const fs=require('node:fs'),path=require('node:path');
 const engine=require('../engine')(require('../spaces.json'));
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
 const canonical=s=>engine.print(engine.validate(engine.parse(s)));
-const left=canonical(input.left),right=canonical(input.right);
+const single=input.kind==='decision';
+const left=single?null:canonical(input.left),right=single?null:canonical(input.right);
 let code;
-if(input.kind==='general'){
+if(single){
+ code=require('../certificate')(engine,require('../checker')(engine)).decision(input)
+}else if(input.kind==='general'){
  const files={corpus:require('../corpus.json')};
  for(const name of ['Core','Separation','Cofinite','General'])
   files[name]=fs.readFileSync(path.join(__dirname,name+'.lean'),'utf8');

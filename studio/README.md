@@ -136,3 +136,9 @@ In **Biblioteca**, cerca BASE_CRITERION, OPEN_UNION o COVER_DEF e apri **Prova g
 Nel Laboratorio apri un risultato con un controesempio confermato. Nella verifica scegli **Perché questo esempio confuta la regola generale**. Il pannello permette di scaricare un unico file Lean con la topologia, la premessa, la conclusione e la dimostrazione. Sul server locale il controllo parte all’apertura. Il certificato breve continua a essere disponibile separatamente.
 
 [Transfer.lean](lean/Transfer.lean) dimostra che l’interprete finito Lean e la semantica generale coincidono su ogni modello finito valido e ogni formula chiusa ben tipata. Questo consente di confutare la frase «in ogni spazio, se vale P allora vale Q» trovando un solo spazio con P vera e Q falsa. Se la ricerca non trova un tale spazio, la questione può restare aperta.
+
+## Verificare un valore vero o falso
+
+Nel Laboratorio, conclusa una ricerca, apri una variante oppure la formula iniziale in **Verifica**. Espandi **Controlla la formula su un singolo spazio** e scegli uno spazio. Lo Studio mostra gli aperti e il risultato memorizzato. Con il server locale premi **Verifica con Lean**. Puoi anche scaricare il file autonomo e compilarlo con Lean 4.19.0. Se il risultato è indeterminato non viene generato alcun certificato.
+
+Per esempio, «ogni sottoinsieme è aperto» è vera sullo spazio vuoto e falsa sullo spazio indiscreto di due punti. Puoi controllare entrambe le valutazioni indipendentemente da un confronto con altre formule. La prova riguarda lo spazio scelto. Il modulo [Decision.lean](lean/Decision.lean) specifica cosa viene controllato. [Budget.lean](lean/Budget.lean) descrive come il modello formale contabilizza le visite e distingue l’esaurimento del budget da un esito falso.

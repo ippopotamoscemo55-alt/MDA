@@ -38,6 +38,17 @@ with tempfile.TemporaryDirectory() as home:
         p.wait_for_function("job?.status==='done' && job.config.source.startsWith('(and ')")
         p.click("[data-tab=verify]")
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · general')")
+        p.locator('#verify summary').filter(has_text='singolo spazio').first.click()
+        for k,word in [('4','Falso'),('0','Vero')]:
+            p.select_option('#decisionSpace', k)
+            assert word in p.inner_text('#decisionResult')
+            p.locator('#decisionResult').get_by_text('Verifica con Lean').click()
+            p.wait_for_selector("#decisionResult .badge:has-text('Verificato da Lean · MDAResult.result')",timeout=35000)
+        p.evaluate("""() => {const r=job.rows[0];r.bits='?'+r.bits.slice(1);inspect(0)}""")
+        p.locator('#verify summary').filter(has_text='singolo spazio').first.click()
+        p.select_option('#decisionSpace','0')
+        assert 'Indeterminato' in p.inner_text('#decisionResult')
+        assert not p.locator('#decisionResult button').count()
         p.click('[data-section=library]')
         p.fill('#term','BASE_CRITERION')
         p.get_by_text('Prova generale in Lean',exact=False).first.click()
@@ -65,4 +76,12 @@ with tempfile.TemporaryDirectory() as home:
         pass
     else:
         raise AssertionError("Raw code accepted")
+    value=dict(kind='decision',index=4,n=2,opens=[0,3],source='(all A S (open A))',value=False)
+    assert verify_request(dict(value,value=True))['status']=='unverified'
+    for change in [dict(index=2),dict(n=1),dict(opens=[0,1,3]),dict(value=None),dict(value=0)]:
+        assert verify_request(dict(value,**change))['status']=='unsupported'
+    from unittest.mock import patch
+    from subprocess import TimeoutExpired
+    with patch('lean_service.check_source',side_effect=TimeoutExpired('lean',25)):
+        assert verify_request(value)['status']=='timeout'
     print("Local Lean OK, finite and infinite, cache and negative controls")
