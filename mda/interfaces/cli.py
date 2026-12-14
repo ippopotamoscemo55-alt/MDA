@@ -321,6 +321,25 @@ def cmd_rete_link_review(store, args):
     print("tenuto e segnato come rivisto" if not args.remove else "rimosso")
 
 
+def cmd_lean_skeletons(store, args):
+    from mda.verification import lean_ci
+    for f in lean_ci.write_skeletons(store):
+        print(f)
+
+
+def cmd_lean_ci(store, args):
+    from mda.verification import lean_ci
+    r = lean_ci.run_ci()
+    for e in r["entries"]:
+        print(f"{e['file']}: {e['outcome']}")
+    return 0
+
+
+def cmd_lean_sync(store, args):
+    from mda.verification import lean_ci
+    _print_json(lean_ci.sync(store))
+
+
 def cmd_rete_stats(store, args):
     from mda.rete import importer
     _print_json(importer.stats(store))
@@ -469,6 +488,9 @@ def build_parser():
     sp = add("rete-link-review", cmd_rete_link_review, "conferma o rimuove un collegamento")
     sp.add_argument("link", type=int)
     sp.add_argument("--remove", action="store_true")
+    add("lean-skeletons", cmd_lean_skeletons, "scrive in lean/proofs/ gli enunciati aperti con sorry")
+    add("lean-ci", cmd_lean_ci, "compila le prove di lean/proofs/ e scrive lean/report.json (usato da GitHub Actions)")
+    add("lean-sync", cmd_lean_sync, "registra le prove passate in lean/report.json")
     add("rete-stats", cmd_rete_stats, "statistiche della rete")
     sp = add("rete-list", cmd_rete_list, "elenca i nodi della rete")
     for col in ("radice", "stato", "esito", "autore", "livello"):

@@ -23,7 +23,16 @@ MATHLIB_CLASS = {
     "regular": "RegularSpace",   # in Mathlib RegularSpace non include T1, come in MDA
     "normal": "NormalSpace",     # in Mathlib NormalSpace non include T1 (T4Space = T1 + normale)
     "connected": "ConnectedSpace", "compact": "CompactSpace", "discrete": "DiscreteTopology",
+    "indiscrete": "MdaIndiscrete",  # Mathlib non ha una classe: definita nel preambolo
 }
+
+# Definizione di "indiscreto" usata quando l'enunciato la richiede. Fa parte
+# dell'enunciato: chi rivede una prova deve rivedere anche questa definizione.
+INDISCRETE_PRELUDE = """/-- Spazio indiscreto: gli unici aperti sono ∅ e X. -/
+class MdaIndiscrete (X : Type*) [TopologicalSpace X] : Prop where
+  isOpen_trivial : ∀ s : Set X, IsOpen s → s = ∅ ∨ s = Set.univ
+
+"""
 
 
 def lean_command():
@@ -65,6 +74,24 @@ def render_statement(form, name):
 
 
 HEADER = "import Mathlib\n\n"
+
+
+def involved(form):
+    return list(form["premises"]) + [form["conclusion"]] if form["type"] == "implication" else [form["property"]]
+
+
+def render_header(form):
+    return HEADER + (INDISCRETE_PRELUDE if "indiscrete" in involved(form) else "")
+
+
+def statement_prefix(form, name):
+    """Testo che una prova deve contenere all'inizio: preambolo ed enunciato fino a ":= by"."""
+    st = render_statement(form, name)
+    return render_header(form) + st[:st.index(":= by") + len(":= by")]
+
+
+def proof_matches_statement(form, name, source):
+    return source.startswith(statement_prefix(form, name)) and not FORBIDDEN.search(source)
 FORBIDDEN = re.compile(r"\b(sorry|admit)\b|^\s*axiom\s", re.MULTILINE)
 
 
