@@ -61,7 +61,7 @@ function guided(){
   return false;
  }
  $('objective').open=true;
- $('prompt').textContent='Domanda impostata: controlla in Verifica la radice (#0) per l’implicazione diretta e i discendenti per le sue variazioni.';
+ $('prompt').textContent='Apri Verifica per il confronto iniziale. Seleziona poi una variante per vedere che cosa è cambiato.';
  preview();
  return true;
 }
@@ -376,7 +376,7 @@ function render(){
   seen.add(r.group);
   let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
   b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
-  add(b,'span','#'+r.id+' · '+r.move+' · livello '+r.depth,'note');
+  add(b,'span',r.id===0?'Formula iniziale':'Variante '+r.id+' · '+r.move,'note');
   add(b,'div',formatFormula(engine.parse(r.formula)),'math');
   add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
  }
@@ -417,10 +417,10 @@ function compareCorpus(box,r){
 function inspect(id){
  const box=$('verify');box.replaceChildren();let r=job?.rows[id];
  if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
- add(box,'div','NODO #'+id+' · '+r.move+' · posizione '+r.path,'eyebrow');
+ add(box,'div',id===0?'FORMULA INIZIALE':'VARIANTE '+id+' · '+r.move,'eyebrow');
  const path=add(box,'div','','path'),anc=[];
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
- for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
+ for(const n of anc)button(path,n.id===0?'Partenza':'→ '+n.move,()=>{selection=n.id;inspect(n.id)});
  if(r.transformation)explain(box,r.transformation);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
  if(job.status==='done')compareCorpus(box,r);
@@ -550,7 +550,7 @@ $('stop').onclick=async()=>{
 };
 async function restore(j){
  if(active){$('history').close();alertUser('Hai già un processo attivo. Chiudi la cronologia per controllarlo.');return}
- loadConfig(j.config);resetResults();$('history').close();if(remote)await poll(j.id,++epoch);else{job=j;complete()}
+ loadConfig(j.config);resetResults();$('history').close();Network.view('lab');if(remote)await poll(j.id,++epoch);else{job=j;complete()}
 }
 $('historyBtn').onclick=async()=>{
  const box=$('jobs');box.replaceChildren();$('history').showModal();

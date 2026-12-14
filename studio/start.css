@@ -1,0 +1,60 @@
+#start{max-width:925px;padding-bottom:60px}
+.startTitle h1{font-size:clamp(32px,4vw,47px)}
+.startModes{display:flex;gap:4px;padding:4px;background:#e2eae9;border-radius:13px;width:fit-content;margin:12px 0 18px}
+.startModes button{background:transparent;border:0;min-height:44px;color:#49635f}
+.startModes button[aria-pressed=true]{background:white;color:#114d45;box-shadow:0 2px 6px #143b3820}
+.question,#answer:not([hidden]){padding:clamp(16px,3vw,30px);box-shadow:0 8px 26px #142b3707}
+.question label{margin:0;color:var(--faint)}.question select{background:white;color:var(--ink);font-weight:550;font-size:16px;padding:12px}
+.pairPick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}.pairPick label{min-width:0}
+#reversePair{font-size:20px;padding:6px 12px;min-height:46px}
+.beforeAfter{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.beforeAfter>div{background:#edf2f7;border-radius:13px;padding:20px}
+.beforeAfter>div+div{background:#e5f4ec}
+.beforeAfter h2,#answer h2{font:normal clamp(23px,2.4vw,30px)/1.14 Georgia;margin:9px 0}
+.beforeAfter p{margin:0;line-height:1.55}.beforeAfter .eyebrow{color:#415e70}
+.beforeAfter>div+div .eyebrow{color:#166154}
+#seeSyntax{padding:16px 0;color:#41615b}.ask{padding-top:18px}.ask .primary{flex:0 0 auto;min-height:50px}
+#focusLimit{margin-top:5px}
+#answer{margin:18px 0;scroll-margin-top:12px;border:1px solid #c8dcd4;background:white;border-radius:18px;outline:none}
+.smallSpace,.teach{padding:18px;background:#fbf6ed;border-radius:12px;margin:15px 0}
+.smallSpace .math{background:#fffaf4;white-space:pre-wrap}
+.smallSpace .witness{background:transparent;padding:0;margin:0}
+#continueHere{margin:24px 0}#recentFocus{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#recentFocus button{margin:0;min-height:44px}
+#trail button[aria-current=step]{background:#e1f3eb}
+#sections button{transition:none}
+body[data-screen=start] #notice:not(.bad){display:none}
+body[data-screen=start] .mode{display:none}
+.startHelp{margin-top:16px}
+@media(max-width:700px){
+ .beforeAfter,#recentFocus{grid-template-columns:1fr}
+ .beforeAfter{gap:9px;margin-top:14px}.beforeAfter>div{padding:14px}
+ .startModes{width:100%;margin:8px 0 12px}.startModes button{flex:1;padding:8px;font-size:13px}
+ .startTitle h1{font-size:30px}
+ .pairPick{grid-template-columns:1fr;gap:6px}.pairPick button{justify-self:center}
+ .ask .primary{flex:1 1 100%}
+ #navigation{margin-bottom:14px}#sections{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ #navigation .storageActions{gap:5px}
+}
+#moreTools{position:relative;padding:0;border:0}
+#moreTools summary{padding:10px;font-size:13px;color:#375358}
+#moreTools .storageActions{display:grid;gap:6px;position:absolute;z-index:10;top:100%;right:0;background:white;min-width:195px;border:1px solid var(--edge);border-radius:14px;padding:10px;box-shadow:0 10px 24px #1232311c}
+.whyFailed{padding:12px 0;margin-bottom:12px}
+#navigation{gap:4px}
+#sections{gap:2px}
+@media(max-width:760px){
+ #navigation{margin-bottom:5px;padding:5px 0}
+ #sections{display:flex;flex-wrap:nowrap;justify-content:space-between;overflow:auto;width:100%}
+ #navigation #sections button{padding:6px 5px;min-height:40px;font-size:clamp(11px,3vw,13px)}
+ #moreTools summary{padding:5px}
+ #moreTools .storageActions{left:0;right:auto}
+ header{padding:6px 0}
+ header .bar{gap:4px}
+ #notation{font-size:13px}
+ .startTitle h1{font-size:27px}
+ .beforeAfter h2{font-size:21px}
+ .beforeAfter p{font-size:14px}
+ .ask{padding-top:10px}
+ .ask h3{font-size:21px}
+ #seeSyntax{padding:10px 0}
+}

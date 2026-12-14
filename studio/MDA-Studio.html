@@ -136,6 +136,67 @@ h1{font-size:clamp(34px,4vw,48px)}
 #familySets button{font:16px Georgia;min-width:50px}
 #familySets button[aria-pressed=true]{background:#15685f;border-color:#15685f;color:#fff}
 #familyResult{padding:16px 14px 6px;margin:12px 0;background:#eef5f2;border-radius:12px}
+
+#start{max-width:925px;padding-bottom:60px}
+.startTitle h1{font-size:clamp(32px,4vw,47px)}
+.startModes{display:flex;gap:4px;padding:4px;background:#e2eae9;border-radius:13px;width:fit-content;margin:12px 0 18px}
+.startModes button{background:transparent;border:0;min-height:44px;color:#49635f}
+.startModes button[aria-pressed=true]{background:white;color:#114d45;box-shadow:0 2px 6px #143b3820}
+.question,#answer:not([hidden]){padding:clamp(16px,3vw,30px);box-shadow:0 8px 26px #142b3707}
+.question label{margin:0;color:var(--faint)}.question select{background:white;color:var(--ink);font-weight:550;font-size:16px;padding:12px}
+.pairPick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}.pairPick label{min-width:0}
+#reversePair{font-size:20px;padding:6px 12px;min-height:46px}
+.beforeAfter{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.beforeAfter>div{background:#edf2f7;border-radius:13px;padding:20px}
+.beforeAfter>div+div{background:#e5f4ec}
+.beforeAfter h2,#answer h2{font:normal clamp(23px,2.4vw,30px)/1.14 Georgia;margin:9px 0}
+.beforeAfter p{margin:0;line-height:1.55}.beforeAfter .eyebrow{color:#415e70}
+.beforeAfter>div+div .eyebrow{color:#166154}
+#seeSyntax{padding:16px 0;color:#41615b}.ask{padding-top:18px}.ask .primary{flex:0 0 auto;min-height:50px}
+#focusLimit{margin-top:5px}
+#answer{margin:18px 0;scroll-margin-top:12px;border:1px solid #c8dcd4;background:white;border-radius:18px;outline:none}
+.smallSpace,.teach{padding:18px;background:#fbf6ed;border-radius:12px;margin:15px 0}
+.smallSpace .math{background:#fffaf4;white-space:pre-wrap}
+.smallSpace .witness{background:transparent;padding:0;margin:0}
+#continueHere{margin:24px 0}#recentFocus{margin-top:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#recentFocus button{margin:0;min-height:44px}
+#trail button[aria-current=step]{background:#e1f3eb}
+#sections button{transition:none}
+body[data-screen=start] #notice:not(.bad){display:none}
+body[data-screen=start] .mode{display:none}
+.startHelp{margin-top:16px}
+@media(max-width:700px){
+ .beforeAfter,#recentFocus{grid-template-columns:1fr}
+ .beforeAfter{gap:9px;margin-top:14px}.beforeAfter>div{padding:14px}
+ .startModes{width:100%;margin:8px 0 12px}.startModes button{flex:1;padding:8px;font-size:13px}
+ .startTitle h1{font-size:30px}
+ .pairPick{grid-template-columns:1fr;gap:6px}.pairPick button{justify-self:center}
+ .ask .primary{flex:1 1 100%}
+ #navigation{margin-bottom:14px}#sections{display:grid;grid-template-columns:repeat(3,1fr);width:100%}
+ #navigation .storageActions{gap:5px}
+}
+#moreTools{position:relative;padding:0;border:0}
+#moreTools summary{padding:10px;font-size:13px;color:#375358}
+#moreTools .storageActions{display:grid;gap:6px;position:absolute;z-index:10;top:100%;right:0;background:white;min-width:195px;border:1px solid var(--edge);border-radius:14px;padding:10px;box-shadow:0 10px 24px #1232311c}
+.whyFailed{padding:12px 0;margin-bottom:12px}
+#navigation{gap:4px}
+#sections{gap:2px}
+@media(max-width:760px){
+ #navigation{margin-bottom:5px;padding:5px 0}
+ #sections{display:flex;flex-wrap:nowrap;justify-content:space-between;overflow:auto;width:100%}
+ #navigation #sections button{padding:6px 5px;min-height:40px;font-size:clamp(11px,3vw,13px)}
+ #moreTools summary{padding:5px}
+ #moreTools .storageActions{left:0;right:auto}
+ header{padding:6px 0}
+ header .bar{gap:4px}
+ #notation{font-size:13px}
+ .startTitle h1{font-size:27px}
+ .beforeAfter h2{font-size:21px}
+ .beforeAfter p{font-size:14px}
+ .ask{padding-top:10px}
+ .ask h3{font-size:21px}
+ #seeSyntax{padding:10px 0}
+}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -145,13 +206,14 @@ h1{font-size:clamp(34px,4vw,48px)}
 </div></header>
 <div id="navigation" class="wrap">
  <nav id="sections" aria-label="Spazio di ricerca">
-  <button data-section="atlas" class="here">Rete</button>
+  <button data-section="start" class="here">Inizia</button>
   <button data-section="library">Biblioteca</button>
   <button data-section="lab">Laboratorio</button>
-  <button data-section="campaign">Esplorazioni</button>
-  <button data-section="register">Registro</button>
+  <button data-section="atlas">Rete</button>
+  <button data-section="campaign">Campagne</button>
+
  </nav>
- <div class="bar storageActions"><button id="backup">Esporta archivio ↓</button><button id="recover">Importa</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+ <details id="moreTools"><summary>Archivio e registro</summary><div class="storageActions"><button data-section="register">Registro delle attività</button><button id="backup">Esporta archivio ↓</button><button id="recover">Importa</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details>
 </div>
 <div class="wrap" id="notice" role="status" hidden></div>
 <main class="wrap" id="library" hidden>
@@ -169,13 +231,13 @@ h1{font-size:clamp(34px,4vw,48px)}
 <div id="familyResult" aria-live="polite"></div>
 <div class="chips"><button id="familyRepair">Usa la base degli intorni minimi</button><button id="familyReset">Solo X</button></div>
 </details><div id="entries"></div></main>
-<main class="wrap" id="atlas">
+<main class="wrap" id="atlas" hidden>
  <div class="netHead"><div><div class="eyebrow">MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</div><h1>Rete delle variazioni</h1></div>
  <button class="primary" id="startCustom">＋ Nuova ricerca</button></div>
  <div class="netStats" id="netStats"></div>
  <div class="netGrid">
   <section class="canvas panel">
-   <div class="bar"><button id="overview">Tutte le radici</button><button id="previous">← Indietro</button><label class="check"><input type="checkbox" id="bridges" checked>Ponti</label>
+   <div class="bar"><button id="overview">Punti di partenza</button><button id="previous">← Indietro</button><label class="check"><input type="checkbox" id="bridges" checked>Ponti</label>
    <div class="bar zoom"><button id="minus" aria-label="Riduci">−</button><button id="plus" aria-label="Ingrandisci">+</button></div></div>
    <div id="trail" class="path"></div>
    <div id="viewport"><svg id="map" role="group" aria-label="Rete navigabile delle radici e dei nodi" viewBox="0 0 680 600"></svg></div>
@@ -193,12 +255,12 @@ h1{font-size:clamp(34px,4vw,48px)}
 <main class="wrap" id="campaign" hidden>
  <div class="eyebrow">MDA &nbsp; / &nbsp; CICLO DI RICERCA</div>
  <h1>Esplorazioni autonome</h1>
- <p class="intro">Scegli una o più radici formalizzate. Ogni campagna esegue le trasformazioni, ricontrolla i testimoni e collega le derivazioni alla rete locale.</p>
+ <p class="intro">Scegli una o più definizioni da esplorare. Ogni campagna esegue le trasformazioni, ricontrolla i testimoni e collega le derivazioni alla rete locale.</p>
  <div class="netGrid">
- <section class="panel"><div class="bar"><h2>Radici di partenza</h2><button id="setAll">Seleziona tutte</button></div><div id="seeds"></div>
- <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la propria radice</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Nodi per radice<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
- <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione (M9)</label>
- <p class="note">Al massimo un esperimento aggiuntivo per radice, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
+ <section class="panel"><div class="bar"><h2>Definizioni di partenza</h2><button id="setAll">Seleziona tutte</button></div><div id="seeds"></div>
+ <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la formula iniziale</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Limite per ricerca<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
+ <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione</label>
+ <p class="note">Al massimo un esperimento aggiuntivo per definizione, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
  <label class="check"><input type="checkbox" id="stepCampaign">Metti in pausa dopo ogni ricerca</label>
  <div id="resumeBox" class="passage" hidden><b id="planText"></b><p id="planNext" class="note"></p>
  <div class="chips"><button id="resumeCampaign" class="primary">Riprendi ricerca</button><button id="clearPlan">Rimuovi coda</button></div></div>
@@ -206,7 +268,7 @@ h1{font-size:clamp(34px,4vw,48px)}
  <p class="note">Il ciclo non usa Internet. Alla riapertura riprendi dalla prima ricerca incompleta. Le ricerche concluse restano nella rete. Le esplorazioni sono bozze separate. Nessun verdetto storico viene cambiato.</p>
  <div id="campaignState" role="status"></div>
  </section>
- <section class="panel"><h2>Frontiera di ricerca</h2><p class="note">In cima trovi i conflitti e le nuove combinazioni di proprietà che distinguono i modelli. La priorità vale solo nel campione.</p>
+ <section class="panel"><h2>Varianti da approfondire</h2><p class="note">In cima trovi i conflitti e le nuove combinazioni di proprietà che distinguono i modelli. La priorità vale solo nel campione.</p>
  <div id="frontier"></div><details><summary>Come viene assegnata la priorità</summary><p>Un disaccordo fra i verificatori vale 100 punti per richiedere revisione. Il primo profilo del ciclo vale 8 punti, un testimone ricontrollato 4, una formula né sempre vera né sempre falsa 2. Un profilo incompleto perde 5 punti. Il punteggio non stima l’originalità.</p></details></section>
  </div><section class="panel block"><h2>Ricerche nella rete</h2><div id="savedRuns"></div></section>
 </main>
@@ -217,6 +279,38 @@ h1{font-size:clamp(34px,4vw,48px)}
  <label>Cerca<input type="search" id="searchAll" placeholder="Per esempio: cofinita, CHIU-M8, Sorgenfrey"></label>
  <label>Radice<select id="rRoot"></select></label><label>Esito<select id="rOutcome"></select></label><label>Stato<select id="rStatus"></select></label>
  </div><div class="bar" id="regPages"></div><div id="regList"></div></section>
+</main>
+
+<main id="start" class="wrap">
+ <div class="bar startTitle"><h1>Esplora una definizione</h1><button id="pausedLink" hidden>Riprendi la campagna →</button></div>
+ <div class="startModes" role="group" aria-label="Tipo di domanda">
+  <button id="tryEdit" aria-pressed="true">Cambia una condizione</button>
+  <button id="tryPair" aria-pressed="false">Confronta due proprietà</button>
+ </div>
+ <div class="panel question">
+  <div id="tryScenario">
+   <label for="scenario">Scegli un esperimento</label>
+   <select id="scenario"></select>
+  </div>
+  <div id="tryCompare" hidden>
+   <div class="pairPick"><label>Se uno spazio soddisfa<select id="assume"></select></label>
+   <button id="reversePair" aria-label="Scambia le due proprietà">⇄</button>
+   <label>deve soddisfare anche<select id="requireProp"></select></label></div>
+  </div>
+  <div class="beforeAfter">
+   <div><div class="eyebrow" id="fromLabel"></div><h2 id="fromName"></h2><p id="fromNote"></p></div>
+   <div><div class="eyebrow" id="toLabel"></div><h2 id="toName"></h2><p id="toNote"></p></div>
+  </div>
+  <details id="seeSyntax"><summary>Vedi le formule</summary><p class="math" id="startLeft"></p><p class="math" id="startRight"></p></details>
+  <div class="bar ask"><div><h3 id="focusQuestion"></h3><div id="focusLimit" class="note"></div></div><button id="solve" class="primary" disabled>Cerca un controesempio →</button></div>
+ </div>
+ <div id="answer" tabindex="-1" aria-live="polite" hidden></div>
+ <div id="continueHere" hidden><h3>Riprendi un esperimento</h3><div id="recentFocus"></div></div>
+ <details class="startHelp"><summary>Come leggere la rete</summary>
+  <p>Ogni scheda è un <b>nodo</b>. Una definizione di partenza è una <b>radice</b>. La modifica che applichi è la <b>mossa</b>.</p>
+  <p>Se sostituisci “oppure” con “e” nella definizione di T₀, la scheda iniziale è il <b>genitore</b> e la nuova variante è il <b>figlio</b>. Puoi scegliere il figlio come partenza per un’altra modifica.</p>
+  <p>Un <b>ponte</b> collega due schede che possono avere storie diverse. Verifica nella scheda se il collegamento indica un’analogia, un confronto finito o una dimostrazione.</p>
+ </details>
 </main>
 
 <main class="wrap" id="lab" hidden>
@@ -690,7 +784,7 @@ function MDACheck(engine){
    in:(x,a)=>a.has(x),disj:(a,b)=>meet(a,b).size===0,
    cl:a=>C.filter(c=>sub(a,c)).reduce(meet,new Set(X)),
    int:a=>O.filter(o=>sub(o,a)).reduce(join,new Set())};
-  function value(source,limit){
+  function value(source,limit,trace=null){
    const expr=engine.validate(engine.parse(source));
    function go(t,env){
     if(--limit.left<0)throw Error('Budget di ricontrollo esaurito');
@@ -707,7 +801,27 @@ function MDACheck(engine){
     if(op==='imp')return !a||go(y,env);
     return ops[op](a,y===undefined?undefined:go(y,env));
    }
-   return go(expr,new Map());
+   const result=go(expr,new Map());
+   if(trace&&result===false){
+    // Explain the failing branch only. Do not select an arbitrary witness for ∃.
+    let t=expr,env=new Map();
+    const plain=v=>v instanceof Set?[...v]:Array.isArray(v)?v.map(plain):v;
+    while(Array.isArray(t)){
+     const [op,x,y,z]=t;
+     if(op==='all'){
+      const v=domains[y].find(a=>!go(z,new Map(env).set(x,a)));
+      if(v===undefined)throw Error('Istanza non riproducibile');
+      trace.push({variable:x,domain:y,value:plain(v)});
+      env.set(x,v);t=z;
+     }else if(op==='imp')t=y;
+     else if(op==='and')t=go(x,env)?y:x;
+     else{
+      trace.push({failed:t,choices:op==='ex'?domains[y].length:null});
+      break
+     }
+    }
+   }
+   return result;
   }
   return value;
  }
@@ -996,7 +1110,7 @@ function guided(){
   return false;
  }
  $('objective').open=true;
- $('prompt').textContent='Domanda impostata: controlla in Verifica la radice (#0) per l’implicazione diretta e i discendenti per le sue variazioni.';
+ $('prompt').textContent='Apri Verifica per il confronto iniziale. Seleziona poi una variante per vedere che cosa è cambiato.';
  preview();
  return true;
 }
@@ -1311,7 +1425,7 @@ function render(){
   seen.add(r.group);
   let b=button(list,'',()=>{selection=r.id;tab('verify')},'node'+(different(r)?' hit':''));
   b.style.marginLeft=Math.min(r.depth,5)*5+'px';b.style.width='calc(100% - '+Math.min(r.depth,5)*5+'px)';
-  add(b,'span','#'+r.id+' · '+r.move+' · livello '+r.depth,'note');
+  add(b,'span',r.id===0?'Formula iniziale':'Variante '+r.id+' · '+r.move,'note');
   add(b,'div',formatFormula(engine.parse(r.formula)),'math');
   add(b,'span',r.count+'/'+r.total+' veri · '+(r.group?'profilo '+r.group:'parziale')+(different(r)?' · testimone':''),'badge'+(different(r)?' warn':''));
  }
@@ -1352,10 +1466,10 @@ function compareCorpus(box,r){
 function inspect(id){
  const box=$('verify');box.replaceChildren();let r=job?.rows[id];
  if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
- add(box,'div','NODO #'+id+' · '+r.move+' · posizione '+r.path,'eyebrow');
+ add(box,'div',id===0?'FORMULA INIZIALE':'VARIANTE '+id+' · '+r.move,'eyebrow');
  const path=add(box,'div','','path'),anc=[];
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
- for(const n of anc)button(path,'#'+n.id+' '+n.move,()=>{selection=n.id;inspect(n.id)});
+ for(const n of anc)button(path,n.id===0?'Partenza':'→ '+n.move,()=>{selection=n.id;inspect(n.id)});
  if(r.transformation)explain(box,r.transformation);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
  if(job.status==='done')compareCorpus(box,r);
@@ -1485,7 +1599,7 @@ $('stop').onclick=async()=>{
 };
 async function restore(j){
  if(active){$('history').close();alertUser('Hai già un processo attivo. Chiudi la cronologia per controllarlo.');return}
- loadConfig(j.config);resetResults();$('history').close();if(remote)await poll(j.id,++epoch);else{job=j;complete()}
+ loadConfig(j.config);resetResults();$('history').close();Network.view('lab');if(remote)await poll(j.id,++epoch);else{job=j;complete()}
 }
 $('historyBtn').onclick=async()=>{
  const box=$('jobs');box.replaceChildren();$('history').showModal();
@@ -1507,6 +1621,189 @@ $('upload').onchange=async e=>{
  }catch(err){$('history').close();alertUser('Importazione non riuscita. '+err.message)}
  finally{e.target.value=''}
 };
+
+'use strict';
+// The guided view uses the same worker, archive and independent checker as campaigns.
+function showFailure(p,w,formula){
+ const trace=[];
+ try{
+  if(MDACheck(engine).arena(w)(formula,{left:750000},trace)!==false)return
+ }catch{return}
+ const fail=trace.pop();
+ if(!fail?.failed)return;
+ const set=a=>a.length?'{'+a.join(', ')+'}':'∅';
+ const text=({domain:d,value:v})=>d==='X'?v:d==='F'?(v.length?'{'+v.map(set).join(', ')+'}':'∅'):set(v);
+ const why=add(p,'details','','whyFailed');
+ add(why,'summary','Perché la conclusione fallisce');
+ if(trace.length)add(why,'p','Scegli '+trace.map(v=>v.variable+' = '+text(v)).join(', ')+'.');
+ if(fail.choices!==null)add(why,'p','Nessuno dei '+fail.choices+' valori ammessi per '+fail.failed[1]+' soddisfa la richiesta.');
+ add(why,'p','Questa condizione è falsa per la scelta indicata.','note');
+ add(why,'p',human(fail.failed),'math');
+}
+function startView({compute,remember,openNode,runId,lock,isBusy,view,runs,rootFor,hasPlan,exploreRow}){
+ const pick=id=>FORMAL.corpus.find(v=>v.id===id);
+ const lessons=[
+  {id:'T0',name:'T₀  ·  Da “oppure” a “e”',left:'Basta un verso',right:'Servono entrambi i versi',
+   note:'Per due punti distinti, un aperto deve contenere il primo ed escludere il secondo, e un altro deve fare il contrario.',
+   rules:'entrambi: (or $a $b) => (and $a $b)',question:'La seconda richiesta è più forte?'},
+  {id:'T1',name:'T₁  ·  Da chiuso ad aperto',left:'Singoletti chiusi',right:'Singoletti aperti',
+   note:'Ogni singolo punto deve formare un aperto. Per unione, ogni sottoinsieme è allora aperto.',
+   rules:'apri: (closed $a) => (open $a)',question:'Ogni spazio T₁ è discreto?'},
+  {id:'T2',name:'Hausdorff  ·  Scegli un intorno in anticipo',left:'Conosci entrambi i punti',right:'Scegli prima di conoscere y',
+   note:'Fissato x, scegli un solo intorno aperto U di x. Per ogni altro punto y devi trovare un intorno di y disgiunto da U.',
+   rules:'',question:'Un unico intorno di x funziona sempre?'}
+ ];
+ let pair=false,current=null,busy=false;
+ const selectors=['scenario','assume','requireProp','tryEdit','tryPair','reversePair','solve'];
+ for(const [i,l] of lessons.entries())add($('scenario'),'option',l.name).value=i;
+ for(const k of ['assume','requireProp']){
+  const groups=new Map();
+  for(const v of FORMAL.corpus){
+   if(!groups.has(v.area)){
+    const group=add($(k),'optgroup');group.label=v.area;groups.set(v.area,group)
+   }
+   add(groups.get(v.area),'option',v.name).value=v.id
+  }
+ }
+ $('assume').value='T0';$('requireProp').value='T1';
+ function present(){
+  const l=lessons[+$('scenario').value],a=pick(pair?$('assume').value:l.id);
+  const c={source:a.formula,goal:pair?pick($('requireProp').value).formula:'',name:pair?a.name+' ⇒ '+pick($('requireProp').value).name:l.name,
+   anchor:rootFor(a.id),rules:pair?'':l.rules,swap:!pair&&!l.rules,flip:false,domains:false,structural:false,pairs:true,
+   depth:pair?0:1,max:pair?1:2,size:4,query:a.query,grammar:'',online:false,version:'MDA/1',
+   guide:pair?{a:a.id,b:$('requireProp').value}:{lesson:l.id}};
+  c.size=engine.compile(c).modelSize;
+  const b=pair?pick($('requireProp').value):null;
+  // Preview exactly the selected edit, without evaluating the whole corpus.
+  const root=engine.validate(engine.parse(a.formula));
+  const path={T0:'0.3.3.3.3.2.2.2',T1:'0.3',T2:'0.3'}[l.id];
+  const variant=pair?null:[...engine.options(root,path,new Map())].find(m=>
+   l.id==='T0'?m.after.startsWith('(and '):l.id==='T1'?m.after.startsWith('(open '):m.label.startsWith('Scambia'));
+  return {a,b,l,c,old:root,next:pair?engine.validate(engine.parse(b.formula)):variant.tree}
+ }
+ function notation(){
+  const {old,next}=present();
+  $('startLeft').textContent=formatFormula(old);$('startRight').textContent=formatFormula(next)
+ }
+ function reset(){
+  const {a,b,l,c}=present();
+  current=null;
+  $('answer').hidden=true;$('answer').replaceChildren();
+  $('tryScenario').hidden=pair;$('tryCompare').hidden=!pair;
+  $('tryEdit').setAttribute('aria-pressed',String(!pair));$('tryPair').setAttribute('aria-pressed',String(pair));
+  $('fromLabel').textContent=pair?'IPOTESI':'01  /  PARTENZA';
+  $('toLabel').textContent=pair?'CONCLUSIONE':'02  /  MODIFICA';
+  $('fromName').textContent=pair?a.name:l.left;$('toName').textContent=pair?b.name:l.right;
+  $('fromNote').textContent=a.note;$('toNote').textContent=pair?b.note:l.note;
+  $('focusQuestion').textContent=pair?'La prima proprietà implica la seconda?':l.question;
+  $('focusLimit').textContent='Esame degli spazi da 0 a '+c.size+' punti, in entrambi i versi.';
+  $('solve').textContent='Cerca un controesempio →';notation()
+ }
+ function refresh(){
+  $('pausedLink').hidden=!hasPlan();
+  const recent=$('recentFocus');recent.replaceChildren();
+  const last=[...runs.values()].reverse().filter(j=>j.config.guide&&j.rows.length).slice(0,4);
+  $('continueHere').hidden=!last.length;
+  for(const j of last)button(recent,j.config.name,()=>{
+   if(busy)return;
+   const g=j.config.guide;
+   pair=!!g.a;
+   if(pair&&pick(g.a)&&pick(g.b)){$('assume').value=g.a;$('requireProp').value=g.b}
+   else if(!pair&&lessons.some(l=>l.id===g.lesson))$('scenario').value=lessons.findIndex(l=>l.id===g.lesson);
+   else return openNode(runId(j,0));
+   reset();
+   if(matches(j))answer(j);else openNode(runId(j,0))
+  },'resultLine')
+ }
+ function matches(j){
+  const {old,next}=present();
+  return j.summary?.goalFormula===engine.print(pair?next:old)&&j.rows[0]?.formula===engine.print(old)&&(pair?j.summary.goalFormula:j.rows[1]?.formula)===engine.print(next)
+ }
+ function setText(a){return a.length?'{'+a.join(', ')+'}':'∅'}
+ function example(p,w,a,b,failed){
+  const f=add(p,'div','','smallSpace');
+  add(f,'h3','Uno spazio con '+w.n+(w.n===1?' punto':' punti'));
+  add(f,'p','Aperti  ·  '+w.opens.map(setText).join('     '),'math');
+  if(w.n===2&&w.opens.length===3&&a==='T0'&&b==='T1'){
+   const u=w.opens.find(s=>s.length===1),x=u[0],y=1-x;
+   add(f,'p','L’aperto '+setText(u)+' contiene '+x+' ed esclude '+y+'. Questo basta per T₀.');
+   add(f,'p','Per fare il contrario servirebbe l’aperto {'+y+'}. Manca. Quindi {'+x+'} non è chiuso e T₁ fallisce.');
+  }
+  if(failed)showFailure(f,w,failed);
+  witnessView(f,w)
+ }
+ function answer(j){
+  current=j;
+  const {a,b,l}=present(),r=j.rows[pair?0:1],key=pair?'forward':'back',reverse=pair?'back':'forward';
+  const p=$('answer');p.replaceChildren();p.hidden=false;
+  const status=k=>r.conflict?'review':r[k].witness?r.evidence[k]?.status==='confirmed'?'false':'review':r[k].status==='unknown'?'unknown':'bounded';
+  const state=status(key),opposite=status(reverse);
+  const first=pair?a.name:l.left,second=pair?b.name:l.right;
+  const knownNo=(!pair&&['T1','T2'].includes(l.id))||(pair&&a.id==='T1'&&b.id==='DISC');
+  const knownYes=pair&&(a.id===b.id||(a.id==='T2'&&b.id==='T1'));
+  const verdict=state==='false'?(pair?'No. Esiste un controesempio.':l.id==='T0'?'Sì, chiedere entrambi i versi è più forte.':'La modifica cambia il risultato.'):
+   state==='bounded'?(knownNo?'No. Serve uno spazio infinito per vederlo.':knownYes?'Sì. Vale per ogni spazio topologico.':'Nessun controesempio nel campione'):state==='unknown'?'Ricerca incompleta':'Risultato da ricontrollare';
+  add(p,'div','RISULTATO  /  '+r.total+' SPAZI NEL CAMPIONE','eyebrow');add(p,'h2',verdict);
+  if(state==='false'){
+   add(p,'p','Lo spazio qui sotto soddisfa «'+first+'», ma non «'+second+'».');
+   example(p,r[key].witness,a.id,pair?b.id:l.id==='T0'?'T1':'',pair?j.summary.goalFormula:r.formula);
+   if(!pair&&l.id==='T0')add(p,'p','Nel verso opposto l’implicazione è generale. Se entrambi gli aperti esistono, ne esiste certamente almeno uno. La variante equivale a T₁.')
+  }else if(state==='bounded'){
+   add(p,'p','La prima condizione vale in '+(pair?r.count:j.rows[0].count)+' spazi. In ciascuno di questi vale anche la seconda. Il calcolo da solo lascia aperto il caso generale.');
+   if(pair&&a.id===b.id)add(p,'p','Hai scelto la stessa formula nei due campi. Ogni proposizione implica se stessa.','teach');
+   if(pair&&a.id==='T2'&&b.id==='T1'){
+    add(p,'p','Qui esiste anche una prova generale. Fissato x, ogni y diverso da x ha un intorno aperto che esclude x. La loro unione è il complemento di {x}, dunque {x} è chiuso.','teach');
+    Network.formalCards(p,'T2')
+   }
+   if((!pair&&l.id==='T1')||(pair&&a.id==='T1'&&b.id==='DISC'))
+    add(p,'p','Nel caso generale la risposta è no. Su un insieme infinito con la topologia cofinita ogni singoletto è chiuso, ma nessun singoletto è aperto. Su uno spazio finito T₁, invece, ogni insieme è unione finita di singoletti chiusi, quindi è chiuso e anche aperto.','teach');
+   if(!pair&&l.id==='T2')Network.formalCards(p,'T2-M8');
+   if(!pair&&l.id==='T2')add(p,'p','L’intorno scelto in anticipo deve escludere ogni y diverso da x. Deve quindi coincidere con {x}. Sulla retta euclidea, che è di Hausdorff, nessun singoletto è aperto.','teach')
+  }else add(p,'p','Il calcolo ha esaurito il budget oppure manca una conferma indipendente. Non si può concludere.')
+  const other=add(p,'details');add(other,'summary','E nel verso opposto?');
+  add(other,'p',second+' ⇒ '+first);
+  if(opposite==='false')example(other,r[reverse].witness,pair?b.id:'',a.id,j.rows[0].formula);
+  else add(other,'p',opposite==='bounded'?'Nessun controesempio nel campione.':'Esito incompleto.');
+  const actions=add(p,'div','','actions');
+  if(pair)button(actions,'Scambia ipotesi e conclusione',swap,'primary');
+  else button(actions,'Continua dalla variante',()=>exploreRow(runId(j,r.id)),'primary');
+  button(actions,'Vedi nella rete',()=>openNode(runId(j,r.id)));
+  const proof=add(p,'details');add(proof,'summary','Verifiche e certificati');
+  Network.proofPanel(proof,r,j);
+  $('solve').textContent='Vai al risultato ↓';p.focus({preventScroll:true});p.scrollIntoView({block:'start'})
+ }
+ function swap(){
+  const x=$('assume').value;$('assume').value=$('requireProp').value;$('requireProp').value=x;
+  reset();$('tryCompare').scrollIntoView({block:'center'})
+ }
+ $('reversePair').onclick=swap;
+ $('tryEdit').onclick=()=>{pair=false;reset()};
+ $('tryPair').onclick=()=>{pair=true;reset()};
+ for(const id of ['scenario','assume','requireProp'])$(id).onchange=reset;
+ $('pausedLink').onclick=()=>view('campaign');
+ $('solve').onclick=async()=>{
+  if(current){$('answer').scrollIntoView({block:'start'});return}
+  if(busy||isBusy()){ $('answer').hidden=false;$('answer').textContent='Attendi la ricerca già in corso.';return }
+  busy=true;lock(true);
+  for(const id of selectors)$(id).disabled=true;
+  $('solve').textContent='Confronto in corso…';
+  try{
+   const j=await compute(present().c);
+   if(!matches(j))throw Error('La variante calcolata non corrisponde all’anteprima.');
+   await remember([j]);refresh();answer(j)
+  }catch(e){$('answer').hidden=false;$('answer').textContent=e.message;$('solve').textContent='Riprova'}
+  finally{busy=false;lock(false);for(const id of selectors)$(id).disabled=false}
+ };
+ $('solve').disabled=false;
+ $('notation').addEventListener('change',notation);
+ reset();refresh();
+ return {refresh,compare:id=>{
+  if(busy)return;
+  pair=true;$('assume').value=id;
+  if($('requireProp').value===id)$('requireProp').value=id==='T0'?'T1':'T0';
+  reset()
+ }}
+}
 
 "use strict";
 const Network=(()=>{
@@ -1572,13 +1869,14 @@ function library(){
   add(card,'div',v.area+' · '+v.id,'eyebrow');add(card,'h2',v.name);
   add(card,'p',v.note);
   const controls=add(card,'div','','chips');
+  button(controls,'Confronta',()=>{guide.compare(v.id);view('start')},'primary');
   button(controls,'Esplora',()=>{
    if(active||pending){notify('Attendi la conclusione della ricerca.',true);return}
    const root=engine.validate(engine.parse(v.formula));
    loadConfig({name:v.name,source:v.formula,goal:'',grammar:'',...guidedPlan(root),
     structural:true,depth:2,max:30,size:v.area==='Famiglie'?3:4,query:v.query,anchor:base.has(v.id)?v.id:null});
    $('objective').open=false;$('raw').open=false;$('prompt').textContent=v.note;view('lab')
-  },'primary');
+  },'editEntry');
   button(controls,'Usa come obiettivo',()=>{
    if(active||pending)return;
    $('goal').value=v.formula;$('objective').open=true;preview();view('lab');
@@ -1611,10 +1909,14 @@ function library(){
 }
 
 $('term').oninput=library;$('area').onchange=library;
+let guide;
 function view(name){
+ $('moreTools').open=false;
+ if(name==='start')guide?.refresh();
+ document.body.dataset.screen=name;
  if(name==='library')library();
  for(const el of document.querySelectorAll('[data-section]')){
-  el.classList.toggle('here',el.dataset.section===name);$(el.dataset.section).hidden=el.dataset.section!==name
+  el.setAttribute('aria-current',el.dataset.section===name?'page':'false');el.classList.toggle('here',el.dataset.section===name);$(el.dataset.section).hidden=el.dataset.section!==name
  }
  if(name==='atlas')paint();
  if(name==='register')register();
@@ -1758,7 +2060,7 @@ function openNode(id,overview=false,track=true){
 }
 function stats(){
  const s=$('netStats');s.replaceChildren();
- const items=[['radici',roots().length,'radice'],['nodi originali',base.size,''],['ponti',original.bridges.length,''],['aperte',[...base.values()].filter(n=>n.esito==='aperta').length,'aperta'],['nuovi nodi',index.size-base.size,'local']];
+ const items=[['definizioni iniziali',roots().length,'radice'],['schede originali',base.size,''],['ponti',original.bridges.length,''],['aperte',[...base.values()].filter(n=>n.esito==='aperta').length,'aperta'],['nuove schede',index.size-base.size,'local']];
  for(const [label,num,k] of items){
   const el=button(s,'',()=>{if(k==='radice')openNode(index.get(current)?.radice==='MIE'?'T2':index.get(current).radice,true);else if(k==='local')view('campaign');else {resetFilters();$('rOutcome').value=k;view('register')}});
   add(el,'b',String(num));el.append(label)
@@ -1824,6 +2126,7 @@ function proofPanel(box,r,j){
    const w=v.witness;
    add(a,'p',e?.status==='confirmed'?'Controesempio confermato dal calcolo con insiemi.':e?.status==='disagreement'?'Disaccordo fra i due motori.':e?.reason||'Testimone da rivedere.');
    add(a,'div',w.n+' punti · aperti '+w.opens.map(x=>x.length?'{'+x.join(', ')+'}':'∅').join(', '),'math')
+   if(e?.status==='confirmed'&&j?.summary?.goalFormula)showFailure(a,w,key==='forward'?j.summary.goalFormula:r.formula);
    witnessView(a,w);
    if(e?.status==='confirmed'&&j?.summary?.goalFormula){
     const args=key==='forward'?[r.formula,j.summary.goalFormula]:[j.summary.goalFormula,r.formula];
@@ -1853,20 +2156,29 @@ function proofPanel(box,r,j){
  for(const s of (j?.summary?.suggestions||[]).filter(s=>s.id===r.id)){
   const a=add(box,'div','','passage');
   if(s.minimalOnSample)add(a,'p','Ciascuna ipotesi presa da sola lascia almeno un controesempio nel campione.','note');
-  add(a,'b','M9 · Aggiungi '+s.title);
+  add(a,'b','Prova ad aggiungere '+s.title);
   add(a,'p','Ipotesi suggerita dal campione. Elimina i controesempi osservati e conserva '+s.keep+' modelli positivi. Da verificare fuori campione.');
   button(a,'Prova questa ipotesi',()=>{try{loadConfig(nextConfig(j,s));$('objective').open=true;view('lab')}catch(e){notify(e.message,true)}})
  }
 }
 function card(){
  const n=index.get(current),box=$('card');box.replaceChildren();
- add(box,'div',n.id+' · '+n.livello,'eyebrow');add(box,'h2',describe(n));
+ if(n.genitore&&index.has(n.genitore)){
+  const prev=index.get(n.genitore);
+  button(box,'← Da '+trim(describe(prev),40),()=>openNode(prev.id),'link');
+ }
+ add(box,'div',n.local?(n.row.parent===null?'INIZIO DELLA RICERCA':'MODIFICA '+n.row.depth):n.id+' · '+n.livello,'eyebrow');add(box,'h2',describe(n));
  for(const k of ['esito','stato','autore'])if(n[k])add(box,'span',n[k],'badge');
  const actions=add(box,'div','','actions');
  if(n.livello==='radice'&&wide)button(actions,'Apri i rami',()=>openNode(n.id));
  button(actions,n.local?'Continua da qui':mappings[n.id]?'Esplora la formula':'Collega una formula',()=>explore(n),'primary');
  if(n.local){
   const j=runs.get(n.jobId),r=n.row;
+  if(r.parent!==null&&j.rows[r.parent]){
+   add(box,'p','Prima della modifica','note');
+   add(box,'p',formatFormula(engine.parse(j.rows[r.parent].formula)),'math');
+   add(box,'p','Dopo la modifica','note')
+  }
   add(box,'p',formatFormula(engine.parse(r.formula)),'math');
   if(r.transformation)explain(box,r.transformation);
   add(box,'p','Obiettivo · '+formatFormula(engine.parse(j.summary.goalFormula)),'note');
@@ -1888,8 +2200,8 @@ function card(){
   if(edits.length){const d=add(box,'details');add(d,'summary','Revisioni · '+edits.length);
    for(const e of edits){add(d,'b',[e.autore,e.old_stato+' → '+e.new_stato].join(' · '));add(d,'p',e.nota||e.source)}}
  }
- linked(box,'Nodi discendenti diretti',arr(children,n.id),true);
- linked(box,'Ponti in uscita',arr(out,n.id));linked(box,'Ponti in entrata',arr(incoming,n.id));
+ linked(box,'Varianti ottenute da qui',arr(children,n.id),true);
+ linked(box,'Collegamenti verso altre schede',arr(out,n.id));linked(box,'Schede che rimandano qui',arr(incoming,n.id));
  linked(box,'Stessa formula a rinomina delle variabili',arr(links,n.id));
  if(n.ritorno)linked(box,'Ritorno',[n.ritorno])
 }
@@ -1897,7 +2209,12 @@ function paint(){
  const n=index.get(current),trail=$('trail');trail.replaceChildren();
  const parents=[];let p=n;
  while(p&&parents.length<48){parents.unshift(p);p=index.get(p.genitore)}
- for(const a of parents)button(trail,a.id,()=>openNode(a.id));
+ for(const [i,a] of parents.entries()){
+  if(i)add(trail,'span','→');
+  const step=button(trail,trim(describe(a),32),()=>openNode(a.id));
+  step.title=a.id;
+  if(a.id===current)step.setAttribute('aria-current','step')
+ }
  $('previous').disabled=back.length===0;
  const svg=$('map');svg.replaceChildren();
  const mk=(tag,attrs={},parent=svg,txt='')=>{
@@ -1964,11 +2281,11 @@ function paint(){
  if(!wide&&!n.genitore&&!base.has(n.radice))center.onclick=()=>view('campaign');
  center.onkeydown=e=>{if(e.key==='Enter')center.onclick()};
  mk('circle',{cx:340,cy:300,r:94,fill:'#143d38',stroke:'#fffcf2','stroke-width':5,class:'ring'},center);
- centered(340,271,wide?'RADICE':n.livello.toUpperCase(),12,'#bedacb',center,700);
+ centered(340,271,wide?'PARTENZA':n.livello.toUpperCase(),12,'#bedacb',center,700);
  centered(340,305,trim(n.local?'#'+n.row.id:n.id,15),n.id.length>9?16:27,'#fffdf3',center,600);
- centered(340,330,wide?child.length+' rami  →':n.genitore?'↑  Genitore':'↑  Panoramica',14,'#d4efaf',center);
+ centered(340,330,wide?child.length+' rami  →':n.genitore?'↑  Precedente':'↑  Panoramica',14,'#d4efaf',center);
  const legend=$('legend');legend.replaceChildren();
- (wide?titles:['Discendenti diretti','Ponti e corrispondenze']).forEach((label,i)=>add(legend,'span',label).style.setProperty('--dot',wide?colors[i]:['#267872','#ba865b'][i]));
+ (wide?titles:['Varianti dirette','Ponti e corrispondenze']).forEach((label,i)=>add(legend,'span',label).style.setProperty('--dot',wide?colors[i]:['#267872','#ba865b'][i]));
  $('bridges').parentElement.hidden=!wide;
  const pg=$('pagination');pg.replaceChildren();
  if(!wide&&near.length>14)pages(pg,page,near.length,14,v=>{page=v;paint()});
@@ -2163,6 +2480,9 @@ async function importArchive(file){
  }catch(e){notify('Importazione annullata. '+e.message,true)}finally{lock(false);$('backupFile').value=''}
 }
 function bind(){
+ guide=startView({compute,remember,openNode,runId,lock,isBusy:()=>active||pending,view,runs,
+  rootFor:id=>base.has(id)?id:null,hasPlan:()=>!!plan,exploreRow:id=>explore(index.get(id))});
+ document.body.dataset.screen='start';
  const intro=add($('campaignState').parentElement,'details');
  add(intro,'summary','Riproduci la campagna di riferimento');
  add(intro,'p','Esegue offline 19 ricerche, comprese 7 esplorazioni M9. Aggiunge 166 nodi senza duplicare i cicli già presenti. Confronta le impronte dei certificati con quelli compilati durante lo sviluppo.');
@@ -2217,7 +2537,7 @@ function bind(){
  };
  showPlan();
  $('cancelCampaign').onclick=()=>{cancelled=true;campaignWorker?.()};
- $('backup').onclick=exportArchive;$('recover').onclick=()=>$('backupFile').click();
+ $('backup').onclick=()=>{exportArchive();$('moreTools').open=false};$('recover').onclick=()=>$('backupFile').click();
  $('backupFile').onchange=e=>{if(e.target.files[0])importArchive(e.target.files[0])};
 }
 async function init(){
@@ -2239,10 +2559,10 @@ async function init(){
   $('archiveStatus').textContent=original.changes.length+' revisioni · '+original.tasks.length+' compiti · '+(db?'Archivio del browser attivo.':'Memoria temporanea.')+' Esporta l’archivio delle esplorazioni prima di spostare il file. I nodi storici sono inclusi nell’app.';
   document.body.dataset.ready='true'
  }catch(e){
-  $('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
+  $('start').hidden=true;$('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
  }
 }
-return {library,card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
+return {formalCards,library,card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
 })();
 Network.init();
 </script></body></html>

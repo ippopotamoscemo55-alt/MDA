@@ -1171,3 +1171,13 @@ Chromium offline ha riprodotto le 92 ricerche storiche, la campagna storica di 1
 1. Collegare i termini tipati a Binding con un compilatore e dimostrare la premessa atoms per appartenenza, uguaglianza, inclusione e unione di famiglia. Richiedere casi negativi di scambio di variabili dello stesso tipo e di tipi incompatibili.
 2. Aggiungere sottofamiglie e un vincolo di cardinalità k per studiare la dimensione minima di un sottoricoprimento. Distinguere il vincolo uniforme dalla compattezza generale. Fornire il ricoprimento concreto che confuta il vincolo.
 3. Proseguire la persistenza entro una singola ricerca, includendo il dominio F e il budget residuo nella verifica di compatibilità del salvataggio.
+
+## 21. Comprendere un esperimento · 14 dicembre 2026
+
+Il primo obiettivo è rendere verificabile una modifica prima di avviare campagne estese. La nuova schermata Inizia presenta tre esperimenti guidati. Il primo trasforma “oppure” in “e” nella separazione T₀. Il secondo scambia singoletti chiusi e aperti. Il terzo anticipa la scelta di un intorno nella proprietà di Hausdorff. Le formule mostrate vengono confrontate con quelle prodotte dal motore. I tre commenti matematici sono redazionali. Il campione, le verifiche e i controesempi vengono calcolati a ogni nuova ricerca.
+
+Per le 49 voci si può scegliere il confronto diretto in entrambi i versi. Un controesempio confermato apre la spiegazione delle istanze universali che falliscono. Quando un esistenziale fallisce il programma riporta quante possibilità ha escluso, senza scegliere arbitrariamente un testimone. La rete conserva l’origine e la variante. I confronti diretti non sono registrati come modifiche fra le due definizioni.
+
+Controlli da ripetere con studio/check_browser.py: tre percorsi, confronto T₂ ⇒ T₁, inversione della domanda, riapertura di una ricerca, passaggio al laboratorio, navigazione della Biblioteca e recupero dei due archivi. La verifica su un tablet fisico resta aperta.
+
+Il passo seguente è ridurre il lavoro perso quando una campagna viene interrotta entro una singola ricerca. Conservare anche i budget del verificatore, la frontiera e gli archi. Il ripristino deve riprodurre le stesse righe e le stesse proposte con e senza pausa.

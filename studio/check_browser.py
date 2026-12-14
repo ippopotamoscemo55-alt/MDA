@@ -13,6 +13,45 @@ with sync_playwright() as pw:
   p.wait_for_function('document.body.dataset.ready')
   return p
  p=create()
+ assert p.is_visible('#start') and not p.is_visible('#atlas')
+ for width in [412,800,1024]:
+  p.set_viewport_size(dict(width=width,height=850))
+  assert p.evaluate('document.body.scrollWidth <= innerWidth')
+  assert p.locator('#solve').bounding_box()['y'] < 850
+ p.click('#solve')
+ p.wait_for_selector('#answer .whyFailed')
+ assert 'più forte' in p.inner_text('#answer')
+ p.click('#answer .whyFailed summary')
+ assert 'x =' in p.inner_text('#answer .whyFailed')
+ p.get_by_text('Vedi nella rete').click()
+ assert 'Prima della modifica' in p.inner_text('#card')
+ p.click('[data-section=start]')
+ p.get_by_text('Continua dalla variante').click()
+ assert p.is_visible('#lab')
+ p.click('[data-section=start]')
+ for i in ['1','2']:
+  p.select_option('#scenario',i)
+  p.click('#solve')
+  p.wait_for_selector('#answer .teach')
+  assert 'spazio infinito' in p.inner_text('#answer')
+ p.click('#tryPair')
+ p.select_option('#assume','T2')
+ p.select_option('#requireProp','T1')
+ p.click('#solve')
+ p.wait_for_selector('#answer .teach')
+ assert 'ogni spazio' in p.inner_text('#answer')
+ p.click('#answer .primary')
+ assert p.input_value('#assume')=='T1'
+ p.reload()
+ p.wait_for_function('document.body.dataset.ready')
+ assert p.locator('#recentFocus button').count()==4
+ p.locator('#recentFocus button').first.click()
+ assert 'ogni spazio' in p.inner_text('#answer')
+ p.click('[data-section=library]')
+ p.locator('#entries .primary').first.click()
+ assert p.input_value('#assume')=='T0'
+ print('Guided experiments verified')
+ p=create()
  p.click("[data-section=library]")
  assert p.locator("#entries article").count()==49
  p.click('#familyLab summary')
@@ -25,7 +64,7 @@ with sync_playwright() as pw:
  p.select_option('#area','Famiglie')
  assert p.locator('#entries article').count()==4
  p.fill('#term','OPEN_UNION')
- p.click('#entries .primary')
+ p.click('#entries .editEntry')
  assert p.is_visible('#familyLimit') and '℘(℘(X))' in p.inner_text('#parsed')
  p.select_option('#notation','human')
  assert 'famiglia' in p.inner_text('#parsed')
@@ -35,7 +74,7 @@ with sync_playwright() as pw:
  assert p.locator("#entries article").count()==1
  p.click("#entries summary")
  p.wait_for_selector("#entries .witness")
- p.click("#entries .primary")
+ p.click("#entries .editEntry")
  assert "@boundary" in p.input_value("#source")
  p=create()
  p.click('[data-section=lab]')
@@ -97,6 +136,7 @@ with sync_playwright() as pw:
  assert p.input_value('#notation')=='human'
  assert p.evaluate('Network.size')==3391
  p=create()
+ p.click('#moreTools summary')
  p.click('[data-section=register]')
  p.click('#showFormal')
  assert p.locator('#regList .passage').count()==4
@@ -116,6 +156,7 @@ with sync_playwright() as pw:
  print(p.locator('#campaignState').inner_text()[-300:])
  print('states',p.locator('#campaignState p').count(),'network',p.evaluate('Network.size'))
  p.screenshot(path=work.name+'/runnet.png')
+ p.click('#moreTools summary')
  with p.expect_download() as save:p.click('#backup')
  save.value.save_as(work.name+'/network.json')
  arch=json.load(open(work.name+'/network.json'))
@@ -137,6 +178,7 @@ with sync_playwright() as pw:
  print('duplicate import OK')
  # Run the same campaign uninterrupted, paused + reopened, and via JSON.
  def snapshot(page,name):
+  page.click('#moreTools summary')
   with page.expect_download() as save:page.click('#backup')
   file=work.name+'/'+name+'.json'
   save.value.save_as(file)

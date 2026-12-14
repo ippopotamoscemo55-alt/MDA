@@ -10,11 +10,11 @@ def render():
     def read(name):
         return (ROOT / name).read_text(encoding="utf-8")
     page = read("layout.html")
-    for marker, files in [("STYLE", ["style.css","network.css"]),
-                          ("NETWORK",["network.html"]),
+    for marker, files in [("STYLE", ["style.css","network.css","start.css"]),
+                          ("NETWORK",["network.html","start.html"]),
                           ("ENGINE",["engine.js","checker.js","research.js","certificate.js"]),
                           ("SPACES",["spaces.json"]),
-                          ("CLIENT",["app.js","network.js"])]:
+                          ("CLIENT",["app.js","start.js","network.js"])]:
         page = page.replace("/*" + marker + "*/", "\n".join(map(read, files)))
     import json
     formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski")}

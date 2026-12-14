@@ -1,3 +1,5 @@
+> **Sezione 21** · L’app si apre su Inizia. Eseguire anche i test del percorso guidato contenuti in studio/check_browser.py.
+
 > **Sezione 20** · Il corpus è ora di 49 schede con 15 radici eseguibili. Leggere la sezione 20 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md) per i limiti delle famiglie e le ipotesi del teorema sui quantificatori. Le note successive documentano le versioni precedenti.
 
 > **Aggiornamento del 14 dicembre 2026** · La sezione 19 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md) aggiorna il quadro storico qui sotto. Il corpus comprende ora 45 schede e 13 radici eseguibili. Sono disponibili la prova sugli intorni minimi, le proprietà delle maschere e la ripresa tra ricerche. Eseguire anche `python studio/lean/verify_all.py`.

@@ -1,12 +1,13 @@
 <div id="navigation" class="wrap">
  <nav id="sections" aria-label="Spazio di ricerca">
-  <button data-section="atlas" class="here">Rete</button>
+  <button data-section="start" class="here">Inizia</button>
   <button data-section="library">Biblioteca</button>
   <button data-section="lab">Laboratorio</button>
-  <button data-section="campaign">Esplorazioni</button>
-  <button data-section="register">Registro</button>
+  <button data-section="atlas">Rete</button>
+  <button data-section="campaign">Campagne</button>
+
  </nav>
- <div class="bar storageActions"><button id="backup">Esporta archivio ↓</button><button id="recover">Importa</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+ <details id="moreTools"><summary>Archivio e registro</summary><div class="storageActions"><button data-section="register">Registro delle attività</button><button id="backup">Esporta archivio ↓</button><button id="recover">Importa</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div></details>
 </div>
 <div class="wrap" id="notice" role="status" hidden></div>
 <main class="wrap" id="library" hidden>
@@ -24,13 +25,13 @@
 <div id="familyResult" aria-live="polite"></div>
 <div class="chips"><button id="familyRepair">Usa la base degli intorni minimi</button><button id="familyReset">Solo X</button></div>
 </details><div id="entries"></div></main>
-<main class="wrap" id="atlas">
+<main class="wrap" id="atlas" hidden>
  <div class="netHead"><div><div class="eyebrow">MDA &nbsp; / &nbsp; TOPOLOGIA GENERALE</div><h1>Rete delle variazioni</h1></div>
  <button class="primary" id="startCustom">＋ Nuova ricerca</button></div>
  <div class="netStats" id="netStats"></div>
  <div class="netGrid">
   <section class="canvas panel">
-   <div class="bar"><button id="overview">Tutte le radici</button><button id="previous">← Indietro</button><label class="check"><input type="checkbox" id="bridges" checked>Ponti</label>
+   <div class="bar"><button id="overview">Punti di partenza</button><button id="previous">← Indietro</button><label class="check"><input type="checkbox" id="bridges" checked>Ponti</label>
    <div class="bar zoom"><button id="minus" aria-label="Riduci">−</button><button id="plus" aria-label="Ingrandisci">+</button></div></div>
    <div id="trail" class="path"></div>
    <div id="viewport"><svg id="map" role="group" aria-label="Rete navigabile delle radici e dei nodi" viewBox="0 0 680 600"></svg></div>
@@ -48,12 +49,12 @@
 <main class="wrap" id="campaign" hidden>
  <div class="eyebrow">MDA &nbsp; / &nbsp; CICLO DI RICERCA</div>
  <h1>Esplorazioni autonome</h1>
- <p class="intro">Scegli una o più radici formalizzate. Ogni campagna esegue le trasformazioni, ricontrolla i testimoni e collega le derivazioni alla rete locale.</p>
+ <p class="intro">Scegli una o più definizioni da esplorare. Ogni campagna esegue le trasformazioni, ricontrolla i testimoni e collega le derivazioni alla rete locale.</p>
  <div class="netGrid">
- <section class="panel"><div class="bar"><h2>Radici di partenza</h2><button id="setAll">Seleziona tutte</button></div><div id="seeds"></div>
- <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la propria radice</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Nodi per radice<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
- <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione (M9)</label>
- <p class="note">Al massimo un esperimento aggiuntivo per radice, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
+ <section class="panel"><div class="bar"><h2>Definizioni di partenza</h2><button id="setAll">Seleziona tutte</button></div><div id="seeds"></div>
+ <label>Obiettivo comune<select id="cGoal"><option value="">Confronta ogni ramo con la formula iniziale</option><option value="1" selected>T₁ · singoletti chiusi</option><option value="2">T₂ · Hausdorff</option><option value="0">T₀ · Kolmogorov</option><option value="5">Discrezione</option><option value="7">Connessione</option></select></label><div class="limits"><label>Profondità<input id="cDepth" type="number" min="1" max="8" value="3"></label><label>Limite per ricerca<input id="cMax" type="number" min="2" max="120" value="30"></label><label>Punti max<select id="cSize"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></label></div>
+ <label class="check"><input type="checkbox" id="autoFollow" checked>Prova una nuova ipotesi dopo una confutazione</label>
+ <p class="note">Al massimo un esperimento aggiuntivo per definizione, con la condizione che conserva più modelli. Nessuna ipotesi viene dichiarata necessaria.</p>
  <label class="check"><input type="checkbox" id="stepCampaign">Metti in pausa dopo ogni ricerca</label>
  <div id="resumeBox" class="passage" hidden><b id="planText"></b><p id="planNext" class="note"></p>
  <div class="chips"><button id="resumeCampaign" class="primary">Riprendi ricerca</button><button id="clearPlan">Rimuovi coda</button></div></div>
@@ -61,7 +62,7 @@
  <p class="note">Il ciclo non usa Internet. Alla riapertura riprendi dalla prima ricerca incompleta. Le ricerche concluse restano nella rete. Le esplorazioni sono bozze separate. Nessun verdetto storico viene cambiato.</p>
  <div id="campaignState" role="status"></div>
  </section>
- <section class="panel"><h2>Frontiera di ricerca</h2><p class="note">In cima trovi i conflitti e le nuove combinazioni di proprietà che distinguono i modelli. La priorità vale solo nel campione.</p>
+ <section class="panel"><h2>Varianti da approfondire</h2><p class="note">In cima trovi i conflitti e le nuove combinazioni di proprietà che distinguono i modelli. La priorità vale solo nel campione.</p>
  <div id="frontier"></div><details><summary>Come viene assegnata la priorità</summary><p>Un disaccordo fra i verificatori vale 100 punti per richiedere revisione. Il primo profilo del ciclo vale 8 punti, un testimone ricontrollato 4, una formula né sempre vera né sempre falsa 2. Un profilo incompleto perde 5 punti. Il punteggio non stima l’originalità.</p></details></section>
  </div><section class="panel block"><h2>Ricerche nella rete</h2><div id="savedRuns"></div></section>
 </main>

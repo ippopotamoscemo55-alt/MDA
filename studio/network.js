@@ -62,13 +62,14 @@ function library(){
   add(card,'div',v.area+' · '+v.id,'eyebrow');add(card,'h2',v.name);
   add(card,'p',v.note);
   const controls=add(card,'div','','chips');
+  button(controls,'Confronta',()=>{guide.compare(v.id);view('start')},'primary');
   button(controls,'Esplora',()=>{
    if(active||pending){notify('Attendi la conclusione della ricerca.',true);return}
    const root=engine.validate(engine.parse(v.formula));
    loadConfig({name:v.name,source:v.formula,goal:'',grammar:'',...guidedPlan(root),
     structural:true,depth:2,max:30,size:v.area==='Famiglie'?3:4,query:v.query,anchor:base.has(v.id)?v.id:null});
    $('objective').open=false;$('raw').open=false;$('prompt').textContent=v.note;view('lab')
-  },'primary');
+  },'editEntry');
   button(controls,'Usa come obiettivo',()=>{
    if(active||pending)return;
    $('goal').value=v.formula;$('objective').open=true;preview();view('lab');
@@ -101,10 +102,14 @@ function library(){
 }
 
 $('term').oninput=library;$('area').onchange=library;
+let guide;
 function view(name){
+ $('moreTools').open=false;
+ if(name==='start')guide?.refresh();
+ document.body.dataset.screen=name;
  if(name==='library')library();
  for(const el of document.querySelectorAll('[data-section]')){
-  el.classList.toggle('here',el.dataset.section===name);$(el.dataset.section).hidden=el.dataset.section!==name
+  el.setAttribute('aria-current',el.dataset.section===name?'page':'false');el.classList.toggle('here',el.dataset.section===name);$(el.dataset.section).hidden=el.dataset.section!==name
  }
  if(name==='atlas')paint();
  if(name==='register')register();
@@ -248,7 +253,7 @@ function openNode(id,overview=false,track=true){
 }
 function stats(){
  const s=$('netStats');s.replaceChildren();
- const items=[['radici',roots().length,'radice'],['nodi originali',base.size,''],['ponti',original.bridges.length,''],['aperte',[...base.values()].filter(n=>n.esito==='aperta').length,'aperta'],['nuovi nodi',index.size-base.size,'local']];
+ const items=[['definizioni iniziali',roots().length,'radice'],['schede originali',base.size,''],['ponti',original.bridges.length,''],['aperte',[...base.values()].filter(n=>n.esito==='aperta').length,'aperta'],['nuove schede',index.size-base.size,'local']];
  for(const [label,num,k] of items){
   const el=button(s,'',()=>{if(k==='radice')openNode(index.get(current)?.radice==='MIE'?'T2':index.get(current).radice,true);else if(k==='local')view('campaign');else {resetFilters();$('rOutcome').value=k;view('register')}});
   add(el,'b',String(num));el.append(label)
@@ -314,6 +319,7 @@ function proofPanel(box,r,j){
    const w=v.witness;
    add(a,'p',e?.status==='confirmed'?'Controesempio confermato dal calcolo con insiemi.':e?.status==='disagreement'?'Disaccordo fra i due motori.':e?.reason||'Testimone da rivedere.');
    add(a,'div',w.n+' punti · aperti '+w.opens.map(x=>x.length?'{'+x.join(', ')+'}':'∅').join(', '),'math')
+   if(e?.status==='confirmed'&&j?.summary?.goalFormula)showFailure(a,w,key==='forward'?j.summary.goalFormula:r.formula);
    witnessView(a,w);
    if(e?.status==='confirmed'&&j?.summary?.goalFormula){
     const args=key==='forward'?[r.formula,j.summary.goalFormula]:[j.summary.goalFormula,r.formula];
@@ -343,20 +349,29 @@ function proofPanel(box,r,j){
  for(const s of (j?.summary?.suggestions||[]).filter(s=>s.id===r.id)){
   const a=add(box,'div','','passage');
   if(s.minimalOnSample)add(a,'p','Ciascuna ipotesi presa da sola lascia almeno un controesempio nel campione.','note');
-  add(a,'b','M9 · Aggiungi '+s.title);
+  add(a,'b','Prova ad aggiungere '+s.title);
   add(a,'p','Ipotesi suggerita dal campione. Elimina i controesempi osservati e conserva '+s.keep+' modelli positivi. Da verificare fuori campione.');
   button(a,'Prova questa ipotesi',()=>{try{loadConfig(nextConfig(j,s));$('objective').open=true;view('lab')}catch(e){notify(e.message,true)}})
  }
 }
 function card(){
  const n=index.get(current),box=$('card');box.replaceChildren();
- add(box,'div',n.id+' · '+n.livello,'eyebrow');add(box,'h2',describe(n));
+ if(n.genitore&&index.has(n.genitore)){
+  const prev=index.get(n.genitore);
+  button(box,'← Da '+trim(describe(prev),40),()=>openNode(prev.id),'link');
+ }
+ add(box,'div',n.local?(n.row.parent===null?'INIZIO DELLA RICERCA':'MODIFICA '+n.row.depth):n.id+' · '+n.livello,'eyebrow');add(box,'h2',describe(n));
  for(const k of ['esito','stato','autore'])if(n[k])add(box,'span',n[k],'badge');
  const actions=add(box,'div','','actions');
  if(n.livello==='radice'&&wide)button(actions,'Apri i rami',()=>openNode(n.id));
  button(actions,n.local?'Continua da qui':mappings[n.id]?'Esplora la formula':'Collega una formula',()=>explore(n),'primary');
  if(n.local){
   const j=runs.get(n.jobId),r=n.row;
+  if(r.parent!==null&&j.rows[r.parent]){
+   add(box,'p','Prima della modifica','note');
+   add(box,'p',formatFormula(engine.parse(j.rows[r.parent].formula)),'math');
+   add(box,'p','Dopo la modifica','note')
+  }
   add(box,'p',formatFormula(engine.parse(r.formula)),'math');
   if(r.transformation)explain(box,r.transformation);
   add(box,'p','Obiettivo · '+formatFormula(engine.parse(j.summary.goalFormula)),'note');
@@ -378,8 +393,8 @@ function card(){
   if(edits.length){const d=add(box,'details');add(d,'summary','Revisioni · '+edits.length);
    for(const e of edits){add(d,'b',[e.autore,e.old_stato+' → '+e.new_stato].join(' · '));add(d,'p',e.nota||e.source)}}
  }
- linked(box,'Nodi discendenti diretti',arr(children,n.id),true);
- linked(box,'Ponti in uscita',arr(out,n.id));linked(box,'Ponti in entrata',arr(incoming,n.id));
+ linked(box,'Varianti ottenute da qui',arr(children,n.id),true);
+ linked(box,'Collegamenti verso altre schede',arr(out,n.id));linked(box,'Schede che rimandano qui',arr(incoming,n.id));
  linked(box,'Stessa formula a rinomina delle variabili',arr(links,n.id));
  if(n.ritorno)linked(box,'Ritorno',[n.ritorno])
 }
@@ -387,7 +402,12 @@ function paint(){
  const n=index.get(current),trail=$('trail');trail.replaceChildren();
  const parents=[];let p=n;
  while(p&&parents.length<48){parents.unshift(p);p=index.get(p.genitore)}
- for(const a of parents)button(trail,a.id,()=>openNode(a.id));
+ for(const [i,a] of parents.entries()){
+  if(i)add(trail,'span','→');
+  const step=button(trail,trim(describe(a),32),()=>openNode(a.id));
+  step.title=a.id;
+  if(a.id===current)step.setAttribute('aria-current','step')
+ }
  $('previous').disabled=back.length===0;
  const svg=$('map');svg.replaceChildren();
  const mk=(tag,attrs={},parent=svg,txt='')=>{
@@ -454,11 +474,11 @@ function paint(){
  if(!wide&&!n.genitore&&!base.has(n.radice))center.onclick=()=>view('campaign');
  center.onkeydown=e=>{if(e.key==='Enter')center.onclick()};
  mk('circle',{cx:340,cy:300,r:94,fill:'#143d38',stroke:'#fffcf2','stroke-width':5,class:'ring'},center);
- centered(340,271,wide?'RADICE':n.livello.toUpperCase(),12,'#bedacb',center,700);
+ centered(340,271,wide?'PARTENZA':n.livello.toUpperCase(),12,'#bedacb',center,700);
  centered(340,305,trim(n.local?'#'+n.row.id:n.id,15),n.id.length>9?16:27,'#fffdf3',center,600);
- centered(340,330,wide?child.length+' rami  →':n.genitore?'↑  Genitore':'↑  Panoramica',14,'#d4efaf',center);
+ centered(340,330,wide?child.length+' rami  →':n.genitore?'↑  Precedente':'↑  Panoramica',14,'#d4efaf',center);
  const legend=$('legend');legend.replaceChildren();
- (wide?titles:['Discendenti diretti','Ponti e corrispondenze']).forEach((label,i)=>add(legend,'span',label).style.setProperty('--dot',wide?colors[i]:['#267872','#ba865b'][i]));
+ (wide?titles:['Varianti dirette','Ponti e corrispondenze']).forEach((label,i)=>add(legend,'span',label).style.setProperty('--dot',wide?colors[i]:['#267872','#ba865b'][i]));
  $('bridges').parentElement.hidden=!wide;
  const pg=$('pagination');pg.replaceChildren();
  if(!wide&&near.length>14)pages(pg,page,near.length,14,v=>{page=v;paint()});
@@ -653,6 +673,9 @@ async function importArchive(file){
  }catch(e){notify('Importazione annullata. '+e.message,true)}finally{lock(false);$('backupFile').value=''}
 }
 function bind(){
+ guide=startView({compute,remember,openNode,runId,lock,isBusy:()=>active||pending,view,runs,
+  rootFor:id=>base.has(id)?id:null,hasPlan:()=>!!plan,exploreRow:id=>explore(index.get(id))});
+ document.body.dataset.screen='start';
  const intro=add($('campaignState').parentElement,'details');
  add(intro,'summary','Riproduci la campagna di riferimento');
  add(intro,'p','Esegue offline 19 ricerche, comprese 7 esplorazioni M9. Aggiunge 166 nodi senza duplicare i cicli già presenti. Confronta le impronte dei certificati con quelli compilati durante lo sviluppo.');
@@ -707,7 +730,7 @@ function bind(){
  };
  showPlan();
  $('cancelCampaign').onclick=()=>{cancelled=true;campaignWorker?.()};
- $('backup').onclick=exportArchive;$('recover').onclick=()=>$('backupFile').click();
+ $('backup').onclick=()=>{exportArchive();$('moreTools').open=false};$('recover').onclick=()=>$('backupFile').click();
  $('backupFile').onchange=e=>{if(e.target.files[0])importArchive(e.target.files[0])};
 }
 async function init(){
@@ -729,9 +752,9 @@ async function init(){
   $('archiveStatus').textContent=original.changes.length+' revisioni · '+original.tasks.length+' compiti · '+(db?'Archivio del browser attivo.':'Memoria temporanea.')+' Esporta l’archivio delle esplorazioni prima di spostare il file. I nodi storici sono inclusi nell’app.';
   document.body.dataset.ready='true'
  }catch(e){
-  $('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
+  $('start').hidden=true;$('atlas').hidden=true;$('lab').hidden=false;notify('Rete non caricata. Prova con un browser aggiornato. '+e.message,true)
  }
 }
-return {library,card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
+return {formalCards,library,card,init,record,anchorTo,view,proofPanel,openNode,get anchor(){return anchor},get size(){return index.size},get ready(){return !!original}};
 })();
 Network.init();

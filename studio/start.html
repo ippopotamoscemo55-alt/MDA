@@ -1,0 +1,31 @@
+<main id="start" class="wrap">
+ <div class="bar startTitle"><h1>Esplora una definizione</h1><button id="pausedLink" hidden>Riprendi la campagna →</button></div>
+ <div class="startModes" role="group" aria-label="Tipo di domanda">
+  <button id="tryEdit" aria-pressed="true">Cambia una condizione</button>
+  <button id="tryPair" aria-pressed="false">Confronta due proprietà</button>
+ </div>
+ <div class="panel question">
+  <div id="tryScenario">
+   <label for="scenario">Scegli un esperimento</label>
+   <select id="scenario"></select>
+  </div>
+  <div id="tryCompare" hidden>
+   <div class="pairPick"><label>Se uno spazio soddisfa<select id="assume"></select></label>
+   <button id="reversePair" aria-label="Scambia le due proprietà">⇄</button>
+   <label>deve soddisfare anche<select id="requireProp"></select></label></div>
+  </div>
+  <div class="beforeAfter">
+   <div><div class="eyebrow" id="fromLabel"></div><h2 id="fromName"></h2><p id="fromNote"></p></div>
+   <div><div class="eyebrow" id="toLabel"></div><h2 id="toName"></h2><p id="toNote"></p></div>
+  </div>
+  <details id="seeSyntax"><summary>Vedi le formule</summary><p class="math" id="startLeft"></p><p class="math" id="startRight"></p></details>
+  <div class="bar ask"><div><h3 id="focusQuestion"></h3><div id="focusLimit" class="note"></div></div><button id="solve" class="primary" disabled>Cerca un controesempio →</button></div>
+ </div>
+ <div id="answer" tabindex="-1" aria-live="polite" hidden></div>
+ <div id="continueHere" hidden><h3>Riprendi un esperimento</h3><div id="recentFocus"></div></div>
+ <details class="startHelp"><summary>Come leggere la rete</summary>
+  <p>Ogni scheda è un <b>nodo</b>. Una definizione di partenza è una <b>radice</b>. La modifica che applichi è la <b>mossa</b>.</p>
+  <p>Se sostituisci “oppure” con “e” nella definizione di T₀, la scheda iniziale è il <b>genitore</b> e la nuova variante è il <b>figlio</b>. Puoi scegliere il figlio come partenza per un’altra modifica.</p>
+  <p>Un <b>ponte</b> collega due schede che possono avere storie diverse. Verifica nella scheda se il collegamento indica un’analogia, un confronto finito o una dimostrazione.</p>
+ </details>
+</main>

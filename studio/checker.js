@@ -27,7 +27,7 @@ function MDACheck(engine){
    in:(x,a)=>a.has(x),disj:(a,b)=>meet(a,b).size===0,
    cl:a=>C.filter(c=>sub(a,c)).reduce(meet,new Set(X)),
    int:a=>O.filter(o=>sub(o,a)).reduce(join,new Set())};
-  function value(source,limit){
+  function value(source,limit,trace=null){
    const expr=engine.validate(engine.parse(source));
    function go(t,env){
     if(--limit.left<0)throw Error('Budget di ricontrollo esaurito');
@@ -44,7 +44,27 @@ function MDACheck(engine){
     if(op==='imp')return !a||go(y,env);
     return ops[op](a,y===undefined?undefined:go(y,env));
    }
-   return go(expr,new Map());
+   const result=go(expr,new Map());
+   if(trace&&result===false){
+    // Explain the failing branch only. Do not select an arbitrary witness for ∃.
+    let t=expr,env=new Map();
+    const plain=v=>v instanceof Set?[...v]:Array.isArray(v)?v.map(plain):v;
+    while(Array.isArray(t)){
+     const [op,x,y,z]=t;
+     if(op==='all'){
+      const v=domains[y].find(a=>!go(z,new Map(env).set(x,a)));
+      if(v===undefined)throw Error('Istanza non riproducibile');
+      trace.push({variable:x,domain:y,value:plain(v)});
+      env.set(x,v);t=z;
+     }else if(op==='imp')t=y;
+     else if(op==='and')t=go(x,env)?y:x;
+     else{
+      trace.push({failed:t,choices:op==='ex'?domains[y].length:null});
+      break
+     }
+    }
+   }
+   return result;
   }
   return value;
  }

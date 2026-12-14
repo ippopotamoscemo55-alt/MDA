@@ -1,5 +1,7 @@
 # MDA Studio · La rete delle variazioni
 
+**Prima prova** · In **Inizia** premi **Cerca un controesempio**. Per una tua domanda scegli **Confronta due proprietà**. La rete completa resta nella scheda **Rete**.
+
 Apri **Biblioteca** per esplorare 49 schede. In **Esplorazioni** puoi sospendere e riprendere la campagna. Leggi il [registro di sviluppo](MASTER-SPECIFICATION.md#19-registro-di-sviluppo--14-dicembre-2026).
 
 [Stato verificato e roadmap](docs/CONSEGNA_RETE_CLAUDE.md) · [Materiali VeryMath](docs/VeryMath.md) · [Specifica](MASTER-SPECIFICATION.md)

@@ -100,3 +100,9 @@ Per passare dall’esempio alla ricerca filtra per **Famiglie**. Il dominio F co
 ```
 
 Con tre punti esistono otto sottoinsiemi e 256 famiglie. Il limite di tre punti vale anche quando solo l’obiettivo usa F. Le ricerche con più quantificatori possono produrre profili incompleti se il budget si esaurisce. I risultati sui modelli finiti non consentono di dedurre la compattezza di uno spazio infinito.
+
+## Inizia da un esperimento
+
+All’apertura premi **Cerca un controesempio**. Nel primo esperimento osserva gli aperti dello spazio di due punti. Puoi poi scegliere **Continua dalla variante** per modificarla ancora oppure **Vedi nella rete** per ritrovare la formula precedente. Il laboratorio consente di combinare più mosse e impostare i limiti.
+
+Con **Confronta due proprietà** scegli un’ipotesi e una conclusione. Apri **E nel verso opposto?** per controllare anche la conversa. I risultati sui modelli finiti sono distinti dai commenti matematici preparati per gli esempi. Sotto **Archivio e registro** trovi l’esportazione e l’importazione della rete. Le campagne automatiche sono nella scheda **Campagne**.
