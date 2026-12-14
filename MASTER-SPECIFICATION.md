@@ -1386,3 +1386,59 @@ Prima esecuzione reale: run 49241898231 su bbd000b, 14 dicembre 2026, conclusa c
 Gli stati nel database non sono cambiati. Gli esiti vengono dal registro del job; l'artefatto JSON richiede un accesso autenticato e non è stato scaricato qui.
 
 **Primo problema aperto:** decidere se promuovere a proved i sei casi automatici e #39 dopo revisione, registrando la prova con `mda lean ID --file` in un ambiente con Mathlib; poi scrivere prove manuali per le somme disgiunte #25, #29, #36, #41 e il quoziente #48.
+
+## 34. P0.3 · validate, tabelle di model(m) e operazioni a 32 bit
+
+**Validate.lean.** `check` riproduce il controllo di tipo di `validate` in engine.js, senza generatori e senza i limiti di dimensione (180 nodi, profondità 32, dieci quantificatori, forma del nome legato). Quei limiti rendono `validate` solo più restrittivo. `formula` e `term` riproducono `certificate.syntax`. Teorema `formula_ok`: se `check` accetta un albero come proposizione in uno scope, la traduzione esiste e soddisfa `Formula.ok` nello stesso scope. `validate_ok` è il caso dello scope vuoto. Assiomi: propext, Quot.sound.
+
+`validate_conformance.js` confronta il modello con il `validate` reale:
+- 450 alberi accettati (49 dal corpus, gli altri da un generatore tipato con mutazioni). Per ciascuno `check` dà proposizione e `Formula.text` della traduzione coincide con `print`.
+- 900 alberi rifiutati da `validate`, tutti rifiutati anche dal modello. Altri 229 alberi rifiutati solo per i limiti di dimensione sono contati a parte.
+- Controlli negativi nel kernel: nome riusato sotto quantificatore e variabile libera.
+
+Il confronto di massa usa `#eval` e non è una prova nel kernel.
+
+**Tables.lean.** `Tables` contiene le tabelle che `model(m)` esporta: interno di ogni sottoinsieme, aperti, chiusi, famiglie e unioni. `Tables.sound` le confronta in modo decidibile con `Core.Space`. `execT` è il valutatore mutabile di `decide` con letture da tabella; LIMIT sulle famiglie oltre tre punti diventa `none`. Teorema `execT_correct`: con tabelle valide, ogni esito booleano coincide con `Mutable.exec`. `decideT_closed` lo porta a `Core.run` per le formule chiuse ben tipate. Assiomi: propext, Quot.sound. `tables_conformance.js` esporta le tabelle dei 186 spazi di spaces.json e verifica `sound` con `decide` nel kernel (circa 50 secondi).
+
+**Bits.lean.** Le operazioni `&`, `|`, `^`, `~` e `<<` di JavaScript sono modellate con `Int32` di Lean e `.toInt` come Number risultante. Negli intervalli effettivi coincidono con le operazioni su `Nat` di `Tables`, verificato con `decide` su tutti i casi:
+- punti < 5 e insiemi < 32;
+- con le famiglie, insiemi < 8 e famiglie < 256.
+
+Controllo negativo: `1 << 32` vale 1.
+
+Comandi provati con Lean 4.19.0: compilazione dei tre moduli, `node validate_conformance.js`, `node tables_conformance.js`, `node --test studio/test*js` (29 test superati), `python3 -m pytest -q` (138 test superati).
+
+Limiti:
+- `execT` e `check` restano traduzioni manuali di `decide` e `validate`. I test di conformità le confrontano con il codice, ma non lo dimostrano.
+- I generatori di grammatica non sono modellati.
+- L'uguaglianza fra Number di JavaScript e `Int32.toInt` resta un'ipotesi sulla semantica ECMAScript.
+
+Il budget è composto nella sezione 35.
+
+## 35. P0.4 · parser e composizione con il budget
+
+**Parse.lean.** Il parser di `parse` è modellato sui token come discesa ricorsiva con contatore di passi. Teorema `parse_toks`: sugli alberi ben formati il parser ricostruisce l'albero dai token di `print`. Un albero è ben formato se ha simboli ammessi e liste non vuote con un simbolo in testa. Ne segue `toks_injective`.
+
+**Lex.lean.** `lex` riproduce l'espressione regolare `/[^\s()]+|[()]/g` e `printC` riproduce `print`. Teorema `lex_print`: se i simboli sono non vuoti e privi di spazi e parentesi, `lex (printC t)` coincide con i token di `t`. Seguono due conseguenze:
+- `parse_print`: il parser ricostruisce l'albero dal testo stampato;
+- `print_injective`: testo stampato uguale implica albero uguale.
+
+Il `Formula.text` usato nei certificati identifica quindi un solo albero. Assiomi: propext, Quot.sound.
+
+`parse_conformance.js` lavora su 58 alberi: corpus, notazioni espanse e famiglie. Verifica che `parse(print(t))` sia uguale a `t` in JavaScript. Con `#eval` verifica anche che `printC` coincida con `print` e che Lean ricostruisca l'albero.
+
+**Visits.lean.** `execTB` aggiunge a `execT` il contatore di visite di `decide` con i costi di `Budget.compile`. Teorema `budget_sound`: un esito con budget coincide con quello senza budget. `decide_sound` ne ricava la catena per una formula chiusa ben tipata: tabelle valide, budget e LIMIT, poi `Core.run`. Assiomi: propext, Quot.sound.
+
+Catena attuale dal testo al valore:
+1. `print_injective` lega il testo canonico all'albero.
+2. `validate_ok` lega l'albero accettato a una formula `Formula.ok`.
+3. Per le tabelle di spaces.json valgono `Tables.sound` (decide) e `decide_sound` (fino a `Core.run`).
+4. `Transfer.transfer` porta `Core.run` alla semantica generale.
+
+Ipotesi rimaste:
+- le traduzioni manuali `check`, `execTB`, `term`/`items` e `lex` corrispondono al codice JavaScript; i test di conformità le confrontano senza dimostrarlo;
+- la semantica ECMAScript di Number e `Int32`;
+- l'espansione delle notazioni, controllata solo dal round trip;
+- runtime, compilatore di Lean e motore JavaScript.
+
+**Primo problema aperto:** ridurre le traduzioni manuali, per esempio estraendo `check` e `execTB` in JavaScript da Lean, oppure dimostrando l'equivalenza su un interprete JavaScript formalizzato. In alternativa, tornare alle congetture di preservazione con Mathlib (sezione 33).

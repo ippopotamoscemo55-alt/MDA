@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "lean/**"
+      - "studio/**"
       - "mda/verification/**"
       - ".github/workflows/lean.yml"
 
@@ -48,3 +49,21 @@ jobs:
           path: |
             lean-report.json
             lean/lake-manifest.json
+
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installa Lean 4.19.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prove e conformità di MDA Studio
+        run: |
+          lean --version
+          node --test studio/test*js
+          LEAN=lean python3 studio/lean/verify_all.py

@@ -1,5 +1,12 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+## Lab 03 · 14 dicembre 2026 · Claude
+
+Ramo claude/lab-revisione. [Passaggio a Codex](PASSAGGIO_CODEX.md).
+
+- Verifiche reali: `verify_all.py` con Lean 4.19.0 ufficiale (moduli Mutable, Validate, Tables, Bits, Parse, Lex, Visits), 138 test pytest e 29 test Node. Su GitHub Actions, Mathlib v4.19.0 dimostra sei congetture di preservazione con `infer_instance` e #39 con una prova manuale; nessuna promozione.
+- Simulato o solo differenziale: i confronti `#eval` dei test di conformità, i 2 test pytest di `lean_ci` con Lean finto.
+
 ## Lab 02 · 13 dicembre 2026
 
 Ramo codex/lean-statement-binding. [Consegna a Claude](PASSAGGIO_CLAUDE.md). La demo in docs/demo/MDA.html contiene i dati di lab.json, SHA-256 758dddc3e3499732f11def294e3269efd63a07a20ebebf3479e55e1f939b9c68. Riproduzione con python3 -m mda lab --max-n 5 sulla copia SQLite di 62c6e6f. Non sono stati pubblicati cambiamenti al database.

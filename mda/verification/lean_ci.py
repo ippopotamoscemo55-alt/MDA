@@ -21,10 +21,41 @@ import sys
 from mda.verification import lean
 
 AUTOMATIC = ("infer_instance",)
-# Prove manuali per forma (proprietà, costruzione). Vanno rilette a mano.
+# Prove manuali per forma (proprietà, costruzione), in ordine di tentativo.
+# Vanno rilette a mano prima di qualsiasi promozione.
+_SUM_T0 = """rw [t0Space_iff_inseparable]
+rintro (a | a) (b | b) h
+· rw [Topology.IsEmbedding.inl.toIsInducing.inseparable_iff] at h; rw [h.eq]
+· exact absurd ((h.mem_open_iff isOpen_range_inl).1 ⟨a, rfl⟩) (by simp)
+· exact absurd ((h.mem_open_iff isOpen_range_inr).1 ⟨a, rfl⟩) (by simp)
+· rw [Topology.IsEmbedding.inr.toIsInducing.inseparable_iff] at h; rw [h.eq]"""
+_SUM_T1 = """refine ⟨fun z => ?_⟩
+rcases z with x | y <;> rw [isClosed_sum_iff]
+· refine ⟨?_, ?_⟩
+  · have e : (Sum.inl ⁻¹' {Sum.inl x} : Set X) = {x} := by ext; simp
+    rw [e]; exact isClosed_singleton
+  · have e : (Sum.inr ⁻¹' {(Sum.inl x : X ⊕ Y)} : Set Y) = ∅ := by ext; simp
+    rw [e]; exact isClosed_empty
+· refine ⟨?_, ?_⟩
+  · have e : (Sum.inl ⁻¹' {(Sum.inr y : X ⊕ Y)} : Set X) = ∅ := by ext; simp
+    rw [e]; exact isClosed_empty
+  · have e : (Sum.inr ⁻¹' {Sum.inr y} : Set Y) = {y} := by ext; simp
+    rw [e]; exact isClosed_singleton"""
 MANUAL = {
-    ("normal", "closed_subspace"): "exact hs.isClosedEmbedding_subtypeVal.normalSpace",
+    ("normal", "closed_subspace"): ["exact hs.isClosedEmbedding_subtypeVal.normalSpace"],
+    ("T0", "disjoint_union"): [_SUM_T0],
+    ("T1", "disjoint_union"): [_SUM_T1],
+    ("discrete", "quotient"): [
+        "exact ⟨eq_bot_of_singletons_open fun q => isQuotientMap_quotient_mk'.isOpen_preimage.1 (isOpen_discrete _)⟩",
+        "exact ⟨eq_bot_of_singletons_open fun q => (isOpen_coinduced).2 (isOpen_discrete _)⟩",
+    ],
 }
+
+
+def indent(tactic):
+    return "".join("  " + line + "\n" for line in tactic.splitlines())
+
+
 STANDARD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 POSITIVE = ("theorem mda_control_pos (X : Type*) [TopologicalSpace X] [T2Space X] :\n"
@@ -76,10 +107,10 @@ def run(db):
     report["bench_ok"] = pos["accepted"] and neg["outcome"] == "failed"
     for sid, form, prefix in candidates(db):
         key = form.get("property"), form.get("construction")
-        tactics = list(AUTOMATIC) + ([MANUAL[key]] if key in MANUAL else [])
+        tactics = list(AUTOMATIC) + MANUAL.get(key, [])
         entry = {"id": sid, "form": form, "tries": []}
         for tactic in tactics:
-            r = attempt(prefix + "  " + tactic + "\n", f"mda_statement_{sid}")
+            r = attempt(prefix + indent(tactic), f"mda_statement_{sid}")
             entry["tries"].append({"tactic": tactic, **r})
             if r["accepted"]:
                 entry["result"] = "automatic" if tactic in AUTOMATIC else "manual_review"
