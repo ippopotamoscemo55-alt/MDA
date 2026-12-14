@@ -1,5 +1,22 @@
 # Changelog
 
+## Lab 03 · 2026-12-14 · Claude
+
+- Prove Lean 4.19.0 della catena dallo Studio a `Core.run`:
+  - ambiente mutabile (Mutable);
+  - `validate` (Validate);
+  - tabelle di `model(m)` (Tables);
+  - operazioni a 32 bit (Bits);
+  - parser e stampa (Parse, Lex);
+  - budget (Visits).
+- Test di conformità contro engine.js per validate, tabelle, parser e decide.
+- GitHub Actions:
+  - job `studio` che esegue `verify_all.py`;
+  - job `check` con Mathlib v4.19.0, che controlla le congetture in sola lettura e produce un rapporto.
+- Estrazione automatica di `decide` da engine.js in Lean (extract.js, JsLib, JsRun) e prova di correttezza del codice estratto (DecideLink). `verify_all.py` rigenera l'estrazione e fallisce se differisce dal file registrato.
+- JsLib esteso (Map come valore, oggetti, stringhe, espressioni regolari, celle `let`); `validate` estratto in ValidateJs.lean, `validate_sound` sotto l'ipotesi `QuantStep`, test di conformità esatto su 1563 alberi. Corretti `gtE` (ordine di valutazione) e `strictEq` fra tipi diversi.
+- Test indipendente delle 24 formule di variations.py. Nessuna migrazione, database invariato.
+
 ## Lab 02 · 2026-12-13
 
 - Grammatica dei quantificatori, valutazione su spazi finiti, confronti fra formule e test delle caratterizzazioni.

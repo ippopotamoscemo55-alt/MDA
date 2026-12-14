@@ -10,21 +10,34 @@ lean = os.environ.get("LEAN", "lean")
 
 
 def verify():
+    # DecideJs.lean e ValidateJs.lean sono generati da engine.js: i file nel repository devono coincidere.
+    for preset, target in (("decide", "DecideJs.lean"), ("validate", "ValidateJs.lean")):
+        generated = subprocess.run(["node", str(root / "extract.js")], check=True, capture_output=True, text=True,
+                                   env=dict(os.environ, MDA_EXTRACT=preset)).stdout
+        if generated != (root / target).read_text():
+            raise RuntimeError(f"{target} non corrisponde a engine.js: rigenera con MDA_EXTRACT={preset} node studio/lean/extract.js")
+        print(f"{target} rigenerato da engine.js: identico", flush=True)
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "Tables"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "QuantBody"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "Tables"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
-                                    text=True, capture_output=True, timeout=90)
+                                    text=True, capture_output=True, timeout=600)
             log = report.stdout + report.stderr
             print(log, flush=True)
             if report.returncode or "sorry" in log or "axioms" not in log:
                 raise RuntimeError(f"Unverified Lean module: {name}")
-        for script in ("store_conformance.js", "table_conformance.js", "budget_conformance.js"):
+        for script in ("store_conformance.js", "table_conformance.js"):
             subprocess.run(["node", str(root/script)],env=env,check=True)
+        subprocess.run(["node", str(root/"budget_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"validate_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"validatejs_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"tables_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"parse_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"visits_conformance.js")],env=env,check=True)
         # Reuse the compiled transfer theorem for every historical witness.
         cases = Path(work)/"cases"
         subprocess.run(["node", str(root/"replay.js"), str(root.parent/"examples/campagna-T1.json"),

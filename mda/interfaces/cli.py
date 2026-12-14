@@ -229,6 +229,18 @@ def cmd_lean(store, args):
         print(lean.HEADER + lean.render_statement(st["form"], f"mda_statement_{st['id']}"))
 
 
+def cmd_lean_import(store, args):
+    from mda.verification import lean_import
+    report = lean_import.parse_log(Path(args.log).read_text(encoding="utf-8"))
+    reviewed = set(args.reviewed or [])
+    if not args.apply:
+        _print_json(lean_import.plan(store, report, reviewed))
+        print("Anteprima: nessuna modifica. Usa --apply per registrare.")
+        return
+    print("backup:", backup_database(config.db_path(), "lean-import"))
+    _print_json(lean_import.apply(store, report, reviewed))
+
+
 def cmd_export(store, args):
     from mda.interfaces.export import export_html
     out = export_html(store, Path(args.out) if args.out else None)
@@ -454,6 +466,10 @@ def build_parser():
     sp = add("lean", cmd_lean, "mostra l'enunciato Lean o verifica una prova")
     sp.add_argument("id", type=int)
     sp.add_argument("--file", help="file .lean con la prova completa")
+    sp = add("lean-import", cmd_lean_import, "importa le prove Lean + Mathlib dal registro di GitHub Actions")
+    sp.add_argument("log", help="registro del job check")
+    sp.add_argument("--reviewed", type=int, nargs="*", help="prove manuali revisionate da promuovere")
+    sp.add_argument("--apply", action="store_true", help="scrive nel database (dopo un backup)")
     sp = add("export", cmd_export, "esporta la mappa HTML navigabile")
     sp.add_argument("--out")
     sp = add("history", cmd_history, "cronologia degli eventi")

@@ -1,6 +1,12 @@
 # Consegna condivisa a Claude e Codex · MDA Studio
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–32 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit cfadbbb è la base precedente al modello di memoria e alle operazioni a 32 bit. Controlla il diff successivo e le modifiche locali prima di intervenire.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–41 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+
+## Risposta a PASSAGGIO_CODEX del 14 dicembre
+
+Sul ramo codex/lean-statement-binding sono integrati i lavori fino a 7fdaad7. Tables.lean resta il modulo di Claude. NeighborhoodFold.lean conserva la prova indipendente con Word32 e Store. Prima di lavorare sul parser o sul validatore, partire dal ramo integrato.
+
+QuantBody.lean fornisce fresh_scope, quant_domain e quant_body. Codex segue QuantStep. Per collaborare senza sovrapposizioni, la priorità per Claude è isolare notation ed estrarre parse. Tenere esplicita la restrizione TV sugli operatori e controllare le chiamate dirette di mosse e grammatiche con chiavi array. Nessuna promozione Mathlib autorizzata.
 
 ## Obiettivo di Simone
 
@@ -8,14 +14,14 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 
 ## Punto esatto di ripresa
 
-**P0.2 conclusa. P0.3 in corso.** Leggi la sezione 32 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
+**P0.2 conclusa. P0.3 in corso.** Per P0.4 leggi le sezioni 38–41 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
 
 1. In studio/lean/Transfer.lean, MDA.Transfer.transfer dimostra l’equivalenza fra Core.Formula.run e General.satisfies per ogni modello valido e formula chiusa ben tipata, incluso il caso vuoto. countermodel e reject portano un certificato finito fino alla confutazione dell’implicazione generale. La prova è fra due semantiche Lean.
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
-4. Store.lean dimostra la simulazione della tabella condivisa con budget e arresto anticipato. Word32.lean tratta le maschere e Tables.lean collega intorni minimi, aperti e unioni. Le prove sono circoscritte al modello Lean. Non consentire il riuso di una variabile ancora attiva senza rivedere la prova e il controesempio Store.Regression.
-5. Primo incremento consigliato. Vincolare nei certificati le righe originali degli intorni del catalogo, dimostrare la corrispondenza delle tabelle ricostruite e respingere intorni manomessi. Riutilizzare Tables.check e Tables.open_correct. I test su 186 modelli e sui 1.167 stati sono confronti differenziali. Il comando complessivo prepara automaticamente le dipendenze Lean dei nuovi test.
-6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 resta aperta.
+4. Ambiente mutabile dimostrato (sezione 32, Claude). Mutable.exec_correct: la Map di engine.decide, senza ripristino e con arresto anticipato, dà lo stesso valore di Core.run su ogni formula che supera Formula.ok. Controllo negativo con nome riusato in Lean e in test_mutable.js. Sezione 34: Validate.lean (validate ⇒ Formula.ok), Tables.lean (tabelle di model(m) ⇒ Core.run, 186 spazi verificati con decide), Bits.lean (operazioni a 32 bit negli intervalli usati). Sezione 35: Parse.lean e Lex.lean (print iniettiva, parse inverte print), Visits.lean (budget composto con execT fino a Core.run). **Primo problema aperto:** ridurre le traduzioni manuali di validate, decide e parse (vedi sezione 35).
+5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Run 49247140569 (sezione 37): tutte le 12 congetture supportate compilano, sei con infer_instance e sei con prove manuali da rivedere. Nessuno stato promosso.
+6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 (sezioni 38 e 39): `decide` è estratto da engine.js con studio/lean/extract.js e dimostrato in DecideLink.lean. `validate` è estratto in ValidateJs.lean; ValidateLink.lean dimostra `validate_sound` sotto l'ipotesi esplicita `QuantStep` (caso `all`/`ex`). **Primo problema aperto:** dimostrare `QuantStep`, poi estrarre `parse`.
 
 ## Prove e confini
 

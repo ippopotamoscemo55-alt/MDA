@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–32 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 31–32 documentano la verifica dei singoli esiti, del budget, degli ambienti e delle operazioni a 32 bit in P0.3. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 14 dicembre 2026.** Consultare le sezioni 26–41 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 38–41 documentano la prova per decide estratto, la verifica delle tabelle e i lemmi per validate. Il passo QuantStep resta aperto. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
 
 0. Mandato generale e contesto del progetto
 
@@ -1356,9 +1356,203 @@ Il test studio/check_local_lean.py attraversa il browser e il server per un caso
 
 **P0.3 rimane aperta.** Il prossimo obbligo riguarda gli ambienti mutabili. engine.decide riutilizza una Map fra iterazioni e rami mentre Core.bind estende un ambiente funzionale. Dimostrare che ogni scrittura su nomi locali lascia invariati i legami che un ramo successivo può leggere, anche in caso di riuso del nome in ambiti disgiunti, dominio vuoto e arresto anticipato. Seguiranno le operazioni bit a bit a 32 bit, la costruzione dei modelli e il collegamento al programma eseguito. P0.4 riguarda ancora la traduzione dalla sorgente grezza. La prova del modello di costo non sostituisce nessuno di questi passaggi.
 
-## 32. P0.3 · memoria, parole a 32 bit e tabelle finite
+## 32. P0.3 · ambiente mutabile di engine.decide dimostrato · 14 dicembre 2026 (Claude)
 
-### 32.1 Dalla tabella condivisa alla semantica
+**Risultato.** studio/lean/Mutable.lean modella la valutazione di `engine.decide` con un solo ambiente che scorre lungo il calcolo: ogni quantificatore scrive il proprio nome, non ripristina il legame precedente né a fine ciclo né all'arresto anticipato; `and`, `or` e `imp` valutano a cortocircuito, `iff` valuta entrambi i lati. Il teorema `MDA.Mutable.exec_correct` dimostra, per ogni formula con `Formula.ok s` e ogni coppia di ambienti che coincidono sui nomi attivi in `s`, che il valore di `exec` è `Formula.run` (ambiente funzionale di `Core.bind`) e che lo stato finale non ha modificato alcun nome attivo. `decide_closed` specializza alle formule chiuse partendo da un ambiente qualsiasi. Sono coperti dominio vuoto, arresto anticipato e nomi riusati in rami disgiunti. Assiomi: propext, Quot.sound.
+
+**Perché il mancato ripristino è sicuro.** `Formula.ok` vieta di quantificare su un nome già attivo. Quindi un nome scritto da un ciclo concluso non è attivo nell'ambito che prosegue, e un ramo che lo riusa lo riscrive prima di leggerlo.
+
+**Controllo negativo.** `shadowed` = ∀y ∃x ((∀x x = x) ∧ x = y) su due punti: `shadowed_rejected` (il controllo degli ambiti la rifiuta), `shadowed_functional` (vale true) e `shadowed_mutable` (il valutatore mutabile dà false) sono dimostrati con `decide`. Il JavaScript reale dà lo stesso false e `validate` la rifiuta: test studio/test_mutable.js.
+
+**Comandi eseguiti** con Lean 4.19.0 (binario ufficiale, x86_64 Linux): `python studio/lean/verify_all.py` (ora include Mutable, tutti i moduli e i 66 certificati superati, controllo negativo respinto), `node --test studio/test*js` (29 test), `python -m pytest -q` (136 test, 5 sottotest).
+
+**Limiti.** `exec` è una traduzione manuale di `decide`, non estratta dal codice: la corrispondenza riga per riga va riletta a ogni modifica di engine.js. Il budget resta in Budget.lean e non è combinato con lo stato mutabile in un solo modello. Restano aperti per P0.3 le operazioni bit a bit a 32 bit, la costruzione dei modelli (`model(m)`: interior, O, C, F, unions) e il collegamento fra `validate` di JavaScript e `Formula.ok` di Lean, su cui questo teorema si appoggia. P0.4 invariata.
+
+**Primo problema aperto.** Dimostrare che `validate` accetta solo alberi la cui traduzione soddisfa `Formula.ok` nell'ambito vuoto (oggi verificato solo sui 49 testi e tre casi negativi di core_conformance.js), poi la costruzione di `model(m)` rispetto a `Space.domain` e `Space.inside`.
+
+## 33. Controllo Lean con Mathlib su GitHub Actions
+
+Il flusso `.github/workflows/lean.yml` installa Lean 4.19.0 con elan e scarica Mathlib v4.19.0 precompilata (`lean/lakefile.toml`, stessa versione di Lean usata in `studio/lean`). Poi esegue `python3 -m mda.verification.lean_ci`, che legge il database in sola lettura e prova ogni congettura con forma supportata. Prima tenta `infer_instance`, l'unica tattica che `verify_proof` accetta in automatico. Per #39 c'è anche una prova manuale (`hs.isClosedEmbedding_subtypeVal.normalSpace`). Ogni tentativo stampa `#print axioms` e viene accettato solo se gli assiomi sono un sottoinsieme di propext, Classical.choice e Quot.sound. Il banco è valido solo se T2 => T1 compila e T1 => T2 fallisce. Il rapporto `lean-report.json` è un artefatto del job. Nessuno stato viene promosso: la promozione resta una decisione separata, da registrare con `mda lean ID --file` dove Lean e Mathlib sono disponibili.
+
+Verificato in locale: 138 test pytest, inclusi due test del rapporto con Lean simulato.
+
+Prima esecuzione reale: run 49241898231 su bbd000b, 14 dicembre 2026, conclusa con successo. Banco valido: T2 => T1 compila, T1 => T2 fallisce. Esiti con Lean 4.19.0 e Mathlib v4.19.0, assiomi entro propext, Classical.choice e Quot.sound:
+
+- compilate con `infer_instance`, nel sottoinsieme automatico: #32 (T2, somma disgiunta), #45, #46, #47 (discreto, sottospazi), #49 (discreto, prodotto), #50 (discreto, somma disgiunta);
+- compilata con prova manuale, da rivedere: #39 (normale, sottospazio chiuso) con `hs.isClosedEmbedding_subtypeVal.normalSpace`;
+- non risolte da queste tattiche: #25, #29, #36, #41 (somme disgiunte T0, T1, regolare, normale) e #48 (discreto, quoziente);
+- escluse dal generatore: #51-55 (indiscreto, classe non supportata).
+
+Gli stati nel database non sono cambiati. Gli esiti vengono dal registro del job; l'artefatto JSON richiede un accesso autenticato e non è stato scaricato qui.
+
+**Primo problema aperto:** decidere se promuovere a proved i sei casi automatici e #39 dopo revisione, registrando la prova con `mda lean ID --file` in un ambiente con Mathlib; poi scrivere prove manuali per le somme disgiunte #25, #29, #36, #41 e il quoziente #48.
+
+## 34. P0.3 · validate, tabelle di model(m) e operazioni a 32 bit
+
+**Validate.lean.** `check` riproduce il controllo di tipo di `validate` in engine.js, senza generatori e senza i limiti di dimensione (180 nodi, profondità 32, dieci quantificatori, forma del nome legato). Quei limiti rendono `validate` solo più restrittivo. `formula` e `term` riproducono `certificate.syntax`. Teorema `formula_ok`: se `check` accetta un albero come proposizione in uno scope, la traduzione esiste e soddisfa `Formula.ok` nello stesso scope. `validate_ok` è il caso dello scope vuoto. Assiomi: propext, Quot.sound.
+
+`validate_conformance.js` confronta il modello con il `validate` reale:
+- 450 alberi accettati (49 dal corpus, gli altri da un generatore tipato con mutazioni). Per ciascuno `check` dà proposizione e `Formula.text` della traduzione coincide con `print`.
+- 900 alberi rifiutati da `validate`, tutti rifiutati anche dal modello. Altri 229 alberi rifiutati solo per i limiti di dimensione sono contati a parte.
+- Controlli negativi nel kernel: nome riusato sotto quantificatore e variabile libera.
+
+Il confronto di massa usa `#eval` e non è una prova nel kernel.
+
+**Tables.lean.** `Tables` contiene le tabelle che `model(m)` esporta: interno di ogni sottoinsieme, aperti, chiusi, famiglie e unioni. `Tables.sound` le confronta in modo decidibile con `Core.Space`. `execT` è il valutatore mutabile di `decide` con letture da tabella; LIMIT sulle famiglie oltre tre punti diventa `none`. Teorema `execT_correct`: con tabelle valide, ogni esito booleano coincide con `Mutable.exec`. `decideT_closed` lo porta a `Core.run` per le formule chiuse ben tipate. Assiomi: propext, Quot.sound. `tables_conformance.js` esporta le tabelle dei 186 spazi di spaces.json e verifica `sound` con `decide` nel kernel (circa 50 secondi).
+
+**Bits.lean.** Le operazioni `&`, `|`, `^`, `~` e `<<` di JavaScript sono modellate con `Int32` di Lean e `.toInt` come Number risultante. Negli intervalli effettivi coincidono con le operazioni su `Nat` di `Tables`, verificato con `decide` su tutti i casi:
+- punti < 5 e insiemi < 32;
+- con le famiglie, insiemi < 8 e famiglie < 256.
+
+Controllo negativo: `1 << 32` vale 1.
+
+Comandi provati con Lean 4.19.0: compilazione dei tre moduli, `node validate_conformance.js`, `node tables_conformance.js`, `node --test studio/test*js` (29 test superati), `python3 -m pytest -q` (138 test superati).
+
+Limiti:
+- `execT` e `check` restano traduzioni manuali di `decide` e `validate`. I test di conformità le confrontano con il codice, ma non lo dimostrano.
+- I generatori di grammatica non sono modellati.
+- L'uguaglianza fra Number di JavaScript e `Int32.toInt` resta un'ipotesi sulla semantica ECMAScript.
+
+Il budget è composto nella sezione 35.
+
+## 35. P0.4 · parser e composizione con il budget
+
+**Parse.lean.** Il parser di `parse` è modellato sui token come discesa ricorsiva con contatore di passi. Teorema `parse_toks`: sugli alberi ben formati il parser ricostruisce l'albero dai token di `print`. Un albero è ben formato se ha simboli ammessi e liste non vuote con un simbolo in testa. Ne segue `toks_injective`.
+
+**Lex.lean.** `lex` riproduce l'espressione regolare `/[^\s()]+|[()]/g` e `printC` riproduce `print`. Teorema `lex_print`: se i simboli sono non vuoti e privi di spazi e parentesi, `lex (printC t)` coincide con i token di `t`. Seguono due conseguenze:
+- `parse_print`: il parser ricostruisce l'albero dal testo stampato;
+- `print_injective`: testo stampato uguale implica albero uguale.
+
+Il `Formula.text` usato nei certificati identifica quindi un solo albero. Assiomi: propext, Quot.sound.
+
+`parse_conformance.js` lavora su 58 alberi: corpus, notazioni espanse e famiglie. Verifica che `parse(print(t))` sia uguale a `t` in JavaScript. Con `#eval` verifica anche che `printC` coincida con `print` e che Lean ricostruisca l'albero.
+
+**Visits.lean.** `execTB` aggiunge a `execT` il contatore di visite di `decide` con i costi di `Budget.compile`. Teorema `budget_sound`: un esito con budget coincide con quello senza budget. `decide_sound` ne ricava la catena per una formula chiusa ben tipata: tabelle valide, budget e LIMIT, poi `Core.run`. Assiomi: propext, Quot.sound.
+
+Catena attuale dal testo al valore:
+1. `print_injective` lega il testo canonico all'albero.
+2. `validate_ok` lega l'albero accettato a una formula `Formula.ok`.
+3. Per le tabelle di spaces.json valgono `Tables.sound` (decide) e `decide_sound` (fino a `Core.run`).
+4. `Transfer.transfer` porta `Core.run` alla semantica generale.
+
+`visits_conformance.js` esegue `execTB` con `#eval` e `engine.decide` sugli stessi casi: 250 alberi (corpus e generatore tipato), 12 spazi, budget 7, 40, 400 e 4000. Le 12.000 esecuzioni coincidono nel valore e nelle visite residue; 7.412 terminano con LIMIT. Budget più alti fanno crescere la catena di chiusure dell'ambiente in `#eval` oltre la pila.
+
+Ipotesi rimaste:
+- le traduzioni manuali `check`, `execTB`, `term`/`items` e `lex` corrispondono al codice JavaScript; i test di conformità le confrontano senza dimostrarlo;
+- la semantica ECMAScript di Number e `Int32`;
+- l'espansione delle notazioni, controllata solo dal round trip;
+- runtime, compilatore di Lean e motore JavaScript.
+
+**Primo problema aperto:** ridurre le traduzioni manuali, per esempio estraendo `check` e `execTB` in JavaScript da Lean, oppure dimostrando l'equivalenza su un interprete JavaScript formalizzato. In alternativa, tornare alle congetture di preservazione con Mathlib (sezione 33).
+
+## 36. Revisione indipendente delle variazioni e dei casi indecisi
+
+**Le 24 formule di variations.py.** Ho classificato a mano i sei ordini dei quantificatori per le quattro matrici:
+- `xyUV` dà T₀, T₁, T₂ e chiusure disgiunte (Urysohn);
+- `xUyV` dà T_D con la sola distinzione, altrimenti discreto;
+- `xUVy` dà T₁⁄₂ con la sola distinzione, altrimenti discreto;
+- `UxyV` e `UxVy` danno T₁ con la sola distinzione, altrimenti al più un punto;
+- `UVxy` dà sempre al più un punto.
+
+La classificazione coincide con `interpretation()`. `tests/test_variations_independent.py` la confronta per calcolo con definizioni scritte da zero sui soli aperti, su tutti i 186 spazi fino a cinque punti. Lo stesso test controlla le implicazioni della catena sul campione e che nel finito T₁, T₂, chiusure disgiunte e discreto coincidano. È un controllo finito. Le equivalenze T_D e T₁⁄₂ sono dimostrate in Lean da Separation.lean (`oneEarly_iff_TD`, `bothEarly_iff_THalf`).
+
+**I 40 casi indecisi del laboratorio.**
+- I 16 dedotti richiedono solo due lemmi classici: compatto e T₂ implica regolare, compatto e regolare implica normale senza T₁. Entrambi si trovano in Engelking, General Topology, 3.1.9 e dintorni. Nel primo argomento di `COMPACT_RULES` va esplicitato che un chiuso di un compatto è compatto.
+- I 24 confutati hanno tutti come conclusione il discreto e sono confutati da [0,1], che soddisfa tutte le altre proprietà di base. Ho controllato le proprietà di [0,1] nel catalogo.
+
+`lean_ci` compila ora i due lemmi con Mathlib, insieme alle congetture.
+
+## 37. Mathlib: tutte le congetture di preservazione supportate compilano
+
+Run 49247140569 su aa0691f, 14 dicembre 2026, con Lean 4.19.0 e Mathlib v4.19.0. Entrambi i job sono riusciti e il banco di controllo è valido. Su Actions passano anche il job `studio` (`verify_all.py` completo) e i 29 test Node.
+
+- Compilate con `infer_instance`: #32, #45, #46, #47, #49, #50.
+- Compilate con prove manuali in `mda/verification/lean_ci.py` da rileggere:
+  - #25, T₀ della somma, tramite inseparabilità e immersioni;
+  - #29, T₁ della somma, perché l'immagine di un singoletto tramite un'immersione chiusa è chiusa;
+  - #36, regolare della somma, con intorni chiusi immagine;
+  - #39, normale del sottospazio chiuso;
+  - #41, normale della somma, unendo le separazioni nelle due componenti;
+  - #48, discreto del quoziente.
+- Regole del laboratorio compilate: compatto e T₂ implica regolare, compatto e regolare implica normale.
+- Escluse dal generatore: #51–55, classe indiscreta.
+
+Ogni prova accettata usa solo propext, Classical.choice e Quot.sound. Il database non è cambiato. Le prove manuali escono dal sottoinsieme di `verify_proof`, quindi la promozione a proved richiede una decisione di Simone e un modo per registrare l'evidenza prodotta su Actions.
+
+**Primo problema aperto:** decidere la promozione e definire come importare nel database il rapporto di Actions (commit, run, sorgente, assiomi). Poi estendere il generatore alla classe indiscreta.
+
+## 38. P0.4 · decide estratto automaticamente da engine.js e dimostrato · 14 dicembre 2026 (Claude)
+
+La traduzione manuale di `decide` è sostituita da un'estrazione meccanica. La catena dal codice JavaScript a `Core.run` è ora dimostrata in Lean, salvo le ipotesi elencate sotto.
+
+**JsLib.lean.** Semantica del sottoinsieme di JavaScript usato da `decide`:
+- valori: undefined, null, booleani, interi, stringhe, array, oggetti;
+- `ToBoolean`, `===`, `typeof`, accesso a campi e indici, `ToInt32` e gli operatori `& | ^ ~ <<` in complemento a due;
+- stato: la `Map` dell'ambiente e `budget.left`;
+- eccezioni: LIMIT, `fail`, carburante, costrutto non supportato;
+- istruzioni: `return`, `if`, `const`/`let`, destrutturazione, `for...of` con uscita anticipata, `switch` con ricaduta.
+
+**extract.js.** Legge engine.js con acorn 8.19.2, trova `quant` e `decide` e genera DecideJs.lean usando solo JsLib. Il sottoinsieme è chiuso: un costrutto non previsto interrompe la traduzione con un errore. I corpi dei cicli diventano definizioni separate, con la ricorsione passata come parametro. Le definizioni generate sono `quant`, `ev_for1`, `ev` e `decide`. DecideJs.lean riporta lo SHA-256 di engine.js. `verify_all.py` lo rigenera e si ferma se il file nel repository è diverso.
+
+**JsRun.lean.** Regole di esecuzione simbolica per ogni combinatore, valide per qualunque programma generato. Una regola dimostrata con `rfl` sarebbe usata da `simp` come riscrittura definizionale e costringerebbe il kernel a ricontrollare per riduzione l'intero programma. Per questo ogni regola ha una prova non definizionale, e `condR`, `optR` e `thenR` lasciano chiusi i rami non scelti.
+
+**DecideLink.lean.** Codifica `encF`, `encT` e `encA` degli alberi come array, e `encS` dell'oggetto restituito da `model(m)`. Teoremi:
+- `ev_term`: su un termine ben tipato, `ev` restituisce `valT` e consuma `Budget.nodes` visite, oppure LIMIT se il budget non basta;
+- `ev_atom`: su un atomo restituisce `runT` con costo `Budget.atomCost`;
+- `loop`: il ciclo generato coincide con `scanB`, elemento per elemento;
+- `ev_formula`: su una formula `Formula.ok` l'esito coincide con `execTB`, valore, budget residuo e LIMIT, con l'ambiente JS coerente con quello di Lean;
+- `decide_correct`: ogni valore restituito da `decide` estratto è `Formula.run` sullo spazio delle tabelle;
+- `decide_limit`: l'unico errore possibile è LIMIT.
+
+Ipotesi dei teoremi: `Tables.sound`, `shape` (n ≤ 30, lunghezze delle tabelle, famiglie solo con n ≤ 4), formula chiusa `Formula.ok`, carburante maggiore dell'altezza della formula. `tables_conformance.js` verifica `sound` e `shape` con `decide` per i 186 spazi di spaces.json. Assiomi: propext, Classical.choice, Quot.sound.
+
+Comandi provati in locale, con Lean 4.19.0 ufficiale e acorn in `ACORN`: `node studio/lean/extract.js` e la compilazione di JsLib, JsRun, DecideJs e DecideLink (circa 25 secondi), poi `verify_all.py`. In CI il job `studio` installa acorn con npm.
+
+Base fidata rimasta:
+- acorn e la traduzione sintattica di extract.js;
+- la corrispondenza fra le regole di JsLib e la specifica ECMAScript per i valori che il sottoinsieme produce;
+- la codifica `encS` dell'oggetto di `model(m)` per i campi letti da `decide`;
+- il compilatore e il kernel di Lean, il motore JavaScript.
+
+`visits_conformance.js` continua a confrontare `engine.decide` con `execTB` su 12.000 esecuzioni. Con `ev_formula` lo stesso confronto vale anche per il codice estratto.
+
+**Primo problema aperto:** applicare la stessa estrazione a `validate` e a `parse`, che usano `Map`, espressioni regolari e stringhe. Il passo successivo è estendere JsLib a quei costrutti.
+
+## 39. P0.4 · validate estratto da engine.js · 14 dicembre 2026 (Claude)
+
+`validate` è ora tradotto in Lean da extract.js (`MDA_EXTRACT=validate`, file ValidateJs.lean), come `decide` nella sezione 38. Il file nel repository deve coincidere con la rigenerazione; `verify_all.py` controlla entrambi i preset.
+
+**JsLib esteso.** I nuovi costrutti valgono per qualunque funzione estratta:
+- `Map` come valore (`Val.map`, chiavi testuali): `new Map()`, `new Map(m)`, `has`, `get`; `set` solo su una Map appena creata, così non ci sono alias;
+- oggetti letterali costanti (`operators`, `ret`), `Object.hasOwn`;
+- `ToPropertyKey` (`toKey`): un array usato come chiave diventa l'elenco dei suoi elementi separati da virgole;
+- `+` fra numeri o fra stringhe, `>`, `?:`, `slice`, `map` con funzione freccia, `join` (`joinWith`);
+- variabili `let` modificate solo con `++` da una funzione annidata: celle nell'ambiente con chiave `%nome`. Il traduttore rifiuta le funzioni che usano anche la Map dell'ambiente;
+- espressioni regolari senza flag `u`, `i`, `m`, `y`: classi, sequenze, alternative, ripetizioni avide, ancore; `test` e `match` con flag `g`. Un testo con caratteri fuori dal piano di base dà `unsupported`;
+- parametri con valore predefinito, applicato quando l'argomento è `undefined`;
+- `===` fra un valore primitivo e un oggetto dà `false`; due oggetti restano `unsupported` (identità).
+
+Correzioni rispetto alla versione della sezione 38: `gtE` valutava l'operando destro per primo; `strictEq` dava `unsupported` fra tipi diversi. DecideLink compila invariato.
+
+**Conformità.** `validatejs_conformance.js` confronta l'esito di `engine.validate` con ValidateJs su 1563 alberi (360 accettati, 1203 rifiutati, 4 con generatori), inclusi i limiti di dimensione, profondità, quantificatori e nome legato, che Validate.lean non modella. Accordo esatto: stesso valore o rifiuto con `fail`. È un confronto `#eval`, non una prova.
+
+**Comportamento trovato.** `engine.validate` accetta alberi con un operatore non testuale, ad esempio `[["not"], ["all","x","X",["eq","x","x"]]]`, perché `Object.hasOwn` e `operators[op]` convertono l'array nella stringa `not`. Validate.lean dichiarava che questi alberi sono sempre rifiutati: l'affermazione è falsa per `validate` preso da solo. `parse` non produce questi alberi, perché richiede una stringa in prima posizione. Gli altri percorsi che chiamano `validate` (grammatiche, mosse) vanno controllati.
+
+**ValidateLink.lean.** `TV` descrive gli alberi di simboli, con una stringa in testa a ogni array; `toTree` li porta nel tipo `Tree` di Validate.lean; `CtxRel` lega la Map dei tipi allo scope. Teoremi:
+- `visit_sound`: ogni chiamata di `visit` che termina restituisce il tipo calcolato da `Validate.check`, per foglie, operatori sconosciuti e i 20 operatori di `operators`;
+- `validate_sound`: se `validate(t)` termina senza eccezione su un albero `TV`, `check` accetta `toTree t` come proposizione e il valore restituito è `t`. Con `Validate.validate_ok` si ottiene `Formula.ok`.
+
+Entrambi valgono sotto l'ipotesi esplicita `QuantStep t`, il passo induttivo per `all` ed `ex`, non ancora dimostrato. Assiomi: propext, Classical.choice, Quot.sound; nessun `sorry`.
+
+La prova usa una tattica di inversione (`inv1`): dall'esecuzione terminata con `ok` apre la prima azione ignota, divide sulle condizioni e scarta i rami che sollevano eccezioni. Gli operatori sono trattati con una sola inversione a `op` simbolico e una divisione finale sui 20 nomi; la firma concatenata dei tipi degli argomenti è invertita da `fin_op` (`tyStrs_parse`). Compilazione circa 75 secondi.
+
+Comandi provati in locale con Lean 4.19.0 ufficiale: rigenerazione dei due preset di extract.js, compilazione di JsLib, JsRun, ValidateJs, DecideLink e ValidateLink, `validatejs_conformance.js`, `verify_all.py`.
+
+**Primo problema aperto:** dimostrare `QuantStep`. Il tentativo diretto con `inv1` si blocca perché le scelte di `orE` lasciano catene di prosecuzioni annidate nell'equazione della testa; spingere la prosecuzione dentro i rami (`thenR_condR`) supera il limite di tempo. Si consiglia un lemma separato per ciascuna forma di argomenti (`[x, k, b]` e le altre lunghezze), con l'ipotesi induttiva applicata subito dopo la chiamata ricorsiva. Poi estendere l'estrazione a `parse`, che ha già le espressioni regolari in JsLib.
+
+## 40. P0.3 · memoria, parole a 32 bit e tabelle finite
+
+### 40.1 Dalla tabella condivisa alla semantica
 
 In studio/lean/Store.lean l’interprete usa una Std.HashMap di nomi e naturali. Ogni ramo riceve la tabella restituita dal precedente. Non avviene alcun ripristino automatico delle variabili locali. L’invariante riguarda soltanto i nomi attivi nell’ambito esterno. Alla fine di un quantificatore possono rimanere valori locali nella tabella. Leggerli fuori dal loro ambito è escluso dal controllo di tipi e legami.
 
@@ -1372,13 +1566,13 @@ Store.simulation dimostra che per un contesto valido, una formula ben tipata e s
 
 La variabile interna riusa un nome ancora attivo. L’interprete funzionale ritrova il punto esterno e fallisce per 1. La tabella senza ripristino trattiene 0 e restituisce vero. Il validatore respinge questo albero. Store.Regression conserva il caso, con un controllo eseguibile per il risultato della tabella. Se si vuole consentire il mascheramento di variabili occorre prima introdurre nomi freschi o ripristinare il legame precedente.
 
-### 32.2 Rappresentazione numerica e costruzione delle tabelle
+### 40.2 Rappresentazione numerica e costruzione delle tabelle
 
 Word32.lean usa BitVec 32. Dimostra la correttezza degli operatori numerici usati per gli insiemi entro i limiti dichiarati, compreso il criterio di inclusione che usa un complemento bit a bit. evalSet_signed riguarda i termini. atom_correct collega gli otto predicati alla loro interpretazione matematica. Lo spostamento di 31 bit può produrre il segno negativo e la distanza 32 si riduce a zero. Questi sono controlli di confine, non un’autorizzazione ad aumentare la dimensione degli spazi.
 
-Tables.lean confronta due definizioni di interno. Se la lista di aperti è valida e ciascun intorno indicato è aperto, contiene il punto ed è incluso in ogni aperto che lo contiene, il calcolo mediante intorni minimi coincide con il calcolo tramite unione degli aperti contenuti. init_inside e init_union collegano le riduzioni a 32 bit ai corrispondenti risultati su naturali. Store.run usa le tabelle specificate da Core. La loro costruzione è verificata separatamente sotto queste ipotesi.
+NeighborhoodFold.lean confronta due definizioni di interno. Se la lista di aperti è valida e ciascun intorno indicato è aperto, contiene il punto ed è incluso in ogni aperto che lo contiene, il calcolo mediante intorni minimi coincide con il calcolo tramite unione degli aperti contenuti. init_inside e init_union collegano le riduzioni a 32 bit ai corrispondenti risultati su naturali. Store.run usa le tabelle specificate da Core. La loro costruzione è verificata separatamente sotto queste ipotesi.
 
-### 32.3 Controlli riproducibili e limite della conclusione
+### 40.3 Controlli riproducibili e limite della conclusione
 
 Il comando python studio/lean/verify_all.py compila i moduli e prepara i file temporanei richiesti dai controlli differenziali.
 
@@ -1386,4 +1580,16 @@ Il comando python studio/lean/verify_all.py compila i moduli e prepara i file te
 - table_conformance.js confronta 186 modelli del catalogo, 5.063 interni e 2.358 unioni di famiglie. Controlla la validità dei modelli e la condizione sugli intorni minimi con valutazione eseguibile Lean. Non dimostra che il catalogo esaurisca le topologie a meno di omeomorfismo.
 - budget_conformance.js confronta i risultati di JavaScript, Budget e Store alle tre soglie della sezione 31. I conteggi dei diversi controlli si sovrappongono.
 
-**P0.3 resta aperta.** Il teorema riguarda un interprete Lean che riproduce le scelte operative del motore. Non è una derivazione dal sorgente ECMAScript. Il controllo eseguibile delle tabelle non autentica un archivio esterno. Prossimo incremento consigliato, collegare l’identità del modello al dato di partenza con un certificato che controlli la lista degli intorni e la ricostruzione delle tabelle prima del trasferimento. Tenere separata la questione della corrispondenza con l’eseguibile. P0.4 resta dedicata alla traduzione dalla sorgente grezza.
+**P0.3 resta aperta.** Il teorema riguarda un interprete Lean che riproduce le scelte operative del motore. Non è una derivazione dal sorgente ECMAScript. Il controllo eseguibile delle tabelle non autentica un archivio esterno. Obiettivo ulteriore per i certificati. Collegare l’identità del modello al dato di partenza con un certificato che controlli la lista degli intorni e la ricostruzione delle tabelle prima del trasferimento. Tenere separata la questione della corrispondenza con l’eseguibile. P0.4 resta dedicata alla traduzione dalla sorgente grezza.
+
+## 41. P0.4 · contesto e corpo dei quantificatori
+
+Integrazione di claude/lab-revisione fino a 7fdaad7 con e21ad85. La sezione 32 di e21ad85 è ora la 40. Il modulo indipendente che ricostruisce le tabelle è stato rinominato NeighborhoodFold per preservare Tables e i suoi utilizzatori. I due confronti sono inclusi in verify_all.py.
+
+In QuantBody.lean, nello spazio dei nomi MDA.ValidateLink, tre lemmi preparano il passo induttivo della sezione 39.
+
+- fresh_scope deduce dall’assenza di x nella Map che lo scope formale non assegna alcun dominio a x. Dopo l’inserimento, la relazione CtxRel vale ancora per ogni nome.
+- quant_domain ricava dal successo di includes su una chiave stringa il dominio riconosciuto da dom e il tipo usato per il nuovo legame. X dà p, F dà f, O, C e S danno s.
+- quant_body usa IH sul corpo con la Map estesa. Se la chiamata restituisce il tipo b, check assegna b al quantificatore completo, sia per all sia per ex.
+
+Rimane da dedurre dall’esecuzione di visit la forma a tre argomenti, la natura di stringa dei due nomi, il superamento dei controlli e il risultato della chiamata interna. Solo allora si potrà eliminare QuantStep dalle ipotesi di validate_sound. Restano distinti il vincolo TV, la correttezza dell’estrattore e il passaggio dal testo a un albero ammesso.

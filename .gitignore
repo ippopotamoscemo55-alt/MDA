@@ -7,3 +7,6 @@ database/backups/*.db
 exports/*.html
 exports/*.json
 lean/build/
+lean/.lake/
+studio/lean/node_modules/
+studio/lean/package-lock.json

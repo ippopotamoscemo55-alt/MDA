@@ -1,0 +1,70 @@
+name: lean-mathlib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "lean/**"
+      - "studio/**"
+      - "mda/verification/**"
+      - ".github/workflows/lean.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installa elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake
+          key: lean-${{ hashFiles('lean/lakefile.toml', 'lean/lean-toolchain') }}
+      - name: Scarica Mathlib precompilata
+        working-directory: lean
+        run: |
+          lake update
+          lake exe cache get
+          lake env lean --version
+      - name: Controlla congetture
+        env:
+          MDA_LEAN_PROJECT: ${{ github.workspace }}/lean
+          MDA_LEAN_CMD: lake env lean
+        run: python3 -m mda.verification.lean_ci --out lean-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lean-report
+          path: |
+            lean-report.json
+            lean/lake-manifest.json
+
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Installa Lean 4.19.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Prove e conformità di MDA Studio
+        run: |
+          lean --version
+          npm install --no-save --prefix studio/lean acorn@8.19.2
+          node --test studio/test*js
+          LEAN=lean python3 studio/lean/verify_all.py
