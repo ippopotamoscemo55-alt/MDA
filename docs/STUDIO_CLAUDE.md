@@ -1,6 +1,6 @@
 # Consegna condivisa a Claude e Codex · MDA Studio
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–35 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–37 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
 
 ## Obiettivo di Simone
 
@@ -14,7 +14,7 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
 4. Ambiente mutabile dimostrato (sezione 32, Claude). Mutable.exec_correct: la Map di engine.decide, senza ripristino e con arresto anticipato, dà lo stesso valore di Core.run su ogni formula che supera Formula.ok. Controllo negativo con nome riusato in Lean e in test_mutable.js. Sezione 34: Validate.lean (validate ⇒ Formula.ok), Tables.lean (tabelle di model(m) ⇒ Core.run, 186 spazi verificati con decide), Bits.lean (operazioni a 32 bit negli intervalli usati). Sezione 35: Parse.lean e Lex.lean (print iniettiva, parse inverte print), Visits.lean (budget composto con execT fino a Core.run). **Primo problema aperto:** ridurre le traduzioni manuali di validate, decide e parse (vedi sezione 35).
-5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Prima esecuzione (run 49241898231): #32, #45, #46, #47, #49, #50 compilano con infer_instance, #39 con prova manuale da rivedere; #25, #29, #36, #41, #48 aperte. Nessuno stato promosso.
+5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Run 49247140569 (sezione 37): tutte le 12 congetture supportate compilano, sei con infer_instance e sei con prove manuali da rivedere. Nessuno stato promosso.
 6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 ha una prima tappa (sezione 35); restano le traduzioni manuali.
 
 ## Prove e confini

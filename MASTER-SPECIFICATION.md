@@ -1461,3 +1461,22 @@ La classificazione coincide con `interpretation()`. `tests/test_variations_indep
 - I 24 confutati hanno tutti come conclusione il discreto e sono confutati da [0,1], che soddisfa tutte le altre proprietà di base. Ho controllato le proprietà di [0,1] nel catalogo.
 
 `lean_ci` compila ora i due lemmi con Mathlib, insieme alle congetture.
+
+## 37. Mathlib: tutte le congetture di preservazione supportate compilano
+
+Run 49247140569 su aa0691f, 14 dicembre 2026, con Lean 4.19.0 e Mathlib v4.19.0. Entrambi i job sono riusciti e il banco di controllo è valido. Su Actions passano anche il job `studio` (`verify_all.py` completo) e i 29 test Node.
+
+- Compilate con `infer_instance`: #32, #45, #46, #47, #49, #50.
+- Compilate con prove manuali in `mda/verification/lean_ci.py` da rileggere:
+  - #25, T₀ della somma, tramite inseparabilità e immersioni;
+  - #29, T₁ della somma, perché l'immagine di un singoletto tramite un'immersione chiusa è chiusa;
+  - #36, regolare della somma, con intorni chiusi immagine;
+  - #39, normale del sottospazio chiuso;
+  - #41, normale della somma, unendo le separazioni nelle due componenti;
+  - #48, discreto del quoziente.
+- Regole del laboratorio compilate: compatto e T₂ implica regolare, compatto e regolare implica normale.
+- Escluse dal generatore: #51–55, classe indiscreta.
+
+Ogni prova accettata usa solo propext, Classical.choice e Quot.sound. Il database non è cambiato. Le prove manuali escono dal sottoinsieme di `verify_proof`, quindi la promozione a proved richiede una decisione di Simone e un modo per registrare l'evidenza prodotta su Actions.
+
+**Primo problema aperto:** decidere la promozione e definire come importare nel database il rapporto di Actions (commit, run, sorgente, assiomi). Poi estendere il generatore alla classe indiscreta.

@@ -14,10 +14,9 @@ Tutto con il binario ufficiale di Lean 4.19.0, senza Mathlib, tramite `python3 s
 
 Assiomi: propext e Quot.sound. Nessun `sorry`.
 
-Con Mathlib v4.19.0 su GitHub Actions (run 49241898231):
+Con Mathlib v4.19.0 su GitHub Actions (run 49247140569):
 - #32, #45, #46, #47, #49 e #50 compilano con `infer_instance`;
-- #39 compila con una prova manuale da rivedere;
-- #25, #29, #36, #41 e #48 restano aperte;
+- #25, #29, #36, #39, #41 e #48 compilano con prove manuali da rivedere, in `lean_ci.py`;
 - nessuno stato è stato promosso.
 
 ## Recuperato dalla sessione precedente
