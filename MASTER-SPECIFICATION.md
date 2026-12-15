@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–31 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. La sezione 31 registra il controllo dei singoli esiti e la semantica del budget in P0.3. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 15 dicembre 2026.** Il ramo codex/lean-statement-binding integra il contributo 7cb7ffc di Claude. Leggere §§48–52 e le ipotesi di §38. La priorità è la semantica comune. Il corpus dei risultati deve emergere dalle campagne e dalle necessità dimostrative. La corrispondenza con l’intero programma JavaScript rimane aperta.
 
 0. Mandato generale e contesto del progetto
 
@@ -1559,7 +1559,65 @@ La catena è ora: `parse` (manuale, Parse.lean e Lex.lean) → `validate` estrat
 
 **Primo problema aperto:** estrarre `parse`. Le espressioni regolari e `match` con flag `g` sono già in JsLib. Mancano `notation` (Map con funzioni come valori, spread `...parts.slice(1)`) e la chiamata a `print`. Va poi dimostrato che l'albero restituito soddisfa `TV` e coincide con `Parse.lean`.
 
-## 40. P0.4 · parse estratto da engine.js e catena completa sul testo · 14 dicembre 2026 (Claude)
+## 40. P0.3 · memoria, parole a 32 bit e tabelle finite
+
+### 40.1 Dalla tabella condivisa alla semantica
+
+In studio/lean/Store.lean l’interprete usa una Std.HashMap di nomi e naturali. Ogni ramo riceve la tabella restituita dal precedente. Non avviene alcun ripristino automatico delle variabili locali. L’invariante riguarda soltanto i nomi attivi nell’ambito esterno. Alla fine di un quantificatore possono rimanere valori locali nella tabella. Leggerli fuori dal loro ambito è escluso dal controllo di tipi e legami.
+
+Store.simulation dimostra che per un contesto valido, una formula ben tipata e supportata e qualunque budget, il risultato coincide con quello del programma funzionale Budget e i legami attivi si conservano anche quando il calcolo si interrompe. Store.closed rende il risultato di una formula chiusa indipendente dal contenuto iniziale della tabella. Store.sound collega il valore booleano a General.satisfies e il residuo al costo. Store.exhausted caratterizza l’esaurimento delle visite. Si assumono al massimo cinque punti, ridotti a tre quando compare una quantificazione sulle famiglie.
+
+**Perché serve il controllo degli ambiti.** Sullo spazio di due punti con aperti ∅, {0} e {0,1}, si consideri l’albero volutamente escluso dal linguaggio
+
+```
+(all x X (and (ex x X (eq x x)) (open (sing x))))
+```
+
+La variabile interna riusa un nome ancora attivo. L’interprete funzionale ritrova il punto esterno e fallisce per 1. La tabella senza ripristino trattiene 0 e restituisce vero. Il validatore respinge questo albero. Store.Regression conserva il caso, con un controllo eseguibile per il risultato della tabella. Se si vuole consentire il mascheramento di variabili occorre prima introdurre nomi freschi o ripristinare il legame precedente.
+
+### 40.2 Rappresentazione numerica e costruzione delle tabelle
+
+Word32.lean usa BitVec 32. Dimostra la correttezza degli operatori numerici usati per gli insiemi entro i limiti dichiarati, compreso il criterio di inclusione che usa un complemento bit a bit. evalSet_signed riguarda i termini. atom_correct collega gli otto predicati alla loro interpretazione matematica. Lo spostamento di 31 bit può produrre il segno negativo e la distanza 32 si riduce a zero. Questi sono controlli di confine, non un’autorizzazione ad aumentare la dimensione degli spazi.
+
+NeighborhoodFold.lean confronta due definizioni di interno. Se la lista di aperti è valida e ciascun intorno indicato è aperto, contiene il punto ed è incluso in ogni aperto che lo contiene, il calcolo mediante intorni minimi coincide con il calcolo tramite unione degli aperti contenuti. init_inside e init_union collegano le riduzioni a 32 bit ai corrispondenti risultati su naturali. Store.run usa le tabelle specificate da Core. La loro costruzione è verificata separatamente sotto queste ipotesi.
+
+### 40.3 Controlli riproducibili e limite della conclusione
+
+Il comando python studio/lean/verify_all.py compila i moduli e prepara i file temporanei richiesti dai controlli differenziali.
+
+- store_conformance.js osserva le letture e lo stato finale della Map del motore con dieci formule e cinque modelli, dal budget zero al costo più uno. I 1.167 casi includono 1.067 interruzioni intenzionali. Nessuna lettura di un nome assente è stata osservata.
+- table_conformance.js confronta 186 modelli del catalogo, 5.063 interni e 2.358 unioni di famiglie. Controlla la validità dei modelli e la condizione sugli intorni minimi con valutazione eseguibile Lean. Non dimostra che il catalogo esaurisca le topologie a meno di omeomorfismo.
+- budget_conformance.js confronta i risultati di JavaScript, Budget e Store alle tre soglie della sezione 31. I conteggi dei diversi controlli si sovrappongono.
+
+**P0.3 resta aperta.** Il teorema riguarda un interprete Lean che riproduce le scelte operative del motore. Non è una derivazione dal sorgente ECMAScript. Il controllo eseguibile delle tabelle non autentica un archivio esterno. Obiettivo ulteriore per i certificati. Collegare l’identità del modello al dato di partenza con un certificato che controlli la lista degli intorni e la ricostruzione delle tabelle prima del trasferimento. Tenere separata la questione della corrispondenza con l’eseguibile. P0.4 resta dedicata alla traduzione dalla sorgente grezza.
+
+## 41. P0.4 · contesto e corpo dei quantificatori (passaggio storico)
+
+Integrazione di claude/lab-revisione fino a 7fdaad7 con e21ad85. La sezione 32 di e21ad85 è ora la 40. Il modulo indipendente che ricostruisce le tabelle è stato rinominato NeighborhoodFold per preservare Tables e i suoi utilizzatori. I due confronti sono inclusi in verify_all.py.
+
+In QuantBody.lean, nello spazio dei nomi MDA.ValidateLink, tre lemmi preparano il passo induttivo della sezione 39.
+
+- fresh_scope deduce dall’assenza di x nella Map che lo scope formale non assegna alcun dominio a x. Dopo l’inserimento, la relazione CtxRel vale ancora per ogni nome.
+- quant_domain ricava dal successo di includes su una chiave stringa il dominio riconosciuto da dom e il tipo usato per il nuovo legame. X dà p, F dà f, O, C e S danno s.
+- quant_body usa IH sul corpo con la Map estesa. Se la chiamata restituisce il tipo b, check assegna b al quantificatore completo, sia per all sia per ex.
+
+Prima di ValidateQuant restava da dedurre dall’esecuzione di visit la forma a tre argomenti, la natura di stringa dei due nomi, il superamento dei controlli e il risultato della chiamata interna. Il lemma validate_correct ha poi chiuso questo obbligo. Restano distinti il vincolo TV, la correttezza dell’estrattore e il passaggio dal testo a un albero ammesso.
+
+## 42. P0.4 · dal parser sui token al validatore e ripresa delle campagne
+
+Codex ha verificato il confine sintattico indicato in PASSAGGIO_CODEX, sulla base di 7fdaad7 integrata in 0e92780.
+
+In ParseTV.lean, value e values traducono le espressioni del parser in valori di JsLib. Il teorema parsed_shape dimostra per induzione simultanea sul carburante che ogni successo di term produce un valore TV e ogni successo di items una lista di valori TV. Il risultato ammette token arbitrari e un suffisso residuo. In particolare un operatore rappresentato da un array non può comparire nella posizione di testa di un nodo prodotto da term.
+
+Per un consumo completo dei token, parsed_validate ricava il controllo di tipo e la restituzione dell’albero iniziale dal successo del validatore estratto senza generatori. Con l’integrazione di ValidateQuant la prova usa validate_correct senza ipotesi QuantStep. La precondizione TV è ora dedotta. La prova sul parser estratto in §43 segue una via indipendente dalla versione manuale sui token. La validità sintattica non implica che la formula sia vera.
+
+Il parser JavaScript controlla il primo elemento delle liste. Le regole ammettono operatori fissi e le mosse interne sostituiscono argomenti o ricostruiscono nodi. La chiamata diretta a validate su valori arbitrari conserva il comportamento di conversione delle chiavi descritto nella sezione 39.
+
+MDAResearch.run ora controlla la coda salvata prima di riprendere la ricerca. Verifica limiti, forma, rilettura e tipi con la grammatica corrente, radice, indici dei genitori, profondità, percorsi e corrispondenza dei pattern già visitati. Il controllo riguarda il percorso di ripresa di Studio. Non verifica la correttezza di ogni mossa né ricalcola firme, verdetti e contatori memorizzati. Per importare in futuro campagne esterne servirà una verifica separata della provenienza e delle evidenze.
+
+Controlli mirati con Lean 4.19.0 su ParseTV.lean, compilazione del documento autonomo e 30 test JavaScript superati, inclusi otto casi di ripresa alterata. Il modulo è incluso in verify_all.py.
+
+## 43. P0.4 · parse estratto da engine.js e catena completa sul testo · 14 dicembre 2026 (Claude)
 
 `parse` e `print` di engine.js sono tradotti in Lean da extract.js con il preset `parse` (`MDA_EXTRACT=parse`), che genera ParseJs.lean. `verify_all.py` rigenera i tre preset e si ferma se un file differisce da quello registrato.
 
@@ -1586,7 +1644,56 @@ Comandi provati con Lean 4.19.0 ufficiale: rigenerazione dei tre preset, compila
 
 **Primo problema aperto:** il percorso reale di `compile` e `run` passa `validate(parse(src), gens)` con i generatori della grammatica e poi `concrete(tree, gens)`. Vanno estratti `grammar`, `concrete` e il confronto delle firme in `run` (esiti `refuted`, `bounded`, `unknown`), e collegati a `text_decide`. Le ipotesi `T.sound` e `shape T` per le tabelle costruite da `model(m)` sono verificate per istanza in Tables.lean, non per costruzione.
 
-## 41. P0.4 · generatori, `concrete` e confronto delle firme · 15 dicembre 2026 (Claude)
+## 44. Implicazioni fra varianti in spazi topologici arbitrari
+
+Una mossa genera una nuova formula. Un’implicazione richiede una giustificazione distinta. Studio usa le formule concrete nel percorso e ricostruisce i passaggi in entrambe le direzioni, senza assumere corretta la descrizione memorizzata della mossa. I profili finiti non intervengono nella derivazione.
+
+In MoveProof.lean, Includes esprime il contenimento fra termini insiemistici sotto ogni assegnazione. Entails esprime l’implicazione fra formule nelle stesse condizioni. Entrambe quantificano su ogni spazio topologico, anche vuoto, senza vincoli di cardinalità. I lemmi trattano chiusura, interno, complemento, unione, intersezione, appartenenza, inclusione, disgiunzione, connettivi e quantificatori. La negazione e l’antecedente di un’implicazione invertono il verso. Il passaggio da universale a esistenziale richiede un dominio abitato. Il certificatore lo ammette per insiemi, aperti, chiusi e famiglie, lo esclude per il dominio dei punti. Lo scambio di quantificatori usa la commutazione delle assegnazioni di nomi distinti e il verso dal testimone uniforme a quello dipendente.
+
+Studio confronta la partenza con ciascuna variante e prova a orientare gli archi registrati, inclusi quelli fra rami diversi. Due ricerche in ampiezza cercano percorsi di al più dieci implicazioni, da e verso la radice. Se manca un percorso completo, il pannello può proporre un tratto finale esplicitamente delimitato. Un’equivalenza richiede entrambe le prove. Il metodo può non trovare una dimostrazione esistente.
+
+Il controllo locale path riceve esclusivamente una lista ordinata di formule. Ricostruisce il certificato, controlla il testo normalizzato e la buona formazione di ciascun nodo, compone link mediante chain e conclude MDAPath.result con General.satisfies. Il browser confronta l’impronta del sorgente prima di mostrare la verifica. Offline il file Lean è esportabile. La prova certifica gli enunciati concreti inclusi nel file. Non dimostra che la genealogia salvata sia autentica o che tutte le trasformazioni JavaScript future siano corrette.
+
+## 45. Quando la ricerca finita non può trovare un controesempio
+
+FiniteGap.lean distingue la validità su tutti gli spazi finiti dalla validità su uno spazio arbitrario. La finitezza si esprime con una lista che contiene ogni punto, ammettendo ripetizioni e lista vuota. Per induzione sulla lista, in uno spazio T₁ ogni insieme è aperto, poiché si possono escludere uno a uno i punti esterni. Ne seguono discretezza, apertura dei singoletti e separazione di Hausdorff. Su ℕ con la topologia cofinita valgono T₁ e le negazioni di tutte e tre le proprietà.
+
+Gap combina le due conclusioni nello stesso teorema. I lemmi both ed either estendono la costruzione alle congiunzioni e disgiunzioni delle conclusioni riconosciute, perché il controesempio è comune. La scheda in Studio confronta T₁ con la variante concreta anche quando l’obiettivo della campagna è diverso. MDAGap.result controlla la formula esatta mediante il suo testo normalizzato. Si tratta di risultati classici e conseguenze formali. Nessuna novità bibliografica è attribuita automaticamente.
+
+### Controlli e prossime priorità
+
+- Eseguire node --test studio/test*.js, poi MDA_ALL_MOVES=1 node studio/lean/path_conformance.js con LEAN impostato al binario 4.19.0. La modalità estesa copre le prime mosse orientate del corpus. La suite ordinaria usa un sottoinsieme mirato, una polarità deliberatamente errata e una conclusione composta per Gap.
+- Per l’interfaccia eseguire studio/check_browser.py e studio/check_local_lean.py con CHROMIUM configurato. La seconda prova controlla entrambe le nuove risposte del servizio dal browser.
+- Claude segue la semantica dei generatori e il confronto delle firme. Codex proseguirà sulle trasformazioni che richiedono ipotesi esplicite e sulla composizione con altri modelli infiniti. Separare sempre ipotesi del teorema, evidenza sperimentale, esito di Lean e stato bibliografico.
+
+## 46. Esperimento riproducibile · il limite dei modelli finiti
+
+Aprire Studio, entrare nel Laboratorio, aprire Cronologia e importare studio/examples/finito-infinito.json. Avviare la ricerca e scegliere Tutti. La partenza è la discretezza. L’obiettivo è T₁. In questo esempio la domanda sul limite della ricerca finita si legge nel verso **obiettivo ⇒ variante**.
+
+Con le impostazioni salvate, il motore esamina 14 spazi del catalogo e genera 33 formule, radice compresa. Le quattro righe seguenti hanno un certificato Gap. I numeri identificano questa esecuzione e possono cambiare se si modifica l’ordine di ricerca.
+
+| Nodo | Proprietà | Esempio del fallimento su ℕ cofinita |
+|---|---|---|
+| 0 | Ogni sottoinsieme è aperto | {0} non è aperto |
+| 2 | Ogni chiuso è aperto | {0} è chiuso ma non aperto |
+| 3 | Ogni sottoinsieme è chiuso | ℕ ∖ {0} non è chiuso |
+| 8 | Ogni aperto è chiuso | ℕ ∖ {0} è aperto ma non chiuso |
+
+Il confronto finito conserva lo stato bounded. I teoremi closedGap, allClosedGap e openGap, insieme a discGap, spiegano perché l’implicazione è vera su tutti gli spazi finiti e falsa sullo stesso spazio infinito. Le quattro formule non rappresentano quattro scoperte indipendenti. Per esempio, per passaggio ai complementari, ogni aperto è chiuso se e solo se ogni chiuso è aperto. In FiniteGap.lean, disc_iff_closed e swap_complements dimostrano le due equivalenze per ogni spazio. Il teorema two_classes usa lo spazio indiscreto su Bool per separare i due gruppi. Qui i nodi 2 e 8 sono veri, 0 e 3 falsi. Questo testimone separa le proprietà fra loro e non è T₁. Le quattro formule rappresentano esattamente due classi di equivalenza semantica. Il riconoscimento attuale riguarda queste forme specifiche e non costituisce un decisore di equivalenza generale.
+
+Il test offline ha importato il JSON, eseguito la campagna, contato le quattro segnalazioni e scaricato dal nodo 8 il file compilato da Lean. La suite estesa dei percorsi ha controllato 576 prime mosse orientate del corpus più 35 casi mirati, respingendo il controllo con polarità invertita.
+
+## 47. Riconoscimento delle rinomine e verifica sul testo originale
+
+Nel Laboratorio, inserire (all Z S (open Z)) e aprire la verifica. La proprietà coincide con la discretezza del corpus, che usa A al posto di Z. Studio mostra la formula di riferimento, consente di esportare l’equivalenza e applica anche il controllo di §45 al testo con Z. Il servizio locale rigenera la prova dalle formule ricevute.
+
+La chiave usata da MDAResearch.canonical è ora condivisa con il generatore dei certificati. Per ogni occorrenza si registra la posizione del quantificatore che la lega. Si conservano tipo di quantificatore, dominio, operatori e ordine degli argomenti. La chiave viene calcolata su alberi concreti validati. Una variabile libera produce un errore. La riduzione più ampia usata durante la ricerca resta separata.
+
+Per due formule con la stessa chiave, MDAPath.result enuncia un bicondizionale in ogni spazio. Lean verifica la buona formazione, il testo di entrambe le formule e l’uguaglianza definizionale delle interpretazioni dopo lo sviluppo della semantica. Il generatore per MDAGap.result mantiene la formula originale come conclusione e riusa il teorema di riferimento attraverso la stessa riduzione. Il confronto JavaScript seleziona i candidati. La verifica del certificato riguarda la coppia particolare e non costituisce una prova della correttezza universale della funzione JavaScript.
+
+Il controllo ordinario in studio/lean/path_conformance.js aggiunge alle 35 prove mirate una rinomina di ciascuna delle 49 formule del corpus. Un controllo negativo modifica insieme il testo e l’albero per spostare un’occorrenza dal quantificatore esterno a quello interno. I limiti di ricorsione per l’elaborazione sono impostati localmente nei file generati. Per formule non riconducibili a una rinomina, resta da cercare una prova distinta, per esempio attraverso la composizione di implicazioni.
+
+## 48. P0.4 · generatori, `concrete` e confronto delle firme · 15 dicembre 2026 (Claude)
 
 Risponde alla consegna di Codex del 15 dicembre (docs/STUDIO_CLAUDE.md sul ramo `codex/lean-statement-binding`). engine.js non è modificato: una ricostruzione cambierebbe MDA-Studio.html, in lavorazione presso Codex.
 
@@ -1621,3 +1728,37 @@ Conformità (`#eval`, non prove). gens_conformance.js: 4 grammatiche accettate, 
 Assiomi: `check_spec`, `refuted_wins`, `misaligned` propext e Quot.sound; `bounded_sound` solo propext; `concrete_run`, `concreteV_nil` propext e Quot.sound; `validate_gen`, `quant_step_gen`, `text_decide_gen`, `concrete_empty` propext, Classical.choice, Quot.sound. Nessun `sorry`, nessun assioma nuovo. GenQuant compila in circa 6 minuti e mezzo, GenLink in 2.
 
 **Primo problema aperto:** estrarre `signature` (con try/catch su LIMIT e `padEnd`) per dimostrare `SigOk` e l'allineamento invece di assumerli; poi dimostrare `parse(print(c)) = c` sulle funzioni estratte, che chiude il passaggio dalla riga a `routes`, e infine estrarre `grammar` per ricavare `GensOk`.
+
+## 49. Dal testo alla conseguenza topologica
+
+Una firma registra, per ciascuno spazio di una lista ordinata, vero, falso oppure una valutazione interrotta. Una stringa più corta, anche senza punti interrogativi, non costituisce una firma valida per quella lista. Lo stesso vale se cambia l’ordine dei modelli. Il confronto isolato non controlla queste precondizioni.
+
+- In `Signature.lean`, `Certified` lega lunghezza, alfabeto e significato dei valori decisi alla stessa lista. Nel modello di costo di `Budget`, `complete` caratterizza la soglia esatta di completamento. `stableRef` e `stableBounded` trattano gli aumenti di budget. La soglia esatta non è ancora dimostrata per il ciclo JavaScript.
+- In `ExtractedScan.lean`, `run` è un ciclo scritto in Lean che chiama `DecideJs.decide` estratto. Riutilizza il budget residuo. Soltanto LIMIT produce una coda di risposte indeterminate. `certifiedRun` costruisce la certificazione, `compareRuns` la compone con `CompareJs.check`. In `VisitStability.lean`, `exec_more` conserva valore, ambiente e incremento del residuo. `stableRun` conserva ciascun carattere deciso quando si aumentano le visite a profondità di ricorsione sufficiente.
+- In `Campaign.lean`, `textVerdict` parte da due testi per cui parse, validate e concrete estratti hanno avuto successo con la stessa mappa di generatori ammessa. Ogni albero concreto determina un’unica formula chiusa. Su tabelle ordinate comuni, corrette e valide, con ricorsione sufficiente e budget di visite indipendenti, il risultato del confronto estratto, se termina con successo, soddisfa `Outcome`.
+
+Un esito `refuted` garantisce che nella lista esiste uno spazio che soddisfa la premessa e smentisce la conclusione. Questo basta a confutare l’implicazione universale. Un esito `bounded` garantisce l’implicazione in ogni spazio della lista, anche se qualche valutazione irrilevante rimane ignota. Una lista vuota soddisfa questa condizione vacuamente. Un esito `unknown` individua almeno una posizione ancora decisiva. L’indice matematico e il contenuto del testimone visualizzato richiedono un ulteriore collegamento.
+
+## 50. Corpus generato al bisogno
+
+Decisione di Simone. Tenere separati il vocabolario di partenza, le osservazioni delle campagne e i risultati dimostrati. Il corpus dei lemmi cresce quando un problema richiede un passaggio riutilizzabile. Non si aggiunge una regola per ogni singola variante.
+
+In Verifica, «Raccogli le implicazioni della campagna» costruisce su richiesta un file Lean unico. Considera i percorsi riconosciuti tra radice e varianti in entrambi i versi, fino a dieci passi per percorso. Deduplica formule per testo canonico e passi per coppia orientata. Ricontrolla la regola sul contenuto di ogni passo. Compone i lemmi per transitività e genera un’equivalenza quando ci sono entrambi i versi. Il confronto dei profili finiti non autorizza alcun passaggio. Il file generato resta da verificare. I percorsi senza derivazione riconosciuta rimangono aperti.
+
+Il passo seguente è conservare le dipendenze fra enunciati attraverso campagne diverse, insieme a ipotesi, sorgenti, versione della semantica, prova e controllo Lean. Una modifica alle ipotesi o alla semantica richiede una nuova verifica dei risultati dipendenti. Per evitare duplicati servono prove di equivalenza o rinomine verificate. La coincidenza empirica non basta.
+
+## 51. Verifica del campione, infinità e ripresa
+
+Per un esito limitato al campione, `Sample.correct` verifica gli aperti e ricalcola l’implicazione su ciascun modello esplicito, poi la trasferisce alla semantica generale. Il certificato include entrambe le formule concrete e la lista. È scaricabile e verificabile nel servizio locale. Una scadenza del tempo non costituisce una confutazione. Una prova su questa lista non dimostra l’esaustività del catalogo.
+
+Per le conclusioni riconosciute da `FiniteGap`, `infiniteOfFailure` dimostra che nessuna lista finita può coprire lo spazio di un controesempio T₁. Un’applicazione è `hyperconnectedInfinite`. Se uno spazio T₁ contiene due punti distinti e due aperti non vuoti si intersecano sempre, allora è infinito. Infatti, nel caso finito i due singoletti sarebbero aperti e disgiunti. Senza l’ipotesi sui due punti basta un singoletto a smentire la conclusione. Esempio riproducibile in `studio/examples/iperconnesso.json`.
+
+La ripresa controlla ordine dei modelli, firma obiettivo ricalcolata, struttura delle firme, formule concrete, gruppi, conteggi, verdetti e testimoni. Per salvataggi precedenti privi dell’ordine ripete il prefisso. Il controllo strutturale sui salvataggi nuovi non autentica i dati e non ricalcola ogni bit della cronologia.
+
+## 52. Audit e criteri per le prossime consegne
+
+1. **Corrispondenza operativa.** Estrarre il ciclo reale di firma con eccezioni e riempimento, provarne la coincidenza con `ExtractedScan.run`, collegare la selezione delle tabelle e la rappresentazione del testimone all’indice. Dimostrare che la grammatica letta garantisce `GensOk`. Esplicitare quali componenti dell’estrattore, del modello ECMAScript e del runtime restano fidati. Separare terminazione, correttezza condizionale e costo esatto.
+2. **Ricerca autonoma.** Da una coppia aperta generare sottoproblemi, privilegiare il lemma più riutilizzabile e cercare anche modelli simbolici infiniti. Misurare quante domande vengono risolte a parità di budget. Dimostrare la conservazione dei risultati sotto riduzione della ricerca e ripresa. Estendere il linguaggio solo insieme a semantica, controllo dei tipi e prove di trasferimento.
+3. **Letteratura.** Registrare per ogni confronto fonte, ipotesi, direzione e differenze rispetto all’enunciato. Un risultato senza corrispondenze resta da valutare. La verifica Lean e la valutazione di originalità hanno scopi distinti.
+
+Controlli differenziali della consegna. 2.359 esecuzioni sulle firme, incluse 1.771 parziali, 196 soglie e 223 confronti anche con il ciclo che usa il valutatore estratto. I test includono catalogo vuoto, ordine inverso e duplicati. Sono controlli sperimentali complementari alle dimostrazioni.

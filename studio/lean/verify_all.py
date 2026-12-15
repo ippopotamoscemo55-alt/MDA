@@ -21,11 +21,9 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline",
-                     "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink",
-                        "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "CompareJs"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=1800)
@@ -33,12 +31,15 @@ def verify():
             print(log, flush=True)
             if report.returncode or "sorry" in log or "axioms" not in log:
                 raise RuntimeError(f"Unverified Lean module: {name}")
+        for script in ("store_conformance.js", "table_conformance.js", "path_conformance.js"):
+            subprocess.run(["node", str(root/script)],env=env,check=True)
         subprocess.run(["node", str(root/"budget_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"validate_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"validatejs_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"parsejs_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"gens_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"compare_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"signature_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"tables_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"parse_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"visits_conformance.js")],env=env,check=True)

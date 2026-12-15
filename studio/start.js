@@ -6,6 +6,7 @@ function infiniteCard(box,hit){
  add(card,'p','Un aperto non vuoto contiene tutti i naturali da una certa soglia in poi. Il complemento di {x} li contiene da x + 1 in poi. Il singoletto è quindi chiuso e non è aperto.');
  if(hit.conclusion==='.hausdorff')add(card,'p','Due aperti non vuoti contengono entrambi il massimo delle loro soglie. Non si possono separare 0 e 1 con aperti disgiunti.');
  if(hit.prior){
+  const gap=finiteGap.match(hit.right);if(gap)gapPanel(card,gap);
   add(card,'b',hit.conclusion==='.hausdorff'?'Risultato noto · precedente esplicito':'Risultato noto · conseguenza del precedente');
   add(card,'p','La fonte propone di mostrare che la topologia cofinita su un insieme infinito è T₁ e non è di Hausdorff. Uno spazio discreto sarebbe di Hausdorff.');
   const link=add(card,'a','IIT Guwahati · Topology, esercizio 2.25');

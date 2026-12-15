@@ -1,0 +1,21 @@
+{
+  "config": {
+    "name": "T₁ e discretezza · il limite dei modelli finiti",
+    "source": "(all A S (open A))",
+    "goal": "(all x X (closed (sing x)))",
+    "query": "finite T1 spaces discrete cofinite topology",
+    "rules": "",
+    "grammar": "",
+    "depth": 2,
+    "size": 3,
+    "max": 40,
+    "domains": true,
+    "structural": true,
+    "flip": false,
+    "swap": false,
+    "pairs": false,
+    "online": false,
+    "strategy": "levels",
+    "reduction": "canonical-v1"
+  }
+}

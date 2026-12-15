@@ -31,6 +31,11 @@ with tempfile.TemporaryDirectory() as home:
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean')")
         p.locator('#verify summary').filter(has_text='confuta la regola generale').first.click()
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · MDAWitness.refutation')",timeout=30000)
+        p.locator('#verify summary').filter(has_text='del campione').first.click()
+        p.get_by_text('Verifica il campione con Lean',exact=True).first.click()
+        p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · MDASample.result')",timeout=35000)
+        false_claim = {"kind":"sample","size":2,"left":"(all x X (eq x x))","right":"(all A S (open A))"}
+        assert verify_request(false_claim)["status"] == "unverified"
         assert p.evaluate("job.config.strategy==='profiles-v1'")
         p.evaluate("""() => {loadConfig({...read(),source:'(and (all x X (closed (sing x))) (all A S (open A)))',
          goal:'(all x X (closed (sing x)))'})}""")
@@ -49,6 +54,19 @@ with tempfile.TemporaryDirectory() as home:
         p.select_option('#decisionSpace','0')
         assert 'Indeterminato' in p.inner_text('#decisionResult')
         assert not p.locator('#decisionResult button').count()
+        p.evaluate("""() => {loadConfig({...read(),source:'(all A S (open A))',
+          goal:'',depth:1,max:10,rules:'',domains:true,flip:true,size:2})}""")
+        p.click("#go")
+        p.wait_for_function("job?.status==='done' && job.rows.length>1")
+        p.click("[data-tab=verify]")
+        p.evaluate("inspect(0)")
+        p.locator('#verify summary').filter(has_text='Cosa accade su ℕ').first.click()
+        p.locator('#verify').get_by_text('Verifica i due risultati con Lean',exact=True).click()
+        p.wait_for_selector("#verify .badge:has-text('MDAGap.result')",timeout=35000)
+        p.evaluate("inspect(job.rows.find(r=>proofRoutes(job)[r.id]?.forward).id)")
+        p.locator('#verify summary').filter(has_text='Prova generale proposta').first.click()
+        p.locator('#verify').get_by_text('Verifica la catena con Lean',exact=True).first.click()
+        p.wait_for_selector("#verify .badge:has-text('MDAPath.result')",timeout=35000)
         p.click('[data-section=library]')
         p.fill('#term','BASE_CRITERION')
         p.get_by_text('Prova generale in Lean',exact=False).first.click()

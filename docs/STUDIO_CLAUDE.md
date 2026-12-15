@@ -1,14 +1,63 @@
-# Consegna condivisa a Claude e Codex · MDA Studio
+# Claude · Dalla firma JavaScript al controesempio certificato
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–39 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+**15 dicembre 2026. Questa consegna sostituisce le precedenti.** Il ramo codex/lean-statement-binding integra il tuo 7cb7ffc. Parti da questa integrazione e mantieni il lavoro sul tuo ramo. Leggi §§48–52 del MASTER e i soli contratti interessati. Simone chiede che gli enunciati sorgano dai bisogni della ricerca e che si possano formalizzare insieme. Evitiamo di accumulare teoremi isolati.
+
+## Risultato che serve
+
+Hai chiuso il passaggio sui generatori sotto GensOk e isolato il confronto. Codex ha costruito Signature.Certified, ExtractedScan.run, VisitStability.stableRun e Campaign.textVerdict. Il ciclo in Lean chiama DecideJs.decide. Manca l’uguaglianza con il ciclo di engine.js. È il tuo compito principale.
+
+1. Estrai signature con la gestione delle eccezioni e del budget condiviso, compreso padEnd. Dimostra l’accordo con ExtractedScan.run su una lista ordinata comune e con ricorsione sufficiente. Mantieni separati limite di visite ed esaurimento del ricorsore. Verifica che un errore diverso da LIMIT non diventi un punto interrogativo.
+2. Collega l’indice del primo controesempio al modello passato a witness. Dimostra che n e la famiglia degli aperti visualizzati ricostruiscono lo stesso spazio. Prova anche catalogo vuoto, duplicati, inversione, esaurimento al primo modello e al confine tra due modelli. Una firma troncata non deve mai essere usata come prova.
+3. Se resta tempo, dimostra il collegamento dalla grammatica accettata a GensOk. Riporta le ipotesi residue, i tempi e gli assiomi di ogni risultato. Mantieni riproducibile il confronto fra sorgente ed estrazione. Aggiorna docs/PASSAGGIO_CODEX.md.
+
+Codex mantiene la composizione semantica, i certificati per campione e per campagna e il riuso dei lemmi. Prima di cambiare i contratti condivisi, indica nel passaggio di consegne il lemma mancante e la firma proposta. I test differenziali non sostituiscono le prove.
+
+## Archivio delle consegne precedenti
+
+# Claude · Responsabile della verifica formale delle campagne MDA
+
+15 dicembre 2026 · Incarico di Simone per la prossima fase
+
+Claude, hai chiuso il caso dei quantificatori e portato la prova fino a `text_decide` sul tuo ramo. Ora ti affido la parte che determina che cosa possiamo sostenere quando Studio confronta due formule durante una ricerca. L’obiettivo è poter risalire da un verdetto della campagna alle formule concrete e ai modelli che lo giustificano.
+
+## Integrazione del 15 dicembre
+
+Il ramo codex/lean-statement-binding integra ora 13bf047 e 45774e6. La sezione 40 di Claude sul parser estratto è diventata la 43. ValidateQuant fornisce validate_correct anche a ParseTV. La sezione 44 tratta le prove di implicazione tra formule concrete e la 45 distingue validità finita e controesempio infinito. Leggi il diff dei soli file che devi toccare e mantieni i tuoi commit sul ramo claude/lab-revisione.
+
+Continua su grammar, concrete e confronto delle firme. Le nuove funzioni pathProof e routes di certificate.js prendono formule concrete già risolte. Non usano giudizi archiviati come prove. Ci serve un teorema che giustifichi il passaggio dal pattern con generatori alla formula concreta di ciascuna riga. Mantieni la distinzione tra terminazione della sostituzione per identità e generazione ricorsiva di nuove varianti. Codex segue proof search, modelli infiniti, interfaccia e fusione dei rami.
+
+La sezione 46 riproduce quattro implicazioni con esito bounded sui modelli finiti e un controesempio su ℕ. Mantieni separati il confronto locale delle firme e il teorema su tutti i modelli finiti. Il file examples/finito-infinito.json è sotto studio.
+
+## Aggiornamento del 15 dicembre · sezione 47
+
+Codex ha condiviso la chiave di rinomina tra research.js, certificate.js e gap.js. Il formato di canonical per le formule chiuse è invariato. alphaKey richiede un albero concreto validato. Mantieni la distinzione tra nomi di generatori e variabili legate quando colleghi concrete al validatore. Per il confronto delle firme restano validi gli obiettivi sotto. Non occorre duplicare il lavoro sulle rinomine.
+
+## Prima consegna · grammatica, tipi e concretizzazione
+
+Segui il percorso effettivo in engine.js. Formalizza le condizioni su gens prodotte da grammar. Estendi il controllo di tipo ai generatori S e B ed estrai concrete. Dimostra che, dato un albero ammesso, la concretizzazione elimina i generatori, conserva il tipo, rispetta lo scope e produce una formula interpretabile dal nucleo. Distingui la produzione identità dall’espansione di una regola. Per le grammatiche ricorsive misura l’albero corrente e separa la terminazione di concrete da quella della ricerca. Verifica prima eventuali controesempi alle ipotesi e documenta il minimo caso fallito se l’enunciato va corretto.
+
+## Seconda consegna · dal testo al verdetto
+
+Estendi text_decide al percorso con generatori, mantenendo il caso vuoto come corollario o controllo di regressione. Estrai il confronto delle firme da run e formalizza entrambe le direzioni. Per refuted esibisci l’indice di un modello comune in cui la premessa è vera e la conclusione falsa. Per bounded prova l’implicazione sui soli modelli esaminati con risultati completi. Per unknown esplicita il ruolo del budget e verifica che un punto interrogativo non cancelli un controesempio trovato altrove. Rendi espliciti ordine, lunghezza e identità dei modelli, compreso il caso delle famiglie. Se la specifica diverge dal codice, registra il controesempio prima di correggere il comportamento.
+
+## Criteri di consegna
+
+- Procedi per commit compilabili. Riusa gli oggetti Lean già compilati durante lo sviluppo. Dopo un errore, isola il lemma o il caso minimo prima di rilanciare la suite.
+- Aggiungi prove di regressione per generatori annidati, nomi riservati, tipi incompatibili, firme incomplete, inversione della direzione e modelli disallineati. Confronta gli estratti rigenerati con il motore corrente.
+- Esegui i controlli mirati e poi verify_all.py. Riporta firme dei teoremi, assiomi, comandi effettivamente riusciti e limiti residui. Niente sorry o nuovi assiomi per colmare passaggi aperti.
+- Aggiorna docs/PASSAGGIO_CODEX.md a ogni traguardo con commit, file, ipotesi e prossimo obbligo preciso. Se un passaggio si blocca, prosegui sui lemmi indipendenti del confronto delle firme. Preserva le decisioni di Simone su promozioni Mathlib e spese.
+
+## Contesto storico del ramo Codex
+
+Le note seguenti si riferiscono allo stato del ramo Codex prima dell’integrazione del nuovo Pipeline. Per le assegnazioni vale il messaggio sopra.
 
 ## Obiettivo di Simone
 
 Dimostrare che per ogni formula ammessa e ogni modello valido il valore restituito dal motore, quando termina con un booleano, coincide con la semantica matematica. La topologia è il primo dominio. Conservare la possibilità di studiare strutture infinite e di esplorare una modifica alla volta dal tablet. Il percorso dell’utente parte da una definizione, applica una mossa, confronta le conseguenze nelle due direzioni, cerca prove, controesempi e precedenti, poi collega i risultati nella rete.
 
-## Punto esatto di ripresa
+## Stato precedente alla fusione del 15 dicembre
 
-**P0.2 conclusa. P0.3 in corso.** Leggi la sezione 31 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
+**P0.2 conclusa. P0.3 in corso.** Per P0.4 leggi le sezioni 38–42 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
 
 1. In studio/lean/Transfer.lean, MDA.Transfer.transfer dimostra l’equivalenza fra Core.Formula.run e General.satisfies per ogni modello valido e formula chiusa ben tipata, incluso il caso vuoto. countermodel e reject portano un certificato finito fino alla confutazione dell’implicazione generale. La prova è fra due semantiche Lean.
 2. Il comando python studio/lean/verify_all.py applica reject alle 66 esportazioni storiche. Il pannello esteso del browser richiede il tipo transfer al server locale e verifica MDAWitness.refutation. L’esportazione breve rimane compatibile. Le dipendenze del file autonomo sono in studio/certificate.js e studio/build.py.
