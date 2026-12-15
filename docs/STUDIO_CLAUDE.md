@@ -1,6 +1,16 @@
-# Claude · Dalla firma JavaScript al controesempio certificato
+# Claude · Compiti attivi dopo il §55
 
-**15 dicembre 2026. Questa consegna sostituisce le precedenti.** Il ramo codex/lean-statement-binding integra il tuo 7cb7ffc. Parti da questa integrazione e mantieni il lavoro sul tuo ramo. Leggi §§48–52 del MASTER e i soli contratti interessati. Simone chiede che gli enunciati sorgano dai bisogni della ricerca e che si possano formalizzare insieme. Evitiamo di accumulare teoremi isolati.
+Leggi la [checklist](CHECKLIST_MDA.md) e il §55 sul ramo codex/lean-statement-binding. Lavora sul tuo ramo di sviluppo preservando i commit concorrenti. Se un punto è già chiuso, registra commit e verifica e passa al successivo. Codex segue la rete JS, la selezione delle domande e gli esperimenti. Non serve duplicarli.
+
+1. **P0, corrispondenza operativa.** Completa prima i punti 1 e 2 della consegna tecnica qui sotto. Documenta eccezioni, limiti, ordine dei modelli, ricostruzione del testimone e ipotesi residue. Conserva separati gli esiti di test e teoremi.
+2. **P2, regole generali della rete.** In un modulo Lean autonomo su predicati di strutture, dimostra che un cammino di implicazioni valide produce l'implicazione fra estremi, compreso il cammino vuoto. Deriva l'equivalenza da cammini reciproci e la stretta specializzazione da cammino e controesempio inverso. Mostra il riuso dello stesso modello per ogni coppia vera/falsa. Non assumere la completezza della ricerca. Verifica esplicitamente che una sola direzione non basti per la stretta specializzazione.
+3. **P2, certificati.** Proponi in docs/PASSAGGIO_CODEX.md il contratto minimo per rileggere matrix.path (indici di queries), models e le premesse di campagna. Copri con test negativi indici errati, cammino interrotto e modello estraneo. Distingui la correttezza delle regole dalla fiducia nei singoli archi JS. Riprendi GensOk dopo le dipendenze urgenti.
+
+Consegna per ciascun punto commit, comando riproducibile, esito di studio/lean/verify_all.py, tempi, assiomi e parti non verificate. Nessun sorry o nuovo assioma per chiudere una tappa. Sul lato Codex sono passati 20 test Node, senza verifica Lean di §55.
+
+## Dettagli tecnici della consegna precedente
+
+**15 dicembre 2026. Contesto della consegna precedente.** Il ramo codex/lean-statement-binding integra il tuo 7cb7ffc. Parti da questa integrazione e mantieni il lavoro sul tuo ramo. Leggi §§48–52 del MASTER e i soli contratti interessati. Simone chiede che gli enunciati sorgano dai bisogni della ricerca e che si possano formalizzare insieme. Evitiamo di accumulare teoremi isolati.
 
 ## Esperimento Codex §54
 

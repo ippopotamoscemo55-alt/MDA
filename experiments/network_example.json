@@ -1,0 +1,46 @@
+{
+  "rounds": 2,
+  "formulas": [
+    "(and (and (ex x X (eq x x)) (all A O (closed A))) (all x X (all y X (eq x y))))",
+    "(and (ex x X (eq x x)) (all A O (closed A)))",
+    "(ex x X (eq x x))",
+    "(and (all A O (closed A)) (ex x X (eq x x)))",
+    "(all A O (closed A))",
+    "(all x X (all y X (eq x y)))"
+  ],
+  "queries": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      4,
+      2
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "budget": 100
+}

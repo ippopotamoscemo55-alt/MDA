@@ -1794,3 +1794,22 @@ La direzione T₁ verso discreto fallisce sui supporti 4 e 12, la reciproca vale
 1. Certificare in Lean la riduzione per induzione, i rappresentanti e il collegamento al testo concreto. Confrontare le 256 decisioni con certificati controllati.
 2. Ammettere x=y tra variabili diverse. Servono molteplicità dei tipi e vincoli di realizzabilità. Prima prova discriminante, distinguere un singoletto da due punti discreti, entrambi con supporto 8.
 3. Cercare ponti in un vocabolario separato dalla conclusione, penalizzare le riformulazioni e misurare il riuso su domande escluse dalla selezione. Solo dopo integrare i risultati in Studio distinguendo provenienza e tipo di verifica.
+
+## 55. Rete di implicazioni e selezione delle domande
+
+La [checklist](docs/CHECKLIST_MDA.md) ordina il progetto per capacità trasferibili. Claude segue il collegamento al valutatore e le prove astratte della rete. Codex segue il prototipo Node, separato da Studio. Base 7511cc1, catalogo spaces.json, engine, checker e moduli §§53–54. Nessuna dipendenza esterna.
+
+Comandi dalla radice.
+
+    node --test experiments/test_*.js
+    node experiments/network.js < experiments/network_example.json
+
+L'input contiene formulas (testi concreti), queries (coppie orientate di indici da zero), budget in sottoproblemi e rounds per aggiungere domande. Il motore esatto è attivo salvo exact=false. Il parametro size limita la scansione ordinaria. Il risultato conserva la campagna e le sue fonti. Per ogni arco dedotto matrix.path contiene indici di queries in ordine. Il cammino vuoto prova la riflessività. Due cammini reciproci determinano una classe. covers descrive la riduzione transitiva dell'ordine conosciuto, che può cambiare con nuove prove. Una direzione provata e una aperta non attestano una specializzazione stretta.
+
+Ogni modello finito viene rivalutato con MDACheck su tutte le formule. Un risultato non valutabile resta null. Per un modello infinito si usa soltanto il frammento di §54. Ogni coppia vera/falsa confuta l'implicazione corrispondente. Una contraddizione fra cammino e modello interrompe la costruzione. Per invalidare una dipendenza si elimina la domanda e si ricostruisce da capo. Non si caricano verdetti esterni. Sono risultati JS con provenienza, non certificati Lean.
+
+L'agenda ordina le coppie aperte per numero di direzioni che una prova chiuderebbe, poi privilegia la reciproca già decisa. Il guadagno è condizionale e non stima il costo. Si prova un rappresentante per classe e si evitano ripetizioni, anche quando una formulazione alternativa potrebbe aiutare. Ogni passo riesegue la coda FIFO. Il budget limita il numero di nodi della campagna finale, non il tempo cumulativo. pending registra le domande senza esito diretto, matrix la conoscenza complessiva.
+
+Venti test superati. Esempio con sei formule su non vuotezza, chiusura degli aperti, cardinalità al più uno e congiunzioni. Da otto domande orientate emergono 10 prove e 18 confutazioni con tre modelli, su 30 direzioni non riflessive. Tutti i 28 esiti concordano con esecuzioni singole dello stesso motore. Due passi automatici provano 0→5 e lasciano aperta 5→4. Quest'ultima è valida perché con al più un punto gli unici sottoinsiemi sono vuoto e spazio intero. Il prototipo non la dimostra. Il test misura la copertura su questo esempio, non una riduzione del tempo.
+
+Prossimo obiettivo. Ricavare dalle domande irrisolte lemmi sul dominio e sulle parti, con riuso su problemi esclusi dalla scelta. Confrontare costi comprensivi delle rivalutazioni. Separare propagazione logica, ricerca di nuovi archi e integrazione persistente.

@@ -1,5 +1,7 @@
 # Roadmap
 
+[Checklist generale in 14 sezioni e priorità P0–P8](docs/CHECKLIST_MDA.md) · [Consegna per Claude](docs/STUDIO_CLAUDE.md)
+
 | Fase | Stato | Contenuto |
 |---|---|---|
 | A. Audit e stabilizzazione | completata | audit, backup, migrazione dei dati, test, avvio unico |

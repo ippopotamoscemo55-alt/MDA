@@ -1,0 +1,109 @@
+'use strict';
+// Rebuild from questions, never from imported truth labels.
+const run=require('./lemma_queue');
+const checker=require('../studio/checker')(require('../studio/engine')(require('../studio/spaces.json')));
+const symbolic=require('./point_types');
+function network({formulas,queries,size=3,exact=true,budget}) {
+  if(!Array.isArray(formulas)||!Array.isArray(queries)) throw Error('Liste attese');
+  const profiles=formulas.map(s=>symbolic.profile(s)); // also validates outside the fragment
+  const n=formulas.length, ids=Array.from({length:n},(_,i)=>i);
+  const questions=queries.map(pair=>{
+    if(!Array.isArray(pair)||pair.length!==2||!pair.every(i=>Number.isInteger(i)&&i>=0&&i<n))
+      throw Error('Indice non valido');
+    return {left:formulas[pair[0]],right:formulas[pair[1]]};
+  });
+  const campaign=run({questions,size,exact,budget});
+  const edges=ids.map(()=>[]), models=[], seen=new Set(), pending=[];
+  campaign.roots.forEach((root,k)=>{
+    const [a,b]=queries[k];
+    if(root.status==='proved') edges[a].push({to:b,query:k});
+    else if(root.status==='refuted') {
+      const node=campaign.nodes[root.source];
+      const world=node.world??{kind:'finite',witness:node.witness};
+      const key=JSON.stringify(world.witness??world);
+      if(seen.has(key)) return;
+      seen.add(key);
+      const evalAt=world.kind==='finite'?checker.arena(world.witness):null;
+      const values=formulas.map((f,i)=>{
+        if(!evalAt) return profiles[i]?.includes(world.mask)??null;
+        try {return evalAt(f,{left:500000})}
+        catch(e) {
+          if(!['Budget di ricontrollo esaurito','Famiglie limitate a tre punti'].includes(e.message)) throw e;
+          return null;
+        }
+      });
+      if(values[a]!==true||values[b]!==false) throw Error('Testimone non riproducibile');
+      models.push({query:k,world,values});
+    } else pending.push(k);
+  });
+  // BFS gives shortest derivations in number of input implications.
+  const paths=ids.map(source=>{
+    const row=ids.map(()=>null), queue=[source];
+    row[source]=[];
+    for(const a of queue) for(const {to,query} of edges[a]) if(row[to]===null){
+      row[to]=row[a].concat(query);
+      queue.push(to);
+    }
+    return row;
+  });
+  const matrix=ids.map(i=>ids.map(j=>{
+    const model=models.findIndex(m=>m.values[i]===true&&m.values[j]===false);
+    if(paths[i][j]!==null) {
+      if(model>=0) throw Error('Conflitto tra prova e modello');
+      return {status:'proved',path:paths[i][j]};
+    }
+    return model>=0?{status:'refuted',model}:{status:'open'};
+  }));
+  function relation(i,j) {
+    const a=matrix[i][j].status,b=matrix[j][i].status;
+    if(a==='open'||b==='open') return 'open';
+    if(a===b) return a==='proved'?'equivalent':'incomparable';
+    return a==='proved'?'stronger':'weaker';
+  }
+  const classes=[];
+  for(const i of ids) {
+    const group=classes.find(c=>relation(i,c[0])==='equivalent');
+    if(group) group.push(i); else classes.push([i]);
+  }
+  // Covers of the known order only. Missing proofs can change the diagram.
+  const reps=classes.map(c=>c[0]), covers=[];
+  const lt=(a,b)=>a!==b&&paths[a][b]!==null;
+  for(const a of reps) for(const b of reps)
+    if(lt(a,b)&&!reps.some(c=>lt(a,c)&&lt(c,b))) covers.push([a,b]);
+  const pairs=[];
+  for(const a of ids) for(const b of ids) if(a<b) pairs.push({a,b,relation:relation(a,b)});
+  // Estimate the number of open directions settled if the candidate is proved.
+  // Never read the answer to score a candidate. Count one representative per class.
+  const tried=new Set(queries.map(([a,b])=>[classes.find(c=>c.includes(a))[0],
+    classes.find(c=>c.includes(b))[0]].join(',')));
+  const agenda=[];
+  for(const a of reps) for(const b of reps) {
+    if(matrix[a][b].status!=='open'||tried.has([a,b].join(','))) continue;
+    const upstream=ids.filter(i=>paths[i][a]!==null);
+    const downstream=ids.filter(j=>paths[b][j]!==null);
+    let gain=0;
+    for(const i of upstream) for(const j of downstream)
+      if(matrix[i][j].status==='open') gain++;
+    agenda.push({a,b,gain,reverseKnown:matrix[b][a].status!=='open'});
+  }
+  agenda.sort((x,y)=>y.gain-x.gain||Number(y.reverseKnown)-Number(x.reverseKnown));
+  return {formulas,queries,campaign,models,matrix,classes,covers,pairs,pending,agenda};
+}
+// Budget is global. FIFO guarantees that appending a question preserves the
+// existing prefix of attempted nodes. Earlier work is replayed on each round.
+function explore(input) {
+  const {rounds=0}=input;
+  if(!Number.isSafeInteger(rounds)||rounds<0) throw Error('Numero di passi non valido');
+  let result=network(input);
+  const history=[];
+  while(history.length<rounds && result.agenda.length && result.campaign.trace.length<input.budget) {
+    const next=result.agenda[0];
+    const queries=result.queries.concat([[next.a,next.b]]);
+    result=network({...input,queries});
+    history.push({...next,status:result.matrix[next.a][next.b].status});
+  }
+  return {...result,history};
+}
+module.exports=network;
+module.exports.explore=explore;
+if(require.main===module) console.log(JSON.stringify(explore(JSON.parse(require('node:fs').readFileSync(0,'utf8'))),null,2));
