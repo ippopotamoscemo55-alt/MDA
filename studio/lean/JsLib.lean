@@ -532,4 +532,72 @@ def atV (o i : Val) : M Val :=
   | _, _ => throwE .unsupported
 def atE (o i : M Val) : M Val := do let x ← o; let y ← i; atV x y
 
+
+/-! ### Costrutti usati da `signature`
+
+`signature` vive dentro `run`: accumula i bit in una stringa, chiama `decide` su ogni modello con un
+budget condiviso e, a LIMIT, riempie la coda con `?` e interrompe il ciclo. -/
+
+/-- Chiamata a una funzione JavaScript separata: le sue variabili locali non vedono le celle del
+chiamante, che tornano invariate al ritorno. Il contatore `left` è condiviso. -/
+def callOut (m : M Val) : M Val := fun s =>
+  match m { s with env := fun _ => none } with
+  | .ok (v, s') => .ok (v, { s' with env := s.env })
+  | .error e => .error e
+
+/-- `budget = {left: n}`: un oggetto budget nuovo. -/
+def setLeft (n : Int) : M Unit := modify fun s => { s with left := n }
+/-- Lettura di `budget.left`. -/
+def leftE : M Val := fun s => .ok (.num s.left, s)
+
+/-- Esito di un'istruzione dentro un ciclo: prosegui, `break` o `return`. -/
+inductive Ctl | next | brk | ret (v : Val)
+abbrev LStmt := M Ctl
+def lstmt (s : Stmt) : LStmt := do
+  match ← s with
+  | some v => pure (.ret v)
+  | none => pure .next
+def lseq (a b : LStmt) : LStmt := do
+  match ← a with
+  | .next => b
+  | c => pure c
+def brkS : LStmt := pure .brk
+def lifS (c : M Val) (t e : LStmt) : LStmt := do if toBool (← c) then t else e
+
+/-- `try { b } catch (e) { if (e !== LIMIT) throw e; h }`: solo LIMIT è intercettato, ogni altro
+errore (carburante esaurito, `fail`, costrutto non supportato) si propaga. Il gestore riparte dallo
+stato all'ingresso del blocco: JsLib non conserva lo stato al momento dell'eccezione, quindi il
+gestore non deve leggere ciò che `b` modifica prima di LIMIT (in `signature` legge `bits`, che
+cambia solo dopo il ritorno di `decide`). -/
+def tryLimitS (b h : LStmt) : LStmt := fun s =>
+  match b s with
+  | .error .limit => h s
+  | r => r
+
+/-- `for (let x of xs)` con `break` e `return` nel corpo. -/
+def forOfL (xs : Val) (b : Val → LStmt) : Stmt :=
+  match xs with
+  | .arr l => go l
+  | _ => throwE .unsupported
+where
+  go : List Val → Stmt
+    | [] => pure none
+    | v :: vs => do
+      match ← b v with
+      | .next => go vs
+      | .brk => pure none
+      | .ret r => pure (some r)
+
+/-- `s.padEnd(n, c)` con `c` di un carattere. -/
+def padEndV (s n c : Val) : M Val :=
+  match s, n, c with
+  | .str x, .num k, .str y =>
+    match y.data with
+    | [ch] => pure (.str (x ++ String.mk (List.replicate (k.toNat - x.length) ch)))
+    | _ => throwE .unsupported
+  | _, _, _ => throwE .unsupported
+def padEndE (s n c : M Val) : M Val := do padEndV (← s) (← n) (← c)
+
+#print axioms forOfL
+
 end MDA.Js
