@@ -600,4 +600,19 @@ def padEndE (s n c : M Val) : M Val := do padEndV (← s) (← n) (← c)
 
 #print axioms forOfL
 
+
+/-! ### Costrutti usati da `witness` -/
+
+/-- `xs.filter(f)`: `f` è valutata su ogni elemento, in ordine; restano quelli con esito vero. -/
+def filterL (f : Val → M Val) : List Val → M (List Val)
+  | [] => pure []
+  | v :: vs => do
+    let b ← f v
+    let r ← filterL f vs
+    pure (if toBool b then v :: r else r)
+def filterArrE (xs : M Val) (f : Val → M Val) : M Val := do
+  match ← xs with
+  | .arr l => pure (.arr (← filterL f l))
+  | _ => throwE .unsupported
+
 end MDA.Js

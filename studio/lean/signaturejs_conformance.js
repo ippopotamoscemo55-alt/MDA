@@ -29,14 +29,24 @@ try{
    env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(':')}});
   assert.equal(c.status,0,c.stdout+c.stderr);
   mods.push(name);
+  if(a===3000000){
+   // Stessa estrazione con il budget iniziale come parametro: confini fra modelli per ogni formula.
+   let t=r.stdout.replaceAll('MDA.SignatureJs','MDA.SigP');
+   assert.equal(t.split('setLeft (3000000)').length,2);
+   t=t.replace('def signature (j_pool','def signature (n0 : Nat) (j_pool').replace('setLeft (3000000)','setLeft (Int.ofNat n0)');
+   fs.writeFileSync(path.join(dir,'SigP.lean'),t);
+   const c2=spawnSync(process.env.LEAN||'lean',['SigP.lean','-o','SigP.olean'],{cwd:dir,encoding:'utf8',
+    env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(':')}});
+   assert.equal(c2.status,0,c2.stdout+c2.stderr);
+  }
  }
  function dict(o){return {...process.env,...o}}
- const code=[...mods.map(m=>'import '+m),'import DecideLink','open MDA.Js MDA.DecideLink','set_option maxRecDepth 8192',
+ const code=[...mods.map(m=>'import '+m),'import SigP','import DecideLink','open MDA.Js MDA.DecideLink','set_option maxRecDepth 8192',
   'def st0 : St := ⟨fun _ => none, 0⟩',
   'def res (r : Except Exc (Val × St)) : String := match r with',
   '  | .ok (.str s, _) => "@" ++ s | .ok _ => "value" | .error .limit => "limit" | .error .fuel => "@fuel"',
   '  | .error .fail => "fail" | .error .unsupported => "unsupported"'];
- const checks=[];let groups=0,partial=0;
+ const checks=[];let groups=0,partial=0,boundary=0;
  for(const catalog of [[],spaces,spaces.slice().reverse(),[spaces[0],spaces[0],spaces.at(-1)]]){
   const e=MDA(catalog),id=groups++;
   const tables=e.models.map(m=>'⟨'+[m.X.length,m.full,m.X,m.S,m.O,m.C,m.F,m.unions,m.interior]
@@ -51,12 +61,26 @@ try{
     if(bits.includes('?'))partial++;
     checks.push([bits,'res (MDA.'+mods[i]+'.signature pool'+id+' (fun x y => MDA.DecideJs.decide 100 x y) 10 '+val(tree)+' st0)']);
    }
+   // Esaurimento al primo modello e al confine fra due modelli consecutivi.
+   let cost=0;const bounds=new Set();
+   for(const m of e.models){
+    const b={left:3000000};e.decide(tree,m,b);cost+=3000000-b.left;
+    bounds.add(cost-1);bounds.add(cost);bounds.add(cost+1);
+   }
+   for(const a of j<6?[...bounds].filter(x=>x>=0):[]){
+    catalog.allowance=a;
+    const [ev]=e.run({source,size:2,depth:0,max:1});const bits=ev.row.bits;
+    if(bits.includes('?'))partial++;
+    boundary++;
+    checks.push([bits,'res (MDA.SigP.signature '+a+' pool'+id+' (fun x y => MDA.DecideJs.decide 100 x y) 10 '+val(tree)+' st0)']);
+   }
    // Ricorsore esaurito: decide con carburante 1 dà fuel, che signature non trasforma in '?'.
    if(catalog.length&&Array.isArray(tree[3]))
     checks.push(['fuel','res (MDA.'+mods.at(-1)+'.signature pool'+id+' (fun x y => MDA.DecideJs.decide 1 x y) 10 '+val(tree)+' st0)']);
   }
  }
- code.push('#eval IO.println (String.intercalate "\\n" ['+checks.map(c=>c[1]).join(',\n ')+'])');
+ for(let i=0;i<checks.length;i+=40)
+  code.push('#eval IO.println (String.intercalate "\\n" ['+checks.slice(i,i+40).map(c=>c[1]).join(',\n ')+'])');
  const file=path.join(dir,'SigChecks.lean');
  fs.writeFileSync(file,code.join('\n'));
  const r=spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:900000,maxBuffer:1<<26,
@@ -69,5 +93,5 @@ try{
  if(diff.length)throw Error(diff.length+' differenze, prima: atteso '+Q(diff[0][0][0])+', Lean '+Q(diff[0][1])+' in '+diff[0][0][1].slice(0,200));
  const fuel=checks.filter(c=>c[0]==='fuel').length;
  console.log('SignatureJs:',checks.length-fuel,'signatures agree with run in engine.js ('+partial+' partial,',
-  allowances.length,'budgets,',groups,'catalogs),',fuel,'decide fuel errors stay errors');
+  allowances.length,'budgets,',boundary,'at model boundaries,',groups,'catalogs),',fuel,'decide fuel errors stay errors');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

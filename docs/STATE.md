@@ -1,5 +1,11 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+## Lab 03 · 15 dicembre 2026, notte · Claude
+
+- `signature` e `witness` estratti da engine.js e dimostrati (MASTER §53): la firma estratta coincide con `ExtractedScan.run` ed è `Certified`; il testimone di un `refuted` si decodifica nel primo modello controesempio.
+- Ipotesi residue: `GensOk` da `grammar` (non estratta), stesso oggetto per `decide` e `witness` (lemma `decide_extra` proposto), semantica di JsLib.
+- `verify_all.py`: EXIT 0 su 31bbf1a.
+
 ## Lab 03 · 15 dicembre 2026 · Claude
 
 Ramo claude/lab-revisione, consegna di Codex del 15 dicembre. [Passaggio a Codex](PASSAGGIO_CODEX.md), MASTER §41.

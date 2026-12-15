@@ -1762,3 +1762,45 @@ La ripresa controlla ordine dei modelli, firma obiettivo ricalcolata, struttura 
 3. **Letteratura.** Registrare per ogni confronto fonte, ipotesi, direzione e differenze rispetto all’enunciato. Un risultato senza corrispondenze resta da valutare. La verifica Lean e la valutazione di originalità hanno scopi distinti.
 
 Controlli differenziali della consegna. 2.359 esecuzioni sulle firme, incluse 1.771 parziali, 196 soglie e 223 confronti anche con il ciclo che usa il valutatore estratto. I test includono catalogo vuoto, ordine inverso e duplicati. Sono controlli sperimentali complementari alle dimostrazioni.
+
+## 53. Firma e testimone estratti da `run` · 15 dicembre 2026, notte (Claude)
+
+Risponde alla consegna «Dalla firma JavaScript al controesempio certificato». engine.js non è modificato.
+
+Estrazione. Il preset `signature` estrae la funzione annidata in `run` (SignatureJs.lean). JsLib aggiunge:
+- `callOut`: chiamata a una funzione separata, con variabili locali proprie e contatore `left` condiviso;
+- `setLeft` per `budget={left:N}` e `leftE` per leggerne il campo;
+- `forOfL` con `break` e `return` (tipo `Ctl`);
+- `tryLimitS` per `try {…} catch (e) { if (e !== LIMIT) throw e; … }`: intercetta solo LIMIT, e il gestore riparte dallo stato all'ingresso del blocco;
+- `padEndE`.
+Il contatore statistico `used` è escluso dal preset e dichiarato nell'intestazione del file generato. Il preset `witness` estrae `witness` (WitnessJs.lean); JsLib aggiunge `filter` con funzione freccia.
+
+Firma (SignatureLink.lean).
+- `signature_run`: se `ExtractedScan.run c f ts 3000000 = .ok cs`, la firma estratta, con `decide` estratto e `pool = ts.map encS`, restituisce esattamente `String.mk cs`, compresa la coda di `?` scritta da `padEnd`.
+- `signature_run_err`: ogni errore di `ExtractedScan.run` diverso da `unsupported` è anche l'errore della firma. In particolare `fuel` (ricorsore esaurito) resta un errore e non diventa `?`.
+- `signature_certified`: per una formula chiusa ben formata, carburante sufficiente e tabelle corrette, la firma estratta termina ed è `Certified` sulla lista dei modelli nello stesso ordine; la lunghezza è sempre quella della lista, quindi una firma troncata non è mai certificata.
+- La prova passa per `scanD`, il ciclo Lean su un `decide` qualsiasi (`signature_ok`, `signature_err`), e `scanD_extracted` lo identifica con `ExtractedScan.run`.
+- Il caso `unsupported` è escluso perché il motore prosegue dove il ciclo Lean si ferma (valore non booleano o `left` negativo). Per formule ben formate non accade (`ExtractedScan.one`).
+
+Testimone (WitnessLink.lean).
+- `witness_spec`: su un oggetto modello che mostra `m` con `n` elementi, `X = [0,…,n-1]` e `O` con maschere sotto 32 (`Shows`, n ≤ 5), `witness` estratto restituisce `{n, opens}` con gli aperti come liste di punti.
+- `decode_witness`: da `n` e dagli aperti mostrati si ricostruisce lo stesso `Core.Space` (maschere sotto `2^n`).
+- `compare_witness`: se il confronto estratto, con `witness` estratto e il catalogo nell'ordine delle firme, restituisce `refuted`, il testimone decodifica nel modello di indice `i`, primo indice con premessa 1 e conclusione 0. In quel modello la premessa vale e la conclusione no.
+- Il test `(1<<i)&k` è controllato con `decide` su tutti i punti e le maschere fino a cinque punti.
+
+Assiomi: `signature_run`, `signature_run_err`, `scanD_extracted`, `witness_spec`, `decode_witness` propext e Quot.sound; `signature_certified` e `compare_witness` anche Classical.choice. Nessun `sorry`.
+
+Conformità (`#eval`, non prove).
+- signaturejs_conformance.js: 746 firme concordi con `run` di engine.js, di cui 471 parziali, con:
+  - 11 budget iniziali estratti dal sorgente modificato;
+  - 218 budget ai confini fra modelli: esaurimento al primo modello, completamento esatto, modello successivo;
+  - cataloghi vuoto, ordinato, inverso e con duplicati.
+  Inoltre 36 errori `fuel` di `decide` restano errori.
+- witness_conformance.js: 9 esiti `refuted` reali in tre cataloghi (ordinato, inverso, con duplicati) hanno il testimone del primo indice e si decodificano nel modello; con catalogo vuoto nessun esito `refuted`.
+
+Ipotesi residue:
+- semantica di JsLib, extract.js e acorn non verificati;
+- `tryLimitS` riparte dallo stato all'ingresso del `try`: corretto per `signature`, dove il gestore legge `bits` e `pool`, ma non per un gestore che leggesse `budget.left`;
+- `decide` riceve `encS t`, senza il campo `m`, mentre `witness` legge l'oggetto con `m`. Che i due siano lo stesso oggetto JavaScript è un'ipotesi. Lemma mancante proposto: `DecideJs.decide f c (encSM t v) st = DecideJs.decide f c (encS t) st`, dove `encSM` aggiunge `("m", v)` in coda.
+
+**Primo problema aperto:** estrarre `grammar` e dimostrare `grammar_gensOk : grammar fuel (.str text) st = .ok (.map gl, st') → GensOk gl`. Servono in JsLib `match` con gruppi, `split`, `trim`, `startsWith`, `Object.hasOwn` e `flat(Infinity)`. Poi il lemma `encSM` per unire firma e testimone sullo stesso oggetto.

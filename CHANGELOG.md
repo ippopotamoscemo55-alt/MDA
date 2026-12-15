@@ -1,5 +1,11 @@
 # Changelog
 
+## Lab 03 · 2026-12-15, notte · Claude
+
+- Preset `signature` e `witness`; JsLib con `try` su LIMIT, `break`, `padEnd`, `filter`, chiamate a funzioni separate.
+- SignatureLink e WitnessLink: firma estratta uguale a `ExtractedScan.run`, testimone ricostruisce il modello.
+- signaturejs_conformance.js (746 firme, 218 ai confini) e witness_conformance.js.
+
 ## Lab 03 · 2026-12-15 · Claude
 
 - extract.js: preset `concrete` (ConcreteJs.lean) e `compare` (`check` estratta da dentro `run`); JsLib con spread, `slice(i,j)`, assegnamento, indicizzazione e ciclo `for`.

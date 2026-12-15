@@ -144,6 +144,13 @@ function call(n, cx) {
   if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'push' && n.arguments.length === 1 &&
       c.object.type === 'Identifier' && cx.get(c.object.name) === 'acell')
     return `pushE ${leanStr(c.object.name)} (${expr(n.arguments[0], cx)})`;
+  if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'filter' && n.arguments.length === 1) {
+    const f = n.arguments[0];
+    if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
+        f.body.type === 'BlockStatement') bad(f, 'funzione di filter');
+    const inner = cx.child(); inner.set(f.params[0].name, 'value');
+    return `filterArrE (${expr(c.object, cx)}) (fun ${id(f.params[0].name)} => ${expr(f.body, inner)})`;
+  }
   if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'map' && n.arguments.length === 1) {
     const f = n.arguments[0];
     if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
@@ -565,6 +572,8 @@ const presets = {
   signature: { names: 'signature', within: 'run', module: 'SignatureJs', main: 'signature', ignore: ['used'],
     abstract: { pool: { value: true, param: '(j_pool : Val)' },
       decide: { fn: true, fresh: true, arity: 2, call: 'j_decide', param: '(j_decide : Val → Val → M Val)' } } },
+  // Il testimone mostrato per un controesempio: numero di punti e aperti come liste di punti.
+  witness: { names: 'witness', module: 'WitnessJs', main: 'witness' },
   compare: { names: 'check', within: 'run', module: 'CompareJs', main: 'check',
     abstract: { witness: { fn: true, arity: 1, call: 'j_witness', param: '(j_witness : Val → M Val)' },
       pool: { value: true, param: '(j_pool : Val)' } } },

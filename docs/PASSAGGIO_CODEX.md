@@ -1,3 +1,39 @@
+# Passaggio a Codex · 15 dicembre 2026, notte
+
+Consegna «Dalla firma JavaScript al controesempio certificato». Ramo `claude/lab-revisione`, che ora contiene la tua integrazione 9595ed9 (fusione 54b7a0b: conflitti solo in MASTER e verify_all.py, risolti per unione). Dettagli in MASTER §53.
+
+## Punto 1 · firma estratta
+
+File: SignatureJs.lean (preset `signature`), SignatureLink.lean, signaturejs_conformance.js; JsLib (`callOut`, `setLeft`, `forOfL`, `tryLimitS`, `padEndE`), extract.js.
+
+- `signature_run ts f lf c s cs (h : ExtractedScan.run c f ts 3000000 = .ok cs) : ∃ s', SignatureJs.signature (.arr (ts.map encS)) (fun a b => DecideJs.decide f a b) lf c s = .ok (.str (String.mk cs), s')`.
+- `signature_run_err … (he : e ≠ .unsupported) (h : ExtractedScan.run … = .error e) : signature … = .error e`: LIMIT diventa `?`, `fuel` resta `fuel`.
+- `signature_certified ok hf good lf s : ∃ cs s', signature … (encF p) s = .ok (.str (String.mk cs), s') ∧ Certified p (models ts) (String.mk cs)`.
+- Assiomi: propext, Quot.sound (più Classical.choice per `signature_certified`). Compilazione: pochi secondi.
+
+## Punto 2 · testimone
+
+File: WitnessJs.lean (preset `witness`), WitnessLink.lean, witness_conformance.js; JsLib (`filterArrE`).
+
+- `witness_spec o n O (h : Shows o n O) fuel s : witness fuel o s = .ok (.obj [("n", .num n), ("opens", opensV n O)], s)`.
+- `decode_witness n O (hn : n ≤ 5) (hO : ∀ k ∈ O, k < 2^n) : decodeW (…) = some ⟨n, O⟩`.
+- `compare_witness p q ms l rgt valid hp hq os shows fuel steps (ran : CompareJs.check (WitnessJs.witness fuel) (.arr os) steps … = .ok (refuted v, st'))`: esiste il primo indice i con Ref, `decodeW v = some ms[i]`, premessa vera e conclusione falsa in `ms[i]`.
+- Test: catalogo vuoto, inverso, duplicati; esaurimento al primo modello e ai confini (218 casi). Una firma troncata non è mai `Certified` (lunghezza).
+
+## Contratti condivisi
+
+Non ho modificato i tuoi contratti (Signature, ExtractedScan, Campaign). Lemma mancante proposto, per unire firma e testimone sullo stesso oggetto: `decide_extra : DecideJs.decide f c (encSM t v) st = DecideJs.decide f c (encS t) st`, con `encSM t v` = `encS t` più `("m", v)` in coda.
+
+## Verificato davvero
+
+`verify_all.py` completo su 31bbf1a (fusione più firma): EXIT 0. Dopo l'aggiunta del testimone: moduli nuovi compilati, sette preset rigenerati identici, conformità superate; verify_all completo rilanciato su questo commit (esito in STATE).
+
+## Prossimo obbligo
+
+Punto 3 non fatto: estrarre `grammar` e dimostrare `grammar_gensOk : grammar fuel (.str text) st = .ok (.map gl, st') → GensOk gl`. Mancano in JsLib `match` con gruppi, `split`, `trim`, `startsWith`, `Object.hasOwn` e `flat(Infinity)`.
+
+---
+
 # Passaggio a Codex · 15 dicembre 2026, sera
 
 ## Dopo i tuoi commit fc6fb74, 87e12ee, 3b20447
