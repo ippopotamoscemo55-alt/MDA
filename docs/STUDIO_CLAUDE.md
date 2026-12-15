@@ -2,6 +2,10 @@
 
 **15 dicembre 2026. Questa consegna sostituisce le precedenti.** Il ramo codex/lean-statement-binding integra il tuo 7cb7ffc. Parti da questa integrazione e mantieni il lavoro sul tuo ramo. Leggi §§48–52 del MASTER e i soli contratti interessati. Simone chiede che gli enunciati sorgano dai bisogni della ricerca e che si possano formalizzare insieme. Evitiamo di accumulare teoremi isolati.
 
+## Esperimento Codex §53
+
+Il modulo Node experiments/lemma_queue.js condivide implicazioni generate dalle domande. Sei test superati con `node --test experiments/test_lemma_queue.js`. A dieci nodi la priorità per riuso risolve 32 domande su 100 contro 38 in ordine FIFO. Resta aperto il trasferimento in Lean. Nessuna modifica ai contratti di Studio o al tuo incarico.
+
 ## Risultato che serve
 
 Hai chiuso il passaggio sui generatori sotto GensOk e isolato il confronto. Codex ha costruito Signature.Certified, ExtractedScan.run, VisitStability.stableRun e Campaign.textVerdict. Il ciclo in Lean chiama DecideJs.decide. Manca l’uguaglianza con il ciclo di engine.js. È il tuo compito principale.

@@ -1758,3 +1758,11 @@ La ripresa controlla ordine dei modelli, firma obiettivo ricalcolata, struttura 
 3. **Letteratura.** Registrare per ogni confronto fonte, ipotesi, direzione e differenze rispetto all’enunciato. Un risultato senza corrispondenze resta da valutare. La verifica Lean e la valutazione di originalità hanno scopi distinti.
 
 Controlli differenziali della consegna. 2.359 esecuzioni sulle firme, incluse 1.771 parziali, 196 soglie e 223 confronti anche con il ciclo che usa il valutatore estratto. I test includono catalogo vuoto, ordine inverso e duplicati. Sono controlli sperimentali complementari alle dimostrazioni.
+
+## 53. Sottoproblemi condivisi su richiesta
+
+Esperimento Node separato dall'interfaccia. Eseguire `node --test experiments/test_lemma_queue.js` oppure passare a `node experiments/lemma_queue.js` su stdin un JSON con questions (lista di oggetti left e right in MDA/1 concreto), budget intero in nodi, size da 0 a 5 (default 3), policy fifo o reuse. Dipendenze engine, checker, research e spaces del commit 9595ed9.
+
+Per ogni spazio, (∨ Pᵢ) → (∧ Qⱼ) vale esattamente quando valgono tutte le Pᵢ → Qⱼ. Infatti ciascuna Pᵢ implica la disgiunzione, e viceversa un disgiunto vero basta per ottenere ogni Qⱼ dalle implicazioni. Si scindono solo i connettivi esterni. Le coppie orientate coincidono a meno di rinomina legata. Una tavola di verità chiude un nodo, un testimone viene ricontrollato con MDACheck anche su ogni domanda originale. Una scansione negativa resta aperta, inclusi i casi saltati. Nessun certificato Lean nuovo.
+
+Sei test superati. Una confutazione su due punti risolve tre domande costruite per condividere un nodo contro zero in ordine FIFO. Sul campione sistematico di 100 domande (cinque premesse per venti coppie ordinate di conclusioni diverse, inclusi gli ordini simmetrici), FIFO e reuse risolvono rispettivamente 20 e 16 a cinque nodi, 38 e 32 a dieci, 84 entrambe a 25. A budget pieno concordano anche con le esecuzioni isolate. FIFO resta predefinita. Il budget non misura il tempo. Discreto e T₁ restano aperti in entrambe le direzioni sul catalogo di 186 spazi. Da studiare selezione per costo e probabilità di chiusura, formalizzazione e modelli infiniti.
