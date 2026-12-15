@@ -30,7 +30,7 @@ test('A finite-only obstruction requires an exact recognized formula',()=>{
  const t2=corpus.find(c=>c.id==='T2').formula;
  assert.equal(gap.match(A).proof,'discGap');
  assert.equal(gap.match('(or '+t2+' (and '+A+' (all x X (open (sing x)))))').proof,'(either t2Gap (both discGap pointsGap))');
- for(const source of [B,gap.premise,'(or '+A+' '+B+')','(ex A S (open A))'])assert.equal(gap.match(source),null)
+ for(const source of ['(all A O (open A))',gap.premise,'(or '+A+' '+gap.premise+')','(ex A S (open A))'])assert.equal(gap.match(source),null)
 });
 test('Every directed first move in the corpus admits a reconstructed proof term',()=>{
  let n=0;
@@ -43,4 +43,12 @@ test('Every directed first move in the corpus admits a reconstructed proof term'
   }
  }
  assert.ok(n>100);console.log(n+' proposed proofs from actual moves')
+});
+test('The finite/infinite example finds four distinct formulas without changing finite verdicts',()=>{
+ const {config}=require('./examples/finito-infinito.json');
+ assert.equal(config.goal,gap.premise);
+ const rows=[...engine.run(config)].filter(x=>x.row).map(x=>x.row);
+ const hits=rows.filter(r=>gap.match(r.formula));
+ assert.deepEqual(hits.map(r=>gap.match(r.formula).proof).sort(),['allClosedGap','closedGap','discGap','openGap']);
+ for(const r of hits)assert.equal(r.back.status,'bounded')
 });

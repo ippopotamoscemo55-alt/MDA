@@ -65,7 +65,7 @@ try{
  const broken=run(lean.pathProof(paths[0]).source().replace('subR enlarge','subL enlarge'));
  assert.notEqual(broken.status,0);assert.match(broken.stdout,/error:/);
  const t2=require('../corpus.json').find(c=>c.id==='T2').formula;
- const request={kind:'gap',source:'(or '+t2+' (and '+atom+' (all x X (open (sing x)))))'};
+ const request={kind:'gap',source:'(and (or '+t2+' (and '+atom+' (all x X (open (sing x))))) (and (all A C (open A)) (or (all A O (closed A)) (all A S (closed A)))))'};
  const gap=spawnSync(process.execPath,[path.join(__dirname,'emit.js')],{input:JSON.stringify(request),encoding:'utf8'});
  assert.equal(gap.status,0,gap.stderr);
  const checked=run(gap.stdout);assert.equal(checked.status,0,checked.stdout.slice(-1000));

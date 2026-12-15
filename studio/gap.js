@@ -5,6 +5,8 @@ function MDAFiniteGap(engine,files){
  const entry=id=>canon(files.corpus.find(v=>v.id===id).formula);
  const premise=entry('T1');
  const atoms=new Map([[entry('DISC'),'discGap'],[entry('T2'),'t2Gap'],
+  ['(all A C (open A))','closedGap'],['(all A O (closed A))','openGap'],
+  ['(all A S (closed A))','allClosedGap'],
   ['(all x X (open (sing x)))','pointsGap']]);
  function derive(t){
   if(!Array.isArray(t))return null;

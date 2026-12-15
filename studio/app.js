@@ -452,7 +452,13 @@ function gapPanel(box,hit){
  add(panel,'summary','T₁ implica questa proprietà su ogni spazio finito. Cosa accade su ℕ?');
  add(panel,'p','Su uno spazio T₁ finito, ogni punto è chiuso. Qualunque insieme è quindi chiuso per unione finita e anche aperto per passaggio al complementare. Ne segue la proprietà indicata sotto.');
  add(panel,'div',formatFormula(engine.parse(hit.conclusion)),'math');
- add(panel,'p','Su ℕ con la topologia cofinita, ogni punto è chiuso. Nessun singoletto è aperto e due aperti non vuoti si intersecano sempre. La proprietà fallisce.');
+ add(panel,'p','Su ℕ con la topologia cofinita, ogni punto è chiuso. Il singoletto {0} è chiuso ma non aperto. Il suo complemento è aperto ma non chiuso. Due aperti non vuoti si intersecano sempre. La proprietà fallisce.');
+ if(['closedGap','openGap','discGap','allClosedGap'].includes(hit.proof)){
+  const strong=['discGap','allClosedGap'].includes(hit.proof);
+  add(panel,'b',strong?'Classe 1 · spazio discreto':'Classe 2 · ogni aperto è anche chiuso');
+  add(panel,'p',strong?'Per passaggio ai complementari, chiedere che ogni insieme sia aperto equivale a chiedere che ogni insieme sia chiuso.':'Per passaggio ai complementari, chiedere che ogni aperto sia chiuso equivale a chiedere che ogni chiuso sia aperto.');
+  add(panel,'p','Le due classi sono distinte. Nello spazio di due punti con soli aperti ∅ e X, ogni aperto è chiuso ma i singoletti non sono aperti. Il file Lean contiene entrambe le equivalenze e questo esempio.');
+ }
  add(panel,'p','Questo confronto con T₁ è indipendente dal campione e dall’obiettivo della ricerca.','note');
  const source=hit.source();
  if(remote)button(panel,'Verifica i due risultati con Lean',()=>verifyLean(panel,{kind:'gap',source:hit.conclusion},source));

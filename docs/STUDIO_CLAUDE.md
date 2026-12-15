@@ -10,6 +10,8 @@ Il ramo codex/lean-statement-binding integra ora 13bf047 e 45774e6. La sezione 4
 
 Continua su grammar, concrete e confronto delle firme. Le nuove funzioni pathProof e routes di certificate.js prendono formule concrete già risolte. Non usano giudizi archiviati come prove. Ci serve un teorema che giustifichi il passaggio dal pattern con generatori alla formula concreta di ciascuna riga. Mantieni la distinzione tra terminazione della sostituzione per identità e generazione ricorsiva di nuove varianti. Codex segue proof search, modelli infiniti, interfaccia e fusione dei rami.
 
+La sezione 46 riproduce quattro implicazioni con esito bounded sui modelli finiti e un controesempio su ℕ. Mantieni separati il confronto locale delle firme e il teorema su tutti i modelli finiti. Il file examples/finito-infinito.json è sotto studio.
+
 ## Prima consegna · grammatica, tipi e concretizzazione
 
 Segui il percorso effettivo in engine.js. Formalizza le condizioni su gens prodotte da grammar. Estendi il controllo di tipo ai generatori S e B ed estrai concrete. Dimostra che, dato un albero ammesso, la concretizzazione elimina i generatori, conserva il tipo, rispetta lo scope e produce una formula interpretabile dal nucleo. Distingui la produzione identità dall’espansione di una regola. Per le grammatiche ricorsive misura l’albero corrente e separa la terminazione di concrete da quella della ricerca. Verifica prima eventuali controesempi alle ipotesi e documenta il minimo caso fallito se l’enunciato va corretto.
