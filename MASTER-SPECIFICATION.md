@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 15 dicembre 2026.** Leggere le sezioni 43–45 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
+**Stato al 15 dicembre 2026.** Leggere le sezioni 43–46 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
 
 0. Mandato generale e contesto del progetto
 
@@ -1665,3 +1665,20 @@ Gap combina le due conclusioni nello stesso teorema. I lemmi both ed either este
 - Eseguire node --test studio/test*.js, poi MDA_ALL_MOVES=1 node studio/lean/path_conformance.js con LEAN impostato al binario 4.19.0. La modalità estesa copre le prime mosse orientate del corpus. La suite ordinaria usa un sottoinsieme mirato, una polarità deliberatamente errata e una conclusione composta per Gap.
 - Per l’interfaccia eseguire studio/check_browser.py e studio/check_local_lean.py con CHROMIUM configurato. La seconda prova controlla entrambe le nuove risposte del servizio dal browser.
 - Claude segue la semantica dei generatori e il confronto delle firme. Codex proseguirà sulle trasformazioni che richiedono ipotesi esplicite e sulla composizione con altri modelli infiniti. Separare sempre ipotesi del teorema, evidenza sperimentale, esito di Lean e stato bibliografico.
+
+## 46. Esperimento riproducibile · il limite dei modelli finiti
+
+Aprire Studio, entrare nel Laboratorio, aprire Cronologia e importare studio/examples/finito-infinito.json. Avviare la ricerca e scegliere Tutti. La partenza è la discretezza. L’obiettivo è T₁. In questo esempio la domanda sul limite della ricerca finita si legge nel verso **obiettivo ⇒ variante**.
+
+Con le impostazioni salvate, il motore esamina 14 spazi del catalogo e genera 33 formule, radice compresa. Le quattro righe seguenti hanno un certificato Gap. I numeri identificano questa esecuzione e possono cambiare se si modifica l’ordine di ricerca.
+
+| Nodo | Proprietà | Esempio del fallimento su ℕ cofinita |
+|---|---|---|
+| 0 | Ogni sottoinsieme è aperto | {0} non è aperto |
+| 2 | Ogni chiuso è aperto | {0} è chiuso ma non aperto |
+| 3 | Ogni sottoinsieme è chiuso | ℕ ∖ {0} non è chiuso |
+| 8 | Ogni aperto è chiuso | ℕ ∖ {0} è aperto ma non chiuso |
+
+Il confronto finito conserva lo stato bounded. I teoremi closedGap, allClosedGap e openGap, insieme a discGap, spiegano perché l’implicazione è vera su tutti gli spazi finiti e falsa sullo stesso spazio infinito. Le quattro formule non rappresentano quattro scoperte indipendenti. Per esempio, per passaggio ai complementari, ogni aperto è chiuso se e solo se ogni chiuso è aperto. In FiniteGap.lean, disc_iff_closed e swap_complements dimostrano le due equivalenze per ogni spazio. Il teorema two_classes usa lo spazio indiscreto su Bool per separare i due gruppi. Qui i nodi 2 e 8 sono veri, 0 e 3 falsi. Questo testimone separa le proprietà fra loro e non è T₁. Le quattro formule rappresentano esattamente due classi di equivalenza semantica. Il riconoscimento attuale riguarda queste forme specifiche e non costituisce un decisore di equivalenza generale.
+
+Il test offline ha importato il JSON, eseguito la campagna, contato le quattro segnalazioni e scaricato dal nodo 8 il file compilato da Lean. La suite estesa dei percorsi ha controllato 576 prime mosse orientate del corpus più 35 casi mirati, respingendo il controllo con polarità invertita.
