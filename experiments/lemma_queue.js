@@ -11,7 +11,11 @@ function leaves(t, op) {
   return t[0] === op ? [...leaves(t[1],op), ...leaves(t[2],op)] : [t];
 }
 
-function solve(left, right, size) {
+function solve(left, right, size, exact) {
+  if (exact) {
+    const verdict = require('./point_types').decide(left,right);
+    if (verdict) return verdict;
+  }
   const proof = checker.propositional(left,right);
   if (proof) return {status:'proved', rule:'truth-table', ...proof};
   const a = parse(left), b = parse(right);
@@ -33,8 +37,8 @@ function solve(left, right, size) {
   return {status:'open',checked,skipped};
 }
 
-function run({questions,budget,size=3,policy='fifo'}) {
-  if (!Array.isArray(questions) || !Number.isSafeInteger(budget) || budget<0 ||
+function run({questions,budget,size=3,policy='fifo',exact=false}) {
+  if (typeof exact!=='boolean' || !Array.isArray(questions) || !Number.isSafeInteger(budget) || budget<0 ||
       !Number.isInteger(size) || size<0 || size>5 || !['reuse','fifo'].includes(policy))
     throw Error('Configurazione non valida');
   const index = new Map(), nodes = [], trace = [];
@@ -64,14 +68,17 @@ function run({questions,budget,size=3,policy='fifo'}) {
     }
     if (!score) break;
     const n = nodes[pick];
-    Object.assign(n,solve(n.left,n.right,size));
+    Object.assign(n,solve(n.left,n.right,size,exact));
     trace.push({node:pick,live:score});
     for (const j of n.users) {
       const root = roots[j];
       if (root.status!=='open') continue;
       if (n.status==='refuted') {
         // Replay on the actual parent, even for alpha-renamed occurrences.
-        const evidence = checker.check(root.left,root.right,n.witness);
+        const evidence = n.world?.kind==='cofinite-N'
+          ? {status:require('./point_types').replay(root.left,root.right,n.world)?'confirmed':'unchecked',
+             method:'symbolic-support'}
+          : checker.check(root.left,root.right,n.world?.witness ?? n.witness);
         Object.assign(root,{status:evidence.status==='confirmed'?'refuted':'review',
           source:pick,evidence});
       } else if (root.deps.every(d=>nodes[d].status==='proved')) {
@@ -81,7 +88,7 @@ function run({questions,budget,size=3,policy='fifo'}) {
     }
   }
   const resolved = roots.filter(r=>['proved','refuted'].includes(r.status)).length;
-  return {policy,size,budget,resolved,trace,roots,nodes};
+  return {policy,size,exact,budget,resolved,trace,roots,nodes};
 }
 module.exports = run;
 if (require.main===module) {

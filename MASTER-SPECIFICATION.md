@@ -1766,3 +1766,31 @@ Esperimento Node separato dall'interfaccia. Eseguire `node --test experiments/te
 Per ogni spazio, (∨ Pᵢ) → (∧ Qⱼ) vale esattamente quando valgono tutte le Pᵢ → Qⱼ. Infatti ciascuna Pᵢ implica la disgiunzione, e viceversa un disgiunto vero basta per ottenere ogni Qⱼ dalle implicazioni. Si scindono solo i connettivi esterni. Le coppie orientate coincidono a meno di rinomina legata. Una tavola di verità chiude un nodo, un testimone viene ricontrollato con MDACheck anche su ogni domanda originale. Una scansione negativa resta aperta, inclusi i casi saltati. Nessun certificato Lean nuovo.
 
 Sei test superati. Una confutazione su due punti risolve tre domande costruite per condividere un nodo contro zero in ordine FIFO. Sul campione sistematico di 100 domande (cinque premesse per venti coppie ordinate di conclusioni diverse, inclusi gli ordini simmetrici), FIFO e reuse risolvono rispettivamente 20 e 16 a cinque nodi, 38 e 32 a dieci, 84 entrambe a 25. A budget pieno concordano anche con le esecuzioni isolate. FIFO resta predefinita. Il budget non misura il tempo. Discreto e T₁ restano aperti in entrambe le direzioni sul catalogo di 186 spazi. Da studiare selezione per costo e probabilità di chiusura, formalizzazione e modelli infiniti.
+
+## 54. Decisione simbolica sui singoletti e sintesi di ipotesi
+
+Domanda. Quali implicazioni sfuggono a tutti gli spazi finiti? Modulo sperimentale Node experiments/point_types.js. Dipendenze engine, spaces, checker e research del ramo a 72b0b3e. Nessuna modifica al linguaggio, all'HTML o al verificatore Lean. In lemma_queue passare exact=true per attivarlo prima della ricerca finita. Il limite size riguarda solo la ricerca ordinaria, non i rappresentanti della procedura esatta. Fuori frammento decide restituisce null e la coda usa il metodo precedente. Una confutazione infinita su un figlio con genitore fuori frammento lascia il genitore in review.
+
+### Teorema di riduzione
+
+Sono ammesse formule chiuse con quantificatori su X, connettivi booleani, x=x, O(x) e C(x), dove O e C significano singoletto aperto e chiuso. Non è ammessa l'uguaglianza tra variabili distinte. Per un punto poniamo t=O+2C con valori booleani convertiti in 0 e 1. Il supporto è l'insieme dei tipi realizzati, codificato dalla somma dei 2^t senza ripetizioni.
+
+Due assegnazioni che concordano nei tipi delle variabili libere danno lo stesso valore in spazi con lo stesso supporto. Per induzione, gli atomi dipendono solo dal tipo, i connettivi conservano l'invariante e, per ogni istanza di un quantificatore, si può scegliere nell'altro spazio un punto dello stesso tipo. Vale anche per il vuoto, con universale vero ed esistenziale falso.
+
+Dei 16 supporti, 2 e 10 sono impossibili. Vi sarebbero solo punti aperti e almeno un punto non chiuso, mentre ogni complemento sarebbe unione di singoletti aperti. Il catalogo fornisce testimoni finiti per 0,1,3,5,6,7,8,9,11,13,14,15. Il modulo ne controlla gli aperti con MDACheck. I supporti 4 e 12 hanno tutti i punti chiusi e almeno uno non aperto. Su uno spazio finito ogni complemento sarebbe unione finita di chiusi, assurdo. Su N con topologia cofinita ogni singoletto è chiuso e nessuno è aperto (4). Aggiungendo in somma topologica un punto isolato si aggiunge esattamente il tipo 3 (12). Questo esaurisce le possibilità. Una implicazione è valida se e solo se i supporti della premessa sono inclusi in quelli della conclusione. Argomento matematico e implementazione JS, senza certificazione Lean. Per l'infinito replay rivaluta la stessa semantica simbolica, non costituisce una seconda verifica indipendente.
+
+### Esperimento e riproduzione
+
+Eseguire `node --test experiments/test_lemma_queue.js experiments/test_point_types.js`. Tredici test superati, inclusi 8.928 confronti di 48 formule sui 186 spazi e controllo dei testimoni finiti. Sulla griglia ordinata di 16 predicati universali per 16 (incluse identità e varianti semanticamente equivalenti), budget 256 e size 5, il metodo §53 risolve 167 casi. Il metodo esatto concorda su tutti e decide i 256 casi con 93 implicazioni valide, 151 confutazioni finite e 12 necessariamente infinite. Non è una misura delle prestazioni sull'intero corpus.
+
+Esempio da inviare su stdin a `node experiments/point_types.js` per valutare entrambe le direzioni e le riparazioni.
+
+    {"left":"(all x X (closed (sing x)))","right":"(all x X (open (sing x)))"}
+
+La direzione T₁ verso discreto fallisce sui supporti 4 e 12, la reciproca vale sempre. Si enumerano fino a 14 condizioni universali locali non costanti compatibili con i limiti sintattici. Si escludono quelle che bastano da sole o ammettono con la premessa solo il vuoto o nessun modello. Si ricontrolla la congiunzione e si segnalano le alternative strettamente più deboli fra quelle generate. In questo esempio C→O è più debole di C↔O (il supporto 3 le distingue). Sotto T₁ entrambe riformulano la conclusione. Il filtro non garantisce interesse o originalità.
+
+### Prossime tappe
+
+1. Certificare in Lean la riduzione per induzione, i rappresentanti e il collegamento al testo concreto. Confrontare le 256 decisioni con certificati controllati.
+2. Ammettere x=y tra variabili diverse. Servono molteplicità dei tipi e vincoli di realizzabilità. Prima prova discriminante, distinguere un singoletto da due punti discreti, entrambi con supporto 8.
+3. Cercare ponti in un vocabolario separato dalla conclusione, penalizzare le riformulazioni e misurare il riuso su domande escluse dalla selezione. Solo dopo integrare i risultati in Studio distinguendo provenienza e tipo di verifica.
