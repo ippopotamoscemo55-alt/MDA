@@ -52,3 +52,17 @@ test('The finite/infinite example finds four distinct formulas without changing 
  assert.deepEqual(hits.map(r=>gap.match(r.formula).proof).sort(),['allClosedGap','closedGap','discGap','openGap']);
  for(const r of hits)assert.equal(r.back.status,'bounded')
 });
+test('Alpha equivalence preserves binding, domains, operand order and family references',()=>{
+ const a='(all x X (ex y X (eq x y)))',b='(all y X (ex x X (eq y x)))';
+ assert.equal(lean.pathProof([a,b]).equivalent,true);
+ assert.match(lean.pathProof([a,b]).body,/satisfies s node0 ↔ satisfies s node1/);
+ for(const wrong of ['(all y X (ex x X (eq x y)))','(all y X (ex x X (eq x x)))']){
+  assert.equal(lean.pathProof([a,wrong]),null)
+ }
+ assert.equal(lean.pathProof([A,'(all A O (open A))']).equivalent,false);
+ assert.equal(lean.pathProof(['(all F F (open (@union F)))','(all B F (open (@union B)))']).equivalent,true);
+ assert.equal(gap.match('(all x S (open x))').reference,A);
+ assert.equal(gap.match('(and (all x S (open x)) (all x X (open (sing x))))').proof,'(both discGap pointsGap)');
+ assert.equal(gap.match('(all x O (open x))'),null);
+ assert.throws(()=>lean.pathProof([a,'(all z X (ex z X (eq z z)))']));
+});

@@ -12,6 +12,10 @@ Continua su grammar, concrete e confronto delle firme. Le nuove funzioni pathPro
 
 La sezione 46 riproduce quattro implicazioni con esito bounded sui modelli finiti e un controesempio su ℕ. Mantieni separati il confronto locale delle firme e il teorema su tutti i modelli finiti. Il file examples/finito-infinito.json è sotto studio.
 
+## Aggiornamento del 15 dicembre · sezione 47
+
+Codex ha condiviso la chiave di rinomina tra research.js, certificate.js e gap.js. Il formato di canonical per le formule chiuse è invariato. alphaKey richiede un albero concreto validato. Mantieni la distinzione tra nomi di generatori e variabili legate quando colleghi concrete al validatore. Per il confronto delle firme restano validi gli obiettivi sotto. Non occorre duplicare il lavoro sulle rinomine.
+
 ## Prima consegna · grammatica, tipi e concretizzazione
 
 Segui il percorso effettivo in engine.js. Formalizza le condizioni su gens prodotte da grammar. Estendi il controllo di tipo ai generatori S e B ed estrai concrete. Dimostra che, dato un albero ammesso, la concretizzazione elimina i generatori, conserva il tipo, rispetta lo scope e produce una formula interpretabile dal nucleo. Distingui la produzione identità dall’espansione di una regola. Per le grammatiche ricorsive misura l’albero corrente e separa la terminazione di concrete da quella della ricerca. Verifica prima eventuali controesempi alle ipotesi e documenta il minimo caso fallito se l’enunciato va corretto.

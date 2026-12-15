@@ -1,14 +1,21 @@
 "use strict";
 // Evidence is attached to a *direction*, independent of any editorial verdict.
 function MDAResearch(engine,checker){
- function canonical(source){
+ // Input must already be a validated concrete formula. Keep the original
+ // canonical serialization for saved research and corpus references.
+ function alphaKey(tree){
   function visit(t,scope){
-   if(typeof t==='string')return 'v'+scope.lastIndexOf(t);
+   if(typeof t==='string'){
+    const index=scope.lastIndexOf(t);
+    if(index<0)throw Error('Variabile libera nella chiave alfa');
+    return 'v'+index
+   }
    if(t[0]==='all'||t[0]==='ex')return [t[0],t[2],visit(t[3],scope.concat(t[1]))];
    return [t[0],...t.slice(1).map(x=>visit(x,scope))];
   }
-  return JSON.stringify(visit(engine.validate(engine.parse(source)),[]));
+  return JSON.stringify(visit(tree,[]));
  }
+ function canonical(source){return alphaKey(engine.validate(engine.parse(source)))}
  // M9: search for a single additional hypothesis eliminating every
  // observed countermodel without making the premise vacuous.
  const pool=[
@@ -182,6 +189,6 @@ function MDAResearch(engine,checker){
   }
   return out
  }
- return {canonical,run,compare,pairs,recommend};
+ return {canonical,alphaKey,run,compare,pairs,recommend};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;

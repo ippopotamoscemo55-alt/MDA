@@ -904,14 +904,21 @@ if(typeof module!=='undefined'&&module.exports)module.exports=MDACheck;
 "use strict";
 // Evidence is attached to a *direction*, independent of any editorial verdict.
 function MDAResearch(engine,checker){
- function canonical(source){
+ // Input must already be a validated concrete formula. Keep the original
+ // canonical serialization for saved research and corpus references.
+ function alphaKey(tree){
   function visit(t,scope){
-   if(typeof t==='string')return 'v'+scope.lastIndexOf(t);
+   if(typeof t==='string'){
+    const index=scope.lastIndexOf(t);
+    if(index<0)throw Error('Variabile libera nella chiave alfa');
+    return 'v'+index
+   }
    if(t[0]==='all'||t[0]==='ex')return [t[0],t[2],visit(t[3],scope.concat(t[1]))];
    return [t[0],...t.slice(1).map(x=>visit(x,scope))];
   }
-  return JSON.stringify(visit(engine.validate(engine.parse(source)),[]));
+  return JSON.stringify(visit(tree,[]));
  }
+ function canonical(source){return alphaKey(engine.validate(engine.parse(source)))}
  // M9: search for a single additional hypothesis eliminating every
  // observed countermodel without making the premise vacuous.
  const pool=[
@@ -1085,7 +1092,7 @@ function MDAResearch(engine,checker){
   }
   return out
  }
- return {canonical,run,compare,pairs,recommend};
+ return {canonical,alphaKey,run,compare,pairs,recommend};
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAResearch;
 
@@ -1237,7 +1244,14 @@ function MDALean(engine,checker){
   const reverse=rule.startsWith('-'),proof=reverse?step(b[i],a[i]):step(a[i],b[i]);
   return proof?'('+rule.replace(/^-/,'')+' '+proof+')':null
  }
- // Search both orientations of saved links independently of their discovery order.
+ const research=typeof module!=='undefined'&&module.exports?require('./research'):MDAResearch;
+ const {alphaKey}=research(engine,checker);
+ function directed(a,b){
+  const local=step(a,b);
+  if(local)return local;
+  if(a[0]===b[0]&&alphaKey(a)===alphaKey(b))return '(by intro X s e h; exact h)';
+  return null
+ }
  // No finite truth vector or user-provided direction can license an implication.
  function routes(rows,edges=[]){
   const trees=rows.map(r=>engine.validate(engine.parse(r.formula)));
@@ -1245,7 +1259,7 @@ function MDALean(engine,checker){
   function link(i,j){
    if(i===j||!Number.isInteger(i)||!Number.isInteger(j)||!trees[i]||!trees[j])return;
    const key=i+':'+j;if(seen.has(key))return;seen.add(key);
-   if(step(trees[i],trees[j])){out[i].push(j);incoming[j].push(i)}
+   if(directed(trees[i],trees[j])){out[i].push(j);incoming[j].push(i)}
   }
   function pair(i,j){link(i,j);link(j,i)}
   for(let i=1;i<rows.length;i++){pair(0,i);pair(rows[i].parent,i)}
@@ -1266,7 +1280,7 @@ function MDALean(engine,checker){
  function pathProof(sources){
   if(!Array.isArray(sources)||sources.length<2||sources.length>11)return null;
   const trees=sources.map(s=>engine.validate(engine.parse(s)));
-  const steps=trees.slice(1).map((b,i)=>step(trees[i],b));
+  const steps=trees.slice(1).map((b,i)=>directed(trees[i],b));
   if(!steps.every(Boolean))return null;
   const names=trees.map((_,i)=>'node'+i);
   const defs=trees.flatMap((t,i)=>[
@@ -1276,10 +1290,18 @@ function MDALean(engine,checker){
   ]);
   const links=steps.map((proof,i)=>'theorem link'+i+' : Entails.{u} '+names[i]+' '+names[i+1]+' := '+proof);
   const proof=steps.slice(1).reduce((p,_,i)=>'(chain node'+(i+1)+' '+p+' link'+(i+1)+')','link0');
-  const body=['namespace MDAPath','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
+  const equivalent=trees.length===2&&alphaKey(trees[0])===alphaKey(trees[1]);
+  const claim=equivalent?[
+   'theorem result {X : Type u} (s : MDA.Space X) : satisfies s node0 ↔ satisfies s node1 := by',
+   '  rw [satisfies, satisfies, and_iff_right (by decide), and_iff_right (by decide)]',
+   '  exact Iff.rfl'
+  ]:[
    'theorem result {X : Type u} (s : MDA.Space X) : satisfies s node0 → satisfies s '+names.at(-1)+' :=',
-   '  MDA.MoveProof.closed s '+proof+' (by decide)','#print axioms result','end MDAPath',''].join('\n');
-  return {steps,body,source(){
+   '  MDA.MoveProof.closed s '+proof+' (by decide)'
+  ];
+  const body=['namespace MDAPath','set_option maxRecDepth 8192','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
+   ...claim,'#print axioms result','end MDAPath',''].join('\n');
+  return {steps,body,equivalent,source(){
    const modules=['Core','Separation','Cofinite','General','MoveProof'];
    return modules.map(name=>{
     const text=typeof FORMAL!=='undefined'?FORMAL[name]:
@@ -1288,7 +1310,7 @@ function MDALean(engine,checker){
    }).concat(body).join('\n')
   }}
  }
- return {certificate,transfer,decision,pathProof,routes,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ return {certificate,transfer,decision,pathProof,routes,alphaKey,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;
 </script>
@@ -1387,34 +1409,41 @@ function MDAFiniteGap(engine,files){
  const canon=s=>engine.print(engine.validate(engine.parse(s)));
  const entry=id=>canon(files.corpus.find(v=>v.id===id).formula);
  const premise=entry('T1');
+ const make=typeof module!=='undefined'&&module.exports?require('./certificate'):MDALean;
+ const {alphaKey,syntax}=make(engine,null);
  const atoms=new Map([[entry('DISC'),'discGap'],[entry('T2'),'t2Gap'],
   ['(all A C (open A))','closedGap'],['(all A O (closed A))','openGap'],
   ['(all A S (closed A))','allClosedGap'],
-  ['(all x X (open (sing x)))','pointsGap']]);
+  ['(all x X (open (sing x)))','pointsGap']].map(([source,proof])=>[alphaKey(engine.parse(source)),{source,proof}]));
  function derive(t){
   if(!Array.isArray(t))return null;
-  if(t[0]!=='and'&&t[0]!=='or')return atoms.get(engine.print(t))||null;
+  if(t[0]!=='and'&&t[0]!=='or')return atoms.get(alphaKey(t))||null;
   const a=derive(t[1]),b=derive(t[2]);
-  return a&&b?'('+(t[0]==='and'?'both':'either')+' '+a+' '+b+')':null
+  return a&&b?{proof:'('+(t[0]==='and'?'both':'either')+' '+a.proof+' '+b.proof+')',
+   source:'('+t[0]+' '+a.source+' '+b.source+')'}:null
  }
  function match(source){
-  const tree=engine.validate(engine.parse(source)),proof=derive(tree);
-  if(!proof)return null;
+  const tree=engine.validate(engine.parse(source)),hit=derive(tree);
+  if(!hit)return null;
+  const proof=hit.proof;
   const conclusion=engine.print(tree);
-  return {premise,conclusion,proof,source(){
-   const term=MDASyntax(tree);
-   const body=['namespace MDAGap','open MDA.Core MDA.General MDA.FiniteGap','universe u',
+  return {premise,conclusion,proof,reference:hit.source,source(){
+   const term=syntax(tree);
+   const body=['namespace MDAGap','set_option maxRecDepth 8192','open MDA.Core MDA.General MDA.FiniteGap','universe u',
     'def target : Formula := '+term,
     'example : t1.text = '+JSON.stringify(premise)+' := rfl',
     'example : target.text = '+JSON.stringify(conclusion)+' := rfl',
-    'theorem result : Gap.{u} target := '+proof,'#print axioms result','end MDAGap',''].join('\n');
+    'def referenceFormula : Formula := '+syntax(engine.parse(hit.source)),
+    'theorem result : Gap.{u} target := by',
+    '  have base : Gap.{u} referenceFormula := '+proof,
+    '  refine ⟨?_, base.2.1, ?_⟩',
+    '  · intro Y m hf ht',
+    '    exact ⟨by decide, (base.1 m hf ht).2⟩',
+    '  · intro h',
+    '    exact base.2.2 ⟨by decide, h.2⟩','#print axioms result','end MDAGap',''].join('\n');
    return ['Core','Separation','Cofinite','General','FiniteGap'].map(name=>
     files[name].replace(/^import [A-Za-z]+$/gm,'')).concat(body).join('\n')
   }}
- }
- function MDASyntax(tree){
-  const make=typeof module!=='undefined'&&module.exports?require('./certificate'):MDALean;
-  return make(engine,null).syntax(tree)
  }
  return {premise,match}
 }
@@ -1840,6 +1869,37 @@ function render(){
  if(!$('verify').hidden)inspect(selection)
 }
 $('filter').onchange=()=>{if(job)render()};
+const corpusByBinding=new Map(),bindingWriter=MDALean(engine,null);
+for(const [title,source] of properties){
+ const tree=engine.validate(engine.parse(source)),key=bindingWriter.alphaKey(tree);
+ if(!corpusByBinding.has(key))corpusByBinding.set(key,[]);
+ corpusByBinding.get(key).push({title,source:engine.print(tree)})
+}
+function bindingPanel(box,row){
+ const lean=bindingWriter,tree=engine.validate(engine.parse(row.formula));
+ const matches=corpusByBinding.get(lean.alphaKey(tree));
+ if(!matches)return;
+ for(const {title,source} of matches){
+  if(engine.print(tree)===source){
+   add(box,'p','Formula del corpus · '+title,'badge');continue
+  }
+  const panel=add(box,'details');
+  add(panel,'summary','Stessa formula con variabili rinominate · '+title);
+  add(panel,'p','Ogni occorrenza rimane legata allo stesso quantificatore. I domini e l’ordine degli argomenti coincidono.');
+  add(panel,'div',formatFormula(engine.parse(source)),'math');
+  panel.ontoggle=()=>{
+   if(!panel.open||panel.querySelector('button'))return;
+   const sources=[row.formula,source],proof=lean.pathProof(sources);
+   if(!proof?.equivalent)return;
+   const code=proof.source();
+   if(remote)button(panel,'Verifica la rinomina con Lean',()=>verifyLean(panel,{kind:'path',sources},code));
+   button(panel,'Scarica la prova di equivalenza',()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));
+    a.download='MDA-equivalenza.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+   })
+  }
+ }
+}
 function compareCorpus(box,r){
  const d=add(box,'details');
  add(d,'summary','Confronta con il corpus · '+properties.length+' formule');
@@ -1945,6 +2005,7 @@ function inspect(id){
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
  for(const n of anc)button(path,n.id===0?'Partenza':'→ '+n.move,()=>{selection=n.id;inspect(n.id)});
  if(r.transformation)explain(box,r.transformation);
+ bindingPanel(box,r);
  pathPanel(box,anc);
  const gap=finiteGap.match(r.formula);if(gap)gapPanel(box,gap);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');

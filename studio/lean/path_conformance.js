@@ -35,6 +35,22 @@ paths.push([atom,neg],[neg,atom]);
 for(const pair of [[atom,wrap(B)],[wrap(B),atom]]){
  paths.push(['(and '+pair.join(' ')+')',atom],[atom,'(or '+pair.join(' ')+')'])
 }
+// Rename every bound occurrence, preserving its binder even across sibling scopes.
+function rename(t,env=new Map()){
+ if(typeof t==='string')return env.get(t);
+ const [op,x,k,b]=t;
+ if(op==='all'||op==='ex'){
+  const name='bound'+env.size;
+  return [op,name,k,rename(b,new Map(env).set(x,name))]
+ }
+ return [op,...t.slice(1).map(a=>rename(a,env))]
+}
+for(const {formula} of require('../corpus.json')){
+ const renamed=engine.print(rename(engine.parse(formula)));
+ const pair=[formula,renamed];
+ assert.ok(lean.pathProof(pair)?.equivalent,formula);
+ paths.push(pair)
+}
 if(process.env.MDA_ALL_MOVES==='1'){
  for(const {formula:source} of require('../corpus.json')){
   for(const {row} of engine.run({source,max:250,size:1,depth:1,structural:true,domains:true,flip:true,swap:true})){
@@ -64,8 +80,17 @@ try{
  }
  const broken=run(lean.pathProof(paths[0]).source().replace('subR enlarge','subL enlarge'));
  assert.notEqual(broken.status,0);assert.match(broken.stdout,/error:/);
+ const left='(all x X (ex y X (open (sing x))))';
+ const right='(all a X (ex b X (open (sing a))))';
+ const bad='(all a X (ex b X (open (sing b))))';
+ assert.equal(lean.pathProof([left,bad]),null);
+ // Change both printed text and AST, leaving the proposed proof untouched.
+ const forged=lean.pathProof([left,right]).source()
+  .replace(lean.syntax(engine.parse(right)),lean.syntax(engine.parse(bad))).replace(right,bad);
+ const rejected=run(forged);
+ assert.notEqual(rejected.status,0);assert.match(rejected.stdout,/error:/);
  const t2=require('../corpus.json').find(c=>c.id==='T2').formula;
- const request={kind:'gap',source:'(and (or '+t2+' (and '+atom+' (all x X (open (sing x))))) (and (all A C (open A)) (or (all A O (closed A)) (all A S (closed A)))))'};
+ const request={kind:'gap',source:'(and (or '+engine.print(rename(engine.parse(t2)))+' (and '+atom+' (all x X (open (sing x))))) (and (all A C (open A)) (or (all A O (closed A)) (all A S (closed A)))))'};
  const gap=spawnSync(process.execPath,[path.join(__dirname,'emit.js')],{input:JSON.stringify(request),encoding:'utf8'});
  assert.equal(gap.status,0,gap.stderr);
  const checked=run(gap.stdout);assert.equal(checked.status,0,checked.stdout.slice(-1000));

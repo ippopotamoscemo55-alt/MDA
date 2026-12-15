@@ -146,7 +146,14 @@ function MDALean(engine,checker){
   const reverse=rule.startsWith('-'),proof=reverse?step(b[i],a[i]):step(a[i],b[i]);
   return proof?'('+rule.replace(/^-/,'')+' '+proof+')':null
  }
- // Search both orientations of saved links independently of their discovery order.
+ const research=typeof module!=='undefined'&&module.exports?require('./research'):MDAResearch;
+ const {alphaKey}=research(engine,checker);
+ function directed(a,b){
+  const local=step(a,b);
+  if(local)return local;
+  if(a[0]===b[0]&&alphaKey(a)===alphaKey(b))return '(by intro X s e h; exact h)';
+  return null
+ }
  // No finite truth vector or user-provided direction can license an implication.
  function routes(rows,edges=[]){
   const trees=rows.map(r=>engine.validate(engine.parse(r.formula)));
@@ -154,7 +161,7 @@ function MDALean(engine,checker){
   function link(i,j){
    if(i===j||!Number.isInteger(i)||!Number.isInteger(j)||!trees[i]||!trees[j])return;
    const key=i+':'+j;if(seen.has(key))return;seen.add(key);
-   if(step(trees[i],trees[j])){out[i].push(j);incoming[j].push(i)}
+   if(directed(trees[i],trees[j])){out[i].push(j);incoming[j].push(i)}
   }
   function pair(i,j){link(i,j);link(j,i)}
   for(let i=1;i<rows.length;i++){pair(0,i);pair(rows[i].parent,i)}
@@ -175,7 +182,7 @@ function MDALean(engine,checker){
  function pathProof(sources){
   if(!Array.isArray(sources)||sources.length<2||sources.length>11)return null;
   const trees=sources.map(s=>engine.validate(engine.parse(s)));
-  const steps=trees.slice(1).map((b,i)=>step(trees[i],b));
+  const steps=trees.slice(1).map((b,i)=>directed(trees[i],b));
   if(!steps.every(Boolean))return null;
   const names=trees.map((_,i)=>'node'+i);
   const defs=trees.flatMap((t,i)=>[
@@ -185,10 +192,18 @@ function MDALean(engine,checker){
   ]);
   const links=steps.map((proof,i)=>'theorem link'+i+' : Entails.{u} '+names[i]+' '+names[i+1]+' := '+proof);
   const proof=steps.slice(1).reduce((p,_,i)=>'(chain node'+(i+1)+' '+p+' link'+(i+1)+')','link0');
-  const body=['namespace MDAPath','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
+  const equivalent=trees.length===2&&alphaKey(trees[0])===alphaKey(trees[1]);
+  const claim=equivalent?[
+   'theorem result {X : Type u} (s : MDA.Space X) : satisfies s node0 ↔ satisfies s node1 := by',
+   '  rw [satisfies, satisfies, and_iff_right (by decide), and_iff_right (by decide)]',
+   '  exact Iff.rfl'
+  ]:[
    'theorem result {X : Type u} (s : MDA.Space X) : satisfies s node0 → satisfies s '+names.at(-1)+' :=',
-   '  MDA.MoveProof.closed s '+proof+' (by decide)','#print axioms result','end MDAPath',''].join('\n');
-  return {steps,body,source(){
+   '  MDA.MoveProof.closed s '+proof+' (by decide)'
+  ];
+  const body=['namespace MDAPath','set_option maxRecDepth 8192','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
+   ...claim,'#print axioms result','end MDAPath',''].join('\n');
+  return {steps,body,equivalent,source(){
    const modules=['Core','Separation','Cofinite','General','MoveProof'];
    return modules.map(name=>{
     const text=typeof FORMAL!=='undefined'?FORMAL[name]:
@@ -197,6 +212,6 @@ function MDALean(engine,checker){
    }).concat(body).join('\n')
   }}
  }
- return {certificate,transfer,decision,pathProof,routes,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ return {certificate,transfer,decision,pathProof,routes,alphaKey,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;

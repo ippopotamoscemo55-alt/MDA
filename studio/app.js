@@ -418,6 +418,37 @@ function render(){
  if(!$('verify').hidden)inspect(selection)
 }
 $('filter').onchange=()=>{if(job)render()};
+const corpusByBinding=new Map(),bindingWriter=MDALean(engine,null);
+for(const [title,source] of properties){
+ const tree=engine.validate(engine.parse(source)),key=bindingWriter.alphaKey(tree);
+ if(!corpusByBinding.has(key))corpusByBinding.set(key,[]);
+ corpusByBinding.get(key).push({title,source:engine.print(tree)})
+}
+function bindingPanel(box,row){
+ const lean=bindingWriter,tree=engine.validate(engine.parse(row.formula));
+ const matches=corpusByBinding.get(lean.alphaKey(tree));
+ if(!matches)return;
+ for(const {title,source} of matches){
+  if(engine.print(tree)===source){
+   add(box,'p','Formula del corpus · '+title,'badge');continue
+  }
+  const panel=add(box,'details');
+  add(panel,'summary','Stessa formula con variabili rinominate · '+title);
+  add(panel,'p','Ogni occorrenza rimane legata allo stesso quantificatore. I domini e l’ordine degli argomenti coincidono.');
+  add(panel,'div',formatFormula(engine.parse(source)),'math');
+  panel.ontoggle=()=>{
+   if(!panel.open||panel.querySelector('button'))return;
+   const sources=[row.formula,source],proof=lean.pathProof(sources);
+   if(!proof?.equivalent)return;
+   const code=proof.source();
+   if(remote)button(panel,'Verifica la rinomina con Lean',()=>verifyLean(panel,{kind:'path',sources},code));
+   button(panel,'Scarica la prova di equivalenza',()=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));
+    a.download='MDA-equivalenza.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+   })
+  }
+ }
+}
 function compareCorpus(box,r){
  const d=add(box,'details');
  add(d,'summary','Confronta con il corpus · '+properties.length+' formule');
@@ -523,6 +554,7 @@ function inspect(id){
  for(let n=r;n;n=n.parent===null?null:job.rows[n.parent])anc.unshift(n);
  for(const n of anc)button(path,n.id===0?'Partenza':'→ '+n.move,()=>{selection=n.id;inspect(n.id)});
  if(r.transformation)explain(box,r.transformation);
+ bindingPanel(box,r);
  pathPanel(box,anc);
  const gap=finiteGap.match(r.formula);if(gap)gapPanel(box,gap);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
