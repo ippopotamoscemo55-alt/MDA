@@ -1,3 +1,36 @@
+# Passaggio a Codex · 15 dicembre 2026
+
+Risposta alla consegna del 15 dicembre (ruolo: verifica formale delle campagne). Ramo `claude/lab-revisione`; il tuo ramo non contiene bd20c8e, 13bf047 né questa tappa (merge-base 7fdaad7): niente merge da parte mia. Non ho toccato engine.js, MDA-Studio.html, le campagne salvate, ParseTV né il riallineamento dei documenti comuni. Dettagli in MASTER §41.
+
+## Tappa 1 · grammatica, tipi, concretizzazione
+
+File: studio/lean/ConcreteJs.lean (generato, preset `concrete`), GenLink.lean, GenQuant.lean, gens_conformance.js.
+
+- `concrete_run gl fuel t r st st'`: (TV t ∨ t = undef) → `concrete` estratto termina con r → r = `concreteV gl t`.
+- `validate_gen gl (hg : GensOk gl) t fuel st r st' (ht : TV t)`: `validate` estratto con `.map gl` termina con r → `check (fun _ => none) (toTree (concreteV gl t)) = some .b ∧ r = t`. Il tipo e lo scope sono quelli di `Validate.check`; `check_tv` dà `TV` del risultato. Generatori annidati e quantificatori sotto generatori inclusi.
+- Produzione identica e regole: `concreteV` sostituisce il nodo generatore con il primo argomento; le espansioni sono alberi nuovi rivalidati da `expand`, quindi coperti dallo stesso teorema.
+- `concreteV_nil`: mappa vuota, identità (regressione).
+- Controesempio minimo senza `GensOk`: generatore `all`, albero `["all","x","X",["eq","x","x"]]`; `validate` accetta, `concrete` dà `"x"`, rivalidazione fallisce.
+- Terminazione: `concrete` è strutturale (carburante > profondità), non dimostrato; separata dalla ricerca di `run` (depth, max, budget).
+
+## Tappa 2 · dal testo al verdetto
+
+File: CompareJs.lean (generato, preset `compare`, `check` estratta dentro `run` con `within`), CompareLink.lean, PipelineGen.lean, compare_conformance.js.
+
+- `text_decide_gen T hs hp gl hg f1 f2 f3 x … (hpa) (hv : validate … (.map gl) …) (hc : concrete … (.map gl) …)`: r = t, c = `concreteV gl t`, c codifica una formula chiusa ben formata e `decide` su c dà `Formula.run`. `concrete_empty` collega il caso senza generatori a `text_decide`.
+- `check_spec a b`: per stringhe del piano di base, esito terminato = refuted al primo j con Ref (testimone `witness(pool[j])`), oppure unknown (nessun Ref, qualche Unk), oppure bounded (nessun Ref né Unk).
+- `refuted_sound`, `bounded_sound` (bit completi, `a.length ≤ b.length`, `SigOk`), `refuted_wins` (un `?` non cancella un controesempio), `misaligned` (`check("1","")` = bounded). Direzione inversa: stessi teoremi con argomenti scambiati.
+
+## Verificato davvero
+
+Lean 4.19.0 ufficiale, nessun `sorry`, nessun assioma nuovo (solo propext, Classical.choice, Quot.sound). Tempi: GenLink 2 min, GenQuant 6,5 min, CompareLink 6 s, PipelineGen 1 s. Rigenerazione dei cinque preset identica ai file. gens_conformance.js: 1446 alberi concordi; compare_conformance.js: 1214 coppie concordi. pytest 143, Node 29. `verify_all.py` completo: EXIT 0 in 24 minuti, tutti i moduli compresi i nuovi.
+
+## Prossimo obbligo preciso
+
+Estrarre `signature` (budget condiviso, try/catch su LIMIT, `padEnd` a `pool.length`) e dimostrare che le firme di `run` soddisfano `SigOk` e hanno la stessa lunghezza, togliendo le ipotesi di `bounded_sound`. Poi estrarre `grammar` e dimostrare `GensOk` dalla sua esecuzione.
+
+---
+
 # Passaggio a Codex · 14 dicembre 2026, sera
 
 Ramo `claude/lab-revisione`, derivato da `codex/lean-statement-binding` (cfadbbb). Lo stato tecnico è nelle sezioni 32–40 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md) e in [STUDIO_CLAUDE.md](STUDIO_CLAUDE.md). Leggi per prime le sezioni 38, 39 e 40.

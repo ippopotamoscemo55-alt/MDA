@@ -488,4 +488,48 @@ def spreadE (call : Val → Val → M Val) (f xs : M Val) : M Val := do
 
 #print axioms whileS
 
+
+/-! ### Costrutti usati da concrete -/
+
+/-- `xs.slice(i, j)` con indici non negativi. -/
+def slice2V (xs i j : Val) : M Val :=
+  match xs, i, j with
+  | .arr l, .num a, .num b =>
+    if a < 0 ∨ b < 0 then throwE .unsupported else pure (.arr ((l.drop a.toNat).take (b.toNat - a.toNat)))
+  | _, _, _ => throwE .unsupported
+def slice2E (xs i j : M Val) : M Val := do let x ← xs; let y ← i; let z ← j; slice2V x y z
+
+/-- Letterale di array con spread: `true` espande un array, `false` aggiunge un elemento.
+Gli elementi sono valutati da sinistra a destra. Lo spread di un valore che non è un array
+dà `unsupported`. -/
+def catE : List (Bool × M Val) → M Val
+  | [] => pure (.arr [])
+  | (sp, e) :: rest => do
+    let v ← e
+    let pre ← (if sp then (match v with | .arr l => pure l | _ => throwE .unsupported) else pure [v] : M (List Val))
+    match ← catE rest with
+    | .arr l => pure (.arr (pre ++ l))
+    | _ => throwE .unsupported
+
+#print axioms catE
+
+
+/-! ### Costrutti usati dal confronto delle firme -/
+
+/-- `x = e` su una cella: restituisce il valore assegnato. -/
+def assignE (x : String) (e : M Val) : M Val := do let v ← e; cellSet x v; pure v
+
+/-- `xs[i]` con `i` indice numerico: elemento di un array o carattere di una stringa
+(unità UTF-16; un testo fuori dal piano di base dà `unsupported`). Fuori dai limiti, `undefined`. -/
+def atV (o i : Val) : M Val :=
+  match o, i with
+  | .arr xs, .num n => pure (if n < 0 then .undef else xs.getD n.toNat .undef)
+  | .str t, .num n =>
+    if t.any (·.toNat > 0xFFFF) then throwE .unsupported
+    else pure (if n < 0 then .undef else match t.data[n.toNat]? with
+      | some c => .str (String.singleton c)
+      | none => .undef)
+  | _, _ => throwE .unsupported
+def atE (o i : M Val) : M Val := do let x ← o; let y ← i; atV x y
+
 end MDA.Js

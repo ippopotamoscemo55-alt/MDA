@@ -1585,3 +1585,35 @@ La catena dal testo al valore di verità è formale per le tre funzioni estratte
 Comandi provati con Lean 4.19.0 ufficiale: rigenerazione dei tre preset, compilazione di JsLib, ParseJs, ValidateQuant (circa 7 minuti), ParseLink, DecideJs, DecideLink e Pipeline; `parsejs_conformance.js`; `verify_all.py` completo.
 
 **Primo problema aperto:** il percorso reale di `compile` e `run` passa `validate(parse(src), gens)` con i generatori della grammatica e poi `concrete(tree, gens)`. Vanno estratti `grammar`, `concrete` e il confronto delle firme in `run` (esiti `refuted`, `bounded`, `unknown`), e collegati a `text_decide`. Le ipotesi `T.sound` e `shape T` per le tabelle costruite da `model(m)` sono verificate per istanza in Tables.lean, non per costruzione.
+
+## 41. P0.4 · generatori, `concrete` e confronto delle firme · 15 dicembre 2026 (Claude)
+
+Risponde alla consegna di Codex del 15 dicembre (docs/STUDIO_CLAUDE.md sul ramo `codex/lean-statement-binding`). engine.js non è modificato: una ricostruzione cambierebbe MDA-Studio.html, in lavorazione presso Codex.
+
+Estrazione. extract.js ha due nuovi preset. `concrete` genera ConcreteJs.lean (`concrete` e `quant`). `compare` genera CompareJs.lean: la funzione `check` annidata in `run` è estratta sul posto (opzione `within`), con `witness` e `pool` come parametri astratti. JsLib aggiunge array letterali con spread (`catE`), `slice(i,j)` (`slice2E`), assegnamento a una cella (`assignE`), indicizzazione di stringhe e array (`atE`) e il ciclo `for(let i=e; c; i++)` con indice non assegnato nel corpo. `verify_all.py` rigenera i cinque preset e si ferma su ogni differenza.
+
+Generatori (GenLink.lean, GenQuant.lean). `concreteV gl` è la specifica di `concrete`: un nodo il cui operatore è un generatore viene sostituito dal suo primo argomento concretizzato (produzione identica); i quantificatori conservano variabile e dominio; gli altri nodi sono visitati argomento per argomento. Le espansioni delle regole producono alberi nuovi che `run` rivalida con `gens` (`expand`), quindi rientrano nello stesso teorema. Teoremi:
+- `concrete_run`: ogni esecuzione terminata di `concrete` estratto su un albero `TV` restituisce `concreteV gl t`;
+- `validate_gen`: se `validate(t, gens)` estratto termina e `GensOk gl`, allora `Validate.check` accetta `concreteV gl t` come proposizione chiusa e il valore restituito è `t`. Copre foglie, operatori, generatori annidati e quantificatori (`quant_step_gen`), per ogni mappa `gl` e qualunque sorta vi sia registrata;
+- `check_tv`: un albero accettato da `Validate.check` è `TV`;
+- `concreteV_nil`: con mappa vuota `concreteV` è l'identità sugli alberi accettati (regressione).
+
+Ipotesi `GensOk gl`: nessun generatore si chiama `all` o `ex`. È necessaria: `validate` controlla i quantificatori prima dei generatori, `concrete` fa il contrario. Controesempio minimo in gens_conformance.js: con un generatore `all`, `validate` accetta `["all","x","X",["eq","x","x"]]`, `concrete` restituisce `"x"` e `validate("x")` fallisce. `grammar` rifiuta questi nomi, ma la proprietà è controllata su campioni, non dimostrata su `grammar`, che non è estratta.
+
+Pipeline (PipelineGen.lean). `text_decide_gen`: dal testo, se `parse`, `validate` con `gens` e `concrete` estratti terminano, il risultato è `concreteV gl t`, codifica una formula chiusa ben formata e ogni valore di `decide` estratto è `Formula.run` sullo spazio (ipotesi sulle tabelle della sezione 38). `concrete_empty`: dopo `validate` senza mappa, `concrete` con mappa vuota restituisce l'albero; `text_decide` resta valido come caso senza generatori.
+
+Confronto delle firme (CompareLink.lean). `check_spec`: se `check(a,b)` estratto termina su stringhe del piano di base, l'esito è esattamente uno dei tre:
+- `refuted` con il primo indice `j` in cui `a[j]='1'` e `b[j]='0'`, nessun indice precedente di quel tipo, e testimone `witness(pool[j])`;
+- `unknown` se non c'è tale indice ma c'è un indice con `?` che non è già deciso (`a[i]≠'0'`, `b[i]≠'1'`);
+- `bounded` altrimenti.
+`refuted_sound`: l'indice restituito indica un modello comune in cui la premessa vale e la conclusione no. `bounded_sound`: se le firme sono fatte di bit completi, sono allineate (`a.length ≤ b.length`) e calcolate sugli stessi modelli (`SigOk`), l'implicazione vale su ogni modello esaminato. `refuted_wins`: un `?` non cancella un controesempio. `misaligned`: `check("1","")` dà `bounded`, quindi l'allineamento è un'ipotesi necessaria. In `run` la direzione diretta è `check(bits, target)`, l'inversa `check(target, bits)`; i teoremi valgono per entrambe scambiando gli argomenti.
+
+Ordine e identità dei modelli: in `run` la firma scorre `pool = models.filter(s => s.m.length <= cfg.modelSize)` nell'ordine di spaces.json, con `modelSize = min(size,3)` in modalità famiglie (quantificatori su F nella radice o nell'obiettivo; le mosse non introducono F). Il budget di 3.000.000 visite è condiviso: al LIMIT il resto della firma è riempito di `?` fino alla lunghezza di `pool`. La funzione `signature` non è estratta: `SigOk` e l'allineamento sono ipotesi.
+
+Terminazione. `concrete` ricorre sull'albero: carburante maggiore della profondità basta, ma non è dimostrato in Lean; i teoremi parlano di esecuzioni terminate. La terminazione della ricerca in `run` dipende da `depth`, `max` e dal budget, ed è separata da quella di `concrete`.
+
+Conformità (`#eval`, non prove). gens_conformance.js: 4 grammatiche accettate, 11 rifiutate (nomi riservati, tipi incompatibili, sorte sconosciute, duplicati, usi eccessivi), 1446 alberi in cui `concrete` estratto coincide con engine.js; dei 514 accettati (45 con generatori) ognuno è accettato di nuovo dopo `concrete`. compare_conformance.js: 1214 coppie di firme (complete, con `?`, invertite, disallineate, vuote e righe di campagne reali in entrambe le direzioni), accordo esatto con la `check` di engine.js (368 refuted, 371 unknown, 475 bounded).
+
+Assiomi: `check_spec`, `refuted_wins`, `misaligned` propext e Quot.sound; `bounded_sound` solo propext; `concrete_run`, `concreteV_nil` propext e Quot.sound; `validate_gen`, `quant_step_gen`, `text_decide_gen`, `concrete_empty` propext, Classical.choice, Quot.sound. Nessun `sorry`, nessun assioma nuovo. GenQuant compila in circa 6 minuti e mezzo, GenLink in 2.
+
+**Primo problema aperto:** estrarre `signature` (con try/catch su LIMIT e `padEnd`) per dimostrare `SigOk` e l'allineamento invece di assumerli; poi estrarre `grammar` per ricavare `GensOk` dalla sua esecuzione.

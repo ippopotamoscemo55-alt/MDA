@@ -31,3 +31,5 @@ Prima grammatica per quattro variabili e quattro matrici realizzata. Prossimi pa
 ## Lab 03
 
 Catena formale Studio → Core.run dimostrata sul codice estratto da engine.js per `parse`, `validate` e `decide` (MASTER §38–40, `text_decide`). Prossimi passi: estrarre `grammar`, `concrete` e il confronto delle firme di `run`; prove Mathlib per le somme T₁, regolari e normali; decisione sulla promozione delle prove compilate.
+
+Aggiornamento del 15 dicembre: `concrete` e il confronto delle firme sono estratti e dimostrati (MASTER §41, `text_decide_gen`, CompareLink). Prossimi passi: estrarre `signature` e `grammar` per togliere le ipotesi `SigOk` e `GensOk`.
