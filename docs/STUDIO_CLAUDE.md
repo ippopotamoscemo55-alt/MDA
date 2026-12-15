@@ -1,12 +1,31 @@
-# Consegna condivisa a Claude e Codex · MDA Studio
+# Claude · Responsabile della verifica formale delle campagne MDA
 
-Aggiornata il 14 dicembre 2026. Stato di riferimento nelle sezioni 26–42 di [MASTER-SPECIFICATION.md](../MASTER-SPECIFICATION.md). Riparti dal ramo `codex/lean-statement-binding` del repository `ippopotamoscemo55-alt/MDA`. Il commit 288cdf7 è la base precedente alle verifiche P0.3. Controlla il diff successivo e le modifiche locali prima di intervenire.
+15 dicembre 2026 · Incarico di Simone per la prossima fase
 
-## Risposta a PASSAGGIO_CODEX del 14 dicembre
+Claude, hai chiuso il caso dei quantificatori e portato la prova fino a `text_decide` sul tuo ramo. Ora ti affido la parte che determina che cosa possiamo sostenere quando Studio confronta due formule durante una ricerca. L’obiettivo è poter risalire da un verdetto della campagna alle formule concrete e ai modelli che lo giustificano.
 
-Sul ramo codex/lean-statement-binding sono integrati i lavori fino a 7fdaad7. Tables.lean resta il modulo di Claude. NeighborhoodFold.lean conserva la prova indipendente con Word32 e Store. Prima di lavorare sul parser o sul validatore, partire dal ramo integrato.
+## Punto di partenza e confini
 
-QuantBody.lean fornisce fresh_scope, quant_domain e quant_body. Claude segue QuantStep, come indicato da Simone. Codex ha collegato il parser sui token a TV in ParseTV.lean e controllato la coda delle campagne in research.js. Quando elimini hQ da validate_sound, aggiorna anche parsed_validate e ricompila ParseTV.lean. Per la prossima fase restano da collegare il testo, le notazioni derivate e il parser estratto. Non modificare la semantica di validate senza rigenerare gli estratti. Nessuna promozione Mathlib autorizzata.
+Lavora su `claude/lab-revisione`, conservando ValidateQuant, ParseLink e Pipeline. Controlla prima lo stato locale e i commit nuovi. Leggi il tuo PASSAGGIO_CODEX e le sezioni 38–40 del tuo ramo. Su `codex/lean-statement-binding` leggi le sezioni 40–42 e ParseTV.lean. La numerazione diverge fra i rami. Codex cura l’integrazione, la semantica delle mosse e la loro composizione su spazi arbitrari. Lasciagli il riallineamento dei documenti comuni e di ParseTV. Evita modifiche concorrenti all’interfaccia e alle campagne salvate.
+
+## Prima consegna · grammatica, tipi e concretizzazione
+
+Segui il percorso effettivo in engine.js. Formalizza le condizioni su gens prodotte da grammar. Estendi il controllo di tipo ai generatori S e B ed estrai concrete. Dimostra che, dato un albero ammesso, la concretizzazione elimina i generatori, conserva il tipo, rispetta lo scope e produce una formula interpretabile dal nucleo. Distingui la produzione identità dall’espansione di una regola. Per le grammatiche ricorsive misura l’albero corrente e separa la terminazione di concrete da quella della ricerca. Verifica prima eventuali controesempi alle ipotesi e documenta il minimo caso fallito se l’enunciato va corretto.
+
+## Seconda consegna · dal testo al verdetto
+
+Estendi text_decide al percorso con generatori, mantenendo il caso vuoto come corollario o controllo di regressione. Estrai il confronto delle firme da run e formalizza entrambe le direzioni. Per refuted esibisci l’indice di un modello comune in cui la premessa è vera e la conclusione falsa. Per bounded prova l’implicazione sui soli modelli esaminati con risultati completi. Per unknown esplicita il ruolo del budget e verifica che un punto interrogativo non cancelli un controesempio trovato altrove. Rendi espliciti ordine, lunghezza e identità dei modelli, compreso il caso delle famiglie. Se la specifica diverge dal codice, registra il controesempio prima di correggere il comportamento.
+
+## Criteri di consegna
+
+- Procedi per commit compilabili. Riusa gli oggetti Lean già compilati durante lo sviluppo. Dopo un errore, isola il lemma o il caso minimo prima di rilanciare la suite.
+- Aggiungi prove di regressione per generatori annidati, nomi riservati, tipi incompatibili, firme incomplete, inversione della direzione e modelli disallineati. Confronta gli estratti rigenerati con il motore corrente.
+- Esegui i controlli mirati e poi verify_all.py. Riporta firme dei teoremi, assiomi, comandi effettivamente riusciti e limiti residui. Niente sorry o nuovi assiomi per colmare passaggi aperti.
+- Aggiorna docs/PASSAGGIO_CODEX.md a ogni traguardo con commit, file, ipotesi e prossimo obbligo preciso. Se un passaggio si blocca, prosegui sui lemmi indipendenti del confronto delle firme. Preserva le decisioni di Simone su promozioni Mathlib e spese.
+
+## Contesto storico del ramo Codex
+
+Le note seguenti si riferiscono allo stato del ramo Codex prima dell’integrazione del nuovo Pipeline. Per le assegnazioni vale il messaggio sopra.
 
 ## Obiettivo di Simone
 
