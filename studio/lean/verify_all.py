@@ -22,7 +22,7 @@ def verify():
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
                      "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Encoding", "Transfer", "Decision", "DecisionChecks", "Budget", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline",
-                     "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink"):
+                     "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink"):
             cmd = [lean]
             if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink",
                         "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "CompareJs"):

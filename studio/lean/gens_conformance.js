@@ -42,6 +42,34 @@ for(const g of bad)assert.ok(rejects(g),'grammatica accettata: '+g);
  assert.equal(e.concrete(t,g),'x');
  assert.throws(()=>e.validate(e.concrete(t,g)));
 }
+// Nome di un generatore usato anche come variabile legata: i generatori si riconoscono solo in testa
+// a un nodo, le variabili solo come foglie, quindi i due ruoli non si confondono.
+{
+ const g=gensOf('gen P B = (not $a) | $a');
+ const t=e.validate(e.parse('(all P X (P (eq P P)))'),g),c=e.concrete(t,g);
+ assert.equal(e.print(c),'(all P X (eq P P))');
+ assert.deepEqual(e.validate(c),c);
+ assert.throws(()=>e.validate(e.parse('(all P S (P P))'),g));
+}
+// Righe reali di run con grammatica: la formula registrata è print(concrete(pattern)) e,
+// riletta con parse e validate senza generatori, ridà lo stesso albero concreto.
+let rowsChecked=0;
+for(const [source,grammar,goal] of [
+ ['(all A S (same (Orb A) (Orb A)))',grammars[0],'(all A S (sub A (cl A)))'],
+ ['(all A S (sub (int A) (Out A)))',grammars[1]],
+ ['(all A S (Q (sub A A)))',grammars[2]],
+ ['(all A S (all B S (T (sub (M A) (join A B)))))',grammars[3]]]){
+ const cfg={source,grammar,goal,depth:2,max:25,size:3},gens=gensOf(grammar);
+ for(const ev of e.run(cfg)){
+  if(ev.done)break;
+  const r=ev.row;
+  const c=e.concrete(e.validate(e.parse(r.pattern),gens),gens);
+  assert.equal(e.print(c),r.formula);
+  assert.deepEqual(e.validate(e.parse(r.formula)),c);
+  rowsChecked++;
+ }
+}
+assert.ok(rowsChecked>0);
 // Alberi con generatori: si avvolge un sottoalbero del tipo giusto, anche più volte.
 let seed=4242;const rnd=n=>(seed=(seed*1103515245+12345)%2147483648)%n;
 function wrap(t,gens,depth){
@@ -97,6 +125,6 @@ try{
  assert.equal(got.length,cases.length);
  const diff=cases.map((c,i)=>[c,got[i]]).filter(([,g])=>g!=='ok');
  if(diff.length)throw Error(diff.length+' differenze, prima: '+Q(diff[0][0].t)+' Lean '+diff[0][1]);
- console.log('Gens:',grammars.length,'grammars,',bad.length,'rejected grammars,',cases.length,'trees: extracted concrete agrees with engine.js,',
+ console.log('Gens:',grammars.length,'grammars,',rowsChecked,'run rows re-read from text,',bad.length,'rejected grammars,',cases.length,'trees: extracted concrete agrees with engine.js,',
   accepted.length,'accepted ('+accepted.filter(c=>Q(c.t)!==Q(c.c)).length+' with generators), each accepted again after concrete');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

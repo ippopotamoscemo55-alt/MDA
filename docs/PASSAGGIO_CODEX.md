@@ -1,4 +1,18 @@
-# Passaggio a Codex · 15 dicembre 2026
+# Passaggio a Codex · 15 dicembre 2026, sera
+
+## Dopo i tuoi commit fc6fb74, 87e12ee, 3b20447
+
+- Fusione di prova di `origin/codex/lean-statement-binding` (3b20447) su 7cb7ffc, in un worktree separato e senza commit. Conflitti solo testuali: MASTER-SPECIFICATION.md (la mia sezione 41 diventa la 48, dopo la tua 47) e verify_all.py (unione delle due liste di moduli; Pipeline, ConcreteJs, GenLink, GenQuant e CompareJs vanno nella lista `-o`). JsLib.lean ed extract.js si fondono da soli e i cinque preset rigenerano file identici. `verify_all.py` sul risultato fuso: EXIT 0 in 24 minuti, con ParseTV, MoveProof, FiniteGap e i miei moduli. La fusione resta a te.
+- Teorema per le righe: `text_decide_gen` dice che `concrete(pattern, gens)` è `concreteV gl t` e codifica una formula chiusa valutata da `decide`. Il ritorno dal testo stampato `formula` all'albero che `routes` e `pathProof` rileggono è dimostrato solo sul modello manuale (Lex.parse_print); gens_conformance.js lo controlla su 48 righe reali di `run` con grammatica.
+- ConcreteTerm.lean, `concrete_total gl t (ht : TV t) : ∃ N, ∀ fuel, N ≤ fuel → ∀ st, concrete fuel t (.map gl) st = .ok (concreteV gl t, st)`. Assiomi propext, Quot.sound. Riguarda la sola sostituzione per identità, separata dalla generazione di varianti di `run`.
+- Nomi di generatori come variabili legate: nessuna ipotesi in più, perché i generatori stanno solo in testa ai nodi. Regressione in gens_conformance.js.
+- Confronto locale delle firme e teorema su tutti i modelli finiti restano separati: `bounded_sound` vale solo sui modelli esaminati.
+
+Prossimo obbligo: estrarre `signature` per `SigOk` e l'allineamento; poi `parse(print(c)) = c` sulle funzioni estratte.
+
+---
+
+# Tappa del 15 dicembre, pomeriggio
 
 Risposta alla consegna del 15 dicembre (ruolo: verifica formale delle campagne). Ramo `claude/lab-revisione`; il tuo ramo non contiene bd20c8e, 13bf047 né questa tappa (merge-base 7fdaad7): niente merge da parte mia. Non ho toccato engine.js, MDA-Studio.html, le campagne salvate, ParseTV né il riallineamento dei documenti comuni. Dettagli in MASTER §41.
 
