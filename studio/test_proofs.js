@@ -66,3 +66,25 @@ test('Alpha equivalence preserves binding, domains, operand order and family ref
  assert.equal(gap.match('(all x O (open x))'),null);
  assert.throws(()=>lean.pathProof([a,'(all z X (ex z X (eq z z)))']));
 });
+test('Two distinct points are essential to force infinitude in hyperconnected T1 spaces',()=>{
+ const {config}=require('./examples/iperconnesso.json');
+ const hit=gap.match(config.source);
+ assert.equal(hit.proof,'splitGap');
+ const [first,summary]=engine.run(config);
+ assert.equal(first.row.back.status,'bounded');
+ assert.equal(summary.models,first.row.total);
+ const unguarded=engine.print(engine.parse(config.source)[2]);
+ assert.equal(gap.match(unguarded),null);
+ const [bad]=engine.run({...config,source:unguarded});
+ assert.equal(bad.row.back.status,'refuted');
+ assert.ok(bad.row.back.witness.n<2)
+});
+test('On-demand bundle shares edges, derives equivalence and refuses unsupported implications',()=>{
+ const b='(all Z S (open Z))',c='(all W S (open W))';
+ const pack=lean.batch([[A,b],[A,b,c],[A,b,c],[c,A]]);
+ assert.equal(pack.edges,3);assert.equal(pack.nodes,3);assert.equal(pack.targets,3);
+ assert.equal(pack.body.match(/theorem edge0_1 /g).length,1);
+ assert.match(pack.body,/theorem equivalent0_2/);
+ assert.equal(lean.batch([[A,b],[gap.premise,A]]),null);
+ assert.equal(lean.batch([]),null)
+});

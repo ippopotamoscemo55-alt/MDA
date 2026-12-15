@@ -1,5 +1,12 @@
 # Changelog
 
+## Lab 03 · 2026-12-15 · Claude
+
+- extract.js: preset `concrete` (ConcreteJs.lean) e `compare` (`check` estratta da dentro `run`); JsLib con spread, `slice(i,j)`, assegnamento, indicizzazione e ciclo `for`.
+- GenLink, GenQuant, PipelineGen: generatori e `concrete` collegati a `text_decide` (`text_decide_gen`).
+- CompareLink: esiti refuted, unknown e bounded del confronto delle firme.
+- gens_conformance.js, compare_conformance.js; verify_all.py li esegue con i nuovi moduli.
+
 ## Lab 03 · 2026-12-14 · Claude
 
 - Prove Lean 4.19.0 della catena dallo Studio a `Core.run`:

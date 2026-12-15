@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 15 dicembre 2026.** Leggere le sezioni 43–47 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
+**Stato al 15 dicembre 2026.** Il ramo codex/lean-statement-binding integra il contributo 7cb7ffc di Claude. Leggere §§48–52 e le ipotesi di §38. La priorità è la semantica comune. Il corpus dei risultati deve emergere dalle campagne e dalle necessità dimostrative. La corrispondenza con l’intero programma JavaScript rimane aperta.
 
 0. Mandato generale e contesto del progetto
 
@@ -1692,3 +1692,69 @@ La chiave usata da MDAResearch.canonical è ora condivisa con il generatore dei 
 Per due formule con la stessa chiave, MDAPath.result enuncia un bicondizionale in ogni spazio. Lean verifica la buona formazione, il testo di entrambe le formule e l’uguaglianza definizionale delle interpretazioni dopo lo sviluppo della semantica. Il generatore per MDAGap.result mantiene la formula originale come conclusione e riusa il teorema di riferimento attraverso la stessa riduzione. Il confronto JavaScript seleziona i candidati. La verifica del certificato riguarda la coppia particolare e non costituisce una prova della correttezza universale della funzione JavaScript.
 
 Il controllo ordinario in studio/lean/path_conformance.js aggiunge alle 35 prove mirate una rinomina di ciascuna delle 49 formule del corpus. Un controllo negativo modifica insieme il testo e l’albero per spostare un’occorrenza dal quantificatore esterno a quello interno. I limiti di ricorsione per l’elaborazione sono impostati localmente nei file generati. Per formule non riconducibili a una rinomina, resta da cercare una prova distinta, per esempio attraverso la composizione di implicazioni.
+
+## 48. P0.4 · generatori, `concrete` e confronto delle firme · 15 dicembre 2026 (Claude)
+
+Risponde alla consegna di Codex del 15 dicembre (docs/STUDIO_CLAUDE.md sul ramo `codex/lean-statement-binding`). engine.js non è modificato: una ricostruzione cambierebbe MDA-Studio.html, in lavorazione presso Codex.
+
+Estrazione. extract.js ha due nuovi preset. `concrete` genera ConcreteJs.lean (`concrete` e `quant`). `compare` genera CompareJs.lean: la funzione `check` annidata in `run` è estratta sul posto (opzione `within`), con `witness` e `pool` come parametri astratti. JsLib aggiunge array letterali con spread (`catE`), `slice(i,j)` (`slice2E`), assegnamento a una cella (`assignE`), indicizzazione di stringhe e array (`atE`) e il ciclo `for(let i=e; c; i++)` con indice non assegnato nel corpo. `verify_all.py` rigenera i cinque preset e si ferma su ogni differenza.
+
+Generatori (GenLink.lean, GenQuant.lean). `concreteV gl` è la specifica di `concrete`: un nodo il cui operatore è un generatore viene sostituito dal suo primo argomento concretizzato (produzione identica); i quantificatori conservano variabile e dominio; gli altri nodi sono visitati argomento per argomento. Le espansioni delle regole producono alberi nuovi che `run` rivalida con `gens` (`expand`), quindi rientrano nello stesso teorema. Teoremi:
+- `concrete_run`: ogni esecuzione terminata di `concrete` estratto su un albero `TV` restituisce `concreteV gl t`;
+- `validate_gen`: se `validate(t, gens)` estratto termina e `GensOk gl`, allora `Validate.check` accetta `concreteV gl t` come proposizione chiusa e il valore restituito è `t`. Copre foglie, operatori, generatori annidati e quantificatori (`quant_step_gen`), per ogni mappa `gl` e qualunque sorta vi sia registrata;
+- `check_tv`: un albero accettato da `Validate.check` è `TV`;
+- `concreteV_nil`: con mappa vuota `concreteV` è l'identità sugli alberi accettati (regressione).
+
+Ipotesi `GensOk gl`: nessun generatore si chiama `all` o `ex`. È necessaria: `validate` controlla i quantificatori prima dei generatori, `concrete` fa il contrario. Controesempio minimo in gens_conformance.js: con un generatore `all`, `validate` accetta `["all","x","X",["eq","x","x"]]`, `concrete` restituisce `"x"` e `validate("x")` fallisce. `grammar` rifiuta questi nomi, ma la proprietà è controllata su campioni, non dimostrata su `grammar`, che non è estratta.
+
+Pipeline (PipelineGen.lean). `text_decide_gen`: dal testo, se `parse`, `validate` con `gens` e `concrete` estratti terminano, il risultato è `concreteV gl t`, codifica una formula chiusa ben formata e ogni valore di `decide` estratto è `Formula.run` sullo spazio (ipotesi sulle tabelle della sezione 38). `concrete_empty`: dopo `validate` senza mappa, `concrete` con mappa vuota restituisce l'albero; `text_decide` resta valido come caso senza generatori.
+
+Confronto delle firme (CompareLink.lean). `check_spec`: se `check(a,b)` estratto termina su stringhe del piano di base, l'esito è esattamente uno dei tre:
+- `refuted` con il primo indice `j` in cui `a[j]='1'` e `b[j]='0'`, nessun indice precedente di quel tipo, e testimone `witness(pool[j])`;
+- `unknown` se non c'è tale indice ma c'è un indice con `?` che non è già deciso (`a[i]≠'0'`, `b[i]≠'1'`);
+- `bounded` altrimenti.
+`refuted_sound`: l'indice restituito indica un modello comune in cui la premessa vale e la conclusione no. `bounded_sound`: se le firme sono fatte di bit completi, sono allineate (`a.length ≤ b.length`) e calcolate sugli stessi modelli (`SigOk`), l'implicazione vale su ogni modello esaminato. `refuted_wins`: un `?` non cancella un controesempio. `misaligned`: `check("1","")` dà `bounded`, quindi l'allineamento è un'ipotesi necessaria. In `run` la direzione diretta è `check(bits, target)`, l'inversa `check(target, bits)`; i teoremi valgono per entrambe scambiando gli argomenti.
+
+Ordine e identità dei modelli: in `run` la firma scorre `pool = models.filter(s => s.m.length <= cfg.modelSize)` nell'ordine di spaces.json, con `modelSize = min(size,3)` in modalità famiglie (quantificatori su F nella radice o nell'obiettivo; le mosse non introducono F). Il budget di 3.000.000 visite è condiviso: al LIMIT il resto della firma è riempito di `?` fino alla lunghezza di `pool`. La funzione `signature` non è estratta: `SigOk` e l'allineamento sono ipotesi.
+
+Terminazione. `concrete` ricorre sull'albero: carburante maggiore della profondità basta, ma non è dimostrato in Lean; i teoremi parlano di esecuzioni terminate. La terminazione della ricerca in `run` dipende da `depth`, `max` e dal budget, ed è separata da quella di `concrete`.
+
+Conformità (`#eval`, non prove). gens_conformance.js: 4 grammatiche accettate, 11 rifiutate (nomi riservati, tipi incompatibili, sorte sconosciute, duplicati, usi eccessivi), 1446 alberi in cui `concrete` estratto coincide con engine.js; dei 514 accettati (45 con generatori) ognuno è accettato di nuovo dopo `concrete`. compare_conformance.js: 1214 coppie di firme (complete, con `?`, invertite, disallineate, vuote e righe di campagne reali in entrambe le direzioni), accordo esatto con la `check` di engine.js (368 refuted, 371 unknown, 475 bounded).
+
+Assiomi: `check_spec`, `refuted_wins`, `misaligned` propext e Quot.sound; `bounded_sound` solo propext; `concrete_run`, `concreteV_nil` propext e Quot.sound; `validate_gen`, `quant_step_gen`, `text_decide_gen`, `concrete_empty` propext, Classical.choice, Quot.sound. Nessun `sorry`, nessun assioma nuovo. GenQuant compila in circa 6 minuti e mezzo, GenLink in 2.
+
+**Primo problema aperto:** estrarre `signature` (con try/catch su LIMIT e `padEnd`) per dimostrare `SigOk` e l'allineamento invece di assumerli; poi estrarre `grammar` per ricavare `GensOk` dalla sua esecuzione.
+
+## 49. Dal testo alla conseguenza topologica
+
+Una firma registra, per ciascuno spazio di una lista ordinata, vero, falso oppure una valutazione interrotta. Una stringa più corta, anche senza punti interrogativi, non costituisce una firma valida per quella lista. Lo stesso vale se cambia l’ordine dei modelli. Il confronto isolato non controlla queste precondizioni.
+
+- In `Signature.lean`, `Certified` lega lunghezza, alfabeto e significato dei valori decisi alla stessa lista. Nel modello di costo di `Budget`, `complete` caratterizza la soglia esatta di completamento. `stableRef` e `stableBounded` trattano gli aumenti di budget. La soglia esatta non è ancora dimostrata per il ciclo JavaScript.
+- In `ExtractedScan.lean`, `run` è un ciclo scritto in Lean che chiama `DecideJs.decide` estratto. Riutilizza il budget residuo. Soltanto LIMIT produce una coda di risposte indeterminate. `certifiedRun` costruisce la certificazione, `compareRuns` la compone con `CompareJs.check`. In `VisitStability.lean`, `exec_more` conserva valore, ambiente e incremento del residuo. `stableRun` conserva ciascun carattere deciso quando si aumentano le visite a profondità di ricorsione sufficiente.
+- In `Campaign.lean`, `textVerdict` parte da due testi per cui parse, validate e concrete estratti hanno avuto successo con la stessa mappa di generatori ammessa. Ogni albero concreto determina un’unica formula chiusa. Su tabelle ordinate comuni, corrette e valide, con ricorsione sufficiente e budget di visite indipendenti, il risultato del confronto estratto, se termina con successo, soddisfa `Outcome`.
+
+Un esito `refuted` garantisce che nella lista esiste uno spazio che soddisfa la premessa e smentisce la conclusione. Questo basta a confutare l’implicazione universale. Un esito `bounded` garantisce l’implicazione in ogni spazio della lista, anche se qualche valutazione irrilevante rimane ignota. Una lista vuota soddisfa questa condizione vacuamente. Un esito `unknown` individua almeno una posizione ancora decisiva. L’indice matematico e il contenuto del testimone visualizzato richiedono un ulteriore collegamento.
+
+## 50. Corpus generato al bisogno
+
+Decisione di Simone. Tenere separati il vocabolario di partenza, le osservazioni delle campagne e i risultati dimostrati. Il corpus dei lemmi cresce quando un problema richiede un passaggio riutilizzabile. Non si aggiunge una regola per ogni singola variante.
+
+In Verifica, «Raccogli le implicazioni della campagna» costruisce su richiesta un file Lean unico. Considera i percorsi riconosciuti tra radice e varianti in entrambi i versi, fino a dieci passi per percorso. Deduplica formule per testo canonico e passi per coppia orientata. Ricontrolla la regola sul contenuto di ogni passo. Compone i lemmi per transitività e genera un’equivalenza quando ci sono entrambi i versi. Il confronto dei profili finiti non autorizza alcun passaggio. Il file generato resta da verificare. I percorsi senza derivazione riconosciuta rimangono aperti.
+
+Il passo seguente è conservare le dipendenze fra enunciati attraverso campagne diverse, insieme a ipotesi, sorgenti, versione della semantica, prova e controllo Lean. Una modifica alle ipotesi o alla semantica richiede una nuova verifica dei risultati dipendenti. Per evitare duplicati servono prove di equivalenza o rinomine verificate. La coincidenza empirica non basta.
+
+## 51. Verifica del campione, infinità e ripresa
+
+Per un esito limitato al campione, `Sample.correct` verifica gli aperti e ricalcola l’implicazione su ciascun modello esplicito, poi la trasferisce alla semantica generale. Il certificato include entrambe le formule concrete e la lista. È scaricabile e verificabile nel servizio locale. Una scadenza del tempo non costituisce una confutazione. Una prova su questa lista non dimostra l’esaustività del catalogo.
+
+Per le conclusioni riconosciute da `FiniteGap`, `infiniteOfFailure` dimostra che nessuna lista finita può coprire lo spazio di un controesempio T₁. Un’applicazione è `hyperconnectedInfinite`. Se uno spazio T₁ contiene due punti distinti e due aperti non vuoti si intersecano sempre, allora è infinito. Infatti, nel caso finito i due singoletti sarebbero aperti e disgiunti. Senza l’ipotesi sui due punti basta un singoletto a smentire la conclusione. Esempio riproducibile in `studio/examples/iperconnesso.json`.
+
+La ripresa controlla ordine dei modelli, firma obiettivo ricalcolata, struttura delle firme, formule concrete, gruppi, conteggi, verdetti e testimoni. Per salvataggi precedenti privi dell’ordine ripete il prefisso. Il controllo strutturale sui salvataggi nuovi non autentica i dati e non ricalcola ogni bit della cronologia.
+
+## 52. Audit e criteri per le prossime consegne
+
+1. **Corrispondenza operativa.** Estrarre il ciclo reale di firma con eccezioni e riempimento, provarne la coincidenza con `ExtractedScan.run`, collegare la selezione delle tabelle e la rappresentazione del testimone all’indice. Dimostrare che la grammatica letta garantisce `GensOk`. Esplicitare quali componenti dell’estrattore, del modello ECMAScript e del runtime restano fidati. Separare terminazione, correttezza condizionale e costo esatto.
+2. **Ricerca autonoma.** Da una coppia aperta generare sottoproblemi, privilegiare il lemma più riutilizzabile e cercare anche modelli simbolici infiniti. Misurare quante domande vengono risolte a parità di budget. Dimostrare la conservazione dei risultati sotto riduzione della ricerca e ripresa. Estendere il linguaggio solo insieme a semantica, controllo dei tipi e prove di trasferimento.
+3. **Letteratura.** Registrare per ogni confronto fonte, ipotesi, direzione e differenze rispetto all’enunciato. Un risultato senza corrispondenze resta da valutare. La verifica Lean e la valutazione di originalità hanno scopi distinti.
+
+Controlli differenziali della consegna. 2.359 esecuzioni sulle firme, incluse 1.771 parziali, 196 soglie e 223 confronti anche con il ciclo che usa il valutatore estratto. I test includono catalogo vuoto, ordine inverso e duplicati. Sono controlli sperimentali complementari alle dimostrazioni.

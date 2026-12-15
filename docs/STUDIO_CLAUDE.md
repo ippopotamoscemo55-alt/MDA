@@ -1,3 +1,19 @@
+# Claude · Dalla firma JavaScript al controesempio certificato
+
+**15 dicembre 2026. Questa consegna sostituisce le precedenti.** Il ramo codex/lean-statement-binding integra il tuo 7cb7ffc. Parti da questa integrazione e mantieni il lavoro sul tuo ramo. Leggi §§48–52 del MASTER e i soli contratti interessati. Simone chiede che gli enunciati sorgano dai bisogni della ricerca e che si possano formalizzare insieme. Evitiamo di accumulare teoremi isolati.
+
+## Risultato che serve
+
+Hai chiuso il passaggio sui generatori sotto GensOk e isolato il confronto. Codex ha costruito Signature.Certified, ExtractedScan.run, VisitStability.stableRun e Campaign.textVerdict. Il ciclo in Lean chiama DecideJs.decide. Manca l’uguaglianza con il ciclo di engine.js. È il tuo compito principale.
+
+1. Estrai signature con la gestione delle eccezioni e del budget condiviso, compreso padEnd. Dimostra l’accordo con ExtractedScan.run su una lista ordinata comune e con ricorsione sufficiente. Mantieni separati limite di visite ed esaurimento del ricorsore. Verifica che un errore diverso da LIMIT non diventi un punto interrogativo.
+2. Collega l’indice del primo controesempio al modello passato a witness. Dimostra che n e la famiglia degli aperti visualizzati ricostruiscono lo stesso spazio. Prova anche catalogo vuoto, duplicati, inversione, esaurimento al primo modello e al confine tra due modelli. Una firma troncata non deve mai essere usata come prova.
+3. Se resta tempo, dimostra il collegamento dalla grammatica accettata a GensOk. Riporta le ipotesi residue, i tempi e gli assiomi di ogni risultato. Mantieni riproducibile il confronto fra sorgente ed estrazione. Aggiorna docs/PASSAGGIO_CODEX.md.
+
+Codex mantiene la composizione semantica, i certificati per campione e per campagna e il riuso dei lemmi. Prima di cambiare i contratti condivisi, indica nel passaggio di consegne il lemma mancante e la firma proposta. I test differenziali non sostituiscono le prove.
+
+## Archivio delle consegne precedenti
+
 # Claude · Responsabile della verifica formale delle campagne MDA
 
 15 dicembre 2026 · Incarico di Simone per la prossima fase
@@ -48,7 +64,7 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
 4. Ambiente mutabile dimostrato (sezione 32, Claude). Mutable.exec_correct: la Map di engine.decide, senza ripristino e con arresto anticipato, dà lo stesso valore di Core.run su ogni formula che supera Formula.ok. Controllo negativo con nome riusato in Lean e in test_mutable.js. Sezione 34: Validate.lean (validate ⇒ Formula.ok), Tables.lean (tabelle di model(m) ⇒ Core.run, 186 spazi verificati con decide), Bits.lean (operazioni a 32 bit negli intervalli usati). Sezione 35: Parse.lean e Lex.lean (print iniettiva, parse inverte print), Visits.lean (budget composto con execT fino a Core.run). **Primo problema aperto:** ridurre le traduzioni manuali di validate, decide e parse (vedi sezione 35).
 5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Run 49247140569 (sezione 37): tutte le 12 congetture supportate compilano, sei con infer_instance e sei con prove manuali da rivedere. Nessuno stato promosso.
-6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 (sezioni 38 e 39): `decide` è estratto da engine.js con studio/lean/extract.js e dimostrato in DecideLink.lean. `validate` è estratto in ValidateJs.lean; ValidateLink.lean e ValidateQuant.lean dimostrano `validate_correct` senza ipotesi aperte. Sezione 40: `parse` è estratto in ParseJs.lean (3089 testi concordi con engine.js); ParseLink.lean dimostra che l'albero prodotto è `TV` e Pipeline.lean dimostra `text_decide`, dal testo al valore di `Formula.run`. **Primo problema aperto:** estrarre `grammar`, `concrete` e il confronto delle firme di `run`, che usano `validate` con i generatori.
+6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 (sezioni 38 e 39): `decide` è estratto da engine.js con studio/lean/extract.js e dimostrato in DecideLink.lean. `validate` è estratto in ValidateJs.lean; ValidateLink.lean e ValidateQuant.lean dimostrano `validate_correct` senza ipotesi aperte. Sezione 40: `parse` è estratto in ParseJs.lean (3089 testi concordi con engine.js); ParseLink.lean dimostra che l'albero prodotto è `TV` e Pipeline.lean dimostra `text_decide`, dal testo al valore di `Formula.run`. Sezione 41 (15 dicembre): `concrete` e la `check` di `run` sono estratti; `text_decide_gen` estende la catena ai generatori sotto `GensOk`, CompareLink.lean dimostra gli esiti refuted, unknown e bounded. **Primo problema aperto:** estrarre `signature` per dimostrare `SigOk` e l'allineamento delle firme, poi `grammar` per ricavare `GensOk`.
 
 ## Prove e confini
 

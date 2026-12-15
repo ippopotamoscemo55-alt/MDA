@@ -7,7 +7,9 @@ const canonical=s=>engine.print(engine.validate(engine.parse(s)));
 const single=['decision','path','gap'].includes(input.kind);
 const left=single?null:canonical(input.left),right=single?null:canonical(input.right);
 let code;
-if(input.kind==='gap'){
+if(input.kind==='sample'){
+ code=require('../certificate')(engine,null).sample(input)
+}else if(input.kind==='gap'){
  const files={corpus:require('../corpus.json')};
  for(const name of ['Core','Separation','Cofinite','General','FiniteGap'])
   files[name]=fs.readFileSync(path.join(__dirname,name+'.lean'),'utf8');

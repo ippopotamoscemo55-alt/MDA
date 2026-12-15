@@ -120,12 +120,66 @@ function MDAResearch(engine,checker){
    if(i<state.cursor.next&&(state.rows[i]?.pattern!==source||state.rows[i]?.id!==i))fail();
   }
  }
+ // Signature positions have meaning only relative to the same ordered models.
+ function checkSignatures(config,c,state,models){
+  const cur=state.cursor,fail=()=>{throw Error('Ripresa incompatibile: firme o modelli non allineati.')};
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const wellFormed=s=>typeof s==='string'&&s.length===models.length&&/^[01]*[?]*$/.test(s);
+  if(!wellFormed(cur.target)||!Array.isArray(cur.signatures))fail();
+  if(Object.hasOwn(state,'modelOrder')){
+   if(!same(state.modelOrder,models.map(m=>m.m)))fail();
+  }else{
+   // Old checkpoints did not store model identity. Replay only the old prefix
+   // before accepting its cached signatures under the current catalogue.
+   const replay=engine.run(config);
+   for(const stored of state.rows){
+    const row=replay.next().value?.row;
+    if(!row||row.pattern!==stored.pattern||row.bits!==stored.bits)fail()
+   }
+  }
+  // Recompute the target once using the production evaluator and its own budget.
+  const goal=engine.concrete(c.goal,c.gens),budget={left:3000000};
+  let target='';
+  for(const m of models){
+   try{target+=engine.decide(goal,m,budget)?'1':'0'}
+   catch(err){
+    if(typeof err!=='symbol'||budget.left>=0)throw err;
+    target=target.padEnd(models.length,'?');break
+   }
+  }
+  if(target!==cur.target)fail();
+  function checkResult(result,a,b){
+   let unknown=false;
+   for(let i=0;i<a.length;i++){
+    if(a[i]==='1'&&b[i]==='0'){
+     const m=models[i];
+     if(result?.status!=='refuted'||result.witness?.n!==m.X.length||
+       !same(result.witness.opens,m.O.map(mask=>m.X.filter(x=>mask&(1<<x)))))fail();
+     return
+    }
+    if(a[i]!=='0'&&b[i]!=='1'&&(a[i]==='?'||b[i]==='?'))unknown=true
+   }
+   if(result?.status!==(unknown?'unknown':'bounded')||result.witness!==undefined)fail()
+  }
+  const groups=new Map();
+  for(const row of state.rows){
+   const bits=row.bits;
+   if(!wellFormed(bits)||row.total!==models.length||row.count!==bits.split('1').length-1||
+     row.formula!==engine.print(engine.concrete(cur.queue[row.id].tree,c.gens)))fail();
+   if(!bits.includes('?')&&!groups.has(bits))groups.set(bits,groups.size+1);
+   if(row.group!==(groups.get(bits)??null))fail();
+   checkResult(row.forward,bits,target);
+   checkResult(row.back,target,bits)
+  }
+  if(!same(cur.signatures,[...groups]))fail()
+ }
  function* run(config,resume=null,interval=0){
   if(resume&&(resume.version!=='MDA-SEARCH/1'||resume.parameters!==JSON.stringify(config)||
     !Number.isInteger(resume.cursor?.next)||resume.rows?.length!==resume.cursor?.next||!(resume.cursor?.next>0&&resume.cursor.next<resume.cursor.queue?.length)))
    throw Error('Ripresa incompatibile con questa ricerca.');
   const c=engine.compile(config),goal=engine.print(engine.concrete(c.goal,c.gens));
-  if(resume)checkQueue(config,c,resume);
+  const models=engine.models.filter(m=>m.X.length<=c.modelSize);
+  if(resume){checkQueue(config,c,resume);checkSignatures(config,c,resume,models)}
   let features;const cache=resume?structuredClone(resume.rows):[];
   const seen=new Set(cache.map(r=>r.group)),budget={left:resume?.checkBudget??4000000};
   for(const event of engine.run(config,resume?.cursor,interval)){
@@ -167,7 +221,7 @@ function MDAResearch(engine,checker){
    }
    if(event.cursor){
     event.checkpoint={version:'MDA-SEARCH/1',parameters:JSON.stringify(config),cursor:event.cursor,
-     rows:structuredClone(cache),checkBudget:budget.left};
+     modelOrder:models.map(m=>m.m.slice()),rows:structuredClone(cache),checkBudget:budget.left};
     delete event.cursor;
    }
    yield event;

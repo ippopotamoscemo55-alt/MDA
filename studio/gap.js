@@ -6,7 +6,8 @@ function MDAFiniteGap(engine,files){
  const premise=entry('T1');
  const make=typeof module!=='undefined'&&module.exports?require('./certificate'):MDALean;
  const {alphaKey,syntax}=make(engine,null);
- const atoms=new Map([[entry('DISC'),'discGap'],[entry('T2'),'t2Gap'],
+ const splitOpens='(imp (ex x X (ex y X (not (eq x y)))) (ex U O (ex V O (and (ex x X (in x U)) (and (ex y X (in y V)) (disj U V))))))';
+ const atoms=new Map([[splitOpens,'splitGap'],[entry('DISC'),'discGap'],[entry('T2'),'t2Gap'],
   ['(all A C (open A))','closedGap'],['(all A O (closed A))','openGap'],
   ['(all A S (closed A))','allClosedGap'],
   ['(all x X (open (sing x)))','pointsGap']].map(([source,proof])=>[alphaKey(engine.parse(source)),{source,proof}]));
@@ -35,11 +36,14 @@ function MDAFiniteGap(engine,files){
     '  · intro Y m hf ht',
     '    exact ⟨by decide, (base.1 m hf ht).2⟩',
     '  · intro h',
-    '    exact base.2.2 ⟨by decide, h.2⟩','#print axioms result','end MDAGap',''].join('\n');
+    '    exact base.2.2 ⟨by decide, h.2⟩','theorem requiresInfinite {Y : Type u} (m : MDA.Space Y)',
+    '    (ht : satisfies m t1) (hf : ¬ satisfies m target) : ¬ Enumerated Y :=',
+    '  infiniteOfFailure m result ht hf',
+    '#print axioms requiresInfinite','#print axioms result','end MDAGap',''].join('\n');
    return ['Core','Separation','Cofinite','General','FiniteGap'].map(name=>
     files[name].replace(/^import [A-Za-z]+$/gm,'')).concat(body).join('\n')
   }}
  }
- return {premise,match}
+ return {premise,match,splitOpens}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDAFiniteGap;

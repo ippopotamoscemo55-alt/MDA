@@ -85,6 +85,9 @@ try{
  const bad='(all a X (ex b X (open (sing b))))';
  assert.equal(lean.pathProof([left,bad]),null);
  // Change both printed text and AST, leaving the proposed proof untouched.
+ const combined=run(lean.batch([...paths,[left,right],[right,left]]).source());
+ assert.equal(combined.status,0,combined.stdout.slice(-1000));
+ assert.match(combined.stdout,/MDABatch.equivalent/);assert.doesNotMatch(combined.stdout,/sorryAx/);
  const forged=lean.pathProof([left,right]).source()
   .replace(lean.syntax(engine.parse(right)),lean.syntax(engine.parse(bad))).replace(right,bad);
  const rejected=run(forged);

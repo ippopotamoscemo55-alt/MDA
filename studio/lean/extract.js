@@ -47,7 +47,7 @@ function expr(n, cx) {
       if (n.name === 'undefined') return 'lit .undef';
       const k = cx.get(n.name);
       if (k === 'value') return `pure ${id(n.name)}`;
-      if (k === 'cell' || k === 'acell') return `cellE ${leanStr(n.name)}`;
+      if (k === 'cell' || k === 'acell' || k === 'icell') return `cellE ${leanStr(n.name)}`;
       if (k && k.konst) return k.konst;
       return bad(n, `identificatore ${n.name}`);
     }
@@ -79,6 +79,9 @@ function expr(n, cx) {
       return `${op} (${expr(n.left, cx)}) (${expr(n.right, cx)})`;
     }
     case 'MemberExpression': {
+      // Indice di un ciclo for: accesso a un elemento di array o a un carattere di stringa.
+      if (n.computed && n.property.type === 'Identifier' && cx.get(n.property.name) === 'icell')
+        return `atE (${expr(n.object, cx)}) (${expr(n.property, cx)})`;
       const key = n.computed ? expr(n.property, cx) : `lit (.str ${leanStr(n.property.name)})`;
       return `getE (${expr(n.object, cx)}) (${key})`;
     }
@@ -98,6 +101,8 @@ function expr(n, cx) {
         return n.arguments.length ? `newMapE (some (${expr(n.arguments[0], cx)}))` : 'newMapE none';
       return bad(n, 'new');
     case 'ArrayExpression':
+      if (n.elements.some(e => e && e.type === 'SpreadElement'))
+        return `catE [${n.elements.map(e => e.type === 'SpreadElement' ? `(true, ${expr(e.argument, cx)})` : `(false, ${expr(e, cx)})`).join(', ')}]`;
       return `arrE [${n.elements.map(e => expr(e, cx)).join(', ')}]`;
     case 'CallExpression': return call(n, cx);
     case 'ArrowFunctionExpression': {
@@ -182,6 +187,7 @@ function call(n, cx) {
     if (m === 'set' && args.length === 2 && c.object.type === 'NewExpression')
       return `mapSetVE (${obj}) (${args[0]}) (${args[1]})`;
     if (m === 'slice' && args.length === 1) return `sliceE (${obj}) (${args[0]})`;
+    if (m === 'slice' && args.length === 2) return `slice2E (${obj}) (${args[0]}) (${args[1]})`;
     if (m === 'join' && args.length === 1) return `joinE (${obj}) (${args[0]})`;
   }
   return bad(n, 'chiamata');
@@ -364,7 +370,7 @@ function onlyIncremented(stmts, name) {
   let ok = true;
   const walk = n => {
     if (!n || typeof n !== 'object') return;
-    if (n.type === 'AssignmentExpression' && n.left.name === name) ok = false;
+    if (n.type === 'AssignmentExpression' && n.left.name === name && n.operator !== '=') ok = false;
     if (n.type === 'UpdateExpression' && n.argument.name === name && n.operator !== '++') ok = false;
     for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
   };
@@ -381,9 +387,25 @@ function stmt(s, cx) {
       return bad(s, 'throw');
     case 'ExpressionStatement':
       if (s.expression.type === 'CallExpression' && s.expression.callee.name === 'fail') return 'throwE .fail';
+      if (s.expression.type === 'AssignmentExpression' && s.expression.operator === '=' &&
+          s.expression.left.type === 'Identifier' && cx.get(s.expression.left.name) === 'cell')
+        return `exprS (assignE ${leanStr(s.expression.left.name)} (${expr(s.expression.right, cx)}))`;
       return `exprS (${expr(s.expression, cx)})`;
     case 'IfStatement':
       return `ifS (${expr(s.test, cx)}) (${stmt(s.consequent, cx)}) (${s.alternate ? stmt(s.alternate, cx) : 'skip'})`;
+    case 'ForStatement': {
+      // Solo la forma for(let i=e; test; i++) con corpo che non assegna i.
+      const d = s.init;
+      if (!d || d.type !== 'VariableDeclaration' || d.kind !== 'let' || d.declarations.length !== 1 ||
+          d.declarations[0].id.type !== 'Identifier' || !s.update || s.update.type !== 'UpdateExpression' ||
+          s.update.operator !== '++' || s.update.argument.name !== d.declarations[0].id.name ||
+          assigned([s.body], d.declarations[0].id.name)) bad(s, 'for');
+      const name = d.declarations[0].id.name;
+      cellsUsed = true;
+      const inner = cx.child(); inner.set(name, 'icell');
+      return `letS (${expr(d.declarations[0].init, cx)}) fun _cell => seq (cellInit ${leanStr(name)} _cell *> skip) ` +
+        `(whileS (${expr(s.test, inner)}) (seq (${stmt(s.body, inner)}) (exprS (incE ${leanStr(name)}))) fuel)`;
+    }
     case 'WhileStatement':
       // Il carburante è quello della funzione che contiene il ciclo.
       return `whileS (${expr(s.test, cx)}) (${stmt(s.body, cx)}) fuel`;
@@ -474,13 +496,31 @@ const presets = {
   decide: { names: 'quant,decide', module: 'DecideJs', main: 'decide' },
   validate: { names: 'operators,ret,quant,validate', module: 'ValidateJs', main: 'validate' },
   parse: { names: 'print,notation,parse', module: 'ParseJs', main: 'parse' },
+  concrete: { names: 'quant,concrete', module: 'ConcreteJs', main: 'concrete' },
+  // Il confronto delle firme dentro run: witness e pool restano parametri astratti.
+  compare: { names: 'check', within: 'run', module: 'CompareJs', main: 'check',
+    abstract: { witness: { fn: true, arity: 1, call: 'j_witness', param: '(j_witness : Val → M Val)' },
+      pool: { value: true, param: '(j_pool : Val)' } } },
 };
 const preset = presets[process.env.MDA_EXTRACT || 'decide'];
 if (!preset) throw new Error('MDA_EXTRACT: ' + Object.keys(presets).join(', '));
 const nodes = new Map();
 const scopes = [ast.body];
 for (const s of ast.body) if (s.type === 'FunctionDeclaration') scopes.push(s.body.body);
-for (const s of scopes.flat()) {
+if (preset.within) {
+  // Funzione annidata dentro un'altra funzione di primo livello (anche dentro un ciclo).
+  const outer = scopes.flat().find(s => s.type === 'FunctionDeclaration' && s.id.name === preset.within);
+  const found = [];
+  const walk = n => {
+    if (!n || typeof n !== 'object') return;
+    if (n.type === 'FunctionDeclaration' && n !== outer && preset.names.split(',').includes(n.id.name)) found.push(n);
+    for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
+  };
+  walk(outer);
+  for (const f of found) { if (nodes.has(f.id.name)) throw new Error('nome ambiguo: ' + f.id.name); nodes.set(f.id.name, f); }
+  for (const [k, v] of Object.entries(preset.abstract || {})) top.set(k, v.value ? 'value' : v);
+}
+for (const s of preset.within ? [] : scopes.flat()) {
   if (s.type === 'FunctionDeclaration') nodes.set(s.id.name, s);
   if (s.type === 'VariableDeclaration' && s.declarations.length === 1 && s.declarations[0].id.type === 'Identifier')
     nodes.set(s.declarations[0].id.name, s.declarations[0]);
@@ -518,6 +558,10 @@ for (const name of preset.names.split(',')) {
     const cx = top.child(); f.params.forEach(p => cx.set(p.name, 'value'));
     defs.push(`def ${name} ${f.params.map(p => `(${id(p.name)} : Val)`).join(' ')} : M Val :=\n  ${expr(f.body, cx)}`);
     top.set(name, { fn: true, arity: f.params.length, call: name });
+  } else if (n.type === 'FunctionDeclaration' && refers(n.body, name)) {
+    // Funzione ricorsiva di primo livello: def con carburante.
+    if (n.params.some(p => p.type !== 'Identifier')) bad(n, 'parametri');
+    top.set(name, { fn: true, arity: n.params.length, call: nested(n, top) });
   } else {
     const cx = top.child();
     const names = n.params.map(p => p.type === 'AssignmentPattern' ? p.left.name : p.name);
@@ -530,7 +574,8 @@ for (const name of preset.names.split(',')) {
       text = `letS (condE (isUndefE (pure ${v})) (${expr(p.right, top.child())}) (pure ${v})) fun ${v} => ${text}`;
     });
     const params = names.filter(p => p !== 'budget');
-    defs.push(`def ${name} (fuel : Nat) ${params.map(p => `(${id(p)} : Val)`).join(' ')} : M Val :=\n  body (${text})`);
+    const abs = Object.values(preset.abstract || {}).map(v => v.param + ' ').join('');
+    defs.push(`def ${name} ${abs}(fuel : Nat) ${params.map(p => `(${id(p)} : Val)`).join(' ')} : M Val :=\n  body (${text})`);
     top.set(name, { fn: true, arity: n.params.length, call: `${name} fuel` });
   }
 }

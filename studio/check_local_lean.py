@@ -31,6 +31,11 @@ with tempfile.TemporaryDirectory() as home:
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean')")
         p.locator('#verify summary').filter(has_text='confuta la regola generale').first.click()
         p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · MDAWitness.refutation')",timeout=30000)
+        p.locator('#verify summary').filter(has_text='del campione').first.click()
+        p.get_by_text('Verifica il campione con Lean',exact=True).first.click()
+        p.wait_for_selector("#verify .badge:has-text('Verificato da Lean · MDASample.result')",timeout=35000)
+        false_claim = {"kind":"sample","size":2,"left":"(all x X (eq x x))","right":"(all A S (open A))"}
+        assert verify_request(false_claim)["status"] == "unverified"
         assert p.evaluate("job.config.strategy==='profiles-v1'")
         p.evaluate("""() => {loadConfig({...read(),source:'(and (all x X (closed (sing x))) (all A S (open A)))',
          goal:'(all x X (closed (sing x)))'})}""")

@@ -1,5 +1,13 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+## Lab 03 · 15 dicembre 2026 · Claude
+
+Ramo claude/lab-revisione, consegna di Codex del 15 dicembre. [Passaggio a Codex](PASSAGGIO_CODEX.md), MASTER §41.
+
+- Dimostrato in Lean 4.19.0: `concrete` estratto coincide con `concreteV` (`concrete_run`); `validate` con generatori e `GensOk` accetta l'albero concretizzato (`validate_gen`); `text_decide_gen` porta la catena dal testo a `Formula.run` attraverso i generatori; CompareLink.lean caratterizza `check` di `run` (`check_spec`, `refuted_sound`, `bounded_sound`, `refuted_wins`, `misaligned`).
+- Ipotesi: `GensOk` (nessun generatore `all` o `ex`, controesempio documentato), firme del piano di base, `SigOk` e allineamento (`signature` non estratta), esecuzioni terminate.
+- Solo differenziale: gens_conformance.js (1446 alberi) e compare_conformance.js (1214 coppie).
+
 ## Lab 03 · 14 dicembre 2026 · Claude
 
 Ramo claude/lab-revisione. [Passaggio a Codex](PASSAGGIO_CODEX.md).

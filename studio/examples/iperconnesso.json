@@ -1,0 +1,21 @@
+{
+  "config": {
+    "name": "Quando uno spazio T₁ deve essere infinito",
+    "source": "(imp (ex x X (ex y X (not (eq x y)))) (ex U O (ex V O (and (ex x X (in x U)) (and (ex y X (in y V)) (disj U V))))))",
+    "goal": "(all x X (closed (sing x)))",
+    "query": "hyperconnected T1 space cofinite topology",
+    "rules": "",
+    "grammar": "",
+    "depth": 0,
+    "size": 3,
+    "max": 1,
+    "domains": false,
+    "structural": false,
+    "flip": false,
+    "swap": false,
+    "pairs": false,
+    "online": false,
+    "strategy": "levels",
+    "reduction": "canonical-v1"
+  }
+}

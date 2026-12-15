@@ -484,6 +484,19 @@ function gapPanel(box,hit){
  add(panel,'p','Su uno spazio T₁ finito, ogni punto è chiuso. Qualunque insieme è quindi chiuso per unione finita e anche aperto per passaggio al complementare. Ne segue la proprietà indicata sotto.');
  add(panel,'div',formatFormula(engine.parse(hit.conclusion)),'math');
  add(panel,'p','Su ℕ con la topologia cofinita, ogni punto è chiuso. Il singoletto {0} è chiuso ma non aperto. Il suo complemento è aperto ma non chiuso. Due aperti non vuoti si intersecano sempre. La proprietà fallisce.');
+ if(hit.proof==='splitGap'){
+  add(panel,'b','Quando lo spazio deve essere infinito');
+  add(panel,'p','Supponi che lo spazio sia T₁, abbia almeno due punti e che ogni coppia di aperti non vuoti si intersechi. Se fosse finito, due singoletti distinti sarebbero aperti non vuoti e disgiunti. È una contraddizione.');
+  add(panel,'p','L’ipotesi sui due punti è essenziale. Uno spazio con un solo punto è T₁ e i suoi aperti non vuoti si intersecano sempre.','note');
+ }else{
+  const more=add(panel,'details');
+  add(more,'summary','Come si dimostra che uno spazio è infinito?');
+  more.addEventListener('toggle',()=>{
+   if(!more.open||more.children.length>1)return;
+   gapPanel(more,finiteGap.match(finiteGap.splitOpens));
+   more.querySelector('details').open=true
+  })
+ }
  if(['closedGap','openGap','discGap','allClosedGap'].includes(hit.proof)){
   const strong=['discGap','allClosedGap'].includes(hit.proof);
   add(panel,'b',strong?'Classe 1 · spazio discreto':'Classe 2 · ogni aperto è anche chiuso');
@@ -503,6 +516,21 @@ function proofRoutes(run){
  if(run.status!=='done'||!run.rows.length)return [];
  if(!routeCache.has(run))routeCache.set(run,MDALean(engine,null).routes(run.rows,run.summary?.edges));
  return routeCache.get(run)
+}
+function batchPanel(box,run){
+ const paths=proofRoutes(run).flatMap(r=>[r.forward,r.back]).filter(Boolean);
+ if(!paths.length)return;
+ const panel=add(box,'details');
+ add(panel,'summary','Raccogli le implicazioni della campagna');
+ add(panel,'p','Considera i percorsi tra la radice e le varianti per i quali Studio sa costruire una prova generale. Ogni passo comune viene scritto una sola volta. Se esistono entrambi i versi, il file include anche l’equivalenza.','note');
+ const status=add(panel,'p','','note');
+ button(panel,'Genera un unico file Lean',()=>{
+  const bundle=MDALean(engine,null).batch(paths.map(ids=>ids.map(i=>run.rows[i].formula)));
+  if(!bundle){status.textContent='Nessuna implicazione distinta da esportare.';return}
+  status.textContent=bundle.nodes+' formule · '+bundle.edges+' passi distinti · '+bundle.targets+' implicazioni. File da verificare con Lean.';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bundle.source()],{type:'text/plain'}));
+  a.download='MDA-implicazioni.lean';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+ })
 }
 function pathPanel(box,anc){
  const routes=proofRoutes(job)[anc.at(-1).id];
@@ -546,6 +574,22 @@ function renderPath(box,anc,directed){
   setTimeout(()=>URL.revokeObjectURL(a.href),2500)
  })
 }
+function samplePanel(block,run,row,forward){
+ const goal=run.summary.goalFormula||engine.print(engine.concrete(engine.parse(run.config.goal||run.config.source),engine.compile(run.config).gens));
+ const size=run.summary.modelSize;
+ const [left,right]=forward?[row.formula,goal]:[goal,row.formula];
+ const data={kind:'sample',left,right,size};
+ const panel=add(block,'details');
+ add(panel,'summary','Verifica sui '+run.summary.models+' modelli del campione');
+ add(panel,'p','Lean controlla gli aperti e ricalcola l’implicazione su ciascuno spazio elencato. La prova vale solo per questa lista. Campioni grandi possono superare il tempo disponibile.','note');
+ const source=()=>MDALean(engine,null).sample(data);
+ if(remote)button(panel,'Verifica il campione con Lean',()=>verifyLean(panel,data,source()));
+ button(panel,'Scarica la prova del campione',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([source()],{type:'text/plain'}));
+  a.download='MDA-campione-'+row.id+'-'+(forward?'andata':'ritorno')+'.lean';
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500)
+ })
+}
 function inspect(id){
  const box=$('verify');box.replaceChildren();let r=job?.rows[id];
  if(!r){add(box,'p','Avvia un esperimento e seleziona un nodo.');return}
@@ -556,6 +600,7 @@ function inspect(id){
  if(r.transformation)explain(box,r.transformation);
  bindingPanel(box,r);
  pathPanel(box,anc);
+ if(job.status==='done')batchPanel(box,job);
  const gap=finiteGap.match(r.formula);if(gap)gapPanel(box,gap);
  add(box,'h3','Variante');add(box,'div',formatFormula(engine.parse(r.formula)),'math');
  if(job.status==='done'){decisionPanel(box,r,job);compareCorpus(box,r)}
@@ -574,6 +619,7 @@ function inspect(id){
    witnessView(block,w);
    add(block,'p','Su questo spazio la premessa è vera e la conclusione è falsa.','note');
   }else add(block,'p',v.status==='unknown'?'Indeterminata. Superato il limite di valutazione.':'Nessun controesempio tra gli spazi esaminati. Non è una prova generale.','note');
+  if(v.status==='bounded'&&job.status==='done'&&job.summary?.modelSize)samplePanel(block,job,r,v===r.forward);
  }
  if(job.summary?.goalFormula||r.evidence&&Object.keys(r.evidence).length){
   const review=add(box,'details');review.open=true;add(review,'summary','Controllo indipendente e logica');Network.proofPanel(review,r,job)

@@ -190,4 +190,47 @@ theorem either (a : Gap.{u} p) (b : Gap.{u} q) : Gap.{u} (.disj p q) := by
 #print axioms t2Gap
 #print axioms both
 #print axioms either
+
+/-- No finite countermodel, even outside the catalog. -/
+theorem infiniteOfFailure (h : Gap.{u} p) (ht : satisfies s t1)
+    (hf : ¬ satisfies s p) : ¬ Enumerated X :=
+  fun cover => hf (h.1 s cover ht)
+
+def splitOpens : Formula := (.imp (.exist "x" .X (.exist "y" .X (.neg (.atom (.eq "x" "y"))))) (.exist "U" .O (.exist "V" .O (.conj (.exist "x" .X (.atom (.mem "x" (.var "U")))) (.conj (.exist "y" .X (.atom (.mem "y" (.var "V")))) (.atom (.disj (.var "U") (.var "V"))))))))
+
+theorem split_spec : satisfies s splitOpens ↔
+    ((∃ x y : X, x ≠ y) → ∃ U V, s.opens U ∧ s.opens V ∧
+      (∃ x, U x) ∧ (∃ y, V y) ∧ ∀ z, ¬ (U z ∧ V z)) := by
+  rw [satisfies, and_iff_right (by decide : splitOpens.ok (fun _ => none) = true)]
+  simp [splitOpens, holds, allowed, atom, denote, extend, update, Value, Ne]
+
+theorem splitGap : Gap.{u} splitOpens := by
+  refine ⟨?_, infinite_counterexample.1, ?_⟩
+  · intro Y m hf ht
+    apply (split_spec m).mpr
+    rintro ⟨x,y,hne⟩
+    obtain ⟨U,V,hu,hv,hx,hy,hdis⟩ := (t2_spec m).mp (t2Gap.1 m hf ht) x y hne
+    exact ⟨U,V,hu,hv,⟨x,hx⟩,⟨y,hy⟩,hdis⟩
+  · intro h
+    obtain ⟨U,V,hu,hv,⟨x,hx⟩,⟨y,hy⟩,hd⟩ :=
+      (split_spec cofinite).mp h ⟨0,1,by decide⟩
+    rcases hu with empty | ⟨k,hk⟩
+    · exact empty x hx
+    rcases hv with empty | ⟨l,hl⟩
+    · exact empty y hy
+    exact hd (max k l) ⟨hk _ (by omega), hl _ (by omega)⟩
+
+#print axioms infiniteOfFailure
+#print axioms splitGap
+
+theorem hyperconnectedInfinite (ht : T1 s) (pair : ∃ x y : X, x ≠ y)
+    (meet : ∀ U V, s.opens U → s.opens V → (∃ x, U x) → (∃ y, V y) →
+      ∃ z, U z ∧ V z) : ¬ Enumerated X := by
+  apply infiniteOfFailure s splitGap ((t1_spec s).mpr ht)
+  intro h
+  obtain ⟨U,V,hu,hv,nu,nv,hd⟩ := (split_spec s).mp h pair
+  obtain ⟨z,hz⟩ := meet U V hu hv nu nv
+  exact hd z hz
+
+#print axioms hyperconnectedInfinite
 end MDA.FiniteGap

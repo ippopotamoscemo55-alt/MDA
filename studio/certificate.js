@@ -76,12 +76,30 @@ function MDALean(engine,checker){
  }
  function dependencies(decision=false){
   const modules=['Masks','Families','Extensional','Separation','Cofinite','General','Encoding','Transfer'];
-  if(decision){modules.unshift('Core');modules.push('Decision')}
+  if(decision){modules.unshift('Core');modules.push(decision==='sample'?'Sample':'Decision')}
   return modules.map(name=>{
    const text=typeof FORMAL!=='undefined'?FORMAL[name]:
     require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/'+name+'.lean'),'utf8');
    return text.replace(/^import [A-Za-z]+$/gm,'')
   });
+ }
+ function sample({left,right,size}){
+  const cfg=engine.compile({source:left,goal:right,size,depth:0,max:1});
+  if(cfg.modelSize!==size||engine.print(cfg.root)!==left||engine.print(cfg.goal)!==right)
+   throw Error('Formule o limite del campione incoerenti.');
+  const pool=engine.models.filter(m=>m.X.length<=size);
+  if(!pool.length)throw Error('Campione vuoto.');
+  const models=pool.map(m=>'⟨'+m.X.length+', ['+m.O.join(', ')+']⟩');
+  return [...dependencies('sample'),'namespace MDASample','open MDA.Core',
+   'set_option maxHeartbeats 4000000','set_option maxRecDepth 8192',
+   'def premise : Formula := '+syntax(cfg.root),
+   'def conclusion : Formula := '+syntax(cfg.goal),
+   'example : premise.text = '+JSON.stringify(left)+' := rfl',
+   'example : conclusion.text = '+JSON.stringify(right)+' := rfl',
+   'def pool : List Space := ['+models.join(',\n  ')+']',
+   'theorem result : MDA.Sample.OnList premise conclusion pool :=',
+   '  MDA.Sample.correct premise conclusion pool (by decide) (by decide) (by decide)',
+   '#print axioms result','end MDASample',''].join('\n')
  }
  function decision({index,n,opens,source,value},onlyBody=false){
   if(!Number.isInteger(index)||index<0||index>=engine.models.length||typeof value!=='boolean')throw Error('Esito o modello assente.');
@@ -203,15 +221,63 @@ function MDALean(engine,checker){
   ];
   const body=['namespace MDAPath','set_option maxRecDepth 8192','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
    ...claim,'#print axioms result','end MDAPath',''].join('\n');
-  return {steps,body,equivalent,source(){
+  return {steps,body,equivalent,source:()=>withMoves(body)}
+ }
+ function withMoves(body){
    const modules=['Core','Separation','Cofinite','General','MoveProof'];
    return modules.map(name=>{
     const text=typeof FORMAL!=='undefined'?FORMAL[name]:
      require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/'+name+'.lean'),'utf8');
     return text.replace(/^import [A-Za-z]+$/gm,'')
    }).concat(body).join('\n')
-  }}
  }
- return {certificate,transfer,decision,pathProof,routes,alphaKey,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ // Compile the actual paths on demand. Only canonical text identifies a node.
+ // A finite profile, even a complete one, never authorizes an edge.
+ function batch(paths){
+  const nodes=new Map(),edges=new Map(),targets=new Map(),lines=[];
+  function intern(source){
+   const t=engine.validate(engine.parse(source)),key=engine.print(t);
+   if(!nodes.has(key)){
+    const id=nodes.size;
+    nodes.set(key,{t,id});
+    lines.push('def f'+id+' : Formula := '+syntax(t),
+     'example : f'+id+'.text = '+JSON.stringify(key)+' := rfl',
+     'example : f'+id+'.ok (fun _ => none) = true := by decide')
+   }
+   return nodes.get(key)
+  }
+  if(!Array.isArray(paths)||!paths.length)return null;
+  for(const path of paths){
+   if(!Array.isArray(path)||path.length<2||path.length>11)return null;
+   const seq=path.map(intern),start=seq[0].id,end=seq.at(-1).id;
+   let proof;
+   for(let i=1;i<seq.length;i++){
+    const a=seq[i-1],b=seq[i],key=a.id+'_'+b.id;
+    if(!edges.has(key)){
+     const stepProof=directed(a.t,b.t);
+     if(!stepProof)return null;
+     edges.set(key,'edge'+key);
+     lines.push('theorem edge'+key+' : Entails.{u} f'+a.id+' f'+b.id+' := '+stepProof)
+    }
+    proof=i===1?edges.get(key):'(chain f'+a.id+' '+proof+' '+edges.get(key)+')'
+   }
+   if(start!==end)targets.set(start+'_'+end,{start,end,proof})
+  }
+  if(!targets.size)return null;
+  for(const [key,{start,end,proof}] of targets){
+   lines.push('theorem result'+key+' {X : Type u} (s : MDA.Space X) : satisfies s f'+start+' → satisfies s f'+end+' :=',
+    '  MDA.MoveProof.closed s '+proof+' (by decide)','#print axioms result'+key);
+  }
+  for(const [key,{start,end}] of targets){
+   if(start<end&&targets.has(end+'_'+start)){
+    lines.push('theorem equivalent'+key+' {X : Type u} (s : MDA.Space X) : satisfies s f'+start+' ↔ satisfies s f'+end+' :=',
+     '  ⟨result'+key+' s, result'+end+'_'+start+' s⟩','#print axioms equivalent'+key)
+   }
+  }
+  const body=['namespace MDABatch','set_option maxRecDepth 8192','open MDA.Core MDA.General MDA.MoveProof',
+   'universe u',...lines,'end MDABatch',''].join('\n');
+  return {body,nodes:nodes.size,edges:edges.size,targets:targets.size,source:()=>withMoves(body)}
+ }
+ return {batch,certificate,transfer,sample,decision,pathProof,routes,alphaKey,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;
