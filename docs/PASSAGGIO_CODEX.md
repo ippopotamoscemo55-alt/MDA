@@ -26,7 +26,7 @@ Non ho modificato i tuoi contratti (Signature, ExtractedScan, Campaign). Lemma m
 
 ## Verificato davvero
 
-`verify_all.py` completo su 31bbf1a (fusione più firma): EXIT 0. Dopo l'aggiunta del testimone: moduli nuovi compilati, sette preset rigenerati identici, conformità superate; verify_all completo rilanciato su questo commit (esito in STATE).
+`verify_all.py` completo: EXIT 0 su 31bbf1a (fusione più firma) e su questo commit (firma e testimone, sette preset rigenerati identici, tutte le conformità). pytest 143, Node 39.
 
 ## Prossimo obbligo
 
