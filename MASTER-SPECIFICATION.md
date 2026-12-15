@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 15 dicembre 2026.** Leggere le sezioni 43–46 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
+**Stato al 15 dicembre 2026.** Leggere le sezioni 43–47 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
 
 0. Mandato generale e contesto del progetto
 
@@ -1682,3 +1682,13 @@ Con le impostazioni salvate, il motore esamina 14 spazi del catalogo e genera 33
 Il confronto finito conserva lo stato bounded. I teoremi closedGap, allClosedGap e openGap, insieme a discGap, spiegano perché l’implicazione è vera su tutti gli spazi finiti e falsa sullo stesso spazio infinito. Le quattro formule non rappresentano quattro scoperte indipendenti. Per esempio, per passaggio ai complementari, ogni aperto è chiuso se e solo se ogni chiuso è aperto. In FiniteGap.lean, disc_iff_closed e swap_complements dimostrano le due equivalenze per ogni spazio. Il teorema two_classes usa lo spazio indiscreto su Bool per separare i due gruppi. Qui i nodi 2 e 8 sono veri, 0 e 3 falsi. Questo testimone separa le proprietà fra loro e non è T₁. Le quattro formule rappresentano esattamente due classi di equivalenza semantica. Il riconoscimento attuale riguarda queste forme specifiche e non costituisce un decisore di equivalenza generale.
 
 Il test offline ha importato il JSON, eseguito la campagna, contato le quattro segnalazioni e scaricato dal nodo 8 il file compilato da Lean. La suite estesa dei percorsi ha controllato 576 prime mosse orientate del corpus più 35 casi mirati, respingendo il controllo con polarità invertita.
+
+## 47. Riconoscimento delle rinomine e verifica sul testo originale
+
+Nel Laboratorio, inserire (all Z S (open Z)) e aprire la verifica. La proprietà coincide con la discretezza del corpus, che usa A al posto di Z. Studio mostra la formula di riferimento, consente di esportare l’equivalenza e applica anche il controllo di §45 al testo con Z. Il servizio locale rigenera la prova dalle formule ricevute.
+
+La chiave usata da MDAResearch.canonical è ora condivisa con il generatore dei certificati. Per ogni occorrenza si registra la posizione del quantificatore che la lega. Si conservano tipo di quantificatore, dominio, operatori e ordine degli argomenti. La chiave viene calcolata su alberi concreti validati. Una variabile libera produce un errore. La riduzione più ampia usata durante la ricerca resta separata.
+
+Per due formule con la stessa chiave, MDAPath.result enuncia un bicondizionale in ogni spazio. Lean verifica la buona formazione, il testo di entrambe le formule e l’uguaglianza definizionale delle interpretazioni dopo lo sviluppo della semantica. Il generatore per MDAGap.result mantiene la formula originale come conclusione e riusa il teorema di riferimento attraverso la stessa riduzione. Il confronto JavaScript seleziona i candidati. La verifica del certificato riguarda la coppia particolare e non costituisce una prova della correttezza universale della funzione JavaScript.
+
+Il controllo ordinario in studio/lean/path_conformance.js aggiunge alle 35 prove mirate una rinomina di ciascuna delle 49 formule del corpus. Un controllo negativo modifica insieme il testo e l’albero per spostare un’occorrenza dal quantificatore esterno a quello interno. I limiti di ricorsione per l’elaborazione sono impostati localmente nei file generati. Per formule non riconducibili a una rinomina, resta da cercare una prova distinta, per esempio attraverso la composizione di implicazioni.
