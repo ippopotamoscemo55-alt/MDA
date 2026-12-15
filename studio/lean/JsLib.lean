@@ -426,4 +426,66 @@ where
 
 #print axioms switchS
 
+/-! ### Costrutti usati da `parse`
+
+Celle con ambito: un array locale modificato solo con `push` vive in una cella
+il cui valore precedente si ripristina all'uscita del blocco, così le chiamate
+ricorsive non si sovrascrivono. Un'eccezione scarta comunque lo stato. -/
+
+def cellSet (x : String) (v : Val) : M Unit :=
+  modify fun s => { s with env := fun y => if y = cellKey x then some v else s.env y }
+def cellRestore (x : String) (o : Option Val) : M Unit :=
+  modify fun s => { s with env := fun y => if y = cellKey x then o else s.env y }
+
+/-- `x++`: restituisce il valore precedente. -/
+def postIncE (x : String) : M Val := fun s =>
+  match s.env (cellKey x) with
+  | some (.num n) => .ok (.num n,
+      { s with env := fun y => if y = cellKey x then some (.num (n + 1)) else s.env y })
+  | _ => .error .unsupported
+
+/-- `xs.push(v)` su una cella array: restituisce la nuova lunghezza. -/
+def pushE (x : String) (v : M Val) : M Val := do
+  let w ← v
+  match ← cellE x with
+  | .arr l => cellSet x (.arr (l ++ [w])); pure (.num (l.length + 1))
+  | _ => throwE .unsupported
+
+/-- Dichiarazione di una cella con ambito: inizializza, esegue, ripristina. -/
+def scopedS (x : String) (init : M Val) (k : Stmt) : Stmt := do
+  let v ← init
+  let old ← fun s => (.ok (s.env (cellKey x), s) : Except Exc _)
+  cellSet x v
+  let r ← k
+  cellRestore x old
+  pure r
+
+/-- `while` con carburante: esaurito il carburante, `.fuel`. -/
+def whileS (c : M Val) (b : Stmt) : Nat → Stmt
+  | 0 => throwE .fuel
+  | n + 1 => do
+    if toBool (← c) then
+      match ← b with
+      | some v => pure (some v)
+      | none => whileS c b n
+    else pure none
+
+/-- `new Map([[k, v], ...])` con chiavi stringa; l'ultima chiave ripetuta vince. -/
+def newMapArr (v : Val) : M Val :=
+  match v with
+  | .arr ps => .map <$> ps.foldlM (fun kv p => match p with
+      | .arr [.str k, w] => pure ((k, w) :: kv.filter (·.1 != k))
+      | _ => throwE .unsupported) []
+  | _ => throwE .unsupported
+def newMapArrE (a : M Val) : M Val := a >>= newMapArr
+
+/-- Chiamata con spread `f(...xs)`: `call` interpreta il valore funzione. -/
+def spreadE (call : Val → Val → M Val) (f xs : M Val) : M Val := do
+  let g ← f; let l ← xs
+  match l with
+  | .arr _ => call g l
+  | _ => throwE .unsupported
+
+#print axioms whileS
+
 end MDA.Js

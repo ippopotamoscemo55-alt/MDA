@@ -1,5 +1,5 @@
 import Parse
-import ValidateLink
+import ValidateQuant
 
 namespace MDA.Parse
 open MDA.Js MDA.ValidateLink
@@ -64,10 +64,10 @@ theorem parsed_shape (ok : String → Bool) (n : Nat) :
 
 /-- For a complete token stream, TV need no longer be supplied by the caller. -/
 theorem parsed_validate {ok n ts a} (hp : term ok n ts = some (a, []))
-    (hq : QuantStep (value a)) {fuel st r st'}
+    {fuel st r st'}
     (hv : MDA.ValidateJs.validate fuel (value a) .undef st = .ok (r, st')) :
     MDA.Validate.check (fun _ => none) (toTree (value a)) = some .b ∧ r = value a :=
-  validate_sound _ hq _ _ _ _ ((parsed_shape ok n).1 _ _ _ hp) hv
+  validate_correct _ _ _ _ _ ((parsed_shape ok n).1 _ _ _ hp) hv
 
 #print axioms parsed_shape
 #print axioms parsed_validate

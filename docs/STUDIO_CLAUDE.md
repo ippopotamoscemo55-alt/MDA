@@ -4,9 +4,11 @@
 
 Claude, hai chiuso il caso dei quantificatori e portato la prova fino a `text_decide` sul tuo ramo. Ora ti affido la parte che determina che cosa possiamo sostenere quando Studio confronta due formule durante una ricerca. L’obiettivo è poter risalire da un verdetto della campagna alle formule concrete e ai modelli che lo giustificano.
 
-## Punto di partenza e confini
+## Integrazione del 15 dicembre
 
-Lavora su `claude/lab-revisione`, conservando ValidateQuant, ParseLink e Pipeline. Controlla prima lo stato locale e i commit nuovi. Leggi il tuo PASSAGGIO_CODEX e le sezioni 38–40 del tuo ramo. Su `codex/lean-statement-binding` leggi le sezioni 40–42 e ParseTV.lean. La numerazione diverge fra i rami. Codex cura l’integrazione, la semantica delle mosse e la loro composizione su spazi arbitrari. Lasciagli il riallineamento dei documenti comuni e di ParseTV. Evita modifiche concorrenti all’interfaccia e alle campagne salvate.
+Il ramo codex/lean-statement-binding integra ora 13bf047 e 45774e6. La sezione 40 di Claude sul parser estratto è diventata la 43. ValidateQuant fornisce validate_correct anche a ParseTV. La sezione 44 tratta le prove di implicazione tra formule concrete e la 45 distingue validità finita e controesempio infinito. Leggi il diff dei soli file che devi toccare e mantieni i tuoi commit sul ramo claude/lab-revisione.
+
+Continua su grammar, concrete e confronto delle firme. Le nuove funzioni pathProof e routes di certificate.js prendono formule concrete già risolte. Non usano giudizi archiviati come prove. Ci serve un teorema che giustifichi il passaggio dal pattern con generatori alla formula concreta di ciascuna riga. Mantieni la distinzione tra terminazione della sostituzione per identità e generazione ricorsiva di nuove varianti. Codex segue proof search, modelli infiniti, interfaccia e fusione dei rami.
 
 ## Prima consegna · grammatica, tipi e concretizzazione
 
@@ -31,7 +33,7 @@ Le note seguenti si riferiscono allo stato del ramo Codex prima dell’integrazi
 
 Dimostrare che per ogni formula ammessa e ogni modello valido il valore restituito dal motore, quando termina con un booleano, coincide con la semantica matematica. La topologia è il primo dominio. Conservare la possibilità di studiare strutture infinite e di esplorare una modifica alla volta dal tablet. Il percorso dell’utente parte da una definizione, applica una mossa, confronta le conseguenze nelle due direzioni, cerca prove, controesempi e precedenti, poi collega i risultati nella rete.
 
-## Punto esatto di ripresa
+## Stato precedente alla fusione del 15 dicembre
 
 **P0.2 conclusa. P0.3 in corso.** Per P0.4 leggi le sezioni 38–42 della specifica. Non duplicare la costruzione della topologia su Fin n o l’induzione sulle formule.
 
@@ -40,7 +42,7 @@ Dimostrare che per ogni formula ammessa e ogni modello valido il valore restitui
 3. La prima tappa P0.3 è realizzata. Decision.lean verifica una dichiarazione singola sul modello prescelto, inclusi gli esiti falsi. Budget.lean dimostra costo, arresto per visite insufficienti e correttezza del risultato per un programma Lean a cortocircuito. Il test di soglia copre 714 casi in tre condizioni di budget. Il browser usa il bit registrato. Non sostituirlo con una nuova valutazione.
 4. Ambiente mutabile dimostrato (sezione 32, Claude). Mutable.exec_correct: la Map di engine.decide, senza ripristino e con arresto anticipato, dà lo stesso valore di Core.run su ogni formula che supera Formula.ok. Controllo negativo con nome riusato in Lean e in test_mutable.js. Sezione 34: Validate.lean (validate ⇒ Formula.ok), Tables.lean (tabelle di model(m) ⇒ Core.run, 186 spazi verificati con decide), Bits.lean (operazioni a 32 bit negli intervalli usati). Sezione 35: Parse.lean e Lex.lean (print iniettiva, parse inverte print), Visits.lean (budget composto con execT fino a Core.run). **Primo problema aperto:** ridurre le traduzioni manuali di validate, decide e parse (vedi sezione 35).
 5. Controllo Mathlib su GitHub Actions (sezione 33, Claude): `.github/workflows/lean.yml` e `mda/verification/lean_ci.py`, solo rapporto, nessuna promozione. Run 49247140569 (sezione 37): tutte le 12 congetture supportate compilano, sei con infer_instance e sei con prove manuali da rivedere. Nessuno stato promosso.
-6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 (sezioni 38 e 39): `decide` è estratto da engine.js con studio/lean/extract.js e dimostrato in DecideLink.lean. `validate` è estratto in ValidateJs.lean; ValidateLink.lean dimostra `validate_sound` sotto l'ipotesi esplicita `QuantStep` (caso `all`/`ex`). **Primo problema aperto:** dimostrare `QuantStep`, poi estrarre `parse`.
+6. Per il secondo obiettivo di Simone resta da dimostrare la correttezza universale del programma effettivamente eseguito. I certificati per istanza non la implicano. Separare le ipotesi su runtime, compilatore, parser e normalizzazione. P0.4 (sezioni 38 e 39): `decide` è estratto da engine.js con studio/lean/extract.js e dimostrato in DecideLink.lean. `validate` è estratto in ValidateJs.lean; ValidateLink.lean e ValidateQuant.lean dimostrano `validate_correct` senza ipotesi aperte. Sezione 40: `parse` è estratto in ParseJs.lean (3089 testi concordi con engine.js); ParseLink.lean dimostra che l'albero prodotto è `TV` e Pipeline.lean dimostra `text_decide`, dal testo al valore di `Formula.run`. **Primo problema aperto:** estrarre `grammar`, `concrete` e il confronto delle firme di `run`, che usano `validate` con i generatori.
 
 ## Prove e confini
 

@@ -106,6 +106,97 @@ function MDALean(engine,checker){
    '  MDA.Transfer.reject certificate',
    '#print axioms refutation','end MDAWitness',''].join('\n')
  }
- return {certificate,transfer,decision,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
+ // Reconstruct from the concrete formulas. Neither stored effects nor search verdicts
+ // are trusted. Every returned name belongs to the fixed MoveProof vocabulary.
+ function step(a,b){
+  const same=(x,y)=>engine.print(x)===engine.print(y);
+  if(!Array.isArray(a)||!Array.isArray(b)){
+   if(Array.isArray(b)&&b[0]==='cl'&&same(a,b[1]))return 'enlarge';
+   if(Array.isArray(a)&&a[0]==='int'&&same(a[1],b))return 'shrink';
+   return null
+  }
+  const op=a[0],to=b[0],tail=(a,b)=>a.length===b.length&&a.slice(1).every((v,i)=>same(v,b[i+1]));
+  if(op==='and'&&same(a[1],b))return 'leftPart';
+  if(op==='and'&&same(a[2],b))return 'rightPart';
+  if(to==='or'&&same(a,b[1]))return 'leftChoice';
+  if(to==='or'&&same(a,b[2]))return 'rightChoice';
+  if(op==='not'&&a[1][0]==='not'&&same(a[1][1],b))return 'doubleElim';
+  if(to==='not'&&b[1][0]==='not'&&same(a,b[1][1]))return 'doubleIntro';
+  if(to==='cl'&&same(a,b[1]))return 'enlarge';
+  if(op==='int'&&same(a[1],b))return 'shrink';
+  if(tail(a,b)){
+   const rule={'and/or':'andOr','iff/imp':'iffImp','same/sub':'sameSub','int/cl':'innerOuter','meet/join':'meetJoin'}[op+'/'+to];
+   if(rule)return rule;
+   if(op==='all'&&to==='ex'&&a[2]!=='X')return '(nonpoint (by decide))'
+  }
+  if(op==='ex'&&to==='all'&&a[3][0]==='all'&&a[1]!==a[3][1]&&
+     same(b,[...a[3].slice(0,3),['ex',a[1],a[2],a[3][3]]]))return '(uniform (by decide))';
+  if(op!==to)return null;
+  if((op==='all'||op==='ex')&&a[1]===b[1]&&same(a[3],b[3])){
+   return {'allSO':'allOpen','allSC':'allClosed','exOS':'exOpen','exCS':'exClosed'}[op+a[2]+b[2]]||null
+  }
+  const diff=a.map((v,i)=>same(v,b[i])?0:i).filter(Boolean);
+  if(diff.length!==1)return null;
+  const i=diff[0],rule={
+   all3:'underAll',ex3:'underEx',not1:'-negative',and1:'andL',and2:'andR',or1:'orL',or2:'orR',
+   imp1:'-impL',imp2:'impR',in2:'member',sub1:'-subL',sub2:'subR',disj1:'-disjL',disj2:'-disjR',
+   cl1:'closure',int1:'interior',neg1:'-complement',meet1:'meetL',meet2:'meetR',join1:'joinL',join2:'joinR'
+  }[op+i];
+  if(!rule)return null;
+  const reverse=rule.startsWith('-'),proof=reverse?step(b[i],a[i]):step(a[i],b[i]);
+  return proof?'('+rule.replace(/^-/,'')+' '+proof+')':null
+ }
+ // Search both orientations of saved links independently of their discovery order.
+ // No finite truth vector or user-provided direction can license an implication.
+ function routes(rows,edges=[]){
+  const trees=rows.map(r=>engine.validate(engine.parse(r.formula)));
+  const out=trees.map(()=>[]),incoming=trees.map(()=>[]),seen=new Set();
+  function link(i,j){
+   if(i===j||!Number.isInteger(i)||!Number.isInteger(j)||!trees[i]||!trees[j])return;
+   const key=i+':'+j;if(seen.has(key))return;seen.add(key);
+   if(step(trees[i],trees[j])){out[i].push(j);incoming[j].push(i)}
+  }
+  function pair(i,j){link(i,j);link(j,i)}
+  for(let i=1;i<rows.length;i++){pair(0,i);pair(rows[i].parent,i)}
+  for(const [i,j] of edges)pair(i,j);
+  function bfs(adj){
+   const paths=new Map([[0,[0]]]),q=[0];
+   for(let pos=0;pos<q.length;pos++){
+    const i=q[pos],path=paths.get(i);if(path.length>=11)continue;
+    for(const j of adj[i])if(!paths.has(j)){paths.set(j,path.concat(j));q.push(j)}
+   }
+   return paths
+  }
+  const forward=bfs(out),back=bfs(incoming);
+  return rows.map((r,i)=>i===0?{}:{
+   forward:forward.get(i),back:back.get(i)?.slice().reverse()
+  })
+ }
+ function pathProof(sources){
+  if(!Array.isArray(sources)||sources.length<2||sources.length>11)return null;
+  const trees=sources.map(s=>engine.validate(engine.parse(s)));
+  const steps=trees.slice(1).map((b,i)=>step(trees[i],b));
+  if(!steps.every(Boolean))return null;
+  const names=trees.map((_,i)=>'node'+i);
+  const defs=trees.flatMap((t,i)=>[
+   'def '+names[i]+' : Formula := '+syntax(t),
+   'example : '+names[i]+'.text = '+JSON.stringify(engine.print(t))+' := rfl',
+   'example : '+names[i]+'.ok (fun _ => none) = true := by decide'
+  ]);
+  const links=steps.map((proof,i)=>'theorem link'+i+' : Entails.{u} '+names[i]+' '+names[i+1]+' := '+proof);
+  const proof=steps.slice(1).reduce((p,_,i)=>'(chain node'+(i+1)+' '+p+' link'+(i+1)+')','link0');
+  const body=['namespace MDAPath','open MDA.Core MDA.General MDA.MoveProof','universe u',...defs,...links,
+   'theorem result {X : Type u} (s : MDA.Space X) : satisfies s node0 → satisfies s '+names.at(-1)+' :=',
+   '  MDA.MoveProof.closed s '+proof+' (by decide)','#print axioms result','end MDAPath',''].join('\n');
+  return {steps,body,source(){
+   const modules=['Core','Separation','Cofinite','General','MoveProof'];
+   return modules.map(name=>{
+    const text=typeof FORMAL!=='undefined'?FORMAL[name]:
+     require('node:fs').readFileSync(require('node:path').join(__dirname,'lean/'+name+'.lean'),'utf8');
+    return text.replace(/^import [A-Za-z]+$/gm,'')
+   }).concat(body).join('\n')
+  }}
+ }
+ return {certificate,transfer,decision,pathProof,routes,syntax,environment,translate:source=>term(engine.validate(engine.parse(source)))}
 }
 if(typeof module!=='undefined'&&module.exports)module.exports=MDALean;

@@ -2,7 +2,7 @@ MDA — Mathematical Discovery Automation
 
 Master prompt di sviluppo, audit architetturale e completamento del sistema
 
-**Stato al 14 dicembre 2026.** Consultare le sezioni 26–42 per l’audit più recente, la portata dei teoremi e i criteri di completamento. P0.2 è conclusa. Le sezioni 38–42 documentano la prova per decide estratto, la verifica delle tabelle e i lemmi per validate. Il passo QuantStep resta aperto. L’equivalenza con il programma JavaScript eseguito resta da dimostrare.
+**Stato al 15 dicembre 2026.** Leggere le sezioni 43–45 insieme alle ipotesi di §38. Il ramo di sviluppo integra i contributi 45774e6 e 13bf047. Il passo dei quantificatori è chiuso. La catena dal testo al valore riguarda funzioni estratte, esecuzioni terminate e grammatica senza generatori. Restano aperti i generatori, il confronto delle firme e il collegamento fra modello di JavaScript e runtime reale.
 
 0. Mandato generale e contesto del progetto
 
@@ -1548,7 +1548,16 @@ La prova usa una tattica di inversione (`inv1`): dall'esecuzione terminata con `
 
 Comandi provati in locale con Lean 4.19.0 ufficiale: rigenerazione dei due preset di extract.js, compilazione di JsLib, JsRun, ValidateJs, DecideLink e ValidateLink, `validatejs_conformance.js`, `verify_all.py`.
 
-**Primo problema aperto:** dimostrare `QuantStep`. Il tentativo diretto con `inv1` si blocca perché le scelte di `orE` lasciano catene di prosecuzioni annidate nell'equazione della testa; spingere la prosecuzione dentro i rami (`thenR_condR`) supera il limite di tempo. Si consiglia un lemma separato per ciascuna forma di argomenti (`[x, k, b]` e le altre lunghezze), con l'ipotesi induttiva applicata subito dopo la chiamata ricorsiva. Poi estendere l'estrazione a `parse`, che ha già le espressioni regolari in JsLib.
+**Aggiornamento, stessa giornata: `QuantStep` dimostrato.** ValidateQuant.lean contiene:
+- `quant_step`: il passo induttivo per `all` ed `ex`, per ogni forma degli argomenti. Le forme diverse da `[x, k, b]` e i casi con `x` o `k` non testuali sono esclusi dall'inversione; nel caso principale l'ipotesi induttiva si applica alla chiamata ricorsiva con lo scope esteso (`ctx_bind`) e la Map senza `x` dà `sc x = none` (`fresh_none`);
+- `validate_correct`: se `validate(t)` estratto da engine.js termina senza eccezione su un albero `TV`, `Validate.check` accetta `toTree t` come proposizione e il valore restituito è `t`. Nessuna ipotesi aperta;
+- `validate_formula_ok`: con `Validate.validate_ok`, la traduzione dell'albero è una formula chiusa con `Formula.ok`.
+
+Assiomi: propext, Classical.choice, Quot.sound. Nessun `sorry`. Per il caso principale la tattica `inv2` spinge la prosecuzione dentro i rami di `condR` e `optR` (`thenR_condR`, `thenR_optR`); usata solo qui, resta nei tempi. ValidateQuant compila in circa 7 minuti: il limite per modulo di `verify_all.py` passa a 30 minuti e quello del job `studio` a 90.
+
+La catena è ora: `parse` (manuale, Parse.lean e Lex.lean) → `validate` estratto (`validate_correct`) → `Formula.ok` → `decide` estratto (`decide_correct`) → `Formula.run`. L'ipotesi `TV` vale per ogni albero prodotto da `parse`, ma il collegamento formale richiede `parse` estratto.
+
+**Primo problema aperto:** estrarre `parse`. Le espressioni regolari e `match` con flag `g` sono già in JsLib. Mancano `notation` (Map con funzioni come valori, spread `...parts.slice(1)`) e la chiamata a `print`. Va poi dimostrato che l'albero restituito soddisfa `TV` e coincide con `Parse.lean`.
 
 ## 40. P0.3 · memoria, parole a 32 bit e tabelle finite
 
@@ -1582,7 +1591,7 @@ Il comando python studio/lean/verify_all.py compila i moduli e prepara i file te
 
 **P0.3 resta aperta.** Il teorema riguarda un interprete Lean che riproduce le scelte operative del motore. Non è una derivazione dal sorgente ECMAScript. Il controllo eseguibile delle tabelle non autentica un archivio esterno. Obiettivo ulteriore per i certificati. Collegare l’identità del modello al dato di partenza con un certificato che controlli la lista degli intorni e la ricostruzione delle tabelle prima del trasferimento. Tenere separata la questione della corrispondenza con l’eseguibile. P0.4 resta dedicata alla traduzione dalla sorgente grezza.
 
-## 41. P0.4 · contesto e corpo dei quantificatori
+## 41. P0.4 · contesto e corpo dei quantificatori (passaggio storico)
 
 Integrazione di claude/lab-revisione fino a 7fdaad7 con e21ad85. La sezione 32 di e21ad85 è ora la 40. Il modulo indipendente che ricostruisce le tabelle è stato rinominato NeighborhoodFold per preservare Tables e i suoi utilizzatori. I due confronti sono inclusi in verify_all.py.
 
@@ -1592,18 +1601,67 @@ In QuantBody.lean, nello spazio dei nomi MDA.ValidateLink, tre lemmi preparano i
 - quant_domain ricava dal successo di includes su una chiave stringa il dominio riconosciuto da dom e il tipo usato per il nuovo legame. X dà p, F dà f, O, C e S danno s.
 - quant_body usa IH sul corpo con la Map estesa. Se la chiamata restituisce il tipo b, check assegna b al quantificatore completo, sia per all sia per ex.
 
-Rimane da dedurre dall’esecuzione di visit la forma a tre argomenti, la natura di stringa dei due nomi, il superamento dei controlli e il risultato della chiamata interna. Solo allora si potrà eliminare QuantStep dalle ipotesi di validate_sound. Restano distinti il vincolo TV, la correttezza dell’estrattore e il passaggio dal testo a un albero ammesso.
+Prima di ValidateQuant restava da dedurre dall’esecuzione di visit la forma a tre argomenti, la natura di stringa dei due nomi, il superamento dei controlli e il risultato della chiamata interna. Il lemma validate_correct ha poi chiuso questo obbligo. Restano distinti il vincolo TV, la correttezza dell’estrattore e il passaggio dal testo a un albero ammesso.
 
 ## 42. P0.4 · dal parser sui token al validatore e ripresa delle campagne
 
-Claude segue QuantStep. Codex ha verificato il confine sintattico indicato in PASSAGGIO_CODEX, sulla base di 7fdaad7 integrata in 0e92780.
+Codex ha verificato il confine sintattico indicato in PASSAGGIO_CODEX, sulla base di 7fdaad7 integrata in 0e92780.
 
 In ParseTV.lean, value e values traducono le espressioni del parser in valori di JsLib. Il teorema parsed_shape dimostra per induzione simultanea sul carburante che ogni successo di term produce un valore TV e ogni successo di items una lista di valori TV. Il risultato ammette token arbitrari e un suffisso residuo. In particolare un operatore rappresentato da un array non può comparire nella posizione di testa di un nodo prodotto da term.
 
-Per un consumo completo dei token, parsed_validate ricava il controllo di tipo e la restituzione dell’albero iniziale dal successo del validatore estratto senza generatori, sotto QuantStep. La precondizione TV è ora dedotta. Resta da dimostrare la corrispondenza del parser sui token con il testo JavaScript, comprese le espansioni di notation. La validità sintattica non implica che la formula sia vera.
+Per un consumo completo dei token, parsed_validate ricava il controllo di tipo e la restituzione dell’albero iniziale dal successo del validatore estratto senza generatori. Con l’integrazione di ValidateQuant la prova usa validate_correct senza ipotesi QuantStep. La precondizione TV è ora dedotta. La prova sul parser estratto in §43 segue una via indipendente dalla versione manuale sui token. La validità sintattica non implica che la formula sia vera.
 
 Il parser JavaScript controlla il primo elemento delle liste. Le regole ammettono operatori fissi e le mosse interne sostituiscono argomenti o ricostruiscono nodi. La chiamata diretta a validate su valori arbitrari conserva il comportamento di conversione delle chiavi descritto nella sezione 39.
 
 MDAResearch.run ora controlla la coda salvata prima di riprendere la ricerca. Verifica limiti, forma, rilettura e tipi con la grammatica corrente, radice, indici dei genitori, profondità, percorsi e corrispondenza dei pattern già visitati. Il controllo riguarda il percorso di ripresa di Studio. Non verifica la correttezza di ogni mossa né ricalcola firme, verdetti e contatori memorizzati. Per importare in futuro campagne esterne servirà una verifica separata della provenienza e delle evidenze.
 
 Controlli mirati con Lean 4.19.0 su ParseTV.lean, compilazione del documento autonomo e 30 test JavaScript superati, inclusi otto casi di ripresa alterata. Il modulo è incluso in verify_all.py.
+
+## 43. P0.4 · parse estratto da engine.js e catena completa sul testo · 14 dicembre 2026 (Claude)
+
+`parse` e `print` di engine.js sono tradotti in Lean da extract.js con il preset `parse` (`MDA_EXTRACT=parse`), che genera ParseJs.lean. `verify_all.py` rigenera i tre preset e si ferma se un file differisce da quello registrato.
+
+**Costrutti aggiunti a JsLib.lean**, con semantica scritta una volta e valida per ogni programma generato:
+- `x++` postfisso su una cella (`postIncE`);
+- array locale `const x=[]` usato solo con `push`, lettura e `return` (`scopedS`, `pushE`): la cella è inizializzata, usata e ripristinata;
+- `while` con carburante (`whileS`): carburante esaurito dà `fuel`, mai un valore;
+- `new Map([[k,v],…])` (`newMapArrE`);
+- funzioni freccia come valori di una Map costante: extract.js le sostituisce con un'etichetta e genera `callFn`, che le esegue; la chiamata `f(...xs)` diventa `spreadE callFn`;
+- funzioni ricorsive di primo livello (`term`) con carburante esplicito.
+
+**Conformità.** `parsejs_conformance.js` confronta `engine.parse` con `ParseJs.parse 5000` via `#eval` su 3089 testi: corpus, notazioni, stampe di alberi casuali con mutazioni, limiti di profondità (31, 32, 33), di lunghezza (2400, 2401), espansioni della notazione oltre il limite. Accordo esatto su 1179 accettati e 1910 rifiutati. Unica differenza ammessa: un testo con caratteri fuori dal piano di base dà `unsupported`. È un confronto, non una prova.
+
+**ParseLink.lean.** Teoremi:
+- `term_ok`: ogni esecuzione di `term` che termina restituisce un albero `TV` e lascia invariata la cella `parts`. Induzione sul carburante; la tattica `pinv` inverte cicli, notazioni (`callFn`, sette casi), letture di token e blocchi con cella locale. Circa 25 secondi;
+- `parse_tv`: se `parse(s)` estratto termina con un valore, il valore è un albero `TV`;
+- `parse_validate`: se poi `validate` estratto termina, `Validate.check` accetta l'albero come proposizione e `Formula.ok` vale per la sua traduzione.
+
+**Pipeline.lean.** `formula_enc`: per un albero `TV`, se `Validate.formula (toTree t) = some f` allora `encF f = t`. `text_decide`: per un testo `x`, se `parse` e `validate` estratti terminano, esiste una formula `f` con `Formula.ok` e `encF f = t`, e ogni valore restituito da `decide` estratto su `t` è `f.run` sullo spazio delle tabelle, sotto le ipotesi `T.sound` e `shape T` della sezione 38. Assiomi: propext, Classical.choice, Quot.sound; `formula_enc` solo propext e Quot.sound. Nessun `sorry`.
+
+La catena dal testo al valore di verità è formale per le tre funzioni estratte. Ipotesi che restano fuori dalla prova: la semantica di JsLib è un modello di JavaScript, controllato solo dai confronti; extract.js e acorn non sono verificati; il carburante è un limite di Lean, non del motore (un esito `fuel` non è coperto dai teoremi, che parlano solo di esecuzioni terminate). `validate` è considerato senza generatori (`gens` vuota).
+
+Comandi provati con Lean 4.19.0 ufficiale: rigenerazione dei tre preset, compilazione di JsLib, ParseJs, ValidateQuant (circa 7 minuti), ParseLink, DecideJs, DecideLink e Pipeline; `parsejs_conformance.js`; `verify_all.py` completo.
+
+**Primo problema aperto:** il percorso reale di `compile` e `run` passa `validate(parse(src), gens)` con i generatori della grammatica e poi `concrete(tree, gens)`. Vanno estratti `grammar`, `concrete` e il confronto delle firme in `run` (esiti `refuted`, `bounded`, `unknown`), e collegati a `text_decide`. Le ipotesi `T.sound` e `shape T` per le tabelle costruite da `model(m)` sono verificate per istanza in Tables.lean, non per costruzione.
+
+## 44. Implicazioni fra varianti in spazi topologici arbitrari
+
+Una mossa genera una nuova formula. Un’implicazione richiede una giustificazione distinta. Studio usa le formule concrete nel percorso e ricostruisce i passaggi in entrambe le direzioni, senza assumere corretta la descrizione memorizzata della mossa. I profili finiti non intervengono nella derivazione.
+
+In MoveProof.lean, Includes esprime il contenimento fra termini insiemistici sotto ogni assegnazione. Entails esprime l’implicazione fra formule nelle stesse condizioni. Entrambe quantificano su ogni spazio topologico, anche vuoto, senza vincoli di cardinalità. I lemmi trattano chiusura, interno, complemento, unione, intersezione, appartenenza, inclusione, disgiunzione, connettivi e quantificatori. La negazione e l’antecedente di un’implicazione invertono il verso. Il passaggio da universale a esistenziale richiede un dominio abitato. Il certificatore lo ammette per insiemi, aperti, chiusi e famiglie, lo esclude per il dominio dei punti. Lo scambio di quantificatori usa la commutazione delle assegnazioni di nomi distinti e il verso dal testimone uniforme a quello dipendente.
+
+Studio confronta la partenza con ciascuna variante e prova a orientare gli archi registrati, inclusi quelli fra rami diversi. Due ricerche in ampiezza cercano percorsi di al più dieci implicazioni, da e verso la radice. Se manca un percorso completo, il pannello può proporre un tratto finale esplicitamente delimitato. Un’equivalenza richiede entrambe le prove. Il metodo può non trovare una dimostrazione esistente.
+
+Il controllo locale path riceve esclusivamente una lista ordinata di formule. Ricostruisce il certificato, controlla il testo normalizzato e la buona formazione di ciascun nodo, compone link mediante chain e conclude MDAPath.result con General.satisfies. Il browser confronta l’impronta del sorgente prima di mostrare la verifica. Offline il file Lean è esportabile. La prova certifica gli enunciati concreti inclusi nel file. Non dimostra che la genealogia salvata sia autentica o che tutte le trasformazioni JavaScript future siano corrette.
+
+## 45. Quando la ricerca finita non può trovare un controesempio
+
+FiniteGap.lean distingue la validità su tutti gli spazi finiti dalla validità su uno spazio arbitrario. La finitezza si esprime con una lista che contiene ogni punto, ammettendo ripetizioni e lista vuota. Per induzione sulla lista, in uno spazio T₁ ogni insieme è aperto, poiché si possono escludere uno a uno i punti esterni. Ne seguono discretezza, apertura dei singoletti e separazione di Hausdorff. Su ℕ con la topologia cofinita valgono T₁ e le negazioni di tutte e tre le proprietà.
+
+Gap combina le due conclusioni nello stesso teorema. I lemmi both ed either estendono la costruzione alle congiunzioni e disgiunzioni delle conclusioni riconosciute, perché il controesempio è comune. La scheda in Studio confronta T₁ con la variante concreta anche quando l’obiettivo della campagna è diverso. MDAGap.result controlla la formula esatta mediante il suo testo normalizzato. Si tratta di risultati classici e conseguenze formali. Nessuna novità bibliografica è attribuita automaticamente.
+
+### Controlli e prossime priorità
+
+- Eseguire node --test studio/test*.js, poi MDA_ALL_MOVES=1 node studio/lean/path_conformance.js con LEAN impostato al binario 4.19.0. La modalità estesa copre le prime mosse orientate del corpus. La suite ordinaria usa un sottoinsieme mirato, una polarità deliberatamente errata e una conclusione composta per Gap.
+- Per l’interfaccia eseguire studio/check_browser.py e studio/check_local_lean.py con CHROMIUM configurato. La seconda prova controlla entrambe le nuove risposte del servizio dal browser.
+- Claude segue la semantica dei generatori e il confronto delle firme. Codex proseguirà sulle trasformazioni che richiedono ipotesi esplicite e sulla composizione con altri modelli infiniti. Separare sempre ipotesi del teorema, evidenza sperimentale, esito di Lean e stato bibliografico.

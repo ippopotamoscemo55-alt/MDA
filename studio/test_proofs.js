@@ -1,0 +1,46 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const engine=require('./engine')(require('./spaces.json'));
+const lean=require('./certificate')(engine,null);
+const corpus=require('./corpus.json'),gap=require('./gap')(engine,{corpus});
+const A='(all A S (open A))',B='(all A S (closed A))';
+test('Reach across a non-parent edge without trusting labels, directions or signatures',()=>{
+ const rows=[A,'(or '+A+' '+B+')','(ex A S (closed A))','(not (not (or '+A+' '+B+')))'].map(
+  (formula,i)=>({formula,parent:i===0?null:i===3?2:0,bits:'111',transformation:{effect:'strengthen'}}));
+ assert.equal(lean.routes(rows)[3].forward,undefined);
+ const routes=lean.routes(rows,[[3,1],[1,3],[2,2],[9,0]]);
+ assert.deepEqual(routes[3].forward,[0,1,3]);assert.equal(routes[3].back,undefined);
+ assert.ok(lean.pathProof(routes[3].forward.map(i=>rows[i].formula)));
+ assert.equal(routes[2].forward,undefined)
+});
+test('Check both directions independently and stop at unknown or nonmonotone contexts',()=>{
+ const r=lean.routes([{formula:A},{formula:'(not (not '+A+'))',parent:0}])[1];
+ assert.deepEqual(r.forward,[0,1]);assert.deepEqual(r.back,[1,0]);
+ for(const pair of [
+  ['(all x X (eq x x))','(ex x X (eq x x))'],
+  [A,'(all A S (open (cl A)))'],
+  ['(all A S (iff (open A) (and (open A) (closed A))))','(all A S (iff (open A) (or (open A) (closed A))))'],
+  ['(all A S (sub A A))','(all A S (sub (cl A) A))'],
+  ['(all A O (open A))','(all A C (open A))']
+ ])assert.equal(lean.pathProof(pair),null);
+ assert.equal(lean.pathProof(Array(12).fill(A)),null);
+ assert.throws(()=>lean.pathProof([A,'(open A)']))
+});
+test('A finite-only obstruction requires an exact recognized formula',()=>{
+ const t2=corpus.find(c=>c.id==='T2').formula;
+ assert.equal(gap.match(A).proof,'discGap');
+ assert.equal(gap.match('(or '+t2+' (and '+A+' (all x X (open (sing x)))))').proof,'(either t2Gap (both discGap pointsGap))');
+ for(const source of [B,gap.premise,'(or '+A+' '+B+')','(ex A S (open A))'])assert.equal(gap.match(source),null)
+});
+test('Every directed first move in the corpus admits a reconstructed proof term',()=>{
+ let n=0;
+ for(const {formula:source} of corpus){
+  for(const {row} of engine.run({source,max:250,size:1,depth:1,structural:true,domains:true,flip:true,swap:true})){
+   const d=row?.transformation?.effect;
+   if(!d||d==='unknown')continue;
+   const pair=[source,row.formula];if(d==='strengthen')pair.reverse();
+   assert.ok(lean.pathProof(pair),JSON.stringify(pair));n++
+  }
+ }
+ assert.ok(n>100);console.log(n+' proposed proofs from actual moves')
+});

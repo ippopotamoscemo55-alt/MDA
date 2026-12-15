@@ -14,10 +14,10 @@ def render():
                           ("NETWORK",["network.html","start.html"]),
                           ("ENGINE",["engine.js","checker.js","research.js","certificate.js"]),
                           ("SPACES",["spaces.json"]),
-                          ("CLIENT",["cofinite.js","general.js","app.js","start.js","network.js"])]:
+                          ("CLIENT",["cofinite.js","general.js","gap.js","app.js","start.js","network.js"])]:
         page = page.replace("/*" + marker + "*/", "\n".join(map(read, files)))
     import json
-    formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski","Cofinite","Core","General","Masks","Families","Encoding","Extensional","Transfer","Decision")}
+    formal = {name:read("lean/"+name+".lean") for name in ("Separation","Sierpinski","Cofinite","Core","General","Masks","Families","Encoding","Extensional","Transfer","Decision","MoveProof","FiniteGap")}
     audit = json.loads(read("lean/audit.json"))
     runpy.run_path(str(ROOT/"lean/check.py"))["verify_receipts"](audit)
     formal["corpus"] = json.loads(read("corpus.json"))
