@@ -11,13 +11,15 @@ function leaves(t, op) {
   return t[0] === op ? [...leaves(t[1],op), ...leaves(t[2],op)] : [t];
 }
 
-function solve(left, right, size, exact) {
+function solve(left, right, size, exact, domain) {
   if (exact) {
     const verdict = require('./point_types').decide(left,right);
     if (verdict) return verdict;
   }
   const proof = checker.propositional(left,right);
   if (proof) return {status:'proved', rule:'truth-table', ...proof};
+  const bounded = domain?.decide(left,right,size);
+  if (bounded) return bounded;
   const a = parse(left), b = parse(right);
   let checked = 0, skipped = 0;
   for (const m of models) {
@@ -41,6 +43,7 @@ function run({questions,budget,size=3,policy='fifo',exact=false}) {
   if (typeof exact!=='boolean' || !Array.isArray(questions) || !Number.isSafeInteger(budget) || budget<0 ||
       !Number.isInteger(size) || size<0 || size>5 || !['reuse','fifo'].includes(policy))
     throw Error('Configurazione non valida');
+  const domain = exact ? require('./cardinality')(engine,checker) : null;
   const index = new Map(), nodes = [], trace = [];
   const roots = questions.map(({left,right},id)=>{
     const from = leaves(parse(left),'or'), to = leaves(parse(right),'and');
@@ -68,7 +71,7 @@ function run({questions,budget,size=3,policy='fifo',exact=false}) {
     }
     if (!score) break;
     const n = nodes[pick];
-    Object.assign(n,solve(n.left,n.right,size,exact));
+    Object.assign(n,solve(n.left,n.right,size,exact,domain));
     trace.push({node:pick,live:score});
     for (const j of n.users) {
       const root = roots[j];
@@ -88,7 +91,8 @@ function run({questions,budget,size=3,policy='fifo',exact=false}) {
     }
   }
   const resolved = roots.filter(r=>['proved','refuted'].includes(r.status)).length;
-  return {policy,size,exact,budget,resolved,trace,roots,nodes};
+  return {policy,size,exact,budget,resolved,trace,roots,nodes,
+    ...(domain?{cardinality:{lemmas:domain.lemmas,stats:domain.stats}}:{})};
 }
 module.exports = run;
 if (require.main===module) {

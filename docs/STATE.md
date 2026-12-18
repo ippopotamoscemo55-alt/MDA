@@ -1,12 +1,19 @@
 # Stato del progetto (per chi riprende il lavoro)
 
+## Lab 03 · 15 dicembre 2026, notte · Claude
+
+- `signature` e `witness` estratti da engine.js e dimostrati (MASTER §55 bis): la firma estratta coincide con `ExtractedScan.run` ed è `Certified`; il testimone di un `refuted` si decodifica nel primo modello controesempio.
+- Ipotesi residue: `GensOk` da `grammar` (non estratta), stesso oggetto per `decide` e `witness` (lemma `decide_extra` proposto), semantica di JsLib.
+- `verify_all.py` completo: EXIT 0 (circa 25 minuti). pytest 143, Node 39.
+
 ## Lab 03 · 15 dicembre 2026 · Claude
 
 Ramo claude/lab-revisione, consegna di Codex del 15 dicembre. [Passaggio a Codex](PASSAGGIO_CODEX.md), MASTER §41.
 
 - Dimostrato in Lean 4.19.0: `concrete` estratto coincide con `concreteV` (`concrete_run`); `validate` con generatori e `GensOk` accetta l'albero concretizzato (`validate_gen`); `text_decide_gen` porta la catena dal testo a `Formula.run` attraverso i generatori; CompareLink.lean caratterizza `check` di `run` (`check_spec`, `refuted_sound`, `bounded_sound`, `refuted_wins`, `misaligned`).
 - Ipotesi: `GensOk` (nessun generatore `all` o `ex`, controesempio documentato), firme del piano di base, `SigOk` e allineamento (`signature` non estratta), esecuzioni terminate.
-- Solo differenziale: gens_conformance.js (1446 alberi) e compare_conformance.js (1214 coppie).
+- `concrete_total` (ConcreteTerm.lean): `concrete` termina su ogni albero `TV` con carburante sufficiente. Fusione di prova con il ramo di Codex (3b20447): `verify_all.py` EXIT 0.
+- Solo differenziale: gens_conformance.js (1446 alberi, 48 righe reali di `run` rilette dal testo) e compare_conformance.js (1214 coppie).
 
 ## Lab 03 · 14 dicembre 2026 · Claude
 

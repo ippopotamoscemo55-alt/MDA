@@ -91,18 +91,26 @@ function network({formulas,queries,size=3,exact=true,budget}) {
 }
 // Budget is global. FIFO guarantees that appending a question preserves the
 // existing prefix of attempted nodes. Earlier work is replayed on each round.
+function cost({campaign,models}) {
+  const {evaluations=0,hits=0,abstractRuns=0}=campaign.cardinality?.stats??{};
+  return {nodes:campaign.trace.length,evaluations,hits,abstractRuns,
+    scans:campaign.nodes.reduce((sum,n)=>sum+(n.checked??0)+(n.skipped??0),0),
+    modelValues:models.reduce((sum,m)=>sum+m.values.length,0)};
+}
 function explore(input) {
   const {rounds=0}=input;
   if(!Number.isSafeInteger(rounds)||rounds<0) throw Error('Numero di passi non valido');
   let result=network(input);
-  const history=[];
+  const history=[], initialWork=cost(result), work={...initialWork};
   while(history.length<rounds && result.agenda.length && result.campaign.trace.length<input.budget) {
     const next=result.agenda[0];
     const queries=result.queries.concat([[next.a,next.b]]);
     result=network({...input,queries});
-    history.push({...next,status:result.matrix[next.a][next.b].status});
+    const step=cost(result);
+    for(const key of Object.keys(work)) work[key]+=step[key];
+    history.push({...next,work:step,status:result.matrix[next.a][next.b].status});
   }
-  return {...result,history};
+  return {...result,history,initialWork,work};
 }
 module.exports=network;
 module.exports.explore=explore;

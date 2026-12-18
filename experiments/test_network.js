@@ -53,12 +53,16 @@ test('compare every inferred nontrivial direction with a separate run',()=>{
   }
   console.log({implied,refuted,open,models:g.models.length});
 });
-test('the agenda never uses hidden answers and stops on a genuinely open pair',()=>{
+test('the agenda closes the last pair only with the domain argument',()=>{
   const example=require('./network_example.json');
   const g=network.explore({...example,rounds:20});
-  assert.deepEqual(g.history.map(x=>[x.a,x.b,x.status]),[[0,5,'proved'],[5,4,'open']]);
+  assert.deepEqual(g.history.map(x=>[x.a,x.b,x.status]),[[0,5,'proved'],[5,4,'proved']]);
   assert.equal(g.agenda.length,0);
-  assert.equal(g.matrix[5][4].status,'open');
+  assert.equal(g.matrix[5][4].status,'proved');
+  assert.equal(g.matrix.flat().filter(x=>x.status==='proved').length,18);
+  assert.equal(g.matrix.flat().filter(x=>x.status==='refuted').length,18);
+  assert.equal(network.explore({...example,exact:false}).matrix[5][4].status,'open');
+  assert.equal(g.work.nodes,g.history.reduce((total,x)=>total+x.work.nodes,g.initialWork.nodes));
   assert.equal(network.explore({...example,budget:1,rounds:20}).history.length,0);
   assert.throws(()=>network.explore({...example,rounds:-1}));
 });

@@ -10,9 +10,10 @@ lean = os.environ.get("LEAN", "lean")
 
 
 def verify():
-    # DecideJs, ValidateJs, ParseJs, ConcreteJs e CompareJs sono generati da engine.js: i file nel repository devono coincidere.
+    # DecideJs, ValidateJs, ParseJs, ConcreteJs, CompareJs, SignatureJs e WitnessJs sono generati da engine.js: i file nel repository devono coincidere.
     for preset, target in (("decide", "DecideJs.lean"), ("validate", "ValidateJs.lean"), ("parse", "ParseJs.lean"),
-                           ("concrete", "ConcreteJs.lean"), ("compare", "CompareJs.lean")):
+                           ("concrete", "ConcreteJs.lean"), ("compare", "CompareJs.lean"),
+                           ("signature", "SignatureJs.lean"), ("witness", "WitnessJs.lean")):
         generated = subprocess.run(["node", str(root / "extract.js")], check=True, capture_output=True, text=True,
                                    env=dict(os.environ, MDA_EXTRACT=preset)).stdout
         if generated != (root / target).read_text():
@@ -21,9 +22,10 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign"):
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign",
+                     "SignatureJs", "SignatureLink", "WitnessJs", "WitnessLink"):
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign", "SignatureJs", "WitnessJs", "WitnessLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=1800)
@@ -39,6 +41,8 @@ def verify():
         subprocess.run(["node", str(root/"parsejs_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"gens_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"compare_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"signaturejs_conformance.js")],env=env,check=True)
+        subprocess.run(["node", str(root/"witness_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"signature_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"tables_conformance.js")],env=env,check=True)
         subprocess.run(["node", str(root/"parse_conformance.js")],env=env,check=True)

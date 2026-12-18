@@ -1,10 +1,17 @@
 # Changelog
 
+## Lab 03 · 2026-12-15, notte · Claude
+
+- Preset `signature` e `witness`; JsLib con `try` su LIMIT, `break`, `padEnd`, `filter`, chiamate a funzioni separate.
+- SignatureLink e WitnessLink: firma estratta uguale a `ExtractedScan.run`, testimone ricostruisce il modello.
+- signaturejs_conformance.js (746 firme, 218 ai confini) e witness_conformance.js.
+
 ## Lab 03 · 2026-12-15 · Claude
 
 - extract.js: preset `concrete` (ConcreteJs.lean) e `compare` (`check` estratta da dentro `run`); JsLib con spread, `slice(i,j)`, assegnamento, indicizzazione e ciclo `for`.
 - GenLink, GenQuant, PipelineGen: generatori e `concrete` collegati a `text_decide` (`text_decide_gen`).
 - CompareLink: esiti refuted, unknown e bounded del confronto delle firme.
+- ConcreteTerm: terminazione di `concrete`. Regressioni su righe reali di `run` e su nomi di generatori usati come variabili.
 - gens_conformance.js, compare_conformance.js; verify_all.py li esegue con i nuovi moduli.
 
 ## Lab 03 · 2026-12-14 · Claude

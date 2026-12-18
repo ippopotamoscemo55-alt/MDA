@@ -1,4 +1,8 @@
-# Claude · Compiti attivi dopo il §55
+# Claude · Compiti attivi dopo il §56
+
+Il ramo Codex integra e3db207 (§55 bis). Firma e testimone sono acquisiti con le ipotesi indicate in PASSAGGIO_CODEX. Evita di ripetere il punto 1 qui sotto. Per P0 restano il collegamento fra encSM ed encS sullo stesso oggetto e grammar_gensOk. Per P2 restano i punti 2 e 3. Nelle campagne exact, un nodo cardinality usa casi indicizzati da n e riferimenti p e q a campaign.cardinality.lemmas. I riferimenti valgono nella sola campagna. Una nuova prova Lean dovrà giustificare la stabilità rispetto ai punti freschi e la completezza dell’enumerazione finita prima di fidarsi di questi archi. Il controllo JS ha superato 65 test e sette confronti dei sorgenti estratti. Lean non era installato nella sessione Codex.
+
+## Consegna al §55
 
 Leggi la [checklist](CHECKLIST_MDA.md) e il §55 sul ramo codex/lean-statement-binding. Lavora sul tuo ramo di sviluppo preservando i commit concorrenti. Se un punto è già chiuso, registra commit e verifica e passa al successivo. Codex segue la rete JS, la selezione delle domande e gli esperimenti. Non serve duplicarli.
 

@@ -82,6 +82,10 @@ function expr(n, cx) {
       // Indice di un ciclo for: accesso a un elemento di array o a un carattere di stringa.
       if (n.computed && n.property.type === 'Identifier' && cx.get(n.property.name) === 'icell')
         return `atE (${expr(n.object, cx)}) (${expr(n.property, cx)})`;
+      if (!n.computed && n.object.type === 'Identifier' && cx.get(n.object.name) === 'budget') {
+        if (n.property.name !== 'left') bad(n, 'campo del budget');
+        return 'leftE';
+      }
       const key = n.computed ? expr(n.property, cx) : `lit (.str ${leanStr(n.property.name)})`;
       return `getE (${expr(n.object, cx)}) (${key})`;
     }
@@ -140,6 +144,13 @@ function call(n, cx) {
   if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'push' && n.arguments.length === 1 &&
       c.object.type === 'Identifier' && cx.get(c.object.name) === 'acell')
     return `pushE ${leanStr(c.object.name)} (${expr(n.arguments[0], cx)})`;
+  if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'filter' && n.arguments.length === 1) {
+    const f = n.arguments[0];
+    if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
+        f.body.type === 'BlockStatement') bad(f, 'funzione di filter');
+    const inner = cx.child(); inner.set(f.params[0].name, 'value');
+    return `filterArrE (${expr(c.object, cx)}) (fun ${id(f.params[0].name)} => ${expr(f.body, inner)})`;
+  }
   if (c.type === 'MemberExpression' && !c.computed && c.property.name === 'map' && n.arguments.length === 1) {
     const f = n.arguments[0];
     if (f.type !== 'ArrowFunctionExpression' || f.params.length !== 1 || f.params[0].type !== 'Identifier' ||
@@ -147,11 +158,19 @@ function call(n, cx) {
     const inner = cx.child(); inner.set(f.params[0].name, 'value');
     return `mapArrE (${expr(c.object, cx)}) (fun ${id(f.params[0].name)} => ${expr(f.body, inner)})`;
   }
-  const args = n.arguments.map(a => a.regex ? null : expr(a, cx));
+  const fresh = c.type === 'Identifier' && cx.get(c.name) && cx.get(c.name).fresh;
+  // Il budget passato a una funzione separata è lo stato condiviso `left`, non un argomento.
+  const argNodes = fresh ? n.arguments.filter(a => !(a.type === 'Identifier' && cx.get(a.name) === 'budget')) : n.arguments;
+  const args = argNodes.map(a => a.regex ? null : expr(a, cx));
   if (c.type === 'Identifier') {
     const k = cx.get(c.name);
     if (k && k.fn) {
       if (args.length !== k.arity) bad(n, 'arità');
+      if (k.fresh) {
+        const names = args.map((_, i) => `_c${n.start}_${i}`);
+        return args.reduceRight((acc, a, i) => `(${a}) >>= fun ${names[i]} => ${acc}`,
+          `callOut (${k.call} ${names.join(' ')})`);
+      }
       // Argomenti valutati da sinistra a destra, poi la chiamata.
       const names = args.map((_, i) => `_c${n.start}_${i}`);
       return args.reduceRight((acc, a, i) => `(${a}) >>= fun ${names[i]} => ${acc}`,
@@ -187,6 +206,7 @@ function call(n, cx) {
     if (m === 'set' && args.length === 2 && c.object.type === 'NewExpression')
       return `mapSetVE (${obj}) (${args[0]}) (${args[1]})`;
     if (m === 'slice' && args.length === 1) return `sliceE (${obj}) (${args[0]})`;
+    if (m === 'padEnd' && args.length === 2) return `padEndE (${obj}) (${args[0]}) (${args[1]})`;
     if (m === 'slice' && args.length === 2) return `slice2E (${obj}) (${args[0]}) (${args[1]})`;
     if (m === 'join' && args.length === 1) return `joinE (${obj}) (${args[0]})`;
   }
@@ -290,6 +310,13 @@ function block(stmts, cx) {
       const inner = cx.child(); inner.set(d.id.name, 'acell');
       return `scopedS ${leanStr(d.id.name)} (arrE []) (${block(rest, inner)})`;
     }
+    if (d.id.type === 'Identifier' && d.init && d.init.type === 'ObjectExpression' && d.init.properties.length === 1 &&
+        d.init.properties[0].key.name === 'left' && d.init.properties[0].value.type === 'Literal' &&
+        Number.isInteger(d.init.properties[0].value.value) && !assigned(rest, d.id.name)) {
+      // Oggetto budget nuovo: imposta il contatore condiviso `left`.
+      const inner = cx.child(); inner.set(d.id.name, 'budget');
+      return `seq (setLeft (${d.init.properties[0].value.value}) *> skip) (${block(rest, inner)})`;
+    }
     if (s.kind === 'let' && d.id.type === 'Identifier' && assigned(rest, d.id.name)) {
       // Una variabile modificata solo con ++ diventa una cella di stato.
       if (!onlyIncremented(rest, d.id.name)) bad(s, 'let riassegnata');
@@ -370,7 +397,7 @@ function onlyIncremented(stmts, name) {
   let ok = true;
   const walk = n => {
     if (!n || typeof n !== 'object') return;
-    if (n.type === 'AssignmentExpression' && n.left.name === name && n.operator !== '=') ok = false;
+    if (n.type === 'AssignmentExpression' && n.left.name === name && n.operator !== '=' && n.operator !== '+=') ok = false;
     if (n.type === 'UpdateExpression' && n.argument.name === name && n.operator !== '++') ok = false;
     for (const k in n) if (k !== 'parent') { const v = n[k]; Array.isArray(v) ? v.forEach(walk) : walk(v); }
   };
@@ -390,6 +417,15 @@ function stmt(s, cx) {
       if (s.expression.type === 'AssignmentExpression' && s.expression.operator === '=' &&
           s.expression.left.type === 'Identifier' && cx.get(s.expression.left.name) === 'cell')
         return `exprS (assignE ${leanStr(s.expression.left.name)} (${expr(s.expression.right, cx)}))`;
+      if (s.expression.type === 'AssignmentExpression' && s.expression.operator === '+=' &&
+          s.expression.left.type === 'Identifier' && cx.get(s.expression.left.name) === 'cell')
+        return `exprS (assignE ${leanStr(s.expression.left.name)} (addE (cellE ${leanStr(s.expression.left.name)}) (${expr(s.expression.right, cx)})))`;
+      if (s.expression.type === 'AssignmentExpression' && s.expression.left.type === 'Identifier' &&
+          (preset.ignore || []).includes(s.expression.left.name) && !cx.get(s.expression.left.name)) {
+        // Effetto su una variabile esterna esclusa dal preset: omesso e dichiarato nell'intestazione.
+        ignored.push(source.slice(s.start, s.end));
+        return 'skip';
+      }
       return `exprS (${expr(s.expression, cx)})`;
     case 'IfStatement':
       return `ifS (${expr(s.test, cx)}) (${stmt(s.consequent, cx)}) (${s.alternate ? stmt(s.alternate, cx) : 'skip'})`;
@@ -411,6 +447,13 @@ function stmt(s, cx) {
       return `whileS (${expr(s.test, cx)}) (${stmt(s.body, cx)}) fuel`;
     case 'ForOfStatement': {
       const d = s.left;
+      if (d.type === 'VariableDeclaration' && d.kind === 'let' && d.declarations[0].id.type === 'Identifier') {
+        // for (let x of xs) con break e try: corpo come LStmt, senza sollevamento.
+        const name = d.declarations[0].id.name;
+        if (assigned([s.body], name)) bad(s, 'for-of con variabile riassegnata');
+        const inner = cx.child(); inner.set(name, 'value');
+        return `letS (${expr(s.right, cx)}) fun _xs => forOfL _xs (fun ${id(name)} => ${lstmtOf(s.body, inner)})`;
+      }
       if (d.type !== 'VariableDeclaration' || d.kind !== 'const' || d.declarations[0].id.type !== 'Identifier') bad(s, 'for-of');
       const name = d.declarations[0].id.name;
       return `letS (${expr(s.right, cx)}) fun _xs => forOf _xs (${lift(s, name, cx)})`;
@@ -423,6 +466,32 @@ function stmt(s, cx) {
       return `switchS (${expr(s.discriminant, cx)}) [${items.join(',\n    ')}] (${d})`;
     }
     default: return bad(s, 'istruzione');
+  }
+}
+
+// Istruzioni dentro un ciclo for-of con break: Ctl invece di Option.
+function lstmtOf(s, cx) {
+  switch (s.type) {
+    case 'BlockStatement': {
+      if (s.body.some(t => t.type === 'VariableDeclaration' || t.type === 'FunctionDeclaration')) bad(s, 'dichiarazione nel ciclo');
+      if (!s.body.length) return 'pure .next';
+      return s.body.map(t => lstmtOf(t, cx)).reduceRight((acc, h) => `lseq (${h}) (${acc})`);
+    }
+    case 'BreakStatement': if (s.label) bad(s, 'break con etichetta'); return 'brkS';
+    case 'IfStatement':
+      return `lifS (${expr(s.test, cx)}) (${lstmtOf(s.consequent, cx)}) (${s.alternate ? lstmtOf(s.alternate, cx) : 'pure .next'})`;
+    case 'TryStatement': {
+      // Solo try { ... } catch (e) { if (e !== LIMIT) throw e; ... }.
+      const h = s.handler, e = h && h.param && h.param.name, first = h && h.body.body[0];
+      const thr = first && first.type === 'IfStatement' && !first.alternate &&
+        (first.consequent.type === 'BlockStatement' && first.consequent.body.length === 1 ? first.consequent.body[0] : first.consequent);
+      if (s.finalizer || !e || !first || first.type !== 'IfStatement' || first.test.type !== 'BinaryExpression' ||
+          first.test.operator !== '!==' || first.test.left.name !== e || first.test.right.name !== 'LIMIT' ||
+          !thr || thr.type !== 'ThrowStatement' || thr.argument.name !== e ||
+          h.body.body.slice(1).some(t => refers(t, e))) bad(s, 'try');
+      return `tryLimitS (${lstmtOf(s.block, cx)}) (${lstmtOf({ type: 'BlockStatement', body: h.body.body.slice(1) }, cx)})`;
+    }
+    default: return `lstmt (${stmt(s, cx)})`;
   }
 }
 
@@ -498,6 +567,13 @@ const presets = {
   parse: { names: 'print,notation,parse', module: 'ParseJs', main: 'parse' },
   concrete: { names: 'quant,concrete', module: 'ConcreteJs', main: 'concrete' },
   // Il confronto delle firme dentro run: witness e pool restano parametri astratti.
+  // La firma dentro run: pool e decide restano parametri; decide è una funzione separata con
+  // ambiente proprio e budget condiviso. Il contatore statistico used è escluso.
+  signature: { names: 'signature', within: 'run', module: 'SignatureJs', main: 'signature', ignore: ['used'],
+    abstract: { pool: { value: true, param: '(j_pool : Val)' },
+      decide: { fn: true, fresh: true, arity: 2, call: 'j_decide', param: '(j_decide : Val → Val → M Val)' } } },
+  // Il testimone mostrato per un controesempio: numero di punti e aperti come liste di punti.
+  witness: { names: 'witness', module: 'WitnessJs', main: 'witness' },
   compare: { names: 'check', within: 'run', module: 'CompareJs', main: 'check',
     abstract: { witness: { fn: true, arity: 1, call: 'j_witness', param: '(j_witness : Val → M Val)' },
       pool: { value: true, param: '(j_pool : Val)' } } },
@@ -526,6 +602,7 @@ for (const s of preset.within ? [] : scopes.flat()) {
     nodes.set(s.declarations[0].id.name, s.declarations[0]);
 }
 let mapUsed = false, cellsUsed = false;
+const ignored = [];
 let lambdaSink = null, lambdaClosed = false;
 const lambdas = [];
 for (const name of preset.names.split(',')) {
@@ -583,7 +660,7 @@ for (const name of preset.names.split(',')) {
 const sha = require('crypto').createHash('sha256').update(source).digest('hex');
 process.stdout.write(`-- Generato da extract.js: non modificare a mano.
 -- Sorgente: engine.js, sha256 ${sha}
-import JsLib
+${ignored.map(t => '-- Omesso (variabile esterna esclusa dal preset): ' + t + '\n').join('')}import JsLib
 namespace MDA.${preset.module}
 open MDA.Js
 

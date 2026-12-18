@@ -1717,13 +1717,17 @@ Confronto delle firme (CompareLink.lean). `check_spec`: se `check(a,b)` estratto
 
 Ordine e identità dei modelli: in `run` la firma scorre `pool = models.filter(s => s.m.length <= cfg.modelSize)` nell'ordine di spaces.json, con `modelSize = min(size,3)` in modalità famiglie (quantificatori su F nella radice o nell'obiettivo; le mosse non introducono F). Il budget di 3.000.000 visite è condiviso: al LIMIT il resto della firma è riempito di `?` fino alla lunghezza di `pool`. La funzione `signature` non è estratta: `SigOk` e l'allineamento sono ipotesi.
 
-Terminazione. `concrete` ricorre sull'albero: carburante maggiore della profondità basta, ma non è dimostrato in Lean; i teoremi parlano di esecuzioni terminate. La terminazione della ricerca in `run` dipende da `depth`, `max` e dal budget, ed è separata da quella di `concrete`.
+Terminazione (ConcreteTerm.lean). `concrete_total`: per ogni albero `TV` esiste un carburante oltre il quale `concrete` estratto termina con `concreteV gl t` senza cambiare lo stato. Riguarda la sola sostituzione per identità. La generazione ricorsiva di nuove varianti con le regole termina per `depth`, `max` e budget di `run`, ed è separata: non è oggetto di questo teorema.
+
+Nomi di generatori e variabili legate. I generatori si riconoscono solo in testa a un nodo, le variabili solo come foglie: `validate_gen` non richiede ipotesi sui nomi oltre a `GensOk`. Regressione in gens_conformance.js: con `gen P B`, `(all P X (P (eq P P)))` diventa `(all P X (eq P P))`, mentre `(all P S (P P))` è rifiutata.
+
+Righe di `run`. Ogni riga registra `formula = print(concrete(item.tree, gens))`, e `routes`/`pathProof` di certificate.js la rileggono con `validate(parse(formula))` senza generatori. `text_decide_gen` garantisce che l'albero concreto codifica una formula chiusa; il passaggio dal testo stampato all'albero (`parse(print(c)) = c`) è dimostrato solo sul modello manuale (Lex.parse_print), non sulle funzioni estratte. gens_conformance.js lo controlla su 48 righe reali di `run` con le quattro grammatiche.
 
 Conformità (`#eval`, non prove). gens_conformance.js: 4 grammatiche accettate, 11 rifiutate (nomi riservati, tipi incompatibili, sorte sconosciute, duplicati, usi eccessivi), 1446 alberi in cui `concrete` estratto coincide con engine.js; dei 514 accettati (45 con generatori) ognuno è accettato di nuovo dopo `concrete`. compare_conformance.js: 1214 coppie di firme (complete, con `?`, invertite, disallineate, vuote e righe di campagne reali in entrambe le direzioni), accordo esatto con la `check` di engine.js (368 refuted, 371 unknown, 475 bounded).
 
 Assiomi: `check_spec`, `refuted_wins`, `misaligned` propext e Quot.sound; `bounded_sound` solo propext; `concrete_run`, `concreteV_nil` propext e Quot.sound; `validate_gen`, `quant_step_gen`, `text_decide_gen`, `concrete_empty` propext, Classical.choice, Quot.sound. Nessun `sorry`, nessun assioma nuovo. GenQuant compila in circa 6 minuti e mezzo, GenLink in 2.
 
-**Primo problema aperto:** estrarre `signature` (con try/catch su LIMIT e `padEnd`) per dimostrare `SigOk` e l'allineamento invece di assumerli; poi estrarre `grammar` per ricavare `GensOk` dalla sua esecuzione.
+**Primo problema aperto:** estrarre `signature` (con try/catch su LIMIT e `padEnd`) per dimostrare `SigOk` e l'allineamento invece di assumerli; poi dimostrare `parse(print(c)) = c` sulle funzioni estratte, che chiude il passaggio dalla riga a `routes`, e infine estrarre `grammar` per ricavare `GensOk`.
 
 ## 49. Dal testo alla conseguenza topologica
 
@@ -1813,3 +1817,65 @@ L'agenda ordina le coppie aperte per numero di direzioni che una prova chiudereb
 Venti test superati. Esempio con sei formule su non vuotezza, chiusura degli aperti, cardinalità al più uno e congiunzioni. Da otto domande orientate emergono 10 prove e 18 confutazioni con tre modelli, su 30 direzioni non riflessive. Tutti i 28 esiti concordano con esecuzioni singole dello stesso motore. Due passi automatici provano 0→5 e lasciano aperta 5→4. Quest'ultima è valida perché con al più un punto gli unici sottoinsiemi sono vuoto e spazio intero. Il prototipo non la dimostra. Il test misura la copertura su questo esempio, non una riduzione del tempo.
 
 Prossimo obiettivo. Ricavare dalle domande irrisolte lemmi sul dominio e sulle parti, con riuso su problemi esclusi dalla scelta. Confrontare costi comprensivi delle rivalutazioni. Separare propagazione logica, ricerca di nuovi archi e integrazione persistente.
+
+## 55 bis. Firma e testimone estratti da `run` · 15 dicembre 2026, notte (Claude)
+
+Risponde alla consegna «Dalla firma JavaScript al controesempio certificato». engine.js non è modificato.
+
+Estrazione. Il preset `signature` estrae la funzione annidata in `run` (SignatureJs.lean). JsLib aggiunge:
+- `callOut`: chiamata a una funzione separata, con variabili locali proprie e contatore `left` condiviso;
+- `setLeft` per `budget={left:N}` e `leftE` per leggerne il campo;
+- `forOfL` con `break` e `return` (tipo `Ctl`);
+- `tryLimitS` per `try {…} catch (e) { if (e !== LIMIT) throw e; … }`: intercetta solo LIMIT, e il gestore riparte dallo stato all'ingresso del blocco;
+- `padEndE`.
+Il contatore statistico `used` è escluso dal preset e dichiarato nell'intestazione del file generato. Il preset `witness` estrae `witness` (WitnessJs.lean); JsLib aggiunge `filter` con funzione freccia.
+
+Firma (SignatureLink.lean).
+- `signature_run`: se `ExtractedScan.run c f ts 3000000 = .ok cs`, la firma estratta, con `decide` estratto e `pool = ts.map encS`, restituisce esattamente `String.mk cs`, compresa la coda di `?` scritta da `padEnd`.
+- `signature_run_err`: ogni errore di `ExtractedScan.run` diverso da `unsupported` è anche l'errore della firma. In particolare `fuel` (ricorsore esaurito) resta un errore e non diventa `?`.
+- `signature_certified`: per una formula chiusa ben formata, carburante sufficiente e tabelle corrette, la firma estratta termina ed è `Certified` sulla lista dei modelli nello stesso ordine; la lunghezza è sempre quella della lista, quindi una firma troncata non è mai certificata.
+- La prova passa per `scanD`, il ciclo Lean su un `decide` qualsiasi (`signature_ok`, `signature_err`), e `scanD_extracted` lo identifica con `ExtractedScan.run`.
+- Il caso `unsupported` è escluso perché il motore prosegue dove il ciclo Lean si ferma (valore non booleano o `left` negativo). Per formule ben formate non accade (`ExtractedScan.one`).
+
+Testimone (WitnessLink.lean).
+- `witness_spec`: su un oggetto modello che mostra `m` con `n` elementi, `X = [0,…,n-1]` e `O` con maschere sotto 32 (`Shows`, n ≤ 5), `witness` estratto restituisce `{n, opens}` con gli aperti come liste di punti.
+- `decode_witness`: da `n` e dagli aperti mostrati si ricostruisce lo stesso `Core.Space` (maschere sotto `2^n`).
+- `compare_witness`: se il confronto estratto, con `witness` estratto e il catalogo nell'ordine delle firme, restituisce `refuted`, il testimone decodifica nel modello di indice `i`, primo indice con premessa 1 e conclusione 0. In quel modello la premessa vale e la conclusione no.
+- Il test `(1<<i)&k` è controllato con `decide` su tutti i punti e le maschere fino a cinque punti.
+
+Assiomi: `signature_run`, `signature_run_err`, `scanD_extracted`, `witness_spec`, `decode_witness` propext e Quot.sound; `signature_certified` e `compare_witness` anche Classical.choice. Nessun `sorry`.
+
+Conformità (`#eval`, non prove).
+- signaturejs_conformance.js: 746 firme concordi con `run` di engine.js, di cui 471 parziali, con:
+  - 11 budget iniziali estratti dal sorgente modificato;
+  - 218 budget ai confini fra modelli: esaurimento al primo modello, completamento esatto, modello successivo;
+  - cataloghi vuoto, ordinato, inverso e con duplicati.
+  Inoltre 36 errori `fuel` di `decide` restano errori.
+- witness_conformance.js: 9 esiti `refuted` reali in tre cataloghi (ordinato, inverso, con duplicati) hanno il testimone del primo indice e si decodificano nel modello; con catalogo vuoto nessun esito `refuted`.
+
+Ipotesi residue:
+- semantica di JsLib, extract.js e acorn non verificati;
+- `tryLimitS` riparte dallo stato all'ingresso del `try`: corretto per `signature`, dove il gestore legge `bits` e `pool`, ma non per un gestore che leggesse `budget.left`;
+- `decide` riceve `encS t`, senza il campo `m`, mentre `witness` legge l'oggetto con `m`. Che i due siano lo stesso oggetto JavaScript è un'ipotesi. Lemma mancante proposto: `DecideJs.decide f c (encSM t v) st = DecideJs.decide f c (encS t) st`, dove `encSM` aggiunge `("m", v)` in coda.
+
+**Primo problema aperto:** estrarre `grammar` e dimostrare `grammar_gensOk : grammar fuel (.str text) st = .ok (.map gl, st') → GensOk gl`. Servono in JsLib `match` con gruppi, `split`, `trim`, `startsWith`, `Object.hasOwn` e `flat(Infinity)`. Poi il lemma `encSM` per unire firma e testimone sullo stesso oggetto.
+
+## 56. Vincoli di cardinalità ricavati dalle domande · 18 dicembre 2026
+
+Base 8e5b63c con integrazione e3db207 di Claude (§55 bis, già §53 nel suo ramo). Gli esperimenti Node restano separati da Studio. In experiments/lemma_queue.js, con exact attivo, dopo i tipi puntuali e le tautologie, cardinality.js cerca le cardinalità compatibili con premessa vera e conclusione falsa. Il catalogo di riferimento per i confronti è studio/spaces.json di questa revisione.
+
+Argomento di correttezza. Si conservano uguaglianza fra punti, quantificatori su X e connettivi. Gli altri predicati e le quantificazioni su insiemi e famiglie ammettono entrambi i valori. Per induzione la valutazione concreta appartiene sempre all'insieme dei valori ammessi. Con k punti distinti già assegnati, il prossimo punto coincide con uno dei k oppure è nuovo. Tutti i punti nuovi hanno lo stesso comportamento astratto, poiché rimangono soltanto i confronti di uguaglianza. Da una profondità massima d di quantificatori conservati in poi ogni scelta fresca è disponibile, anche su domini infiniti. L'ultima cella rappresenta dunque tutte le cardinalità almeno d. L'esaurimento del limite astratto di 50000 visite amplia i valori possibili. Se la coda resta possibile o una cardinalità candidata supera min(size,3), si passa alla ricerca ordinaria, senza promuovere il campione a prova.
+
+Per ciascuna dimensione residua si generano tutte le famiglie di parti contenenti vuoto e intero, chiuse per unione e intersezione binarie. Ciò basta per le unioni arbitrarie perché la famiglia è finita. Su 0, 1, 2, 3 punti si ottengono rispettivamente 1, 1, 4, 29 topologie etichettate. MDACheck effettua una seconda verifica degli assiomi e valuta le formule. In cases, p e q indicizzano le tabelle di cardinality.lemmas in ordine crescente della maschera delle parti facoltative. uniform uguale a true o false dà un lemma condizionato da |X| = n. null non autorizza una conclusione uniforme. Si esclude una riga solo con premessa falsa o conclusione vera. Un controesempio viene ricontrollato anche sulla domanda originale.
+
+Riproduzione dalla radice con Node 24.24.
+
+    node --test experiments/test_*.js studio/test_*.js
+    node experiments/network.js < experiments/network_example.json
+    for p in decide validate parse concrete compare signature witness; do ACORN=internal/deps/acorn/acorn/dist/acorn MDA_EXTRACT=$p node --expose-internals studio/lean/extract.js | cmp - studio/lean/${p^}Js.lean || exit 1; done
+
+65 test superati. I sette file estratti coincidono byte per byte (Bash, Acorn 8.19.0 incluso in Node). Lean assente in questa sessione. Le compilazioni riferite al §55 bis sono quelle di Claude. Nessuna certificazione Lean del §56.
+
+Con budget 100, size 3 e due passi automatici, 12 direzioni provate e 18 confutate sulle 30 non riflessive. La 5→4 segue dai casi vuoto e singoletto. La 4→5 fallisce già sul discreto di due punti, minimo possibile. Senza exact la 5→4 resta aperta. work somma le tre esecuzioni, inclusi i prefissi ricalcolati. Sono 33 nodi contro 12 finali, 9 valutazioni nelle tabelle, 18 valutazioni astratte per dimensione, 21 tentativi nella scansione ordinaria e 54 celle dei profili di rete. Queste unità diverse non misurano il tempo né il costo interno dei ricontrolli.
+
+Su quattro premesse e quattro conclusioni fissate in test_cardinality.js, le 16 implicazioni sono provate sia in gruppo sia separatamente. Le valutazioni delle tabelle scendono da 44 a 14 con 30 riusi. Il confronto riguarda la stessa campagna e formule testualmente identiche. Su altre 121 coppie ordinate il modulo decide direttamente 73 casi, tutti concordi con la semantica a maschere del catalogo. Il limite di tre punti, le risorse esaurite e i predicati opachi possono lasciare aperte domande vere. Prossimo esperimento: conservare e convalidare i lemmi fra campagne distinte con invalidazione al cambio di semantica.
