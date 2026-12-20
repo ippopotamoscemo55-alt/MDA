@@ -5,7 +5,7 @@ const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {generate,header}=require('./discover');
 const root=path.resolve(__dirname,'../studio/lean');
-const modules=['Core','Separation','Cofinite','General','Discovery','CoverPoint'];
+const modules=['Core','Separation','Cofinite','General','Discovery','OperatorRules','OperatorTable','OperatorOrder','CoverPoint'];
 const hash=x=>createHash('sha256').update(x).digest('hex');
 function audit(log,id) {
   const match=log.match(new RegExp("^'Case"+id+"\\.result"+id+"' (?:does not depend on any axioms|depends on axioms: \\[([^\\]]*)\\])$",'m'));

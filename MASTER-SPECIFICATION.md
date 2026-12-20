@@ -1937,3 +1937,22 @@ bridge.js enumera 384 formule con quantificatori su un punto, un insieme e un se
 Vedere [istruzioni ed esempi](experiments/README.md). memory.js conserva esempi canonici e schemi, con impronte di sorgenti e dati. Scarta etichette importate e ricostruisce le prove in un processo nuovo. Su due schemi e sei domande riservate, tre applicazioni verificate e tre lasciate aperte. Le impronte verificano coerenza, non autenticità. Non si conservano automaticamente tabelle cardinality e non si riutilizzano file compilati da origini esterne. L'opzione --sources permette di ispezionare i lotti accettati nel rapporto del corpus o delle campagne dirette.
 
 La verifica storica ora controlla la presenza delle dipendenze operative prima di iniziare. L'opzione --phase proofs limita il lavoro ai teoremi. --phase conformance rigenera i sorgenti estratti, ricompila le dipendenze necessarie e ripete i confronti. Senza opzioni viene mantenuto il percorso completo. Il controllo dedicato agli esperimenti è separato.
+
+## 64. Riduzione di composizioni e correzione mediante controesempi
+
+[Risultati e diagramma](docs/ORDINE_OPERATORI.md). experiments/operators.js parte dal dominio vuoto e propone la tabella delle trasformazioni di tutti i sottoinsiemi per interno I, chiusura K e complemento N. Le parole sono composizioni, con operatore più interno a destra. La ricerca esplora per ampiezza a partire dall'identità. Una transizione smentita da un modello più grande impone un nuovo campione. Le quattro iterazioni a taglia massima 0, 1, 2, 3 propongono rispettivamente 1, 2, 10 e 14 stati. Le transizioni smentite sono 3, 4, 4 e 0. Le 11 occorrenze includono ripetizioni.
+
+Una tabella senza smentite sul catalogo resta una proposta. La tabella a due punti è stata anche sottoposta a Lean, che non ha chiuso fra gli altri l'obbligo IKI = KI. La tabella finale è tradotta in OperatorTable.lean. Le 42 transizioni usano le identità dimostrate manualmente in Discovery.lean e OperatorRules.lean. Per induzione su liste arbitrarie di operazioni si dimostra la preservazione della denotazione di un termine MDA/1. Questo passaggio copre tutte le lunghezze matematiche. L'input testuale conserva i limiti del parser.
+
+Controllati con Lean 4.19 i 91 confronti tra forme distinte mediante Transfer.reject, con 49 testimoni a un punto, 38 a due e 4 a tre. Cinque identità lunghe usano la tabella nel generatore. Non si afferma l'esistenza di un unico testimone comune alle 91 distinzioni. Il risultato è classico. L'esperimento valuta generazione e verifica della tabella.
+
+## 65. Ricostruzione dell'ordine per deduzione
+
+experiments/order.js usa esclusivamente riflessività, contrattività, estensività, monotonia, antitonia del complemento e transitività sulla tabella precedente. Ogni nuovo arco conserva la regola e le dipendenze. OperatorOrder.lean ricostruisce le prove. Ogni confronto fra rappresentanti viene poi espresso tramite same o sub nel linguaggio concreto e verificato sul relativo testo canonico. Sulle 196 coppie orientate per inclusione si ottengono 46 inclusioni (14 riflessive) e 150 confutazioni verificate. Il diagramma ha 16 relazioni di copertura. Nessuna cella rimasta aperta in questa famiglia.
+
+    node experiments/operators.js
+    LEAN=lean node experiments/check_operators.js
+    LEAN=lean node experiments/check_order.js
+    node --test experiments/test_*.js studio/test_*.js
+
+Passati 79 test JS. verify_all.py controlla anche la rigenerazione dei due moduli. Il verificatore degli esperimenti usa gli stessi moduli per i confronti sub e same fra composizioni della stessa variabile. Il rapporto del corpus è stato rigenerato dopo il cambio di regola, mantenendo 22 leggi universali e 27 confutazioni.

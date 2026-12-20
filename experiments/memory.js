@@ -11,9 +11,9 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const canonical=x=>e.print(e.validate(e.parse(x)));
 function semantics(){
   const files=['engine.js','certificate.js','checker.js','research.js','spaces.json','corpus.json',
-    ...['Core','General','Separation','Cofinite','Discovery','CoverPoint','Masks','Families',
+    ...['Core','General','Separation','Cofinite','Discovery','OperatorRules','OperatorTable','OperatorOrder','CoverPoint','Masks','Families',
       'Extensional','Encoding','Transfer','LocalConnection'].map(n=>'lean/'+n+'.lean'),
-    ...['abstract','discover','repair','verify_discovery','counterproof','memory'].map(n=>'../experiments/'+n+'.js')];
+    ...['abstract','discover','operators','order','repair','verify_discovery','counterproof','memory'].map(n=>'../experiments/'+n+'.js')];
   return digest(files.map(f=>[f,fs.readFileSync(path.resolve(__dirname,'../studio',f),'utf8')]));
 }
 function pack(groups){

@@ -35,20 +35,20 @@ Riproduzione dalla radice con `LEAN=lean node experiments/audit_report.js`. Per 
 | LCONN | Localmente connesso | Non universale | Successione con il limite su ℕ |
 | SOB | Sobrio | Non universale | n = 2, aperti `[[],[0,1]]` |
 | CL_MON | Monotonia della chiusura | Universale | monotone |
-| CL_EXT | Estensività della chiusura | Universale | inclusion |
+| CL_EXT | Estensività della chiusura | Universale | operator-order |
 | CL_ADD | Additività della chiusura | Universale | normalize |
-| CL_ID | Idempotenza della chiusura | Universale | normalize |
+| CL_ID | Idempotenza della chiusura | Universale | operator-table |
 | CL_ZERO | Chiusura del vuoto | Universale | extreme |
-| INT_ID | Idempotenza dell’interno | Universale | normalize |
-| INT_SUB | Contrattività dell’interno | Universale | inclusion |
+| INT_ID | Idempotenza dell’interno | Universale | operator-table |
+| INT_SUB | Contrattività dell’interno | Universale | operator-order |
 | INT_MON | Monotonia dell’interno | Universale | monotone |
 | INT_MEET | Interno dell’intersezione | Universale | normalize |
 | INT_FULL | Interno dello spazio | Universale | extreme |
-| DUAL | Dualità fra interno e chiusura | Universale | normalize |
+| DUAL | Dualità fra interno e chiusura | Universale | operator-table |
 | NBD | Intorno di un punto | Universale | neighborhood |
 | ADH | Punto aderente | Universale | neighborhood |
 | FRON | Frontiera | Universale | normalize |
-| EXT_OP | Esterno | Universale | normalize |
+| EXT_OP | Esterno | Universale | operator-table |
 | ISOL | Punto isolato | Universale | isolated |
 | DER | Punto di accumulazione | Universale | neighborhood |
 | ADH_EXT | Aderenza ed esterno | Universale | dual |

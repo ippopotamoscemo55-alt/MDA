@@ -93,6 +93,8 @@ function plan(a,b) {
       return {method:'monotone',steps:[...intro,reduce,'intro hsub',...steps,'exact hsub']};
   }
   if(t[0]==='sub'){
+    const order=require('./order').inclusion(t,context);
+    if(order)return {...order,steps:[...intro,...order.steps]};
     const [,l,r]=t,steps=[];
     let x=l,y=r;
     while(Array.isArray(x)&&x[0]==='int'){steps.push('replace hh := iSub s _ _ hh');x=x[1]}
@@ -118,6 +120,8 @@ function plan(a,b) {
     return {method:'neighborhood',steps:[...intro,
       'simp [holds, atom, denote, extend, update, initial, allowed, Value] <;> grind']};
   if(t[0]==='same'){
+    const op=require('./operators').equality(t,context);
+    if(op)return {...op,steps:[...intro,...op.steps]};
     for(const reverse of [false,true]){
       const x=t[reverse?2:1],y=t[reverse?1:2];
       if(!Array.isArray(x)||typeof y!=='string'||x[1]!==y)continue;
@@ -162,5 +166,5 @@ function generate(left,right,index=0) {
   ].join('\n');
   return {left:text(a),right:text(b),universal,proof,source};
 }
-const header='import Discovery\nimport CoverPoint\nopen MDA.Core MDA.General MDA.Discovery\nuniverse u\n';
+const header='import Discovery\nimport OperatorOrder\nimport CoverPoint\nopen MDA.Core MDA.General MDA.Discovery\nuniverse u\n';
 module.exports={generate,header};

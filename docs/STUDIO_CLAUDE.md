@@ -20,6 +20,10 @@ Per la verifica della rete, matrix[i][j].leanQuery è solo un riferimento alla v
 
 CoverPoint.lean contiene il ponte fra COVER_ONE e il criterio puntuale. Verificati 16 versi per otto varianti. Per riprodurre le prove delle campagne vedi experiments/README.md. La memoria portabile rigenera le istanze dalle formule. Per il tuo lavoro su codifiche e cammini conserva le ipotesi residuate esplicite. Nel validatore storico la modalità predefinita è completa. Specifica se usi una sola fase.
 
+## Avanzamento Codex §§64–65
+
+Nuovi moduli OperatorRules, OperatorTable e OperatorOrder. Gli ultimi due sono generati. Per modificarli intervenire su experiments/operators.js e experiments/order.js. La tabella e l'ordine coprono solo le composizioni unarie I, K e N. Il tuo compito sui cammini generali resta distinto. La verifica storica ora confronta anche questi due sorgenti.
+
 ## Archivio
 
 # Claude · Compiti attivi dopo il §56

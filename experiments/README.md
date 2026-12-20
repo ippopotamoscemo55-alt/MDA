@@ -57,3 +57,23 @@ I file sono pensati per uso locale su un repository fidato. Non eseguire prove L
 Con `node experiments/corpus_audit.js --sources` la sezione report.sources associa ciascuna impronta al lotto Lean esatto. Ogni risultato individua il lotto con batch e il teorema con index. Anche `node experiments/verify_discovery.js --sources` espone i sorgenti dei lotti accettati. L'opzione aumenta l'output, senza modificare la selezione delle prove. Il formato di ingresso continua ad ammettere solo domande matematiche.
 
 Per separare le due fasi del controllo storico usare `python studio/lean/verify_all.py --phase proofs` e `python studio/lean/verify_all.py --phase conformance`. La seconda ricompila le dipendenze dei confronti e controlla i sette sorgenti estratti. Da sola non controlla tutti i teoremi. Senza opzioni si eseguono entrambe le fasi.
+
+## Composizioni di interno, chiusura e complemento
+
+    node experiments/operators.js
+    node experiments/operators.js --lean
+    LEAN=lean node experiments/check_operators.js
+
+Le lettere i, k, n indicano interno, chiusura e complemento. La stringa vuota rappresenta l'identità. In iki l'operatore a sinistra si applica per ultimo.
+
+Il primo comando restituisce history, con le transizioni smentite e le taglie dei modelli, e candidate, con la tabella proposta. Il secondo produce il sorgente di OperatorTable.lean. La prova per induzione richiede che ogni transizione conservi la semantica. Se una delle uguaglianze non è dimostrabile dalle regole disponibili, la proposta resta da verificare. Il terzo comando confronta il sorgente salvato, compila il modulo, verifica gli errori intermedi e separa le coppie di rappresentanti mediante controesempi Lean.
+
+La distinzione riguarda operazioni considerate su tutti gli spazi e su tutti i sottoinsiemi. Le prove possono usare testimoni differenti. Non è stato cercato un singolo sottoinsieme sul quale i 14 risultati siano simultaneamente distinti.
+
+## Ordine fra operatori
+
+    node experiments/order.js
+    node experiments/order.js --lean
+    LEAN=lean node experiments/check_order.js
+
+Il primo comando restituisce le inclusioni dedotte e le dipendenze di ciascun arco. Una cella nulla significa solo che la ricerca deduttiva non ha trovato una prova. Il terzo comando richiede un controesempio Lean per ciascuna cella nulla e una prova Lean negli altri casi. In questo esperimento tutte le coppie sono decise. La [matrice con il diagramma di Hasse](../docs/ORDINE_OPERATORI.md) è generata da order_report.js.

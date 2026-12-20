@@ -89,3 +89,21 @@ test('a portable notebook does not import proof labels or stale semantics',()=>{
   assert.throws(()=>validate(tampered),/modificati/);
   assert.throws(()=>pack([[training[0],training[0]]]));
 });
+test('the 2-point quotient misses four distinctions',()=>{
+  const {discover,word}=require('./operators');
+  assert.deepEqual([0,1,2,3].map(n=>discover(n).words.length),[1,2,10,14]);
+  const a=word(['int',['cl',['int','A']]]),b=word(['cl',['int','A']]);
+  assert.notEqual(a.state,b.state);
+  assert.equal(word(['neg',['int',['neg','A']]]).short,'k');
+});
+test('a transition system cannot silently change the free parameter',()=>{
+  const {equality}=require('./operators');
+  const ctx=new Map([['A',{}],['B',{}]]);
+  assert.equal(equality(['same',['cl',['cl','A']],['cl','B']],ctx),null);
+  assert.equal(equality(['same',['int','A'],['cl','A']],ctx),null);
+});
+test('larger witnesses force refinement before proof search',()=>{
+  const {history}=require('./operators').refine();
+  assert.deepEqual(history.map(h=>h.failures.length),[3,4,4,0]);
+  assert.ok(history[2].failures.every(f=>f.n===3));
+});
