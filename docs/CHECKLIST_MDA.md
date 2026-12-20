@@ -1,6 +1,6 @@
 # MDA · Checklist generale della scoperta matematica
 
-Stato iniziale del 15 dicembre 2026, aggiornato al §61 del ramo [di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). La topologia è il primo banco di prova. Il criterio di avanzamento è la possibilità di riusare una capacità su nuove definizioni e teorie.
+Stato iniziale del 15 dicembre 2026, aggiornato al §63 del ramo [di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). La topologia è il primo banco di prova. Il criterio di avanzamento è la possibilità di riusare una capacità su nuove definizioni e teorie.
 
 Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o sperimentale. Le altre caselle comprendono anche capacità da verificare sui rami concorrenti. Per chiudere una voce indicare nel MASTER codice, test riproducibili, limiti e ramo. Separare sempre fase sperimentale, integrazione in Studio e certificazione Lean.
 
@@ -104,7 +104,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 
 - [ ] ◐ Generazione di congetture
 - [ ] ◐ Ipotesi aggiuntive
-- [ ] Caratterizzazioni equivalenti
+- [ ] ◐ Caratterizzazioni equivalenti (§62, ricoprimenti e punti)
 - [ ] Proprietà intermedie fra definizioni
 - [ ] Ponti fra rami distanti
 - [ ] Schemi ricorrenti nelle prove
@@ -126,7 +126,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 - [ ] Centralità matematica dei nodi
 - [ ] ◐ Connessioni mancanti
 - [ ] ◐ Versionamento e invalidazione dei risultati dipendenti
-- [ ] ◐ Memoria condivisa fra campagne della stessa esecuzione (§59)
+- [ ] ◐ Memoria fra campagne con rigenerazione delle prove (§§59–63, [guida](../experiments/README.md))
 
 ## 9. Originalità e letteratura
 

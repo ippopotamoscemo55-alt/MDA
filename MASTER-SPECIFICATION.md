@@ -1923,3 +1923,17 @@ Riproduzione dalla radice con Node 24 e Lean 4.19.0.
     LEAN=lean node experiments/audit_report.js
 
 Il controllo sperimentale ha superato 35 test JS e i tre gruppi di prove. Il rapporto del corpus è rigenerabile separatamente. La semantica verificata riguarda il testo canonico, non il confronto bibliografico. Le procedure sono locali, esterne all'interfaccia HTML.
+
+## 62. Ponti dai ricoprimenti alle proprietà puntuali
+
+Nella formula COVER_ONE il vuoto è escluso esplicitamente. Sul discreto di due punti il ricoprimento tramite i singoletti non contiene l'intero spazio. Anche la domanda con premessa di non vuotezza è stata confutata in Lean. In CoverPoint.lean si dimostra su ogni spazio che COVER_ONE equivale all'esistenza di un punto x il cui solo intorno aperto sia lo spazio intero. Se ogni punto appartenesse a un aperto proprio, la famiglia di tutti gli aperti propri ricoprirebbe lo spazio. Viceversa un ricoprimento deve coprire x. Per dualità x appartiene a ogni chiuso non vuoto.
+
+bridge.js enumera 384 formule con quantificatori su un punto, un insieme e un secondo punto, variando domini, connettivi e negazioni. La grammatica è stata scelta conoscendo il criterio. Su modelli con al più tre punti 376 candidati vengono scartati con un testimone ricontrollato. Per gli otto superstiti il generatore usa il criterio dimostrato manualmente e la sua forma duale. Lean ha verificato 16 implicazioni, entrambe le direzioni per ciascuna variante. I test finiti servono soltanto come filtro. Le otto varianti esprimono la stessa proprietà. Non sono otto scoperte indipendenti.
+
+    LEAN=lean node experiments/bridge.js
+
+## 63. Memoria riproducibile e controllo delle campagne
+
+Vedere [istruzioni ed esempi](experiments/README.md). memory.js conserva esempi canonici e schemi, con impronte di sorgenti e dati. Scarta etichette importate e ricostruisce le prove in un processo nuovo. Su due schemi e sei domande riservate, tre applicazioni verificate e tre lasciate aperte. Le impronte verificano coerenza, non autenticità. Non si conservano automaticamente tabelle cardinality e non si riutilizzano file compilati da origini esterne. L'opzione --sources permette di ispezionare i lotti accettati nel rapporto del corpus o delle campagne dirette.
+
+La verifica storica ora controlla la presenza delle dipendenze operative prima di iniziare. L'opzione --phase proofs limita il lavoro ai teoremi. --phase conformance rigenera i sorgenti estratti, ricompila le dipendenze necessarie e ripete i confronti. Senza opzioni viene mantenuto il percorso completo. Il controllo dedicato agli esperimenti è separato.

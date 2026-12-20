@@ -5,8 +5,8 @@
 const corpus=require('../studio/corpus.json');
 const {withVerifier}=require('./verify_discovery');
 const top='(all x X (eq x x))';
-function inspect(){
-  const report=withVerifier(run=>run(corpus.map(({formula})=>({left:top,right:formula}))),{countermodels:true});
+function inspect(exportSources=false){
+  const report=withVerifier(run=>run(corpus.map(({formula})=>({left:top,right:formula}))),{countermodels:true,exportSources});
   const summary={};
   for(const [i,r] of report.results.entries()){
     if(r.status==='lean-verified'&&!r.universal)throw Error('Premessa inattesa');
@@ -15,4 +15,4 @@ function inspect(){
   return {summary,report};
 }
 module.exports=inspect;
-if(require.main===module)console.log(JSON.stringify(inspect(),null,2));
+if(require.main===module)console.log(JSON.stringify(inspect(process.argv.includes('--sources')),null,2));

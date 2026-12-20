@@ -67,3 +67,25 @@ test('a syntactic match alone cannot discharge an open domain',()=>{
   assert.ok(!r.matches[3].script);
   assert.equal(r.matches[3].missing,'(all A S (open A))');
 });
+test('candidate screening discards by witness only and never asserts equivalence',()=>{
+  const {candidates,screen}=require('./bridge');
+  const cover=require('../studio/corpus.json').find(c=>c.id==='COVER_ONE').formula;
+  const r=screen(cover,candidates());
+  assert.equal(new Set(candidates()).size,384);
+  assert.equal(r.retained.length,8);
+  assert.equal(r.rejected.length,376);
+  assert.ok(r.rejected.every(x=>r.witnesses[x.index]));
+  assert.equal(r.equivalent,undefined);
+});
+test('a portable notebook does not import proof labels or stale semantics',()=>{
+  const {pack,validate}=require('./memory');
+  const {training}=require('./abstract_example.json');
+  const book=pack([training,training.slice().reverse()]);
+  assert.equal(book.entries.length,1);
+  assert.deepEqual(validate({...book,status:'lean-verified'}),book);
+  assert.throws(()=>validate({...book,semantics:'old'}),/Semantica/);
+  const tampered=structuredClone(book);
+  tampered.entries[0].template='(all A S (open A))';
+  assert.throws(()=>validate(tampered),/modificati/);
+  assert.throws(()=>pack([[training[0],training[0]]]));
+});

@@ -20,6 +20,24 @@ function facts(t,source='hp') {
 }
 const reduce='simp only [holds, atom, dI, dK, dM, dJ, dV, dN, extend, update, initial, if_true, if_false, decide_true, decide_false]';
 function plan(a,b) {
+  // The profile search only suggests pairs. Check both ASTs by conversion
+  // against the pre-proved equivalence in the generated Lean theorem.
+  if((a[0]==='and'&&b[0]==='ex')||(a[0]==='ex'&&b[0]==='and')){
+    const forward=a[0]==='and',point=forward?b:a;
+    const cover=require('../studio/corpus.json').find(c=>c.id==='COVER_ONE');
+    if(cover && text(forward?a:b)===text(parse(cover.formula))&&point[2]==='X'&&
+        point[3][0]==='all'&&['O','C'].includes(point[3][2])){
+      const lemma=point[3][2]==='C'?'MDA.CoverPoint.closedSpec s':
+        '(MDA.CoverPoint.coverSpec s).trans (MDA.CoverPoint.reduce s)';
+      const simp='simp [holds, atom, allowed, Value, extend, update, initial, denote]';
+      return {method:'transfer',bridge:'cover-point',steps:[
+        ...(forward?['obtain ⟨x,hx⟩ := ('+lemma+').mp h',simp]:
+          [simp+' at hp','obtain ⟨x,hx⟩ := hp','apply And.right (a := MDA.CoverPoint.cover.ok (fun _ => none) = true)',
+           'apply ('+lemma+').mpr']),
+        'refine ⟨x,?_⟩','intro U hu','have hlocal := hx U hu',
+        'first | (intro hux y; exact Classical.byContradiction (fun n => (hlocal.mpr ⟨y,n⟩) hux)) | (intro hux y hy; exact hux (hlocal.mpr ⟨y,hy⟩)) | grind']};
+    }
+  }
   const available=facts(a), context=new Map(), intros=[];
   let t=b;
   while(t[0]==='all'){
@@ -144,5 +162,5 @@ function generate(left,right,index=0) {
   ].join('\n');
   return {left:text(a),right:text(b),universal,proof,source};
 }
-const header='import Discovery\nopen MDA.Core MDA.General MDA.Discovery\nuniverse u\n';
+const header='import Discovery\nimport CoverPoint\nopen MDA.Core MDA.General MDA.Discovery\nuniverse u\n';
 module.exports={generate,header};

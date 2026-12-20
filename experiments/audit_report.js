@@ -7,7 +7,7 @@ function render({summary,report}){
     '',
     'Il controllo riguarda le formule concrete di studio/corpus.json. Una proprietà può essere significativa anche se non vale su tutti gli spazi. La colonna del testimone riporta un modello verificato, senza asserire la minimalità.',
     '',
-    'Versione: '+report.version,
+    'Controllato con Lean 4.19.0. Il rapporto JSON registra la build esatta.',
     '',
     'Riproduzione dalla radice con `LEAN=lean node experiments/audit_report.js`. Per leggere formule canoniche, assiomi e impronte usare `LEAN=lean node experiments/corpus_audit.js`.',
     '',

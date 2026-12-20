@@ -5,7 +5,7 @@ const {spawnSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {generate,header}=require('./discover');
 const root=path.resolve(__dirname,'../studio/lean');
-const modules=['Core','Separation','Cofinite','General','Discovery'];
+const modules=['Core','Separation','Cofinite','General','Discovery','CoverPoint'];
 const hash=x=>createHash('sha256').update(x).digest('hex');
 function audit(log,id) {
   const match=log.match(new RegExp("^'Case"+id+"\\.result"+id+"' (?:does not depend on any axioms|depends on axioms: \\[([^\\]]*)\\])$",'m'));
@@ -13,14 +13,14 @@ function audit(log,id) {
   const axioms=match[1]?match[1].split(', '):[];
   return axioms.every(a=>['propext','Quot.sound','Classical.choice'].includes(a))?axioms:null;
 }
-function withVerifier(callback,{countermodels=false}={}) {
+function withVerifier(callback,{countermodels=false,exportSources=false}={}) {
   const prelude=(countermodels?'import Transfer\nimport LocalConnection\n':'')+header;
   const dependenciesToBuild=countermodels?
     [...modules,'Masks','Families','Extensional','Encoding','Transfer','LocalConnection']:modules;
   const refute=require('./counterproof');
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'mda-discovery-'));
   const lean=process.env.LEAN||'lean';
-  const dependencies={},cache=new Map();
+  const dependencies={},cache=new Map(),sources=new Map();
   function invoke(args) {
     const p=spawnSync(lean,args,{cwd:work,env:{...process.env,LEAN_PATH:work},
       timeout:120000,maxBuffer:8*1024*1024,encoding:'utf8'});
@@ -69,6 +69,7 @@ function withVerifier(callback,{countermodels=false}={}) {
           const k=Math.floor(batch.length/2);
           verify(batch.slice(0,k));verify(batch.slice(k));return;
         }
+        if(accepted&&exportSources)sources.set(hash(source),source);
         batch.forEach(({q,key,slots},i)=>{
           const {source:_,...info}=q;
           const result={...info,key,status:accepted?(q.witness?'lean-refuted':'lean-verified'):'unverified'};
@@ -84,7 +85,10 @@ function withVerifier(callback,{countermodels=false}={}) {
       const jobs=[...unique.values()];
       stats.compiled=jobs.length;
       for(let i=0;i<jobs.length;i+=24)verify(jobs.slice(i,i+24));
-      return {version,dependencies:{...dependencies},stats,results};
+      const report={version,dependencies:{...dependencies},stats,results};
+      if(exportSources)report.sources=Object.fromEntries(results.filter(r=>r.batch)
+        .map(r=>[r.batch,sources.get(r.batch)]));
+      return report;
     }
     function learn(input,restriction) {
       const {template,candidate,matches,trainingCount}=require('./abstract').propose(input,restriction);
@@ -98,7 +102,7 @@ function withVerifier(callback,{countermodels=false}={}) {
       const axioms=[0,...scripts.map(m=>m.id)].map(i=>audit(log,i));
       if(!ok||!axioms.every(Boolean))
         return {...result,status:'unverified',diagnostic:log.slice(0,1000)};
-      return {...result,status:'lean-verified',axioms,batch:hash(source),
+      return {...result,status:'lean-verified',axioms,batch:hash(source),...(exportSources?{source}:{}),
         verifiedInstances:scripts.map(m=>m.id)};
     }
     return callback(run,learn);
@@ -107,6 +111,6 @@ function withVerifier(callback,{countermodels=false}={}) {
 module.exports={withVerifier,audit};
 if(require.main===module){
   const input=JSON.parse(fs.readFileSync(0,'utf8'));
-  const output=withVerifier(run=>input.campaigns.map(c=>run(c.questions)),{countermodels:input.countermodels===true});
+  const output=withVerifier(run=>input.campaigns.map(c=>run(c.questions)),{countermodels:input.countermodels===true,exportSources:process.argv.includes('--sources')});
   console.log(JSON.stringify(output,null,2));
 }

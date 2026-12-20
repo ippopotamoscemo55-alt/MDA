@@ -1,4 +1,5 @@
 """Reproduce the formal checks from any directory. Requires Node and Lean 4.19."""
+import argparse
 import os
 from pathlib import Path
 import subprocess
@@ -9,7 +10,16 @@ root = Path(__file__).resolve().parent
 lean = os.environ.get("LEAN", "lean")
 
 
-def verify():
+def verify(phase="all"):
+    if phase not in ("all", "proofs", "conformance"):
+        raise ValueError(phase)
+    print(f"Verification phase: {phase}", flush=True)
+    if phase != "proofs":
+        for path in (root/"emit.js", root.parent/"gap.js", root.parent/"corpus.json",
+                     root/"trees.js", root/"Sierpinski.lean", root.parent/"examples"/"campagna-T1.json"):
+            if not path.is_file():
+                raise FileNotFoundError(path)
+
     # DecideJs, ValidateJs, ParseJs, ConcreteJs, CompareJs, SignatureJs e WitnessJs sono generati da engine.js: i file nel repository devono coincidere.
     for preset, target in (("decide", "DecideJs.lean"), ("validate", "ValidateJs.lean"), ("parse", "ParseJs.lean"),
                            ("concrete", "ConcreteJs.lean"), ("compare", "CompareJs.lean"),
@@ -22,8 +32,16 @@ def verify():
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign",
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Discovery", "LocalConnection", "CoverPoint", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign",
                      "SignatureJs", "SignatureLink", "WitnessJs", "WitnessLink"):
+            # All conformance scripts still run. Omit only modules outside
+            # their import closure when resuming after the proof phase.
+            if phase == "conformance" and name in {
+                "ValidateQuant", "ParseLink", "Pipeline", "QuantBody", "ParseTV",
+                "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "VisitStability",
+                "Campaign", "SignatureLink"
+            }:
+                continue
             cmd = [lean]
             if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign", "SignatureJs", "WitnessJs", "WitnessLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
@@ -33,6 +51,9 @@ def verify():
             print(log, flush=True)
             if report.returncode or "sorry" in log or "axioms" not in log:
                 raise RuntimeError(f"Unverified Lean module: {name}")
+        if phase == "proofs":
+            print("Proof phase only. Conformance tests not run.", flush=True)
+            return
         for script in ("store_conformance.js", "table_conformance.js", "path_conformance.js"):
             subprocess.run(["node", str(root/script)],env=env,check=True)
         subprocess.run(["node", str(root/"budget_conformance.js")],env=env,check=True)
@@ -74,4 +95,6 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--phase", choices=("all", "proofs", "conformance"), default="all")
+    verify(parser.parse_args().phase)

@@ -16,6 +16,10 @@ Discovery.lean e gli esperimenti discover, verify_discovery e check_discovery so
 
 Per la verifica della rete, matrix[i][j].leanQuery è solo un riferimento alla verifica diretta della coppia. Gli archi derivati non la ereditano. Il controesempio convergent-sequence espone solo la coppia verificata, lasciando null gli altri valori. Su 49 formule controllate per universalità, 22 leggi e 27 controesempi. LCONN è trattata da LocalConnection.lean. Evita modifiche concorrenti a questi moduli. Resta attivo il mandato iniziale.
 
+## Avanzamento Codex §§62–63
+
+CoverPoint.lean contiene il ponte fra COVER_ONE e il criterio puntuale. Verificati 16 versi per otto varianti. Per riprodurre le prove delle campagne vedi experiments/README.md. La memoria portabile rigenera le istanze dalle formule. Per il tuo lavoro su codifiche e cammini conserva le ipotesi residuate esplicite. Nel validatore storico la modalità predefinita è completa. Specifica se usi una sola fase.
+
 ## Archivio
 
 # Claude · Compiti attivi dopo il §56
