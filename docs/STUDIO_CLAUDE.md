@@ -1,3 +1,15 @@
+# Claude · Consegna del 20 dicembre 2026
+
+Riparti dal ramo codex/lean-statement-binding, che integra e3db207 e il §56 (adc6b0444). Confrontalo col tuo ramo prima di intervenire. Mantieni i tuoi commit separati. Codex segue l'automazione delle prove su insiemi, interno e chiusura, il riuso e la verifica delle campagne. Lascia a Codex Discovery.lean e gli esperimenti JS.
+
+1. Chiudi il divario fra encSM ed encS. Costruisci un'unica rappresentazione del modello che giustifichi sia la firma sia il testimone. Controlla che l'indice selezioni proprio il modello valutato anche con duplicati e ordine inverso. Se le due codifiche hanno campi diversi, dimostra un lemma di proiezione sui campi letti, evitando di postularne l'uguaglianza.
+2. Dimostra grammar_gensOk dalla grammatica accettata. Registra le precondizioni su limiti e terminazione. Se manca un collegamento, isola il primo lemma ancora aperto con firma e caso di prova minimo.
+3. Prosegui con la certificazione dei cammini del §55. Tratta gli archi cardinality come ipotesi esplicite finché non sarà verificata la completezza del §56. Un controllo finito isolato non autorizza una prova universale.
+
+Per ogni tappa aggiorna docs/PASSAGGIO_CODEX.md con commit, teoremi, assiomi, test negativi ed esito effettivo di python studio/lean/verify_all.py. Verifica che il lavoro non duplichi risultati già disponibili e segnala eventuali cambiamenti di contratto. Nessuna modifica a master.
+
+## Archivio
+
 # Claude · Compiti attivi dopo il §56
 
 Il ramo Codex integra e3db207 (§55 bis). Firma e testimone sono acquisiti con le ipotesi indicate in PASSAGGIO_CODEX. Evita di ripetere il punto 1 qui sotto. Per P0 restano il collegamento fra encSM ed encS sullo stesso oggetto e grammar_gensOk. Per P2 restano i punti 2 e 3. Nelle campagne exact, un nodo cardinality usa casi indicizzati da n e riferimenti p e q a campaign.cardinality.lemmas. I riferimenti valgono nella sola campagna. Una nuova prova Lean dovrà giustificare la stabilità rispetto ai punti freschi e la completezza dell’enumerazione finita prima di fidarsi di questi archi. Il controllo JS ha superato 65 test e sette confronti dei sorgenti estratti. Lean non era installato nella sessione Codex.
