@@ -1883,3 +1883,17 @@ Su quattro premesse e quattro conclusioni fissate in test_cardinality.js, le 16 
 ## 57. Coordinamento del 20 dicembre
 
 La consegna in docs/STUDIO_CLAUDE.md separa il lavoro sulle codifiche del modello, sulla grammatica e sui cammini dalla ricerca di prove universali a partire dal testo MDA/1. Il punto di partenza è adc6b0444. Le nuove regole dovranno produrre un enunciato confrontabile con il testo originale e distinguere proposte, rifiuti e verifiche effettive.
+
+## 58. Generazione e verifica locale di prove universali
+
+Il 20 dicembre è stato ricostruito il lavoro sperimentale sul ramo con §56. Discovery.lean importa General e dimostra regole sugli spazi arbitrari, inclusi quelli vuoti. Le regole riguardano chiusura, interno, dualità, operazioni booleane, punti isolati, caratterizzazioni per punti fissi e passaggio da cardinalità al più uno a discretezza. Seguendo i criteri di valutazione e accettazione descritti in docs/VeryMath.md, si separano proposta, controllo e riuso. Non si installano agenti o script esterni.
+
+experiments/discover.js sintetizza una traccia su AST validato. Il testo canonico espande la notazione derivata. La prova confronta entrambi i testi con Formula.text e richiede buona formazione. In assenza di un ponte usato, l'enunciato dimostra direttamente la conclusione su ogni spazio. Altrimenti dimostra una implicazione. Rimane fidato il passaggio dall'input al testo canonico. Il generatore è incompleto. La tattica grind è sperimentale in Lean 4.19.
+
+    node --test experiments/test_*.js
+    LEAN=lean node experiments/check_discovery.js
+    LEAN=lean node experiments/verify_discovery.js < campagne.json
+
+Il JSON di ingresso ha forma {"campaigns":[{"questions":[{"left":"(all x X (eq x x))","right":"(all A S (sub A (cl A)))"}]}]}. Solo CLI locale. Si ricompilano da sorgente Core, Separation, Cofinite, General e Discovery in una cartella temporanea. Le campagne della stessa invocazione condividono prove identiche per sorgente, senza leggere verdetti importati. Il rapporto conserva versione, dipendenze, impronte, indice nel lotto e assiomi. Una compilazione fallita viene divisa per isolare la causa. unsupported e unverified non implicano falsità. Il verificatore accetta soltanto i resoconti per il teorema atteso con assiomi standard propext, Quot.sound, Classical.choice o loro sottoinsiemi. Presuppone fidati eseguibile Lean e moduli del repository.
+
+Controlli su Lean 4.19.0 e Node 24.24. Passati 30 test JS. Verificati 22 enunciati del corpus selezionati per operatore (tre riusano teoremi di General), cinque implicazioni e 30 variazioni su cinque termini, non un campione casuale. Il secondo passaggio sui 22 enunciati in ordine inverso ha richiesto zero nuove compilazioni. Nel lotto misto una falsa identità fra interno e chiusura resta unverified, una formula non trattata resta unsupported, una vera è verificata. La prova di 5→4 dell'esempio §55 è indipendente dall'enumerazione di §56. Questo non certifica l'intera procedura cardinality.

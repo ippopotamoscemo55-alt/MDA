@@ -1,0 +1,135 @@
+'use strict';
+// All variable names are validated MDA identifiers, quoted by the Studio emitter.
+// No proof script or Lean syntax is accepted from a campaign.
+const engine=require('../studio/engine')([]);
+const {syntax}=require('../studio/certificate')(engine);
+const {canonical}=require('../studio/research')(engine);
+const parse=s=>engine.validate(engine.parse(s));
+const text=engine.print;
+const bases=[
+ ['small','(all x X (all y X (eq x y)))','have hd : MDA.Discrete s := small s (fun a b => Option.some.inj (H a trivial b trivial))'],
+ ['discrete','(all A S (open A))','have hd : MDA.Discrete s := fun A => H A trivial'],
+ ['allClosed','(all A S (closed A))','have hd : MDA.Discrete s := allClosed s (fun A => H A trivial)'],
+ ['clopen','(all A O (closed A))','have hc : ∀ A, s.opens A → s.opens (fun x => ¬ A x) := H'],
+ ['dual','(all A C (open A))','have hc : ∀ A, s.opens A → s.opens (fun x => ¬ A x) := dual s H']
+].map(([rule,f,line])=>({rule,key:canonical(f),line}));
+function facts(t,source='hp') {
+  if(t[0]==='and')return facts(t[1],source+'.1').concat(facts(t[2],source+'.2'));
+  const key=canonical(text(t));
+  return bases.filter(f=>f.key===key).map(({rule,line})=>({rule,line:line.replace(/\bH\b/g,source)}));
+}
+const reduce='simp only [holds, atom, dI, dK, dM, dJ, dV, dN, extend, update, initial, if_true, if_false, decide_true, decide_false]';
+function plan(a,b) {
+  const available=facts(a), context=new Map(), intros=[];
+  let t=b;
+  while(t[0]==='all'){
+    const i=context.size;
+    context.set(t[1],{dom:t[2],proof:'h'+i});
+    intros.push('v'+i,'h'+i);t=t[3];
+  }
+  const intro=intros.length?['intro '+intros.join(' ')]:[];
+  function search(u,closed,mode) {
+    const wrap=(tactic,children=[])=>children.some(x=>!x)?null:[tactic,...children.flat()];
+    const c=context.get(u);
+    if(c && c.dom===(closed?'C':'O'))return wrap('exact '+c.proof);
+    if(mode==='discrete')return wrap('apply hd');
+    if(u[0]==='neg') return closed
+      ? wrap('apply doubleNeg s',[search(u[1],false,mode)])
+      : search(u[1],true,mode);
+    if(u[0]==='int'&&!closed)return wrap('apply interior s');
+    if(u[0]==='cl'&&closed)return wrap('apply closure s');
+    if(u[0]==='meet'||u[0]==='join') {
+      const rule=closed?(u[0]==='meet'?'closedMeet s':'closedJoin s'):(u[0]==='meet'?'s.inter':'both s');
+      const step=wrap('apply '+rule,[search(u[1],closed,mode),search(u[2],closed,mode)]);
+      if(step)return step;
+    }
+    if(mode==='clopen'){
+      const simpler=search(u,!closed,'none');
+      if(simpler)return wrap(closed?'apply hc':'apply unflip s hc',[simpler]);
+    }
+    return null;
+  }
+  function goal(v,mode) {
+    if(v[0]==='and'){
+      const children=v.slice(1).map(w=>goal(w,mode));
+      return children.every(Boolean)?['constructor',...children.flat()]:null;
+    }
+    if(v[0]==='open'||v[0]==='closed')return search(v[1],v[0]==='closed',mode);
+    return null;
+  }
+  for(const f of [null,...available]){
+    const mode=!f?'none':['small','discrete','allClosed'].includes(f.rule)?'discrete':'clopen';
+    const steps=goal(t,mode);
+    if(steps)return {method:'topology',bridge:f?.rule??null,
+      steps:[...(f?[f.line]:[]),...intro,reduce,...steps]};
+  }
+  if(t[0]==='imp'&&t[1][0]==='sub'&&t[2][0]==='sub'){
+    const [,l,r]=t[2];
+    let x=l,y=r;
+    const steps=[];
+    while(Array.isArray(x)&&x[0]===y[0]&&['cl','int'].includes(x[0])){
+      steps.push('apply '+(x[0]==='cl'?'kMono':'iMono')+' s');
+      x=x[1];y=y[1];
+    }
+    if(text(x)===text(t[1][1])&&text(y)===text(t[1][2]))
+      return {method:'monotone',steps:[...intro,reduce,'intro hsub',...steps,'exact hsub']};
+  }
+  if(t[0]==='sub'){
+    const [,l,r]=t,steps=[];
+    let x=l,y=r;
+    while(Array.isArray(x)&&x[0]==='int'){steps.push('replace hh := iSub s _ _ hh');x=x[1]}
+    while(Array.isArray(y)&&y[0]==='cl'){steps.push('apply kExt s');y=y[1]}
+    if(text(x)===text(y))return {method:'inclusion',steps:[...intro,reduce,'intro z hh',...steps,'exact hh']};
+  }
+  if(t[0]==='imp' && t[1][0]==='all' && t[2][0]==='same'){
+    const rule=t[2][1][0]==='int'?'iFull':'kEmpty';
+    return {method:'extreme',steps:[...intro,
+      'simp [holds, atom, denote, extend, update, initial, allowed, Value]',
+      'exact '+rule+' s _']};
+  }
+  if(t[0]==='iff'&&t[1][0]==='and'&&t[2][0]==='and')
+    return {method:'fixed',steps:[...intro,reduce,'exact and_congr (openFixed s _) (closedFixed s _)']};
+  if(t[0]==='iff'&&t[1][0]==='open')
+    return {method:'isolated',steps:[...intro,
+      'simp [holds, atom, denote, extend, update, initial, allowed, Value]',
+      'exact isolated s _']};
+  if(t[0]==='iff'&&t[1][0]==='in'&&t[2][0]==='not')
+    return {method:'dual',steps:[...intro,
+      'simp [holds, atom, dI, dK, dN, dV, extend, update, initial, allowed, Value, iDual]']};
+  if(t[0]==='iff'&&t[1][0]==='in'&&['cl','int'].includes(t[1][2][0]))
+    return {method:'neighborhood',steps:[...intro,
+      'simp [holds, atom, denote, extend, update, initial, allowed, Value] <;> grind']};
+  if(['same','sub','disj'].includes(t[0])){
+    // Search only. A failed normalization has no semantic status.
+    return {method:'normalize',steps:[...intro,reduce+' <;> first | solve | simp [iId, kId, iMeet, kJoin] <;> grind | simp [iDual, kId, kJoin] <;> grind | grind']};
+  }
+  if(b[0]==='all'&&b[2]==='F')
+    return {method:'library',steps:['first | exact (openUnion_valid s).2 | exact (coverDef_valid s).2 | exact (basis_valid s).2']};
+  return null;
+}
+function generate(left,right,index=0) {
+  if(!Number.isSafeInteger(index)||index<0)throw Error('Indice');
+  const a=parse(left),b=parse(right),proof=plan(a,b);
+  if(!proof)return null;
+  const name='result'+index;
+  const universal=!proof.bridge;
+  const source=[
+    'namespace Case'+index,
+    'def premise : Formula := '+syntax(a),
+    'def conclusion : Formula := '+syntax(b),
+    'theorem '+name+' : premise.text = '+JSON.stringify(text(a))+' ∧',
+    '    conclusion.text = '+JSON.stringify(text(b))+' ∧',
+    '    premise.ok (fun _ => none) = true ∧',
+    '    ∀ {X : Type u} (s : MDA.Space X), '+(universal?'':'satisfies s premise → ')+'satisfies s conclusion := by',
+    '  refine ⟨rfl, rfl, by decide, ?_⟩',
+    ...(universal?['  intro X s']:['  intro X s h','  have hp := h.2','  unfold premise at hp']),
+    '  refine ⟨by decide, ?_⟩',
+    '  unfold conclusion',
+    ...proof.steps.map(l=>'  '+l),
+    '#print axioms '+name,
+    'end Case'+index
+  ].join('\n');
+  return {left:text(a),right:text(b),universal,proof,source};
+}
+const header='import Discovery\nopen MDA.Core MDA.General MDA.Discovery\nuniverse u\n';
+module.exports={generate,header};

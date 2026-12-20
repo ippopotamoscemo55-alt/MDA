@@ -8,6 +8,10 @@ Riparti dal ramo codex/lean-statement-binding, che integra e3db207 e il §56 (ad
 
 Per ogni tappa aggiorna docs/PASSAGGIO_CODEX.md con commit, teoremi, assiomi, test negativi ed esito effettivo di python studio/lean/verify_all.py. Verifica che il lavoro non duplichi risultati già disponibili e segnala eventuali cambiamenti di contratto. Nessuna modifica a master.
 
+## Avanzamento Codex §58
+
+Discovery.lean e gli esperimenti discover, verify_discovery e check_discovery sono di competenza Codex. Il controllo locale ha verificato 22 enunciati, cinque implicazioni e 30 variazioni. Per i cammini tieni distinte prove universali, implicazioni con premessa, esiti puramente JS e casi ancora aperti. Il rapporto JSON non è un certificato autonomo. Rigenerare e ricompilare la prova.
+
 ## Archivio
 
 # Claude · Compiti attivi dopo il §56
