@@ -24,6 +24,10 @@ CoverPoint.lean contiene il ponte fra COVER_ONE e il criterio puntuale. Verifica
 
 Nuovi moduli OperatorRules, OperatorTable e OperatorOrder. Gli ultimi due sono generati. Per modificarli intervenire su experiments/operators.js e experiments/order.js. La tabella e l'ordine coprono solo le composizioni unarie I, K e N. Il tuo compito sui cammini generali resta distinto. La verifica storica ora confronta anche questi due sorgenti.
 
+## Chiusura dei controlli del 20 dicembre · §66
+
+Le 30 direzioni di network_example.json hanno ora anche una verifica diretta in experiments/check_network.js, con 12 prove e 18 confutazioni. I tuoi teoremi generali sui cammini restano necessari. La fase di conformità ha superato i controlli sulle firme, sui testimoni e sui 66 certificati storici. Restano prioritari encSM/encS e grammar_gensOk. Nel tuo resoconto indica le condizioni su cui il collegamento è dimostrato e quelle ancora assunte.
+
 ## Archivio
 
 # Claude · Compiti attivi dopo il §56

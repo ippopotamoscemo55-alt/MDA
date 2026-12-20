@@ -1956,3 +1956,16 @@ experiments/order.js usa esclusivamente riflessività, contrattività, estensivi
     node --test experiments/test_*.js studio/test_*.js
 
 Passati 79 test JS. verify_all.py controlla anche la rigenerazione dei due moduli. Il verificatore degli esperimenti usa gli stessi moduli per i confronti sub e same fra composizioni della stessa variabile. Il rapporto del corpus è stato rigenerato dopo il cambio di regola, mantenendo 22 leggi universali e 27 confutazioni.
+
+## 66. Controllo diretto della rete e verifica del 20 dicembre
+
+experiments/discover.js usa la verifica proposizionale di MDACheck come proposta quando le strategie specializzate non producono una traccia. Genera una regola su proposizioni arbitrarie e la applica alle sottoformule chiuse concrete, distinguendo gli atomi per testo canonico. Lean deve verificare sia la regola sia l'istanza. Il limite del generatore rimane nove atomi.
+
+    LEAN=lean node experiments/check_network.js
+    node --test studio/test_*.js experiments/test_*.js
+
+Sull'esempio del §55 vengono richieste tutte le 30 direzioni non riflessive. La rete di controllo ha budget JS di zero nodi e 30 controlli Lean espliciti. Dodici implicazioni dimostrate e diciotto confutate coincidono con l'esplorazione JS iniziale. Verificate anche due regole logiche su formule opache. Questo test diretto non costituisce una prova della correttezza generale della rete. Superati 80 test JS fra Studio ed esperimenti.
+
+Registro delle verifiche. La prima esecuzione storica ha compilato i moduli del §56 e si è interrotta per l'assenza di emit.js nella copia locale. Recuperato il file dal ramo, la fase conformance è terminata con codice 0. I sette sorgenti JS estratti sono risultati identici. Fra i controlli superati figurano 84 cammini, 3.089 stringhe di parsing, 12.000 esecuzioni sul consumo delle visite, 650 confronti, 686 valutazioni Core e 66 certificati di controesempio, con rifiuto dei controlli negativi. I nuovi moduli sono stati compilati durante lo sviluppo e con il verificatore dedicato. Per OperatorTable e OperatorOrder è stata controllata la rigenerazione byte per byte. Il controllo storico e i nuovi esperimenti sono stati eseguiti per fasi, senza una nuova esecuzione monolitica di tutti i moduli dopo l'ultima modifica.
+
+Prossimo lavoro. Valutare generalizzazioni su famiglie scelte prima di scrivere le regole, confrontare i costi con e senza memoria, quindi integrare in Studio i risultati e le relative dipendenze. I progetti di ricerca su altri linguaggi e operatori restano aperti.

@@ -107,3 +107,11 @@ test('larger witnesses force refinement before proof search',()=>{
   assert.deepEqual(history.map(h=>h.failures.length),[3,4,4,0]);
   assert.ok(history[2].failures.every(f=>f.n===3));
 });
+test('opaque logical rules keep quantified atoms distinct',()=>{
+  const p='(ex x X (eq x x))',q='(all A S (open A))';
+  const t=generate('(and '+p+' '+q+')',p);
+  assert.equal(t.proof.method,'propositional');
+  assert.equal(t.proof.cases,4);
+  assert.equal(t.universal,false);
+  assert.equal(generate('(or '+p+' '+q+')',p),null);
+});

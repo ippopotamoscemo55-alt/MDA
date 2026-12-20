@@ -142,9 +142,32 @@ function plan(a,b) {
     return {method:'library',steps:['first | exact (openUnion_valid s).2 | exact (coverDef_valid s).2 | exact (basis_valid s).2']};
   return null;
 }
+// Quantified subformulas are closed opaque propositions at this level.
+// The truth table proposes a rule. Lean proves it on arbitrary Props and
+// checks that its instantiation is definitionally the requested implication.
+function propositional(a,b){
+  const decision=require('../studio/checker')(engine).propositional(text(a),text(b));
+  if(!decision)return null;
+  const atoms=new Map(),symbols={and:'∧',or:'∨',iff:'↔',imp:'→'};
+  function prop(t){
+    if(t[0]==='not')return '(¬ '+prop(t[1])+')';
+    if(Object.hasOwn(symbols,t[0]))return '('+prop(t[1])+' '+symbols[t[0]]+' '+prop(t[2])+')';
+    const key=text(t);
+    if(!atoms.has(key))atoms.set(key,{name:'p'+atoms.size,term:syntax(t)});
+    return atoms.get(key).name;
+  }
+  const statement=prop(a)+' → '+prop(b);
+  const vars=[...atoms.values()];
+  const args=vars.map(p=>'(holds s (initial X) '+p.term+')').join(' ');
+  return {method:'propositional',bridge:'opaque',cases:decision.cases,steps:[
+    'have rule : ∀ ('+vars.map(p=>p.name).join(' ')+' : Prop), '+statement+' := by',
+    '  intros',
+    '  grind',
+    'exact rule '+args+' hp']};
+}
 function generate(left,right,index=0) {
   if(!Number.isSafeInteger(index)||index<0)throw Error('Indice');
-  const a=parse(left),b=parse(right),proof=plan(a,b);
+  const a=parse(left),b=parse(right),proof=plan(a,b)||propositional(a,b);
   if(!proof)return null;
   const name='result'+index;
   const universal=!proof.bridge;

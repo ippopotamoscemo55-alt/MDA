@@ -77,3 +77,9 @@ La distinzione riguarda operazioni considerate su tutti gli spazi e su tutti i s
     LEAN=lean node experiments/check_order.js
 
 Il primo comando restituisce le inclusioni dedotte e le dipendenze di ciascun arco. Una cella nulla significa solo che la ricerca deduttiva non ha trovato una prova. Il terzo comando richiede un controesempio Lean per ciascuna cella nulla e una prova Lean negli altri casi. In questo esperimento tutte le coppie sono decise. La [matrice con il diagramma di Hasse](../docs/ORDINE_OPERATORI.md) è generata da order_report.js.
+
+## Verifica diretta della rete di esempio
+
+    LEAN=lean node experiments/check_network.js
+
+Il controllo ricostruisce le 30 direzioni della rete a sei formule senza utilizzare le sue risposte come premesse. Le formule quantificate possono diventare atomi proposizionali opachi. Se la tavola di verità suggerisce una deduzione, Lean verifica la regola per proposizioni arbitrarie e controlla la sua applicazione agli enunciati concreti. Il confronto con la rete JS avviene soltanto dopo le verifiche.
