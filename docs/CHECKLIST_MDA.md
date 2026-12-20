@@ -1,6 +1,6 @@
 # MDA · Checklist generale della scoperta matematica
 
-Stato iniziale del 15 dicembre 2026, aggiornato al §56 del ramo [di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). La topologia è il primo banco di prova. Il criterio di avanzamento è la possibilità di riusare una capacità su nuove definizioni e teorie.
+Stato iniziale del 15 dicembre 2026, aggiornato al §61 del ramo [di sviluppo](https://github.com/ippopotamoscemo55-alt/MDA/tree/codex/lean-statement-binding). La topologia è il primo banco di prova. Il criterio di avanzamento è la possibilità di riusare una capacità su nuove definizioni e teorie.
 
 Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o sperimentale. Le altre caselle comprendono anche capacità da verificare sui rami concorrenti. Per chiudere una voce indicare nel MASTER codice, test riproducibili, limiti e ramo. Separare sempre fase sperimentale, integrazione in Studio e certificazione Lean.
 
@@ -83,7 +83,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 - [ ] Integrazione SAT/SMT
 - [ ] Famiglie infinite parametriche
 - [ ] Spiegazione strutturale del fallimento
-- [ ] Certificazione generale dei controesempi
+- [ ] ◐ Certificazione generale dei controesempi (§61, [audit del corpus](AUDIT_UNIVERSALITA.md))
 
 ## 6. Dimostrazioni
 
@@ -96,7 +96,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 - [ ] Prove dirette, per assurdo e per contrapposizione
 - [ ] Ricerca di invarianti
 - [ ] Generazione di lemmi intermedi sostanziali
-- [ ] Ricerca delle ipotesi minime
+- [ ] ◐ Ricerca delle ipotesi minime nei prefissi universali (§59)
 - [ ] Certificazione dalla formula alla prova
 - [ ] Dimostrazioni leggibili in linguaggio matematico
 
@@ -108,7 +108,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 - [ ] Proprietà intermedie fra definizioni
 - [ ] Ponti fra rami distanti
 - [ ] Schemi ricorrenti nelle prove
-- [ ] Astrazione degli schemi in lemmi
+- [ ] ◐ Astrazione degli schemi in lemmi e applicazione a esempi esclusi (§60)
 - [ ] Invenzione di definizioni utili
 - [ ] Teoremi, corollari e classificazioni generati dalla ricerca
 - [ ] Formulazione autonoma di problemi
@@ -126,7 +126,7 @@ Una casella spuntata indica un nucleo realizzato. ◐ indica lavoro parziale o s
 - [ ] Centralità matematica dei nodi
 - [ ] ◐ Connessioni mancanti
 - [ ] ◐ Versionamento e invalidazione dei risultati dipendenti
-- [ ] Memoria condivisa fra campagne
+- [ ] ◐ Memoria condivisa fra campagne della stessa esecuzione (§59)
 
 ## 9. Originalità e letteratura
 

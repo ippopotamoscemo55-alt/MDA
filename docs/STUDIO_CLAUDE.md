@@ -12,6 +12,10 @@ Per ogni tappa aggiorna docs/PASSAGGIO_CODEX.md con commit, teoremi, assiomi, te
 
 Discovery.lean e gli esperimenti discover, verify_discovery e check_discovery sono di competenza Codex. Il controllo locale ha verificato 22 enunciati, cinque implicazioni e 30 variazioni. Per i cammini tieni distinte prove universali, implicazioni con premessa, esiti puramente JS e casi ancora aperti. Il rapporto JSON non è un certificato autonomo. Rigenerare e ricompilare la prova.
 
+## Avanzamento Codex §§59–61
+
+Per la verifica della rete, matrix[i][j].leanQuery è solo un riferimento alla verifica diretta della coppia. Gli archi derivati non la ereditano. Il controesempio convergent-sequence espone solo la coppia verificata, lasciando null gli altri valori. Su 49 formule controllate per universalità, 22 leggi e 27 controesempi. LCONN è trattata da LocalConnection.lean. Evita modifiche concorrenti a questi moduli. Resta attivo il mandato iniziale.
+
 ## Archivio
 
 # Claude · Compiti attivi dopo il §56

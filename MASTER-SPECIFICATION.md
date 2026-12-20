@@ -1897,3 +1897,29 @@ experiments/discover.js sintetizza una traccia su AST validato. Il testo canonic
 Il JSON di ingresso ha forma {"campaigns":[{"questions":[{"left":"(all x X (eq x x))","right":"(all A S (sub A (cl A)))"}]}]}. Solo CLI locale. Si ricompilano da sorgente Core, Separation, Cofinite, General e Discovery in una cartella temporanea. Le campagne della stessa invocazione condividono prove identiche per sorgente, senza leggere verdetti importati. Il rapporto conserva versione, dipendenze, impronte, indice nel lotto e assiomi. Una compilazione fallita viene divisa per isolare la causa. unsupported e unverified non implicano falsità. Il verificatore accetta soltanto i resoconti per il teorema atteso con assiomi standard propext, Quot.sound, Classical.choice o loro sottoinsiemi. Presuppone fidati eseguibile Lean e moduli del repository.
 
 Controlli su Lean 4.19.0 e Node 24.24. Passati 30 test JS. Verificati 22 enunciati del corpus selezionati per operatore (tre riusano teoremi di General), cinque implicazioni e 30 variazioni su cinque termini, non un campione casuale. Il secondo passaggio sui 22 enunciati in ordine inverso ha richiesto zero nuove compilazioni. Nel lotto misto una falsa identità fra interno e chiusura resta unverified, una formula non trattata resta unsupported, una vera è verificata. La prova di 5→4 dell'esempio §55 è indipendente dall'enumerazione di §56. Questo non certifica l'intera procedura cardinality.
+
+## 59. Confutazioni, rete e ipotesi minime
+
+Il verificatore locale con countermodels=true cerca prima un controesempio su spazi da zero a tre punti. MDACheck e Transfer.reject ne verificano il significato. Un tentativo fallito lascia aperta la questione. network.js --lean riceve {"campaigns":[{"formulas":[...],"queries":[[0,1]],"budget":100,"leanBudget":1}]}. Sono richieste coppie esplicite, senza rounds. leanBudget limita il numero di richieste formali, indipendentemente dal budget JS. Un arco derivato per transizione o un modello riutilizzato su un'altra coppia non ereditano il marchio di verifica diretta leanQuery. Due reti in ordine inverso hanno condiviso tre risultati nella medesima esecuzione. Il rapporto salvato non viene accettato come prova.
+
+repair.js varia da uno a quattro quantificatori universali su S nel prefisso. Ciascuno può restare su S o restringersi a O o C. La minimalità è per inclusione delle restrizioni nel prodotto di questi ordini. Ogni indebolimento immediato ha un modello contrario verificato, che smentisce anche ogni ulteriore indebolimento. Non si postula minimalità fra ipotesi di altre forme. Su repair_example.json, 45 casi, 7 verificati e 38 confutati. Le cinque restrizioni minime sono OO, CC, SC, OC, CC.
+
+## 60. Astrazione, riparazione e applicazione
+
+abstract.js generalizza alberi con uno stesso predicato fra insiemi e prefisso universale su S. Mantiene gli operatori comuni e sostituisce ogni vettore di termini discordanti o variabili con un parametro condiviso fra le occorrenze. L'anti-unificazione è sintattica. I dati heldOut non partecipano alla costruzione né alla scelta della restrizione. Un candidato confutato può essere ristretto dal §59. L'applicazione deve provare le condizioni di dominio per tutti gli esempi iniziali. Le nuove istanze sono dimostrate in Lean applicando il lemma generato agli argomenti, con controllo del testo canonico. Un mancato abbinamento o una condizione non provata non sono confutazioni.
+
+Esperimenti su leggi note. Dai due casi di idempotenza della chiusura si ottiene il lemma generale, verificato su due ulteriori istanze con un controllo negativo. Dalle due famiglie su interno e chiusura emergono generalizzazioni false, confutate su due punti. Le restrizioni O e C rispettivamente permettono di provare le versioni corrette e una nuova istanza per ciascuna. Le regole di prova di §58 conoscono queste leggi. Non si misura originalità.
+
+## 61. Audit del corpus e connessione locale
+
+[Tabella dei risultati](docs/AUDIT_UNIVERSALITA.md). Su 49 enunciati, 22 universali e 27 con controesempio. Di questi ultimi 26 hanno un modello finito verificato e uno ha richiesto il nuovo modello infinito. LocalConnection.lean lega la formula LCONN alla semantica, dimostra la connessione locale in presenza di minimi intorni aperti e costruisce questi intorni su ogni tipo coperto da una lista finita. Su ℕ ogni insieme che non contiene 0 è aperto, mentre gli aperti contenenti 0 contengono una coda. Ogni intorno aperto di 0 contiene un punto positivo isolato separabile dal resto. La costruzione di questo modello è manuale e il suo riuso automatico è riservato alla formula controllata. Per COVER_ONE la prima refutazione usa il vuoto. Imponendo non vuotezza è stato verificato anche il discreto su due punti.
+
+Riproduzione dalla radice con Node 24 e Lean 4.19.0.
+
+    LEAN=lean node experiments/verify_all.js
+    LEAN=lean node experiments/repair.js < experiments/repair_example.json
+    LEAN=lean node experiments/abstract.js < experiments/abstract_example.json
+    LEAN=lean node experiments/abstract.js < experiments/refine_example.json
+    LEAN=lean node experiments/audit_report.js
+
+Il controllo sperimentale ha superato 35 test JS e i tre gruppi di prove. Il rapporto del corpus è rigenerabile separatamente. La semantica verificata riguarda il testo canonico, non il confronto bibliografico. Le procedure sono locali, esterne all'interfaccia HTML.

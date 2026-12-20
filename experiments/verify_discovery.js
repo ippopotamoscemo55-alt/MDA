@@ -13,7 +13,11 @@ function audit(log,id) {
   const axioms=match[1]?match[1].split(', '):[];
   return axioms.every(a=>['propext','Quot.sound','Classical.choice'].includes(a))?axioms:null;
 }
-function withVerifier(callback) {
+function withVerifier(callback,{countermodels=false}={}) {
+  const prelude=(countermodels?'import Transfer\nimport LocalConnection\n':'')+header;
+  const dependenciesToBuild=countermodels?
+    [...modules,'Masks','Families','Extensional','Encoding','Transfer','LocalConnection']:modules;
+  const refute=require('./counterproof');
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'mda-discovery-'));
   const lean=process.env.LEAN||'lean';
   const dependencies={},cache=new Map();
@@ -26,7 +30,7 @@ function withVerifier(callback) {
   try {
     const version=invoke(['--version']).log.trim();
     if(!/^Lean \(version 4\.19\.0,/.test(version))throw Error('Richiesto Lean 4.19.0');
-    for(const name of modules) {
+    for(const name of dependenciesToBuild) {
       const file=name+'.lean',source=fs.readFileSync(path.join(root,file));
       dependencies[file]=hash(source);
       fs.writeFileSync(path.join(work,file),source);
@@ -38,10 +42,10 @@ function withVerifier(callback) {
       const results=[],unique=new Map();
       const stats={proposed:0,compiled:0,batches:0,reused:0};
       for(const {left,right} of questions){
-        const q=generate(left,right);
+        const q=(countermodels && refute(left,right)) || generate(left,right);
         if(!q){results.push({left,right,status:'unsupported'});continue}
         stats.proposed++;
-        const key=hash(header+q.source);
+        const key=hash(prelude+q.source);
         if(cache.has(key)){
           stats.reused++;
           results.push(structuredClone(cache.get(key)));
@@ -55,8 +59,8 @@ function withVerifier(callback) {
       function verify(batch) {
         if(!batch.length)return;
         stats.batches++;
-        const generated=batch.map(({q},i)=>generate(q.left,q.right,i));
-        const source=header+generated.map(x=>x.source).join('\n')+'\n';
+        const generated=batch.map(({q},i)=>(q.witness?refute:generate)(q.left,q.right,i));
+        const source=prelude+generated.map(x=>x.source).join('\n')+'\n';
         fs.writeFileSync(path.join(work,'Batch.lean'),source);
         const {ok,log}=invoke(['Batch.lean']);
         const ax=generated.map((_,i)=>audit(log,i));
@@ -67,7 +71,7 @@ function withVerifier(callback) {
         }
         batch.forEach(({q,key,slots},i)=>{
           const {source:_,...info}=q;
-          const result={...info,key,status:accepted?'lean-verified':'unverified'};
+          const result={...info,key,status:accepted?(q.witness?'lean-refuted':'lean-verified'):'unverified'};
           if(accepted){
             result.axioms=ax[i];
             result.batch=hash(source);
@@ -82,12 +86,27 @@ function withVerifier(callback) {
       for(let i=0;i<jobs.length;i+=24)verify(jobs.slice(i,i+24));
       return {version,dependencies:{...dependencies},stats,results};
     }
-    return callback(run);
+    function learn(input,restriction) {
+      const {template,candidate,matches,trainingCount}=require('./abstract').propose(input,restriction);
+      const result={version,dependencies:{...dependencies},template,trainingCount,
+        matches:matches.map(({script,...entry})=>entry),status:'unsupported'};
+      if(!candidate?.universal)return result;
+      const scripts=matches.filter(m=>m.script);
+      const source=[prelude,candidate.source,...scripts.map(m=>m.script),''].join('\n');
+      fs.writeFileSync(path.join(work,'Learn.lean'),source);
+      const {ok,log}=invoke(['Learn.lean']);
+      const axioms=[0,...scripts.map(m=>m.id)].map(i=>audit(log,i));
+      if(!ok||!axioms.every(Boolean))
+        return {...result,status:'unverified',diagnostic:log.slice(0,1000)};
+      return {...result,status:'lean-verified',axioms,batch:hash(source),
+        verifiedInstances:scripts.map(m=>m.id)};
+    }
+    return callback(run,learn);
   } finally {fs.rmSync(work,{recursive:true,force:true})}
 }
 module.exports={withVerifier,audit};
 if(require.main===module){
   const input=JSON.parse(fs.readFileSync(0,'utf8'));
-  const output=withVerifier(run=>input.campaigns.map(c=>run(c.questions)));
+  const output=withVerifier(run=>input.campaigns.map(c=>run(c.questions)),{countermodels:input.countermodels===true});
   console.log(JSON.stringify(output,null,2));
 }

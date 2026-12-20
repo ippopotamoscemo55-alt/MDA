@@ -1,0 +1,7 @@
+[
+  "(all A S (all B S (open (meet A B))))",
+  "(all A S (all B S (closed (join A B))))",
+  "(all A S (all B S (open (meet (int A) (neg B)))))",
+  "(all A S (all B S (closed (meet (neg A) B))))",
+  "(all A S (all B S (open (join (neg A) (neg B)))))"
+]

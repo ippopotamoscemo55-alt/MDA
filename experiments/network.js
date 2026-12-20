@@ -3,7 +3,9 @@
 const run=require('./lemma_queue');
 const checker=require('../studio/checker')(require('../studio/engine')(require('../studio/spaces.json')));
 const symbolic=require('./point_types');
-function network({formulas,queries,size=3,exact=true,budget}) {
+function network(input) {return build(input)}
+// The verifier is passed only by the local driver. No JSON field can supply verdicts.
+function build({formulas,queries,size=3,exact=true,budget},verify) {
   if(!Array.isArray(formulas)||!Array.isArray(queries)) throw Error('Liste attese');
   const profiles=formulas.map(s=>symbolic.profile(s)); // also validates outside the fragment
   const n=formulas.length, ids=Array.from({length:n},(_,i)=>i);
@@ -13,18 +15,26 @@ function network({formulas,queries,size=3,exact=true,budget}) {
     return {left:formulas[pair[0]],right:formulas[pair[1]]};
   });
   const campaign=run({questions,size,exact,budget});
+  const formal=verify?.(questions);
   const edges=ids.map(()=>[]), models=[], seen=new Set(), pending=[];
   campaign.roots.forEach((root,k)=>{
     const [a,b]=queries[k];
-    if(root.status==='proved') edges[a].push({to:b,query:k});
-    else if(root.status==='refuted') {
+    const cert=formal?.results[k];
+    const yes=cert?.status==='lean-verified', no=cert?.status==='lean-refuted';
+    if((yes&&root.status==='refuted')||(no&&root.status==='proved'))
+      throw Error('Disaccordo fra ricerca JS e Lean alla domanda '+k);
+    if(yes||root.status==='proved') edges[a].push({to:b,query:k});
+    else if(no||root.status==='refuted') {
       const node=campaign.nodes[root.source];
-      const world=node.world??{kind:'finite',witness:node.witness};
-      const key=JSON.stringify(world.witness??world);
+      const sequence=no&&cert.witness.kind==='convergent-sequence';
+      const world=sequence?cert.witness:no?{kind:'finite',witness:cert.witness}:
+        node.world??{kind:'finite',witness:node.witness};
+      const key=JSON.stringify(sequence?[world,a,b]:world.witness??world);
       if(seen.has(key)) return;
       seen.add(key);
       const evalAt=world.kind==='finite'?checker.arena(world.witness):null;
       const values=formulas.map((f,i)=>{
+        if(sequence)return i===a?true:i===b?false:null;
         if(!evalAt) return profiles[i]?.includes(world.mask)??null;
         try {return evalAt(f,{left:500000})}
         catch(e) {
@@ -87,7 +97,15 @@ function network({formulas,queries,size=3,exact=true,budget}) {
     agenda.push({a,b,gain,reverseKnown:matrix[b][a].status!=='open'});
   }
   agenda.sort((x,y)=>y.gain-x.gain||Number(y.reverseKnown)-Number(x.reverseKnown));
-  return {formulas,queries,campaign,models,matrix,classes,covers,pairs,pending,agenda};
+  // Mark only direct checks. Neither path composition nor witness reuse is
+  // a Lean theorem about a new pair until checked separately.
+  if(formal)formal.results.forEach((result,k)=>{
+    if(!['lean-refuted','lean-verified'].includes(result.status))return;
+    const [a,b]=queries[k];
+    matrix[a][b].leanQuery=k;
+  });
+  return {formulas,queries,campaign,models,matrix,classes,covers,pairs,pending,agenda,
+    ...(formal?{formal}:{})};
 }
 // Budget is global. FIFO guarantees that appending a question preserves the
 // existing prefix of attempted nodes. Earlier work is replayed on each round.
@@ -114,4 +132,20 @@ function explore(input) {
 }
 module.exports=network;
 module.exports.explore=explore;
-if(require.main===module) console.log(JSON.stringify(explore(JSON.parse(require('node:fs').readFileSync(0,'utf8'))),null,2));
+// Formal mode checks the explicit queries, independently of the JS node budget.
+// To bound the formal work require a separate limit for every campaign.
+function certify(campaigns) {
+  for(const c of campaigns){
+    if(!Number.isSafeInteger(c.leanBudget)||c.leanBudget<c.queries.length)
+      throw Error('leanBudget deve coprire tutte le domande esplicite');
+    if(c.rounds)throw Error('Per la verifica usare le domande esplicite dopo explore');
+  }
+  return require('./verify_discovery').withVerifier(
+    verify=>campaigns.map(c=>build(c,verify)),{countermodels:true});
+}
+module.exports.certify=certify;
+if(require.main===module){
+  const input=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+  const output=process.argv.includes('--lean')?certify(input.campaigns):explore(input);
+  console.log(JSON.stringify(output,null,2));
+}

@@ -1,0 +1,10 @@
+{
+  "training": [
+    "(all A S (same (int (int A)) (int A)))",
+    "(all A S (all B S (same (int (meet (int A) (int B))) (meet (int A) (int B)))))"
+  ],
+  "heldOut": [
+    "(all A S (same (int (neg (cl A))) (neg (cl A))))",
+    "(all A S (same (int A) A))"
+  ]
+}

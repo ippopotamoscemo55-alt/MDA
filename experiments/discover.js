@@ -99,6 +99,19 @@ function plan(a,b) {
   if(t[0]==='iff'&&t[1][0]==='in'&&['cl','int'].includes(t[1][2][0]))
     return {method:'neighborhood',steps:[...intro,
       'simp [holds, atom, denote, extend, update, initial, allowed, Value] <;> grind']};
+  if(t[0]==='same'){
+    for(const reverse of [false,true]){
+      const x=t[reverse?2:1],y=t[reverse?1:2];
+      if(!Array.isArray(x)||typeof y!=='string'||x[1]!==y)continue;
+      const c=context.get(y);
+      const fixed=x[0]==='int'&&c?.dom==='O'?'openFixed':
+        x[0]==='cl'&&c?.dom==='C'?'closedFixed':null;
+      if(fixed){
+        const lemma='(('+fixed+' s _).mp '+c.proof+' z)';
+        return {method:'fixed-binder',steps:[...intro,reduce,'intro z','exact '+lemma+(reverse?'':'.symm')]};
+      }
+    }
+  }
   if(['same','sub','disj'].includes(t[0])){
     // Search only. A failed normalization has no semantic status.
     return {method:'normalize',steps:[...intro,reduce+' <;> first | solve | simp [iId, kId, iMeet, kJoin] <;> grind | simp [iDual, kId, kJoin] <;> grind | grind']};

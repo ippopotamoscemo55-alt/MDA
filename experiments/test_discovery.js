@@ -29,3 +29,41 @@ test('missing report, sorry, unknown axioms and wrong index fail closed',()=>{
   for(const s of ['',ok+'\nsorry',ok.replace('propext','untrusted'),ok.replace('Case4','Case2')])
     assert.equal(audit(s,4),null);
 });
+test('repair lattice has a parent for each restricted variable',()=>{
+  const {variants}=require('./repair');
+  const {variables,out}=variants(require('./repair_example.json')[0]);
+  assert.deepEqual(variables,['A','B']);
+  assert.equal(out.length,9);
+  assert.deepEqual(out.find(n=>n.key==='OC').parents,['SC','OS']);
+  assert.throws(()=>variants('(all x X (eq x x))'));
+});
+test('network ignores external formal labels and enforces the separate budget',()=>{
+  const network=require('./network');
+  const c={formulas:[seeds[0].left,seeds[0].right],queries:[[0,1]],budget:0,
+    formal:{results:[{status:'lean-verified'}]}};
+  assert.equal(network(c).matrix[0][1].status,'open');
+  assert.throws(()=>network.certify([c]),/leanBudget/);
+});
+test('anti-unification preserves repeated arguments and excludes a mismatch',()=>{
+  const {abstract,match}=require('./abstract');
+  const {training,heldOut}=require('./abstract_example.json');
+  const t=abstract(training);
+  assert.equal(t,'(all P0 S (same (cl (cl P0)) (cl P0)))');
+  assert.deepEqual(match(t,heldOut[1]),['W']);
+  assert.equal(match(t,heldOut[2]),null);
+  assert.throws(()=>abstract([training[0]]));
+  assert.throws(()=>abstract([training[0],'(all A O (open A))']));
+});
+test('anti-unification can infer two independent parameters',()=>{
+  const {abstract}=require('./abstract');
+  const t=abstract(['(all A S (all B S (same (meet A B) (meet B A))))',
+    '(all U S (all V S (same (meet (cl U) (int V)) (meet (int V) (cl U)))))']);
+  assert.equal(t,'(all P0 S (all P1 S (same (meet P0 P1) (meet P1 P0))))');
+});
+test('a syntactic match alone cannot discharge an open domain',()=>{
+  const {propose}=require('./abstract');
+  const r=propose(require('./refine_example.json'),'O');
+  assert.ok(r.matches[3].matched);
+  assert.ok(!r.matches[3].script);
+  assert.equal(r.matches[3].missing,'(all A S (open A))');
+});
