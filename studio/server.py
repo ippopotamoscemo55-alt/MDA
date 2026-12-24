@@ -1,4 +1,5 @@
 """MDA Studio. Single-user HTTP UI, local history and bounded background work."""
+from contextlib import closing, contextmanager
 import json
 import os
 import re
@@ -21,8 +22,11 @@ LOCK = threading.Lock()
 ACTIVE = {}
 
 
+@contextmanager
 def db():
-    return sqlite3.connect(DB, timeout=10)
+    # SQLite gestisce la transazione, closing rilascia anche il file su Windows.
+    with closing(sqlite3.connect(DB, timeout=10)) as conn, conn:
+        yield conn
 
 
 def save(job):

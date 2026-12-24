@@ -22,7 +22,7 @@ try{
  const p=require('node:child_process').spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:90000,maxBuffer:4*1024*1024});
  if(p.error)throw p.error;
  if(p.status!==0)throw Error((p.stdout+p.stderr).slice(0,600));
- const rows=p.stdout.trim().split('\n');
+ const rows=p.stdout.trim().split(/\r?\n/);
  assert.equal(rows.length,expected.length);
  rows.forEach((s,i)=>assert.deepEqual(s.split(':').map(x=>JSON.parse(x)),expected[i],'Model '+i));
  console.log('NeighborhoodFold:',rows.length,'valid models,',subsets,'interiors,',families,'unions')

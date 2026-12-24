@@ -1969,3 +1969,14 @@ Sull'esempio del §55 vengono richieste tutte le 30 direzioni non riflessive. La
 Registro delle verifiche. La prima esecuzione storica ha compilato i moduli del §56 e si è interrotta per l'assenza di emit.js nella copia locale. Recuperato il file dal ramo, la fase conformance è terminata con codice 0. I sette sorgenti JS estratti sono risultati identici. Fra i controlli superati figurano 84 cammini, 3.089 stringhe di parsing, 12.000 esecuzioni sul consumo delle visite, 650 confronti, 686 valutazioni Core e 66 certificati di controesempio, con rifiuto dei controlli negativi. I nuovi moduli sono stati compilati durante lo sviluppo e con il verificatore dedicato. Per OperatorTable e OperatorOrder è stata controllata la rigenerazione byte per byte. Il controllo storico e i nuovi esperimenti sono stati eseguiti per fasi, senza una nuova esecuzione monolitica di tutti i moduli dopo l'ultima modifica.
 
 Prossimo lavoro. Valutare generalizzazioni su famiglie scelte prima di scrivere le regole, confrontare i costi con e senza memoria, quindi integrare in Studio i risultati e le relative dipendenze. I progetti di ricerca su altri linguaggi e operatori restano aperti.
+
+## 67. Chiusura delle connessioni SQLite su Windows
+
+Il 24 dicembre 2026 il test locale sul Lenovo ha superato i controlli Lean ma ha restituito WinError 32 durante la rimozione di runs.sqlite3 nella directory temporanea. Il server di prova usa una porta assegnata dal sistema e una propria directory. Il gestore di contesto della connessione SQLite termina la transazione senza garantire la chiusura del file. Ora db() chiude la connessione dopo il commit o il rollback. Il risultato finale del test viene stampato solo dopo la pulizia.
+
+Eseguire dalla radice con Python 3.12 e Lean 4.19.0
+
+    python -X utf8 studio/check_sqlite_close.py
+    python -X utf8 studio/check_local_lean.py
+
+Il primo test fallisce sul codice precedente e passa su Linux dopo la modifica, anche mantenendo riferimenti alle connessioni. Rimane da verificare la rimozione del file sul Lenovo.

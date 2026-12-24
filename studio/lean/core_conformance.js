@@ -30,7 +30,7 @@ try{
  const p=spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:90000});
  if(p.error)throw p.error;
  if(p.status!==0||p.stdout.includes('sorry'))throw Error((p.stdout+p.stderr).slice(0,800));
- const actual=p.stdout.split('\n').filter(l=>l.startsWith('bits ')).map(l=>l.slice(5));
+ const actual=p.stdout.split(/\r?\n/).filter(l=>l.startsWith('bits ')).map(l=>l.slice(5));
  require('node:assert/strict').deepEqual(actual,expected);
  console.log('Core:',cases.length,'statements,',cases.length*actual.length,'evaluations, 3 invalid scopes rejected')
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

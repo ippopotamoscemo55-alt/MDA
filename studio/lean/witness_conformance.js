@@ -51,7 +51,7 @@ try{
  const r=spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:600000,maxBuffer:1<<26});
  if(r.error)throw r.error;
  assert.equal(r.status,0,(r.stdout+r.stderr).slice(0,1500));
- const got=r.stdout.trim().split('\n');
+ const got=r.stdout.trim().split(/\r?\n/);
  assert.equal(got.length,cases.length);
  cases.forEach((c,i)=>assert.equal(got[i],c.js,'testimone '+i));
  console.log('Witness:',cases.length,'refuted rows, extracted witness agrees with engine.js and decodes to the model at the first counterexample index;',

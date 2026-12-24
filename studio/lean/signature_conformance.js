@@ -51,6 +51,6 @@ try{
  const r=spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:180000});
  if(r.error)throw r.error;
  assert.equal(r.status,0,(r.stdout+r.stderr).slice(-600));
- assert.equal(r.stdout.split('\n').filter(l=>l==='ok').length,groups*formulas.length,r.stdout.match(/bad .*/g)?.join(','));
+ assert.equal(r.stdout.split(/\r?\n/).filter(l=>l==='ok').length,groups*formulas.length,r.stdout.match(/bad .*/g)?.join(','));
  console.log('Signature:',cases,'runs,',partial,'partial,',groups*formulas.length,'exact thresholds,',extracted,'extracted scans')
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

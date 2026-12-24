@@ -48,6 +48,6 @@ try{
  const p=require('node:child_process').spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:90000});
  if(p.error)throw p.error;
  if(p.status!==0)throw Error((p.stdout+p.stderr).slice(0,600));
- assert.equal(p.stdout.trim().split('\n').filter(s=>s==='ok').length,groups);
+ assert.equal(p.stdout.trim().split(/\r?\n/).filter(s=>s==='ok').length,groups);
  console.log('Budget:',count,'evaluations matched at cost-1, cost, cost+1')
 }finally{fs.rmSync(dir,{recursive:true,force:true})}

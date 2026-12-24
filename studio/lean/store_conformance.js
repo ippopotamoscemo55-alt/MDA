@@ -67,7 +67,7 @@ try{
  const p=require('node:child_process').spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:90000});
  if(p.error)throw p.error;
  if(p.status!==0)throw Error((p.stdout+p.stderr).slice(0,650));
- const actual=p.stdout.trim().split('\n');
+ const actual=p.stdout.trim().split(/\r?\n/);
  assert.equal(actual.length,expected.length);
  expected.forEach((v,i)=>assert.equal(actual[i],v,'Differing state at row '+i));
  console.log('Store:',expected.length,'matching states,',expected.filter(x=>x.startsWith('?')).length,'exhaustions')

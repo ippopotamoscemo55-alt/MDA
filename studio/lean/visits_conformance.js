@@ -37,7 +37,7 @@ try{
  if(p.error)throw p.error;
  const out=p.stdout+p.stderr;
  if(p.status!==0||out.includes('sorry'))throw Error(out.slice(0,1500));
- const actual=p.stdout.split('\n').filter(l=>l.startsWith('r ')).map(l=>l.slice(2));
+ const actual=p.stdout.split(/\r?\n/).filter(l=>l.startsWith('r ')).map(l=>l.slice(2));
  assert.equal(actual.length,expected.length);
  const bad=actual.findIndex((r,i)=>r!==expected[i]);
  assert.equal(bad,-1,'first mismatch at '+bad+': lean '+actual[bad]+' js '+expected[bad]);

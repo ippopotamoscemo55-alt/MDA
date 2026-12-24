@@ -1,3 +1,7 @@
+## Aggiornamento del 24 dicembre 2026 · SQLite
+
+Per il §67 eseguire `python -X utf8 studio/check_sqlite_close.py` prima di `python -X utf8 studio/check_local_lean.py`. Il primo ha confermato su Linux la chiusura dopo commit e rollback. Sul Lenovo occorre confermare che il test integrato termini con codice zero dopo la rimozione del database temporaneo.
+
 # Claude · Consegna del 20 dicembre 2026
 
 Riparti dal ramo codex/lean-statement-binding, che integra e3db207 e il §56 (adc6b0444). Confrontalo col tuo ramo prima di intervenire. Mantieni i tuoi commit separati. Codex segue l'automazione delle prove su insiemi, interno e chiusura, il riuso e la verifica delle campagne. Lascia a Codex Discovery.lean e gli esperimenti JS.

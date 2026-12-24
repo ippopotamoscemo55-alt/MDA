@@ -26,7 +26,7 @@ try{
   const name='SigA'+i;
   fs.writeFileSync(path.join(dir,name+'.lean'),r.stdout.replaceAll('MDA.SignatureJs','MDA.'+name));
   const c=spawnSync(process.env.LEAN||'lean',[name+'.lean','-o',name+'.olean'],{cwd:dir,encoding:'utf8',
-   env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(':')}});
+   env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(path.delimiter)}});
   assert.equal(c.status,0,c.stdout+c.stderr);
   mods.push(name);
   if(a===3000000){
@@ -36,7 +36,7 @@ try{
    t=t.replace('def signature (j_pool','def signature (n0 : Nat) (j_pool').replace('setLeft (3000000)','setLeft (Int.ofNat n0)');
    fs.writeFileSync(path.join(dir,'SigP.lean'),t);
    const c2=spawnSync(process.env.LEAN||'lean',['SigP.lean','-o','SigP.olean'],{cwd:dir,encoding:'utf8',
-    env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(':')}});
+    env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(path.delimiter)}});
    assert.equal(c2.status,0,c2.stdout+c2.stderr);
   }
  }
@@ -84,10 +84,10 @@ try{
  const file=path.join(dir,'SigChecks.lean');
  fs.writeFileSync(file,code.join('\n'));
  const r=spawnSync(process.env.LEAN||'lean',[file],{encoding:'utf8',timeout:900000,maxBuffer:1<<26,
-  env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(':')}});
+  env:{...process.env,LEAN_PATH:[dir,process.env.LEAN_PATH].filter(Boolean).join(path.delimiter)}});
  if(r.error)throw r.error;
  assert.equal(r.status,0,(r.stdout+r.stderr).slice(0,1500));
- const got=r.stdout.split('\n').filter(l=>l).map(l=>l.startsWith('@')?l.slice(1):l);
+ const got=r.stdout.split(/\r?\n/).filter(l=>l).map(l=>l.startsWith('@')?l.slice(1):l);
  assert.equal(got.length,checks.length);
  const diff=checks.map((c,i)=>[c,got[i]]).filter(([c,g])=>c[0]!==g);
  if(diff.length)throw Error(diff.length+' differenze, prima: atteso '+Q(diff[0][0][0])+', Lean '+Q(diff[0][1])+' in '+diff[0][0][1].slice(0,200));

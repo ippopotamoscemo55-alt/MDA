@@ -102,4 +102,4 @@ with tempfile.TemporaryDirectory() as home:
     from subprocess import TimeoutExpired
     with patch('lean_service.check_source',side_effect=TimeoutExpired('lean',25)):
         assert verify_request(value)['status']=='timeout'
-    print("Local Lean OK, finite and infinite, cache and negative controls")
+print("Local Lean OK, finite and infinite, cache and negative controls")
