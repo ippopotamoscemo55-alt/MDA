@@ -52,6 +52,8 @@ function leanTerm(t){
     if(!/^[A-Za-z][A-Za-z0-9_]*$/.test(t))throw Error('Nome');
     return '(.var '+JSON.stringify(t)+')';
   }
+  if(Array.isArray(t)&&t.length===2&&['sing','@union'].includes(t[0])&&typeof t[1]==='string'&&/^[A-Za-z][A-Za-z0-9_]*$/.test(t[1]))
+    return '(.'+(t[0]==='sing'?'sing':'unionF')+' '+JSON.stringify(t[1])+')';
   if(!Array.isArray(t)||!['neg','int','cl','meet','join'].includes(t[0]))throw Error('Termine');
   return '(.'+(t[0]==='int'?'interior':t[0])+' '+t.slice(1).map(leanTerm).join(' ')+')';
 }
@@ -100,7 +102,7 @@ function benchmark(){
     return {...plan,direct:solve(target).status};
   });
 }
-module.exports={parse,match,catalogue,find,instance,benchmark};
+module.exports={leanTerm,parse,match,catalogue,find,instance,benchmark};
 
 // An archived theorem is a hint. If its fresh compilation fails, try direct search.
 function route(targets,verify,bank){

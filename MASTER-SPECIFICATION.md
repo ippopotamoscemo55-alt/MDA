@@ -1986,6 +1986,38 @@ Controllo su Linux con Node 24.24.0 e Lean 4.19.0. Superati 94 test JS. Eseguite
 
 Il quaderno conserva esempi e schemi grezzi, che possono essere falsi senza restrizioni. Non usare book.entries come teoremi. Il verificatore ricostruisce le ipotesi e ricompila le istanze. La matrice distingue memoryQuery da leanQuery e dai cammini indiretti. La nuova impronta comprende cofinite_proof.js. Ricreare le memorie precedenti dai gruppi di esempi. Restano aperti il confronto a parità di costo, i predicati con più variabili indipendenti in fase di selezione e l'integrazione in Studio.
 
+## §66 decies · Riuso di leggi sotto quantificatori
+
+Quando il termine sostitutivo contiene un nome già legato nel corpo,
+la sostituzione diretta può cambiarne il significato. In Lean 4.19,
+`Alpha.invariant` dimostra nei due versi la conservazione di
+`General.satisfies` per ogni rinomina iniettiva uniforme, su portatori
+arbitrari, anche vuoti o infiniti. Per formule aperte occorre trasportare
+l'assegnazione e il contesto, come precisano `formulas` e `formulaOk`.
+
+`Alpha.applyLaw` rinomina il corpo e le chiavi della sostituzione,
+lasciando intatti i termini del contesto di arrivo. Il prefisso contiene
+una Z in più della lunghezza massima dei nomi riservati. `vacant` prova
+che i nomi prodotti sono liberi nel contesto. `sound` trasferisce una
+legge dimostrata se il controllo di `ParallelSubst` accetta il risultato.
+L'implicazione inversa per la specializzazione non è garantita.
+
+In `experiments/alpha.js`, `specialize('(all A S (ex B S (same A B)))',
+[['B','S']], ['B'])` produce `(all B S (ex ZZB S (same B ZZB)))` e
+il certificato condizionale Lean. Le sostituzioni riguardano il prefisso
+universale S, mentre i quantificatori interni possono avere tutte e cinque
+le sorte. La scelta dei termini resta al chiamante. Il generatore non
+modifica la coda delle campagne e non classifica la premessa come provata.
+
+Controlli eseguiti su Linux a partire da e1f0959. Compilati da zero Core,
+Separation, Cofinite, General, Substitution, ParallelSubst e Alpha con
+`lean -j1`. Con LEAN_PATH sulla directory degli olean e MDA_ALPHA_LEAN
+sull'eseguibile Lean, `node --test studio/test_*.js experiments/test_*.js`
+ha superato 123 test. Cinque trasferimenti accettati e un riferimento
+alterato respinto. Integrati modulo e test in `studio/lean/verify_all.py`,
+senza rieseguire l'intera verifica. Resta da automatizzare la scelta
+delle istanze quantificate nelle campagne.
+
 ## §66 novies · Prosecuzione oltre la prima coda
 
 Dopo le quindici configurazioni iniziali, la coda seleziona le coppie
