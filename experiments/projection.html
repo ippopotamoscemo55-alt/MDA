@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA · Il limite delle ipotesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153333;background:#f8f6ef;font:16px/1.53 system-ui}main,header>div{max-width:1060px;margin:auto;padding:26px clamp(16px,4vw,48px)}
+header{background:#123639;color:#fffbed;border-bottom:5px solid #e7a74f}header p{color:#d7e8df}header small{color:#ffc474}small{font:700 12px monospace;letter-spacing:.08em;color:#277266}h1,h2,h3{font:normal 48px/1.08 Georgia;margin:15px 0;letter-spacing:-.03em}h1{font-size:clamp(35px,6vw,65px)}h2{font-size:30px}h3{font-size:22px}
+p{max-width:72ch;margin:12px 0}nav,.flex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{cursor:pointer;font:600 14px system-ui;color:inherit;background:#e8ebe4;border:1px solid #ccd7cd;padding:11px 13px;border-radius:7px;max-width:100%}button[aria-pressed=true]{background:#12685b;color:white;border-color:#12685b}
+article{background:white;border:1px solid #d5dad3;border-radius:12px;padding:clamp(14px,3vw,26px);margin:14px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:15px}
+section article{margin:0}output{display:block;font-weight:650;margin-top:12px}.bad{color:#a63f24}.good{color:#12685b}.formula{font:21px/1.55 Georgia;overflow-wrap:anywhere;padding:10px 0}.box{padding:10px 15px;border-left:4px solid #e7a74f;background:#f9f2dc;margin:10px 0}code{font:13px/1.6 monospace;overflow-wrap:anywhere}summary{cursor:pointer;color:#196859;font-weight:600}details{padding:10px 0;border-top:1px solid #d5dad3}svg{display:block;width:100%;height:175px}footer{margin-top:24px;border-top:1px solid #cbd6cc;font-size:14px}
+</style>
+<header><div><small>MDA / TOPOLOGIA &nbsp; · &nbsp; LEAN 4.19.0</small>
+<h1>Si può eliminare B?</h1><p>Fissato un insieme A, cerchiamo una condizione su A che equivalga a chiedere una certa inclusione per ogni insieme B. In alcuni casi possiamo dimostrare perché una risposta in questo linguaggio è impossibile.</p>
+<div id="counts"></div></div></header>
+<main><nav id="modes"></nav><div class="flex" style="margin-top:12px"><label for="pick">Domanda</label><select id="pick"></select><button id="next">Successiva →</button></div>
+<div id="families"></div><div id="body"></div>
+<footer><p>La ricerca confronta termini ottenuti da interno, chiusura, complemento, unione e intersezione. L’inesprimibilità riguarda qualunque criterio che dipenda soltanto dalle inclusioni fra termini in A, senza limite di profondità. Altri linguaggi possono distinguere gli spazi.</p><p>Le prove archiviate sono state controllate da Lean. Cambiare B esegue un calcolo locale in JavaScript. Le varianti possono caratterizzare la stessa proprietà. La novità bibliografica non è stata valutata.</p></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const fmt=t=>typeof t==='string'?t:({sub:' ⊆ ',meet:' ∩ ',join:' ∪ '}[t[0]]?
+ (t[0]==='sub'?'':'(')+fmt(t[1])+({sub:' ⊆ ',meet:' ∩ ',join:' ∪ '}[t[0]])+fmt(t[2])+(t[0]==='sub'?'':')'):
+ ({int:'int',cl:'cl',neg:'compl'}[t[0]])+'('+fmt(t[1])+')');
+const labels={inexpressible:'Limite dimostrato',irredundant:'Ipotesi indispensabili',equivalence:'Equivalenza',open:'Aperta'};
+const modes=Object.keys(labels).filter(k=>data.some(x=>x.outcome===k));
+$('counts').textContent=data.length+' domande  ·  '+data.filter(x=>x.outcome==='irredundant').length+' equivalenze con ipotesi irridondanti  ·  '+data.filter(x=>x.outcome==='inexpressible').length+' limiti dimostrati';
+const set=s=>s.length?'{'+s.join(', ')+'}':'∅';
+function frame(w,t,id,title){
+ const el=document.createElement('article'),r=w.successors,X=r.map((_,i)=>i),n=X.length;
+ const bits=k=>w.valuations.reduce((v,x,i)=>v|(((x>>k)&1)<<i),0),a=bits(0),start=bits(1);
+ const points=v=>X.filter(i=>v&(1<<i)),inside=v=>X.reduce((z,i)=>r[i].every(j=>v&(1<<j))?z|(1<<i):z,0);
+ const neg=v=>((1<<n)-1)^v;
+ function val(z,b){
+   if(z==='A')return a;if(z==='B')return b;
+   const x=val(z[1],b);
+   switch(z[0]){case 'int':return inside(x);case 'cl':return neg(inside(neg(x)));case 'neg':return neg(x);case 'meet':return x&val(z[2],b);case 'join':return x|val(z[2],b)}
+ }
+ const bad=b=>val(t[1],b)&~val(t[2],b);
+ const choices=Array.from({length:1<<n},(_,i)=>i),fails=choices.filter(b=>bad(b));
+ el.innerHTML='<small>'+title+'</small><h3>A = '+set(points(a))+'</h3><div class="figure"></div><label for="'+id+'">Scegli B </label><select id="'+id+'">'+choices.map(b=>'<option value="'+b+'">'+set(points(b))+'</option>').join('')+'</select><output aria-live="polite"></output><p>'+fails.length+' scelte di B su '+choices.length+' violano l’inclusione.</p><details><summary>Intorni minimi</summary>'+r.map((s,i)=>i+' → '+set(s)).join('<br>')+'</details>';
+ const sel=el.querySelector('select'),out=el.querySelector('output');
+ sel.value=start;
+ function paint(){
+   const b=+sel.value,z=bad(b);
+   out.className=z?'bad':'good';out.textContent=z?'Fallisce in '+set(points(z)):'Inclusione rispettata';
+   const pos=n===4?[[140,145],[65,87],[215,87],[140,27]]:[[140,135],[140,35]];
+   let svg='<svg viewBox="0 0 280 175" role="img" aria-label="Ordine crescente verso l’alto. Verde per A, anello arancio per B">';
+   for(const i of X)for(const j of r[i])if(i!==j&&!r[i].some(k=>k!==i&&k!==j&&r[k].includes(j)))svg+='<line x1="'+pos[i][0]+'" y1="'+pos[i][1]+'" x2="'+pos[j][0]+'" y2="'+pos[j][1]+'" stroke="#8ba7a0" stroke-width="2"/>';
+   for(const [i,[x,y]] of pos.slice(0,n).entries())svg+='<circle cx="'+x+'" cy="'+y+'" r="20" fill="'+(a&(1<<i)?'#176c61':'#eaf0ed')+'" stroke="'+(b&(1<<i)?'#e59b35':'#cbd7d1')+'" stroke-width="4"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" fill="'+(a&(1<<i)?'white':'#153333')+'">'+i+'</text>';
+   el.querySelector('.figure').innerHTML=svg+'</svg>';
+ }
+ sel.onchange=paint;paint();return el;
+}
+function draw(){
+ const it=data[+$('pick').value],p=it.proof;
+ $('body').innerHTML='<article><small>DOMANDA '+(it.i+1)+'</small><div class="formula">Per ogni B, '+fmt(it.t)+'</div><div id="answer"></div></article><section id="pair"></section><article id="trace"></article>';
+ if(it.outcome==='inexpressible'){
+  $('answer').innerHTML='<h2>Nessun criterio basato sulle sole inclusioni in A</h2><p>La proiezione '+p.p.map((v,i)=>i+' ↦ '+v).join(', ')+' conserva l’intera tabella delle inclusioni in A. Sullo spazio piccolo la domanda ha risposta positiva. Su quello grande esiste un B che la smentisce.</p><div class="box">L’ordine cresce verso l’alto. I punti verdi appartengono ad A, quelli cerchiati in arancio a B. Prova a cambiare B.</div>';
+  $('pair').append(frame(p.large,it.t,'big','SPAZIO DI PARTENZA'),frame(p.small,it.t,'small','QUOZIENTE'));
+ }else if(it.outcome!=='open'){
+  $('answer').innerHTML='<h2>Condizione necessaria e sufficiente</h2>'+it.plan.ids.map((v,i)=>'<div class="box"><div class="formula">'+fmt(it.pool[v])+'</div>Per dedurla MDA sceglie '+it.plan.needs[i].args.map(x=>'B = '+fmt(x)).join(' e ')+'.'+(it.drops[i]?'<br>Eliminandola, un controesempio su '+it.drops[i].successors.length+' punti smentisce la sufficienza.':'')+'</div>').join('')+'<p>Le condizioni vanno assunte insieme. Irridondanza significa che nessuna delle condizioni elencate può essere tolta mantenendo le altre.</p>';
+ }else $('answer').textContent='Domanda aperta.';
+ $('trace').innerHTML='<h3>Percorso della ricerca</h3><p>'+it.pool.length+' condizioni candidate. '+it.skipped+' combinazioni saltate durante la ricerca.</p>'+it.trace.map((s,i)=>'<details><summary>'+ (i+1)+' · '+(s.witness?'Controesempio su '+s.witness.successors.length+' punti':s.status==='proof'?'Sufficienza proposta':'Passaggio esplorativo')+'</summary><p>'+ (s.ids.map(j=>fmt(it.pool[j])).join(' e ')||'Nessuna ipotesi')+'</p>'+(s.cut?'<p>Il modello viola '+s.cut.length+' condizioni candidate. Per escluderlo occorre usarne almeno una.</p>':'')+(s.batch?'<code>Batch'+s.batch+'.lean · result'+s.index+'</code>':'')+'</details>').join('')+(it.batch?'<details><summary>Prova finale nell’archivio</summary><code>lean/Batch'+it.batch+'.lean · result'+it.index+'</code></details>':'');
+}
+function families(k){
+ const groups=new Map();
+ for(const x of data.filter(y=>y.outcome===k&&y.plan)){
+   const key=x.plan.ids.map(i=>fmt(x.pool[i])).join('  e  ');
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push(x.i);
+ }
+ const host=$('families');host.replaceChildren();
+ if(!groups.size)return;
+ const detail=document.createElement('details');
+ detail.open=true;detail.style.marginTop='16px';
+ const title=document.createElement('summary');title.textContent=groups.size+' condizioni distinte nella forma scritta';
+ detail.append(title);
+ for(const [key,items] of groups){
+   const b=document.createElement('button');
+   b.style.cssText='display:block;margin:7px 0;text-align:left;overflow-wrap:anywhere';
+   b.textContent=items.length+' ×  '+key;
+   b.onclick=()=>{$('pick').value=items[0];draw();detail.open=false};
+   detail.append(b);
+ }
+ host.append(detail);
+}
+function choose(k){
+ families(k);
+ $('modes').innerHTML=modes.map(m=>'<button data-k="'+m+'" aria-pressed="'+(k===m)+'">'+labels[m]+' · '+data.filter(x=>x.outcome===m).length+'</button>').join('');
+ $('pick').innerHTML=data.filter(x=>x.outcome===k).map(x=>'<option value="'+x.i+'">N. '+(x.i+1)+' · Profilo '+(x.group+1)+'</option>').join('');
+ $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(b.dataset.k));draw();
+}
+$('pick').onchange=draw;$('next').onclick=()=>{$('pick').selectedIndex=($('pick').selectedIndex+1)%$('pick').length;draw()};choose(modes[0]);
+</script></html>

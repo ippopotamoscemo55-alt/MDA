@@ -5,7 +5,7 @@ const checker=require('../studio/checker')(require('../studio/engine')(require('
 const symbolic=require('./point_types');
 function network(input) {return build(input)}
 // The verifier is passed only by the local driver. No JSON field can supply verdicts.
-function build({formulas,queries,size=3,exact=true,budget},verify) {
+function build({formulas,queries,size=3,exact=true,budget},verify,queue=run) {
   if(!Array.isArray(formulas)||!Array.isArray(queries)) throw Error('Liste attese');
   const profiles=formulas.map(s=>symbolic.profile(s)); // also validates outside the fragment
   const n=formulas.length, ids=Array.from({length:n},(_,i)=>i);
@@ -14,27 +14,27 @@ function build({formulas,queries,size=3,exact=true,budget},verify) {
       throw Error('Indice non valido');
     return {left:formulas[pair[0]],right:formulas[pair[1]]};
   });
-  const campaign=run({questions,size,exact,budget});
+  const campaign=queue({questions,size,exact,budget});
   const formal=verify?.(questions);
   const edges=ids.map(()=>[]), models=[], seen=new Set(), pending=[];
   campaign.roots.forEach((root,k)=>{
     const [a,b]=queries[k];
     const cert=formal?.results[k];
-    const yes=cert?.status==='lean-verified', no=cert?.status==='lean-refuted';
+    const yes=cert?.status==='lean-verified'||!!cert?.memory, no=cert?.status==='lean-refuted';
     if((yes&&root.status==='refuted')||(no&&root.status==='proved'))
       throw Error('Disaccordo fra ricerca JS e Lean alla domanda '+k);
     if(yes||root.status==='proved') edges[a].push({to:b,query:k});
     else if(no||root.status==='refuted') {
       const node=campaign.nodes[root.source];
-      const sequence=no&&cert.witness.kind==='convergent-sequence';
-      const world=sequence?cert.witness:no?{kind:'finite',witness:cert.witness}:
+      const pairOnly=no&&['convergent-sequence','cofinite-N'].includes(cert.witness.kind);
+      const world=pairOnly?cert.witness:no?{kind:'finite',witness:cert.witness}:
         node.world??{kind:'finite',witness:node.witness};
-      const key=JSON.stringify(sequence?[world,a,b]:world.witness??world);
+      const key=JSON.stringify(pairOnly?[world,a,b]:world.witness??world);
       if(seen.has(key)) return;
       seen.add(key);
       const evalAt=world.kind==='finite'?checker.arena(world.witness):null;
       const values=formulas.map((f,i)=>{
-        if(sequence)return i===a?true:i===b?false:null;
+        if(pairOnly)return i===a?true:i===b?false:null;
         if(!evalAt) return profiles[i]?.includes(world.mask)??null;
         try {return evalAt(f,{left:500000})}
         catch(e) {
@@ -100,8 +100,9 @@ function build({formulas,queries,size=3,exact=true,budget},verify) {
   // Mark only direct checks. Neither path composition nor witness reuse is
   // a Lean theorem about a new pair until checked separately.
   if(formal)formal.results.forEach((result,k)=>{
-    if(!['lean-refuted','lean-verified'].includes(result.status))return;
     const [a,b]=queries[k];
+    if(result.memory)matrix[a][b].memoryQuery=k;
+    if(!['lean-refuted','lean-verified'].includes(result.status))return;
     matrix[a][b].leanQuery=k;
   });
   return {formulas,queries,campaign,models,matrix,classes,covers,pairs,pending,agenda,
@@ -131,6 +132,50 @@ function explore(input) {
   return {...result,history,initialWork,work};
 }
 module.exports=network;
+module.exports.session=function(reuse=true){
+  const q=run.session(reuse);
+  return {build:input=>build(input,undefined,q.run),stats:q.stats};
+};
+// A private verifier for an entire adaptive experiment. Only append
+// questions. Never import a report or use positions as proof identities.
+module.exports.withFeedback=function(callback){
+  return require('./verify_discovery').withVerifier((verify,learn)=>callback((limit,reuse,book)=>{
+    if(!Number.isSafeInteger(limit)||limit<1||limit>80)throw Error('Limite Lean non valido');
+    const q=run.session(reuse), results=[], batches=[], replays=[];
+    let meta;
+    function observe(questions,flush){
+      if(questions.length<results.length)throw Error('Prefisso accorciato');
+      for(const [i,r] of results.entries()){
+        if(r.left!==questions[i].left||r.right!==questions[i].right)
+          throw Error('Prefisso modificato');
+      }
+      const next=questions.slice(results.length,limit);
+      if(flush&&next.length){
+        const {version,dependencies,stats,results:checked}=verify(next);
+        if(checked.length!==next.length||checked.some((r,i)=>
+          r.left!==next[i].left||r.right!==next[i].right))throw Error('Risposta Lean incoerente');
+        meta={version,dependencies};
+        batches.push({start:results.length,count:checked.length,stats});
+        if(book){
+          const pending=checked.filter(r=>['unverified','unsupported'].includes(r.status));
+          const targets=[...new Set(pending.map(r=>r.right))];
+          if(targets.length){
+            const replay=require('./memory').instantiate(book,targets,verify,learn);
+            for(const r of pending){
+              const index=targets.indexOf(r.right),target=replay.targets[index];
+              if(target.source!==r.right)throw Error('Istanza di memoria diversa dalla conclusione');
+              if(target.status==='lean-verified')r.memory={replay:replays.length,index};
+            }
+            replays.push(replay);
+          }
+        }
+        results.push(...checked);
+      }
+      return structuredClone({...meta,results,batches,...(book?{replays}:{})});
+    }
+    return {build:(input,flush=false)=>build(input,qs=>observe(qs,flush),q.run),stats:q.stats};
+  }),{countermodels:true});
+};
 module.exports.explore=explore;
 // Formal mode checks the explicit queries, independently of the JS node budget.
 // To bound the formal work require a separate limit for every campaign.

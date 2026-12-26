@@ -1,0 +1,24 @@
+'use strict';
+const {tasks,learn,quotient}=require('./abduction');
+const {solve}=require('./modal');
+const {withModal}=require('./modal_verify');
+const assert=require('node:assert/strict');
+const agenda=tasks(),items=agenda.slice(0,7).map(learn);
+const pos=items.filter(i=>i.plan).map(i=>i.plan);
+const neg=items.filter(i=>!i.plan).map(i=>quotient(i.t,solve(i.trace.at(-1).forward).witness));
+withModal(run=>{
+  const hard=agenda.filter(q=>require('../studio/engine')([]).print(q.t).startsWith('(sub (join (cl (int A)) B)')).map(learn).filter(i=>i.plan);
+  assert.ok(hard.length>=2);
+  assert.ok(run.retrySynthesis(hard.map(x=>x.plan)).results.every(x=>x.status==='lean-verified'));
+  const yes=run.synthesis(pos).results;
+  const no=run.obstructions(neg).results;
+  assert.equal(yes.filter(x=>x.status==='lean-verified').length,5);
+  assert.equal(no.filter(x=>x.status==='lean-inexpressible').length,2);
+  assert.ok(run(pos.flatMap(p=>p.drops)).results.every(x=>x.status==='lean-refuted'));
+  const bad=structuredClone(neg[0]),wrong=structuredClone(neg[0]),twist=structuredClone(pos[0]);
+  bad.p.fill(0);wrong.small.valuations[0]^=1;
+  twist.claim=pos[1].claim;
+  assert.ok(run.obstructions([bad,wrong]).results.every(x=>x.status==='unverified'));
+  assert.equal(run.synthesis([twist]).results[0].status,'unverified');
+  console.log('5 equivalences, 10 deletions, 2 obstructions, 3 altered certificates rejected');
+},{projection:true});

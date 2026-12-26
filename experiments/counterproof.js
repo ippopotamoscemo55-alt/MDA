@@ -39,6 +39,6 @@ function refute(left,right,index=0) {
     return {left:e.print(a),right:e.print(b),witness:{kind:'convergent-sequence'},
       source,proof:{method:'infinite-transfer'},universal:false};
   }
-  return null;
+  return require('./cofinite_proof')(a,b,index);
 }
 module.exports=refute;

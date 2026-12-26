@@ -39,7 +39,7 @@ function solve(left, right, size, exact, domain) {
   return {status:'open',checked,skipped};
 }
 
-function run({questions,budget,size=3,policy='fifo',exact=false}) {
+function run({questions,budget,size=3,policy='fifo',exact=false}, evaluate=solve) {
   if (typeof exact!=='boolean' || !Array.isArray(questions) || !Number.isSafeInteger(budget) || budget<0 ||
       !Number.isInteger(size) || size<0 || size>5 || !['reuse','fifo'].includes(policy))
     throw Error('Configurazione non valida');
@@ -71,7 +71,7 @@ function run({questions,budget,size=3,policy='fifo',exact=false}) {
     }
     if (!score) break;
     const n = nodes[pick];
-    Object.assign(n,solve(n.left,n.right,size,exact,domain));
+    Object.assign(n,evaluate(n.left,n.right,size,exact,domain));
     trace.push({node:pick,live:score});
     for (const j of n.users) {
       const root = roots[j];
@@ -94,7 +94,27 @@ function run({questions,budget,size=3,policy='fifo',exact=false}) {
   return {policy,size,exact,budget,resolved,trace,roots,nodes,
     ...(domain?{cardinality:{lemmas:domain.lemmas,stats:domain.stats}}:{})};
 }
-module.exports = run;
+// Only exact textual repeats within a process. Do not retain cardinality
+// results: these carry dependencies on the current symbolic context.
+function session(reuse=true) {
+  const cache=new Map();
+  const stats={computed:0,hits:0,scans:0};
+  function evaluate(left,right,size,exact,domain) {
+    const key=JSON.stringify([size,left,right]);
+    if(reuse && !exact && cache.has(key)) {
+      stats.hits++;
+      return structuredClone(cache.get(key));
+    }
+    const result=solve(left,right,size,exact,domain);
+    stats.computed++;
+    stats.scans+=(result.checked??0)+(result.skipped??0);
+    if(reuse && !exact)cache.set(key,structuredClone(result));
+    return result;
+  }
+  return {run:input=>run(input,evaluate),stats:()=>({...stats})};
+}
+module.exports = input=>run(input);
+module.exports.session=session;
 if (require.main===module) {
   const input = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
   console.log(JSON.stringify(run(input),null,2));

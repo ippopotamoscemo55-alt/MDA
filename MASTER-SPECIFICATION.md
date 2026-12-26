@@ -1970,6 +1970,86 @@ Registro delle verifiche. La prima esecuzione storica ha compilato i moduli del 
 
 Prossimo lavoro. Valutare generalizzazioni su famiglie scelte prima di scrivere le regole, confrontare i costi con e senza memoria, quindi integrare in Studio i risultati e le relative dipendenze. I progetti di ricerca su altri linguaggi e operatori restano aperti.
 
+## 66 bis. Campagne autonome e decisioni fra cicli · 25 dicembre 2026
+
+Il programma experiments/autopilot.js parte da una formula, genera variazioni tipate, sceglie i confronti e ricostruisce la rete. Registra mosse, priorità e provenienza. Il trasporto di quantificatori rispetta la direzione dell'inclusione fra domini e usa testimoni vuoti soltanto nei domini ammessi. Il modello cofinito su Nat consente di confutare alcune combinazioni booleane oltre il campione finito. Per ogni proposta il verificatore controlla l'enunciato concreto e gli assiomi. La rete conserva separati gli esiti diretti e le conseguenze.
+
+Controlli su Linux con Node 24 e Lean 4.19.0, riproducibili come descritto in experiments/README.md. Superati 91 test con node --test studio/test_*.js experiments/test_*.js. Sulle 49 radici, cronologie e reti identiche con e senza memoria, con 3.847 risoluzioni ripetute evitate. check_autopilot.js verifica sei trasporti, il controllo negativo sul portatore vuoto e quattro confutazioni infinite. Su CL_ID, T1 e OPEN_UNION, verificando a posteriori 36 domande, 15 prove, 10 confutazioni, sei tentativi non convalidati e cinque casi non supportati.
+
+Con check_feedback.js e dieci richieste formali per radice, nelle stesse tre campagne cambiano le sequenze delle domande rispetto alla ricerca puramente JS. Su 30 richieste si registrano 12 prove, otto confutazioni, sei tentativi non convalidati e quattro casi non supportati. Il controllo aggiuntivo su CL_ID a due cicli mantiene la sequenza. Questi dati non misurano la novità o un vantaggio generale della strategia. Ripresa per ricalcolo disponibile solo in JS. Restano aperti l'integrazione in Studio, la persistenza della memoria e l'estensione dei modelli infiniti.
+
+## 66 ter. Ricerca delle ipotesi e trasferimento fra campagne
+
+Il percorso in experiments/README.md parte dai nodi generati da autopilot.js. La procedura seleziona leggi universali in una variabile insiemistica. Su 49 radici si osservano 34 formule dopo la normalizzazione e 17 fallimenti sul catalogo fino a tre punti. Per sei famiglie almeno due delle nove sostituzioni superano il filtro. Lean 4.19.0 confuta i sei genitori su due punti, verifica 15 delle 18 varianti candidate e lascia tre tentativi senza prova. Il sistema generalizza gli esempi verificati, prova le restrizioni di dominio e ricontrolla tutte le istanze. Le sei restrizioni accettate comprendono due tautologie definitorie, il complementare di un chiuso, i criteri di punto fisso per interno e chiusura e una delle inclusioni per la chiusura. I lemmi preesistenti openFixed e closedFixed consentono ora anche la proiezione della singola inclusione nei due versi.
+
+Controllo su Linux con Node 24.24.0 e Lean 4.19.0. Superati 94 test JS. Eseguite in processi distinti le tre fasi di check_induction.js e applicate le sue asserzioni ai risultati. Tra le 58 formule di trasferimento distinte dal campione iniziale per testo, 41 confutazioni, 14 prove con entrambi i metodi e tre prove riuscite solo mediante memoria. Due delle tre sono la stessa uguaglianza fra chiusi e una sua inclusione. Il confronto non misura il tempo e non attesta indipendenza semantica o novità. La prova in campagna con otto domande formali recupera due conclusioni dopo il fallimento diretto.
+
+Il quaderno conserva esempi e schemi grezzi, che possono essere falsi senza restrizioni. Non usare book.entries come teoremi. Il verificatore ricostruisce le ipotesi e ricompila le istanze. La matrice distingue memoryQuery da leanQuery e dai cammini indiretti. La nuova impronta comprende cofinite_proof.js. Ricreare le memorie precedenti dai gruppi di esempi. Restano aperti il confronto a parità di costo, i predicati con più variabili indipendenti in fase di selezione e l'integrazione in Studio.
+
+## §66 sexies · Trasferimento fra leggi e nuove radici
+
+Reindex.lean formalizza riduzioni semantiche, composizione e trasporto
+dei controesempi su domini arbitrari. La regola pair è usata nelle prove
+generate da experiments/extension.js e modal_lean.js. Il lemma sintattico
+generale sotto quantificatori resta aperto. Vedere docs/MDA-Passaggi.md.
+
+Eseguire `node experiments/extension_lab.js` oppure `node experiments/desktop.js --extend`.
+La campagna ricostruisce le due ostruzioni, seleziona domini ridotti per B,
+dimostra due equivalenze locali e quattro fra proprietà di spazi. La radice
+sugli insiemi separati genera sei varianti e 30 confronti, con 18 prove
+e 12 controesempi verificati. Le firme sui 47 modelli di taglia fino a
+quattro non decidono le equivalenze. La grammatica e il tipo di variazioni
+sono fissati. La verifica riguarda la campagna selezionata e non prova
+completezza, originalità, né equivalenza globale JS-Lean.
+`node experiments/extension_lab.js --audit CARTELLA` rigenera i sorgenti
+senza eseguirli. Controlli con `node --test experiments/test_extension.js`
+e `node experiments/check_extension.js` inclusi tre casi alterati.
+Nessuna modifica alla pagina principale di Studio.
+
+## Eliminazione di B e limiti espressivi · §66 quinquies
+
+La modalità `node experiments/desktop.js --project` chiede quando una
+inclusione per ogni B ammetta un criterio su A. Il motore genera termini
+anche con variabili ripetute, scarta congiunzioni tramite controesempi,
+sintetizza sostituzioni per dedurre ogni ipotesi e verifica le rimozioni.
+Se un modello sfugge all'intero repertorio, prova a costruire un quoziente
+che distingua la domanda pur conservando tutte le inclusioni unarie.
+Projection.lean dimostra la conservazione per termini di profondità
+arbitraria su preordini. Lo stato lean-inexpressible certifica il limite di
+quel linguaggio e resta distinto sia da lean-refuted sia da un caso aperto.
+
+Con `node experiments/projection_lab.js --full`, la campagna di riferimento
+copre 60 domande. Lean ha verificato 58 equivalenze in cinque forme di
+condizione, 220 confutazioni ausiliarie e due ostruzioni. Due prove hanno
+richiesto un secondo tentativo per casi. La ricerca è limitata e le verifiche
+di originalità rimangono aperte. Riproduzione e limiti in experiments/README.md.
+Controlli mirati con `node --test experiments/test_projection.js` e
+`node experiments/check_projection.js`, compresi tre controlli negativi.
+Il rapporto permette di variare B nei due spazi. Studio rimane invariato.
+
+## Laboratorio autonomo · §66 quater
+
+Da una grammatica di operazioni su insiemi, MDA propone inclusioni nei due
+versi. Le confutazioni guidano la restrizione delle ipotesi e le prove
+guidano la ricerca di caratterizzazioni, sostituzioni per il converso,
+ponti e corollari. Ogni cammino selezionato viene ricompilato in Lean.
+Le firme su campioni finiti stabiliscono priorità. Soltanto una prova
+verificata o un controesempio verificato chiude una domanda.
+
+Modal, Filtration e FiniteLaw formalizzano la riduzione finita per il
+frammento universale con domini S/O/C e matrice booleana senza quantificatori.
+La dimostrazione copre anche portatori vuoti e infiniti. Il codice JS ha
+limiti ulteriori, descritti in experiments/README.md. Nessuna garanzia di
+completezza del programma o novità bibliografica. Nella campagna estesa,
+139 prove e 85 confutazioni su 224 enunciati distinti, inclusi 45 corollari.
+Nel confronto separato su 84 enunciati i casi irrisolti scendono da 39 a zero.
+
+Dalla radice si avvia il pannello locale con `node experiments/desktop.js`
+oppure una singola ricerca estesa con `node experiments/lab.js --full`.
+L'HTML autonomo esplora e visualizza, mentre la certificazione richiede Lean
+4.19.0. Controlli con `node experiments/check_modal.js` e
+`python -X utf8 studio/lean/verify_all.py`. L'interfaccia di Studio rimane invariata.
+
 ## 67. Chiusura delle connessioni SQLite su Windows
 
 Il 24 dicembre 2026 il test locale sul Lenovo ha superato i controlli Lean ma ha restituito WinError 32 durante la rimozione di runs.sqlite3 nella directory temporanea. Il server di prova usa una porta assegnata dal sistema e una propria directory. Il gestore di contesto della connessione SQLite termina la transazione senza garantire la chiusura del file. Ora db() chiude la connessione dopo il commit o il rollback. Il risultato finale del test viene stampato solo dopo la pulizia.

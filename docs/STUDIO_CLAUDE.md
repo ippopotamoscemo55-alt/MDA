@@ -2,6 +2,78 @@
 
 Per il §67 eseguire `python -X utf8 studio/check_sqlite_close.py` prima di `python -X utf8 studio/check_local_lean.py`. Il primo ha confermato su Linux la chiusura dopo commit e rollback. Sul Lenovo occorre confermare che il test integrato termini con codice zero dopo la rimozione del database temporaneo.
 
+## §66 sexies · Trasferimento fra leggi e nuove radici
+
+Reindex.lean formalizza riduzioni semantiche, composizione e trasporto
+dei controesempi su domini arbitrari. La regola pair è usata nelle prove
+generate da experiments/extension.js e modal_lean.js. Il lemma sintattico
+generale sotto quantificatori resta aperto. Vedere docs/MDA-Passaggi.md.
+
+Eseguire `node experiments/extension_lab.js` oppure `node experiments/desktop.js --extend`.
+La campagna ricostruisce le due ostruzioni, seleziona domini ridotti per B,
+dimostra due equivalenze locali e quattro fra proprietà di spazi. La radice
+sugli insiemi separati genera sei varianti e 30 confronti, con 18 prove
+e 12 controesempi verificati. Le firme sui 47 modelli di taglia fino a
+quattro non decidono le equivalenze. La grammatica e il tipo di variazioni
+sono fissati. La verifica riguarda la campagna selezionata e non prova
+completezza, originalità, né equivalenza globale JS-Lean.
+`node experiments/extension_lab.js --audit CARTELLA` rigenera i sorgenti
+senza eseguirli. Controlli con `node --test experiments/test_extension.js`
+e `node experiments/check_extension.js` inclusi tre casi alterati.
+Nessuna modifica alla pagina principale di Studio.
+
+## Eliminazione di B e limiti espressivi · §66 quinquies
+
+La modalità `node experiments/desktop.js --project` chiede quando una
+inclusione per ogni B ammetta un criterio su A. Il motore genera termini
+anche con variabili ripetute, scarta congiunzioni tramite controesempi,
+sintetizza sostituzioni per dedurre ogni ipotesi e verifica le rimozioni.
+Se un modello sfugge all'intero repertorio, prova a costruire un quoziente
+che distingua la domanda pur conservando tutte le inclusioni unarie.
+Projection.lean dimostra la conservazione per termini di profondità
+arbitraria su preordini. Lo stato lean-inexpressible certifica il limite di
+quel linguaggio e resta distinto sia da lean-refuted sia da un caso aperto.
+
+Con `node experiments/projection_lab.js --full`, la campagna di riferimento
+copre 60 domande. Lean ha verificato 58 equivalenze in cinque forme di
+condizione, 220 confutazioni ausiliarie e due ostruzioni. Due prove hanno
+richiesto un secondo tentativo per casi. La ricerca è limitata e le verifiche
+di originalità rimangono aperte. Riproduzione e limiti in experiments/README.md.
+Controlli mirati con `node --test experiments/test_projection.js` e
+`node experiments/check_projection.js`, compresi tre controlli negativi.
+Il rapporto permette di variare B nei due spazi. Studio rimane invariato.
+
+## Laboratorio autonomo · §66 quater
+
+Da una grammatica di operazioni su insiemi, MDA propone inclusioni nei due
+versi. Le confutazioni guidano la restrizione delle ipotesi e le prove
+guidano la ricerca di caratterizzazioni, sostituzioni per il converso,
+ponti e corollari. Ogni cammino selezionato viene ricompilato in Lean.
+Le firme su campioni finiti stabiliscono priorità. Soltanto una prova
+verificata o un controesempio verificato chiude una domanda.
+
+Modal, Filtration e FiniteLaw formalizzano la riduzione finita per il
+frammento universale con domini S/O/C e matrice booleana senza quantificatori.
+La dimostrazione copre anche portatori vuoti e infiniti. Il codice JS ha
+limiti ulteriori, descritti in experiments/README.md. Nessuna garanzia di
+completezza del programma o novità bibliografica. Nella campagna estesa,
+139 prove e 85 confutazioni su 224 enunciati distinti, inclusi 45 corollari.
+Nel confronto separato su 84 enunciati i casi irrisolti scendono da 39 a zero.
+
+Dalla radice si avvia il pannello locale con `node experiments/desktop.js`
+oppure una singola ricerca estesa con `node experiments/lab.js --full`.
+L'HTML autonomo esplora e visualizza, mentre la certificazione richiede Lean
+4.19.0. Controlli con `node experiments/check_modal.js` e
+`python -X utf8 studio/lean/verify_all.py`. L'interfaccia di Studio rimane invariata.
+
+## Memoria fra campagne · §66 ter
+
+Vedi experiments/README.md e check_induction.js. Su 58 bersagli si contano 14 prove comuni, tre aggiunte dalla memoria e 41 confutazioni. Controllati i tre passaggi in processi separati e 94 test JS. Il campo book contiene esempi e schemi ancora privi di ipotesi. Accettare solo istanze ricompilate. Il riferimento memoryQuery documenta la prova della conclusione, mentre leanQuery rimane riservato al controllo diretto. Ricreare i vecchi quaderni dopo l'estensione dell'impronta. Nessuna modifica ai moduli Lean o all'interfaccia di Studio.
+
+## Campagne autonome · 25 dicembre 2026
+
+Vedi §66 bis e experiments/README.md. La modalità feedback di autopilot.js ricontrolla localmente le domande fra cicli. Su tre radici la sequenza cambia in tutti e tre i casi, con 12 prove e otto confutazioni su 30 tentativi. I 91 test JS e i due controlli Lean mirati sono passati. Il modello cofinite-N prodotto da counterproof.js espone solo la coppia verificata, senza maschera simbolica. Conservare questa distinzione nell'integrazione in Studio. Nessuna modifica al verificatore storico o ai moduli Lean esistenti.
+
 # Claude · Consegna del 20 dicembre 2026
 
 Riparti dal ramo codex/lean-statement-binding, che integra e3db207 e il §56 (adc6b0444). Confrontalo col tuo ramo prima di intervenire. Mantieni i tuoi commit separati. Codex segue l'automazione delle prove su insiemi, interno e chiusura, il riuso e la verifica delle campagne. Lascia a Codex Discovery.lean e gli esperimenti JS.

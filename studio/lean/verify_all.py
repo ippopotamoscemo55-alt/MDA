@@ -40,7 +40,7 @@ def verify(phase="all"):
     with tempfile.TemporaryDirectory(prefix="mda-lean-") as work:
         env = dict(os.environ, LEAN_PATH=work)
         for name in ("Semantics", "Moves", "Neighborhood", "Masks", "Binding", "Families",
-                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Discovery", "OperatorRules", "OperatorTable", "OperatorOrder", "LocalConnection", "CoverPoint", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign",
+                     "Basis", "Cofinite", "Core", "Extensional", "Separation", "General", "Discovery", "Modal", "Reindex", "Projection", "Filtration", "FiniteLaw", "OperatorRules", "OperatorTable", "OperatorOrder", "LocalConnection", "CoverPoint", "MoveProof", "FiniteGap", "Encoding", "Transfer", "Sample", "Decision", "DecisionChecks", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Bits", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "QuantBody", "ParseTV", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "ConcreteTerm", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign",
                      "SignatureJs", "SignatureLink", "WitnessJs", "WitnessLink"):
             # All conformance scripts still run. Omit only modules outside
             # their import closure when resuming after the proof phase.
@@ -51,7 +51,7 @@ def verify(phase="all"):
             }:
                 continue
             cmd = [lean]
-            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Discovery", "OperatorRules", "OperatorTable", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign", "SignatureJs", "WitnessJs", "WitnessLink"):
+            if name in ("Core", "Masks", "Families", "Separation", "Cofinite", "General", "Discovery", "Modal", "Reindex", "Projection", "Filtration", "FiniteLaw", "OperatorRules", "OperatorTable", "Extensional", "Encoding", "Transfer", "Decision", "Budget", "Word32", "Store", "NeighborhoodFold", "Mutable", "Validate", "Tables", "Parse", "Lex", "Visits", "JsLib", "JsRun", "DecideJs", "DecideLink", "ValidateJs", "ValidateLink", "ValidateQuant", "ParseJs", "ParseLink", "Pipeline", "ConcreteJs", "GenLink", "GenQuant", "PipelineGen", "CompareJs", "CompareLink", "Signature", "ExtractedScan", "VisitStability", "Campaign", "SignatureJs", "WitnessJs", "WitnessLink"):
                 cmd.extend(["-o", str(Path(work)/(name + ".olean"))])
             report = subprocess.run([*cmd, name + ".lean"], cwd=root, env=env,
                                     text=True, capture_output=True, timeout=1800)

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>MDA · Laboratorio di topologia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#142e33;font:16px/1.5 system-ui,sans-serif}
+main,header{width:min(1120px,93%);margin:auto}header{padding:24px 0 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #b1bdb5}
+.logo{font:800 22px system-ui;letter-spacing:-.06em}.small,small{font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.045em;color:#38645f;text-transform:uppercase}
+h1,h2,.math{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(34px,5.3vw,60px);letter-spacing:-.045em;line-height:1.04;margin:36px 0 15px}h2{font-size:29px;letter-spacing:-.025em;margin:28px 0 10px}
+p{max-width:76ch;margin:9px 0 16px}.control{padding:20px;background:#133e3f;color:#f7fbf9;border-radius:12px;margin:24px 0}
+.control p{font-size:14px;color:#c5dfd9}.control small{color:#bcdfcf}.grid,nav,.actions,.toggles{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{justify-content:space-between}.toggles label{display:flex;align-items:center;gap:3px}
+input{accent-color:#18a78b;width:17px;height:17px}
+button,select{cursor:pointer;border:none;border-radius:7px;padding:10px 14px;background:#ebede6;font:600 14px system-ui;color:#143a3c}
+button:hover{filter:brightness(.94)}button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e49332}
+.actions{margin-top:18px}.actions button{background:#315c5c;color:white}#go{background:#ffcf77;color:#342918}
+select{background:#274e4f;color:white;border:1px solid #62938b}nav{gap:6px;border-bottom:1px solid #c7d0ca;padding-bottom:12px}nav button.active{background:#136456;color:white}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0;gap:14px}.stats>div{border-top:2px solid #aebfb7;padding:8px 0;font-size:14px}.stats strong{font:normal 42px/1.25 Georgia,serif;display:block}
+#mode{font-size:15px;background:#e1eee6;border-left:4px solid #187259;padding:12px 16px}#mode.preview{background:#fff0d6;border-color:#bc711b}
+details{border-bottom:1px solid #c9d6ce;padding:13px 0}summary{cursor:pointer;overflow-wrap:anywhere}summary::marker{color:#698e87}.math{font-size:21px;overflow-wrap:anywhere;line-height:1.65}
+.pill{display:inline-block;background:#dfefe5;color:#165c4f;padding:4px 8px;font-size:12px;font-weight:650;border-radius:4px;margin-right:10px;vertical-align:middle}
+.neg{background:#f4dfd5;color:#873020}.pending{background:#f3e5c9;color:#644119}
+code{font:14px/1.55 ui-monospace,monospace;display:block;background:#ecefe9;border-radius:5px;padding:10px;overflow-wrap:anywhere;margin:8px 0}
+article{margin:16px 0 26px;background:#fffefa;border:1px solid #d5dad3;border-radius:10px;padding:18px}
+article h2{margin-top:6px}footer{margin:36px 0 70px;border-top:1px solid #b2bdb5;padding-top:16px;font-size:14px;color:#395856}
+#msg{color:#ffdc8d}#msg:empty{display:none}.muted{color:#506967;font-size:14px}
+@media(max-width:680px){.stats{grid-template-columns:1fr 1fr}.grid{align-items:flex-start;flex-direction:column}.math{font-size:18px}button{padding:10px}article{padding:12px}.toggles{gap:6px}.control{padding:15px}header{padding-top:15px}small{font-size:11px}}
+</style></head>
+<body><header><span class="logo">MDA <span style="color:#108072">∩</span></span><small>Topologia · laboratorio offline</small></header>
+<main><h1>Ricerca autonoma</h1>
+<p>Seleziona le operazioni. Il motore genera espressioni, confronta le inclusioni nei due versi e cerca le ipotesi sotto cui diventano vere.</p>
+<div class="control"><div class="grid">
+<div><small>Operazioni disponibili</small><div class="toggles" id="ops"></div></div>
+<label>Variabili <select id="arity"><option value="2">A, B</option><option value="3">A, B, C</option></select></label>
+<label>Cicli <select id="cycles"><option>3</option><option selected>6</option><option>9</option><option>12</option></select></label>
+</div><div class="actions"><button id="go">Avvia esplorazione</button><button id="reset">Torna alle verifiche Lean</button><button id="save">Esporta JSON</button></div>
+<p>Il browser esegue la ricerca in JavaScript. Le nuove proposte richiedono Lean per la verifica formale. La campagna salvata rimane disponibile. Per la verifica locale, il pacchetto completo accetta il JSON esportato.</p>
+<div role="status" id="msg"></div></div>
+<div id="mode"></div><div class="stats" id="stats"></div>
+<nav id="tabs"></nav><div id="output"></div>
+<footer>La barra sopra un insieme è indicata con cl, l’interno con int, il complementare con ¬. Le lettere S, O e C nei quantificatori indicano tutti i sottoinsiemi, gli aperti e i chiusi. I conteggi comprendono enunciati correlati. Nessuna valutazione di novità bibliografica.</footer>
+</main>
+<script>
+'use strict';
+const registry={},modules={'../studio/spaces.json':/*MODELS*/};
+function load(name){
+  if(Object.hasOwn(modules,name))return modules[name];
+  if(!Object.hasOwn(registry,name))throw Error('Modulo non disponibile nel browser');
+  const m={exports:{}};registry[name](m,load);return modules[name]=m.exports;
+}
+/*SOURCES*/
+const saved=/*REPORT*/;
+const $=s=>document.getElementById(s);
+const engine=load('../studio/engine')([]);
+const ops={int:'Interno',cl:'Chiusura',neg:'Complemento',meet:'∩',join:'∪'};
+$('ops').innerHTML=Object.entries(ops).map(([v,n])=>'<label><input type="checkbox" checked value="'+v+'">'+n+'</label>').join('');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function math(t){
+  if(typeof t==='string')return esc(t);
+  const [op,a,b,c]=t;
+  if(op==='all')return '∀'+math(a)+(b==='S'?'':b==='O'?' aperto':' chiuso')+' . '+math(c);
+  if(op==='neg')return '¬'+math(a);
+  if(ops[op]&&t.length===2)return op+'('+math(a)+')';
+  if(op==='open'||op==='closed')return math(a)+(op==='open'?' è aperto':' è chiuso');
+  return '('+math(a)+' '+({same:'=',sub:'⊆',meet:'∩',join:'∪',iff:'⇔',imp:'⇒',and:'∧',disj:'disgiunto da'}[op]||op)+' '+math(b)+')';
+}
+const fmt=s=>'<span class="math">'+math(engine.parse(s))+'</span>';
+const badge=status=>{
+  const labels={'lean-verified':'Dimostrato','lean-refuted':'Confutato',proposed:'Proposta','candidate-countermodel':'Modello candidato',unverified:'Verifica fallita',unsupported:'Fuori frammento',limit:'Limite raggiunto'};
+  return '<span class="pill '+(status==='lean-verified'?'':status==='lean-refuted'?'neg':'pending')+'">'+(labels[status]||'Da verificare')+'</span>';
+};
+function intermediate(r){
+  const p=r.proof;
+  if(!p?.rules?.length||!p.boxes)return '';
+  const box=i=>'int('+decode(p.boxes[i])+')';
+  function decode([op,x,y]){
+    if(op==='var')return esc(p.variables[x].name);
+    if(op==='box')return box(x);
+    if(op==='not')return '¬'+decode(x);
+    return '('+decode(x)+(op==='and'?' ∧ ':' ∨ ')+decode(y)+')';
+  }
+  const lemmas=p.rules.map(rule=>{
+    const pres=p.boxes.flatMap((_,i)=>rule.guard&(1<<i)?[box(i)]:[]);
+    return '<p><b>L'+rule.id+'</b> · <span class="math">'+(pres.join(' ∩ ')||'X')+' ⊆ '+box(rule.target)+'</span>'+
+      (rule.deps.length?' · da '+rule.deps.map(i=>'L'+i).join(', '):'')+'</p>';
+  });
+  return '<p>Inclusioni intermedie sotto le ipotesi della formula, con la chiusura espressa per dualità.</p>'+lemmas.join('')+
+    '<p class="muted">L’ultimo passaggio usa '+p.final.map(i=>'L'+i).join(', ')+'.</p>';
+}
+function card(r,extra=''){
+  const w=r.witness;
+  const witness=w?'<p>Modello finito su '+w.masks.length+' punti. Ogni riga indica gli insiemi che contengono il punto e i punti raggiungibili nel preordine.</p>'+
+    w.successors.map((s,i)=>'<div>'+i+' ∈ '+([...r.proof.variables?.map(x=>x.name)||['A','B','C']].filter((_,j)=>w.valuations[i]&(1<<j)).join(', ')||'nessun insieme assegnato')+' · raggiunge {' +s.join(', ')+'}</div>').join(''):'';
+  return '<details><summary>'+badge(r.status)+fmt(r.right)+'</summary>'+extra+intermediate(r)+witness+
+    '<code>'+esc(r.right)+'</code>'+(r.batch?'<div class="muted">Assiomi · '+esc(r.axioms.join(', ')||'nessuno')+'<br>Lotto e indice della prova</div><code>'+r.batch+' · '+r.index+'</code>':'')+'</details>';
+}
+let data=saved,tab=0;
+function render(){
+  const [a,b,c]=data,formal=a.mode==='lean';
+  $('mode').className=formal?'':'preview';
+  $('mode').textContent=formal?'Campagna archiviata · '+(a.version||'Ricerca senza risultati').split(',')[0].replace('Lean (version ','Lean ')+' · I risultati riportano l’esito della compilazione originale.':'Nuova esplorazione locale · Proposte da verificare. Nessuna prova Lean eseguita nel browser.';
+  const all=[...a.evidence,...(b?.formal?.results||[]),...(b?.bridges?.results||[]),...(c?.formal?.results||[]),...(c?.derived?.results||[])];
+  const metrics=formal?[[all.length,'Controlli registrati'],[all.filter(r=>r.status==='lean-verified').length,'Prove riuscite'],[all.filter(r=>r.status==='lean-refuted').length,'Confutazioni'],[c?.vertices.length??0,'Proprietà nella rete']]:
+    [[a.terms,'Termini generati'],[a.pairs,'Coppie candidate'],[a.evidence.length,'Domande esplorate'],[a.laws.length+(b?.plans.length||0),'Caratterizzazioni proposte']];
+  $('stats').innerHTML=metrics.map(([n,s])=>'<div><strong>'+n+'</strong>'+s+'</div>').join('');
+  const tabs=['Percorso','Caratterizzazioni','Ponti','Rete'];
+  $('tabs').innerHTML=tabs.map((x,i)=>'<button data-tab="'+i+'" class="'+(i===tab?'active':'')+'">'+x+'</button>').join('');
+  let out='';
+  if(tab===0){
+    const best=b?.plans.map((v,i)=>({plan:v.plan,result:b.formal?.results[i]}))
+      .filter(x=>x.plan.args.length>1&&(!formal||x.result?.status==='lean-verified'))
+      .sort((x,y)=>y.plan.attempts.length-x.plan.attempts.length)[0];
+    if(best){
+      const p=best.plan;
+      out+='<article><small>In evidenza · ricerca del converso</small><h2>Una prova con più sostituzioni</h2>'+
+        fmt(p.claim)+'<p>Il motore ha provato '+p.attempts.length+' scelte singole o combinate. Per la necessità ha selezionato insieme '+p.args.map(t=>'B = '+math(t)).join(' e ')+'.</p>'+
+        card(best.result||{right:p.claim,status:'proposed'},'Conclusione da ricavare dai due casi<br>'+fmt(p.converse))+'</article>';
+    }
+    out+='<h2>Come sono nate le domande</h2><p>'+a.terms+' termini e '+a.pairs+' coppie prima della selezione. Nel ciclo, un controesempio può far nascere nuove domande con domini più ristretti.</p>';
+    for(const [i,s] of a.history.entries()){
+      out+='<article><small>Ciclo '+(i+1)+'</small><h2 class="math">'+math(s.pair.left)+' &nbsp; / &nbsp; '+math(s.pair.right)+'</h2>';
+      out+=s.questions.map(q=>card(a.evidence[q.id],'<p>Domanda '+(q.id+1)+(q.parents.length?' · segue le confutazioni '+q.parents.map(j=>j+1).join(', '):' · senza restrizioni')+'</p>')).join('');
+      out+=s.characterizations.map(id=>card(a.evidence[id],'<p>Ricerca del verso necessario.</p>')).join('')+'</article>';
+    }
+  }else if(tab===1){
+    out='<h2>Condizioni necessarie e sufficienti</h2><p>Apri una formula per vedere come il motore ha cercato il verso inverso scegliendo insiemi particolari per le variabili quantificate.</p>';
+    function detail(p,r){return card(r,'<p>Sufficienza</p>'+fmt(p.forward)+'<p>Necessità tramite '+p.args.map(math).join(', ')+'</p>'+fmt(p.converse))}
+    out+=a.laws.map(l=>detail(l.plan,a.evidence[l.id])).join('');
+    if(b)out+='<h2>Proprietà generate dalla grammatica</h2><p>'+b.properties+' profili di proprietà e '+b.terms+' profili di termini. La coincidenza sui modelli finiti suggerisce confronti.</p>'+b.plans.map(({plan:p},i)=>detail(p,b.formal?.results[i]||{right:p.claim,status:'proposed'})).join('');
+  }else if(tab===2){
+    out='<h2>Equivalenze fra criteri</h2><p>Quando due criteri caratterizzano la stessa proprietà, il motore può collegarli per transitività.</p>';
+    const list=a.bridges.map(x=>a.evidence[x.id]).concat(b?.bridges?.results||[]);
+    out+=list.map(r=>card(r,r.proof?.dependencies?.map(fmt).join('<br>'))).join('')||'<p>Nessun ponte registrato in questo ciclo.</p>';
+  }else{
+    out='<h2>Rete delle implicazioni</h2>';
+    if(!c)out+='<p>Per esplorare la rete delle proprietà unarie seleziona due variabili.</p>';
+    else{
+      out+='<p>'+c.vertices.length+' proprietà generate. Un’implicazione è stretta quando la direzione opposta ha una confutazione verificata.</p>';
+      if(c.links){
+        out+='<label>Mostra le relazioni di <select id="vertex" style="max-width:100%"><option value="">Tutte le proprietà</option>'+
+          c.vertices.map((v,i)=>'<option value="'+i+'">'+math(engine.parse(v.predicate))+'</option>').join('')+'</select></label>';
+        out+='<p class="muted">'+c.links.length+' archi diretti e '+(c.paths?.length??0)+' corollari verificati lungo i cammini.</p>';
+        for(const link of c.links){
+        out+='<article data-edge="'+link.i+','+link.j+'"><small>'+({strict:'Implicazione stretta',equivalent:'Equivalenza',implication:'Implicazione'}[link.relation])+'</small>'+card(c.formal.results[link.proof])+card(c.formal.results[link.back])+'</article>';
+        }
+        for(const p of c.paths||[]){
+          const chain=[p.i,...p.path.map(id=>c.questions[id].j)];
+          out+='<article data-edge="'+chain.join(',')+'"><small>Corollario · '+p.path.length+' passaggi</small>'+
+            card(c.derived.results[p.proof],'<p>Cammino usato nella prova</p>'+chain.map(i=>fmt(c.vertices[i].predicate)).join(' ⇒ '))+'</article>';
+        }
+      }else out+=c.questions.map(q=>card({right:q.source,status:q.proposal==='proof'?'proposed':q.proposal==='model'?'candidate-countermodel':'limit'})).join('')||'<p>Nessuna connessione proposta.</p>';
+    }
+  }
+  $('output').innerHTML=out;
+  const filter=$('vertex');
+  if(filter)filter.onchange=()=>{
+    document.querySelectorAll('[data-edge]').forEach(x=>x.hidden=filter.value!==''&&!x.dataset.edge.split(',').includes(filter.value));
+  };
+}
+$('tabs').onclick=ev=>{if(ev.target.dataset.tab!==undefined){tab=Number(ev.target.dataset.tab);render()}};
+$('reset').onclick=()=>{data=saved;setControls();tab=0;$('msg').textContent='';render()};
+$('go').onclick=()=>{
+  const cfg={arity:Number($('arity').value),cycles:Number($('cycles').value),operators:Array.from(document.querySelectorAll('#ops input:checked'),x=>x.value),budget:125};
+  $('go').disabled=true;$('msg').textContent='Generazione delle espressioni e ricerca delle ipotesi…';
+  setTimeout(()=>{
+    try{
+      const a=load('./autonomy').explore(cfg);
+      if(!a.history.length)throw Error('Nessuna coppia disponibile. Aggiungi operazioni.');
+      const b=cfg.arity===2?load('./concepts').synthesize(cfg):null;
+      data=[a,b,b?load('./concept_order').explore(b,32):null];tab=0;render();
+      $('msg').textContent='Esplorazione conclusa. Puoi esportare la cronologia.';
+    }catch(error){$('msg').textContent=error.message}
+    finally{$('go').disabled=false}
+  },35);
+};
+$('save').onclick=()=>{
+ const link=document.createElement('a');link.download='MDA-ricerca.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+function setControls(){
+  const cfg=saved[0].config;
+  $('arity').value=String(cfg.arity);
+  if(!Array.from($('cycles').options).some(o=>Number(o.value)===cfg.cycles))
+    $('cycles').add(new Option(String(cfg.cycles),String(cfg.cycles)));
+  $('cycles').value=String(cfg.cycles);
+  document.querySelectorAll('#ops input').forEach(x=>x.checked=cfg.operators.includes(x.value));
+}
+setControls();render();
+</script>
+</body></html>

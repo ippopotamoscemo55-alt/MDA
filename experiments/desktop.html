@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA · Ricerca locale</title>
+<style>
+*{box-sizing:border-box}body{max-width:890px;margin:6vh auto;padding:0 4vw;background:#f7f6f0;color:#142e33;font:16px/1.5 system-ui}
+h1,h2{font:normal clamp(30px,5vw,52px)/1.1 Georgia;margin:.6em 0;letter-spacing:-.03em}h2{font-size:26px}small{font:700 13px monospace;color:#126856}
+section{padding:20px;border-radius:12px;background:#123d3e;color:white;margin:20px 0}
+progress{width:100%;accent-color:#e1ad4e}button,select{border:none;background:#dce7df;color:#163f3f;padding:12px 16px;font:bold 15px system-ui;border-radius:8px;cursor:pointer;margin:4px 2px}
+button:first-of-type{background:#ffcf77}button:disabled{opacity:.55;cursor:default}
+a{display:block;color:#126856;padding:10px 0;border-bottom:1px solid #b1bdb5;overflow-wrap:anywhere}
+label{display:inline-block;margin:4px}input{accent-color:#126856}summary{cursor:pointer}p{max-width:70ch}
+</style>
+<small>MDA / TOPOLOGIA · LEAN 4.19.0</small><h1>Ricerca sul computer</h1>
+<p>Il motore genera enunciati, valuta ipotesi e compila le prove. Puoi usare il computer durante la ricerca. Lascia aperto il terminale fino alla fine.</p>
+<section><strong role="status" id="phase">Connessione al laboratorio…</strong><progress id="bar"></progress></section>
+<button data-mode="extend">Dalla definizione alla teoria</button>
+<button data-mode="project">Ipotesi congiunte · 7 casi</button><button data-mode="projectAll">Proiezioni · 60 casi</button><br>
+<button data-mode="quick">Ricerca breve</button><button data-mode="full">Ricerca completa</button><button data-mode="three">Tre variabili</button>
+<details><summary>Personalizza le operazioni</summary>
+<label><input type="checkbox" checked value="int">Interno</label><label><input type="checkbox" checked value="cl">Chiusura</label>
+<label><input type="checkbox" checked value="neg">Complemento</label><label><input type="checkbox" checked value="meet">Intersezione</label>
+<label><input type="checkbox" checked value="join">Unione</label><br>
+<label>Cicli <select id="cycles"><option>3</option><option>6</option><option>9</option><option>12</option></select></label>
+<button data-mode="custom">Avvia con Lean</button></details>
+<p id="error" role="alert"></p><h2>Rapporti di questa sessione</h2>
+<div id="reports">Il primo rapporto apparirà qui quando la ricerca sarà conclusa.</div>
+<p>Il laboratorio salva ogni campagna in una cartella separata. Dopo aver chiuso il programma puoi consultare i risultati aprendo il file index.html della cartella.</p>
+<script>
+const headers={'X-MDA':'/*KEY*/','Content-Type':'application/json'};
+const $=id=>document.getElementById(id);
+let previous=-1;
+async function sync(){
+  try{
+    const response=await fetch('/status',{headers});
+    if(!response.ok)throw Error();
+    const s=await response.json();
+    $('phase').textContent=s.phase;$('bar').hidden=!s.active;
+    document.querySelectorAll('button').forEach(b=>b.disabled=s.active);
+    if(s.reports.length!==previous&&s.reports.length){
+      previous=s.reports.length;
+      $('reports').replaceChildren(...s.reports.map(r=>{
+        const link=document.createElement('a');link.textContent='Apri '+r.name;
+        link.href='/report/'+r.id;link.target='_blank';link.rel='noopener';return link;
+      }));
+    }
+  }catch{$('phase').textContent='Il laboratorio locale non risponde. Riapri il collegamento dal terminale.'}
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=async()=>{
+  let config=btn.dataset.mode;
+  if(config==='custom')config={operators:[...document.querySelectorAll('input:checked')].map(i=>i.value),cycles:Number($('cycles').value),budget:125};
+  $('error').textContent='';
+  try{
+    const res=await fetch('/run',{method:'POST',headers,body:JSON.stringify(config)});
+    if(!res.ok)$('error').textContent=res.status===409?'Campagna già attiva.':'Scegli almeno un’operazione binaria.';
+  }catch{$('error').textContent='Connessione interrotta.'}
+  await sync();
+};
+sync();setInterval(sync,2000);
+</script></html>

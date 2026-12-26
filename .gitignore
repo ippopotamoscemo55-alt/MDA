@@ -10,3 +10,6 @@ lean/build/
 lean/.lake/
 studio/lean/node_modules/
 studio/lean/package-lock.json
+
+# Local experiments and standalone Lean proof archives
+/MDA-ricerca-*/

@@ -93,6 +93,16 @@ function plan(a,b) {
       return {method:'monotone',steps:[...intro,reduce,'intro hsub',...steps,'exact hsub']};
   }
   if(t[0]==='sub'){
+    // Project the appropriate implication of a fixed-point equivalence.
+    for(const reverse of [false,true]){
+      const x=t[reverse?2:1],y=t[reverse?1:2];
+      if(!Array.isArray(x)||typeof y!=='string'||x[1]!==y)continue;
+      const c=context.get(y);
+      const lemma=x[0]==='int'&&c?.dom==='O'?'openFixed':
+        x[0]==='cl'&&c?.dom==='C'?'closedFixed':null;
+      if(lemma)return {method:'fixed-inclusion',steps:[...intro,reduce,'intro z',
+        'exact (('+lemma+' s _).mp '+c.proof+' z).'+(reverse?'mp':'mpr')]};
+    }
     const order=require('./order').inclusion(t,context);
     if(order)return {...order,steps:[...intro,...order.steps]};
     const [,l,r]=t,steps=[];
@@ -165,9 +175,40 @@ function propositional(a,b){
     '  grind',
     'exact rule '+args+' hp']};
 }
+// Transport along one or more matching outer binders. Never infer that X
+// is inhabited. The binder names and the whole remaining body must agree.
+function transport(a,b){
+  const steps=[],changes=[];
+  let source='hp',i=0;
+  while(text(a)!==text(b)){
+    if(!['all','ex'].includes(a[0])||!['all','ex'].includes(b[0])||a[1]!==b[1])return null;
+    const [,name,d]=a, target=b[2], v='w'+i, h='hv'+i, p='body'+i;
+    const restrict=d==='S'&&['O','C'].includes(target);
+    const widen=target==='S'&&['O','C'].includes(d);
+    if(a[0]==='all'&&b[0]==='all'&&(d===target||restrict)){
+      steps.push('intro '+v+' '+h,'have '+p+' := '+source+' '+v+' '+(restrict?'trivial':h));
+    }else if(a[0]==='ex'&&b[0]==='ex'&&(d===target||widen)){
+      steps.push('obtain ⟨'+v+', '+h+', '+p+'⟩ := '+source,
+        'refine ⟨'+v+', '+(widen?'trivial':h)+', ?_⟩');
+    }else if(a[0]==='all'&&b[0]==='ex'&&
+        ((d===target&&['O','C','S','F'].includes(d))||restrict||widen)){
+      const type=d==='F'?'(X → Prop) → Prop':'X → Prop';
+      const domain=d==='S'?target:d;
+      steps.push('let '+v+' : '+type+' := fun _ => False');
+      if(domain==='C')steps.push('have '+h+' : s.opens (fun _ : X => ¬ False) := by simpa using s.total');
+      const ok=domain==='O'?'s.empty':domain==='C'?h:'trivial';
+      steps.push('refine ⟨'+v+', '+(target==='S'?'trivial':ok)+', ?_⟩',
+        'have '+p+' := '+source+' '+v+' '+(d==='S'?'trivial':ok));
+    }else return null;
+    if(a[0]!==b[0]||d!==target)changes.push({depth:i,name,from:[a[0],d],to:[b[0],target]});
+    source=p;i++;a=a[3];b=b[3];
+  }
+  if(!changes.length)return null;
+  return {method:'binder',bridge:'domain-transport',changes,steps:[...steps,'exact '+source]};
+}
 function generate(left,right,index=0) {
   if(!Number.isSafeInteger(index)||index<0)throw Error('Indice');
-  const a=parse(left),b=parse(right),proof=plan(a,b)||propositional(a,b);
+  const a=parse(left),b=parse(right),proof=transport(a,b)||plan(a,b)||propositional(a,b);
   if(!proof)return null;
   const name='result'+index;
   const universal=!proof.bridge;

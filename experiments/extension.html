@@ -1,0 +1,36 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDA · Dalla definizione alla teoria</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:4vw;background:#f8f6ef;color:#14383b;font:16px/1.6 system-ui}h1,h2{font:normal clamp(30px,5vw,54px)/1.1 Georgia;letter-spacing:-.03em}h2{font-size:28px}small{letter-spacing:.1em;color:#136a60;font-weight:bold}article{padding:18px;border:1px solid #d5dad3;border-radius:12px;background:white;margin:14px 0}section{padding:20px;background:#13393a;color:#fff9e9;border-bottom:5px solid #efae56;border-radius:10px}code{overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer;color:#166459;font-weight:600}details{margin-top:12px}button{background:#ffcf77;font:600 15px system-ui;color:#12383a;padding:12px;border:0;border-radius:6px;cursor:pointer;margin:3px}p{max-width:76ch}b{color:#10665c}.math{font:21px/1.55 Georgia;overflow-wrap:anywhere}table{width:100%;border-spacing:3px}td,th{text-align:center}td button{width:100%;margin:0;padding:10px 0}button.y{background:#c9e6d9}button.n{background:#ffe0c8}td button:hover{outline:2px solid #12383a}
+</style>
+<small>MDA / FONDAMENTI · LEAN 4.19.0</small><h1>Dalla definizione alla teoria</h1>
+<section id="status"></section><main id="report"></main>
+<script>
+const data=/*DATA*/;
+const {agenda:a,reports:r,stats:s}=data;
+const fmt=t=>typeof t==='string'?t:t[0]==='all'?'∀ '+t[1]+' '+({O:'aperto',C:'chiuso',S:''}[t[2]])+', '+fmt(t[3]):t.length===2?({open:'aperto',closed:'chiuso',int:'int',cl:'cl',neg:'compl'}[t[0]]+'('+fmt(t[1])+')'):'('+fmt(t[1])+({disj:' disgiunto da ',meet:' ∩ ',join:' ∪ ',sub:' ⊆ ',and:' e ',iff:' ↔ ',imp:' ⇒ '}[t[0]])+fmt(t[2])+')';
+const cert=t=>'<details><summary>Certificato Lean</summary><code>'+t.right+'</code><p><code>lean/Batch'+t.batch+'.lean · result'+t.index+'</code></p></details>';
+const host=document.getElementById('report');
+document.getElementById('status').textContent=s.complete?'Due limiti dimostrati · due riduzioni · quattro equivalenze fra proprietà di spazi · trenta confronti orientati':'Campagna incompleta. Consultare ricerca.json per gli esiti aperti.';
+if(s.complete){
+ host.innerHTML='<h2>1. Ridurre il dominio di B</h2><p>Le inclusioni costruite a partire dal solo A non bastano. Il motore cerca un dominio più piccolo per B. Ogni equivalenza vale per ogni spazio topologico, anche vuoto o infinito.</p>'+a.rows.map((row,i)=>{
+ const c=row.choice;
+ return '<article><small>DOMANDA '+row.id+'</small><div class="math">∀ B, '+fmt(c.t)+'</div><b>Equivale a</b><div class="math">'+fmt(c.h.pred)+' e, per ogni B '+(c.d==='O'?'aperto':'chiuso')+', '+fmt(c.body)+'</div><p>Per ricavare la prima condizione il motore usa B = '+fmt(c.h.arg)+'. Per ricostruire il caso generale applica la seconda a '+(c.d==='O'?'int(B)':'cl(B)')+'.</p><p>'+row.stats.proposals+' candidati, '+row.stats.separated+' distinguono i due modelli, '+row.stats.sufficient+' superano la ricerca nei due versi. Lean verifica la scelta finale.</p>'+cert(r.growth.results[i])+'<details><summary>Limite della rappresentazione unaria</summary><p>Nessun predicato dell’intera tabella delle inclusioni fra termini in A esprime questa domanda su tutti i preordini. La prova usa un quoziente da quattro a due punti.</p>'+cert(r.limits.results[i])+'</details></article>';
+ }).join('')+'<h2>2. Cambiare il livello della domanda</h2><article>Richiedendo la prima legge per ogni A chiuso, oppure la seconda per ogni A aperto, si ottiene lo stesso criterio sullo spazio.<p class="math">E ∩ cl(F) = ∅ e cl(E) ∩ F = ∅<br>⇒ cl(E) ∩ cl(F) = ∅</p><p>Ogni coppia di insiemi separati ha chiusure disgiunte. Le ipotesi su A sono essenziali per interpretare correttamente il passaggio al livello dello spazio.</p>'+r.bridges.results.map((t,i)=>'<details><summary>Equivalenza '+(i+1)+'</summary>Termini usati nei due versi<p>'+[a.bridges[i].forward,a.bridges[i].back].map(p=>p.terms.map(fmt).join(' , ')).join('<br>')+'</p>'+cert(t)+'</details>').join('')+'</article><h2>3. Usare il criterio come nuova radice</h2><p>Ogni variante conclude che cl(A) e cl(B) sono disgiunti. Cambiano le premesse. I numeri indicano le varianti.</p><ol>'+a.graph.vertices.map(q=>'<li>'+q.ps.map(fmt).join(' e ')+'</li>').join('')+'</ol><article><b>Dal più forte al più debole</b><div class="math">'+s.classes.map(g=>g.map(x=>x+1).join(' ≡ ')).join(s.linear?' ⇒ ':' · ')+'</div><p>Leggi dalla riga alla colonna. Seleziona un confronto per vedere la prova o il controesempio.</p><table id="matrix"></table><div id="detail" aria-live="polite"></div></article><p>I campioni orientano la ricerca. Ogni freccia positiva è stata dimostrata in Lean e ogni negativa ha un testimone verificato. L’ordine riguarda soltanto queste sei formulazioni. La novità bibliografica non è stata valutata.</p>';
+ const ids=a.graph.vertices.map((_,i)=>i);
+ const matrix=document.getElementById('matrix');
+ matrix.innerHTML='<tr><th>⇒</th>'+ids.map(i=>'<th>'+(i+1)+'</th>').join('')+'</tr>';
+ for(const i of ids){
+  const tr=matrix.insertRow();tr.insertCell().textContent=i+1;
+  for(const j of ids){
+   const cell=tr.insertCell();if(i===j){cell.textContent='·';continue}
+   const find=ls=>ls.findIndex(x=>x.i===i&&x.j===j),k=find(a.graph.paths);
+   const t=k>=0?r.arrows.results[k]:r.counter.results[find(a.graph.rejections)];
+   const b=document.createElement('button');cell.append(b);b.className=k>=0?'y':'n';b.textContent=k>=0?'Sì':'No';
+   b.onclick=()=>{const w=t.witness;
+    document.getElementById('detail').innerHTML='<p><b>'+(i+1)+' ⇒ '+(j+1)+'</b> '+(w?'Confutata su '+w.n+' punti. Gli aperti sono '+w.opens.map(v=>v?'{'+Array.from({length:w.n},(_,i)=>i).filter(j=>v&(1<<j)).join(',')+'}':'∅').join(', ')+'.':'Dimostrata per ogni spazio. La sostituzione è '+a.graph.paths[k].forward.terms.map(fmt).join(' , ')+'.')+'</p>'+cert(t)};
+  }
+ }
+ matrix.querySelector('button.n').click();
+}
+</script></html>

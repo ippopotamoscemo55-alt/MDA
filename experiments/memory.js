@@ -13,7 +13,7 @@ function semantics(){
   const files=['engine.js','certificate.js','checker.js','research.js','spaces.json','corpus.json',
     ...['Core','General','Separation','Cofinite','Discovery','OperatorRules','OperatorTable','OperatorOrder','CoverPoint','Masks','Families',
       'Extensional','Encoding','Transfer','LocalConnection'].map(n=>'lean/'+n+'.lean'),
-    ...['abstract','discover','operators','order','repair','verify_discovery','counterproof','memory'].map(n=>'../experiments/'+n+'.js')];
+    ...['abstract','discover','operators','order','repair','verify_discovery','counterproof','cofinite_proof','memory'].map(n=>'../experiments/'+n+'.js')];
   return digest(files.map(f=>[f,fs.readFileSync(path.resolve(__dirname,'../studio',f),'utf8')]));
 }
 function pack(groups){
@@ -38,11 +38,11 @@ function validate(book){
   // Return only reconstructed data. A recomputed digest cannot grant a verdict.
   return rebuilt;
 }
-function replay(book,targets){
+function instantiate(book,targets,run,learn){
   const valid=validate(book);
   if(!Array.isArray(targets))throw Error('Obiettivi attesi');
-  const pending=targets.map(canonical),proved=new Set(),attempts=[];
-  return withVerifier((run,learn)=>{
+  const pending=targets.map(canonical),proved=new Map(),attempts=[];
+
     for(const {training,template} of valid.entries){
       const ids=[];
       pending.forEach((s,i)=>{
@@ -57,17 +57,41 @@ function replay(book,targets){
       for(const report of reports){
         if(report.status!=='lean-verified')continue;
         for(const id of report.verifiedInstances)if(id>training.length)
-          proved.add(ids[id-training.length-1]);
+          proved.set(ids[id-training.length-1],{attempt:attempts.length,instance:id,
+            batch:report.batch,template:report.template});
       }
       attempts.push({template,ids,result});
     }
     return {digest:valid.digest,attempts,targets:pending.map((source,i)=>({
-      source,status:proved.has(i)?'lean-verified':'open'}))};
+      source,status:proved.has(i)?'lean-verified':'open',dependency:proved.get(i)}))};
+}
+function replay(book,targets){
+  return withVerifier((run,learn)=>instantiate(book,targets,run,learn),{countermodels:true});
+}
+// Run an independent direct search on the exact same input to measure coverage.
+function compare(book,targets){
+  validate(book);
+  return withVerifier((run,learn)=>{
+    const memory=instantiate(book,targets,run,learn);
+    const direct=run(memory.targets.map(t=>({left:'(all x X (eq x x))',right:t.source})));
+    const counts={both:0,directOnly:0,memoryOnly:0,refuted:0,unknown:0};
+    const outcomes=memory.targets.map((t,i)=>{
+      const r=direct.results[i];
+      if(t.source!==r.right)throw Error('Obiettivo diverso');
+      const via=t.status==='lean-verified',plain=r.status==='lean-verified'&&r.universal;
+      if(via&&r.status==='lean-refuted')throw Error('Prova e confutazione incompatibili');
+      const key=via?(plain?'both':'memoryOnly'):plain?'directOnly':
+        r.status==='lean-refuted'?'refuted':'unknown';
+      counts[key]++;
+      return key;
+    });
+    return {memory,direct,outcomes,counts};
   },{countermodels:true});
 }
-module.exports={pack,validate,replay};
+module.exports={pack,validate,replay,instantiate,compare};
 if(require.main===module){
   const input=JSON.parse(fs.readFileSync(0,'utf8'));
-  const output=process.argv.includes('--pack')?pack(input):replay(input.book,input.targets);
+  const output=process.argv.includes('--pack')?pack(input):
+    (process.argv.includes('--compare')?compare:replay)(input.book,input.targets);
   console.log(JSON.stringify(output,null,2));
 }
