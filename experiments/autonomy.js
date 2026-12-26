@@ -13,8 +13,8 @@ function bridgeText(p,q){
   const f=e.parse(p.claim),g=e.parse(q.claim);
   return e.print(['all','A','S',['iff',f[3][2],g[3][2]]]);
 }
-function explore(input,verify){
-  const config=search.settings(input),{terms,pairs}=search.agenda(config);
+function explore(input,verify,frontier){
+  const config=search.settings(input),{terms,pairs}=frontier??search.agenda(config);
   const history=[],evidence=[],laws=[],bridges=[],index=new Map(),catalog=new Map();
   const report={format:'MDA-LAWS/1',mode:verify?'lean':'exploration',config,
     terms,pairs:pairs.length,history,evidence,laws,bridges};
@@ -109,10 +109,10 @@ function explore(input,verify){
 function automate(input,options){
   const config=search.settings(input);
   return require('./modal_verify').withModal(run=>{
-    if(!options?.instances)return explore(config,run);
+    if(!options?.instances)return explore(config,run,options?.frontier);
     const matcher=require('./instances'),bank=matcher.catalogue();
     const routed=Object.assign(targets=>matcher.route(targets,run,bank),run);
-    return explore(config,routed);
+    return explore(config,routed,options.frontier);
   },options);
 }
 module.exports={explore:input=>explore(input),automate};

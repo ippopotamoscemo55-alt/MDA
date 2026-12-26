@@ -13,10 +13,10 @@ function readConfig(file){
     throw Error('Esportazione MDA attesa');
   return require('./law_search').settings(data[0].config);
 }
-function run({instances=false,full=false,dir=process.cwd(),from,config,notify=console.log}={}){
+function run({frontier,instances=false,full=false,dir=process.cwd(),from,config,notify=console.log}={}){
   const cfg=from?readConfig(from):config?require('./law_search').settings(config):null;
   const out=fs.mkdtempSync(path.join(dir,'MDA-ricerca-'));
-  const opts={exportSources:true,instances};
+  const opts={exportSources:true,instances,frontier};
   const proofDir=path.join(out,'lean');
   fs.mkdirSync(proofDir);
   const save=(file,data)=>fs.writeFileSync(path.join(out,file),JSON.stringify(data,null,2));

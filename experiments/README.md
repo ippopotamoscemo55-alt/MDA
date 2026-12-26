@@ -344,8 +344,19 @@ cicli e 64 richieste per configurazione. Il punteggio conta gli enunciati
 previsti ancora privi di esito Lean nell'archivio della coda, dando peso
 doppio alle prove previste. Le previsioni non sono risultati matematici.
 
-L'esecuzione termina quando non rimangono configurazioni con punteggio
-positivo o in caso di errore. Ogni cartella in MDA-ricerca-automatica
+Esaurite le configurazioni iniziali con punteggio positivo, il motore
+riprende dalle coppie non ancora visitate nei registri completati. Passa
+da 1.048 coppie a profondità 3 a 42.172 complessive a profondità 4.
+Ogni campagna esamina al massimo quattro coppie e 64 richieste. Una coppia
+visitata può avere domande irrisolte. La modalità standard si ferma dopo
+27 campagne per avvio. Per togliere il limite di campagne eseguire
+
+    node experiments/continua.js --continuo
+
+La modalità continua può occupare il PC per molto tempo e accumulare molti
+file. Si ferma a esaurimento delle coppie, in caso di errore oppure quando
+il controllo prima di una campagna rileva meno di 1 GiB libero.
+Ogni cartella in MDA-ricerca-automatica
 contiene un rapporto index.html, il registro e i sorgenti Lean. La presenza
 di completata.json indica che la campagna ha terminato l'audit e ha almeno
 un esito verificato. Possono restare enunciati aperti.

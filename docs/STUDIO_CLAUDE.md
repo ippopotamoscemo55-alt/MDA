@@ -2,6 +2,16 @@
 
 Per il §67 eseguire `python -X utf8 studio/check_sqlite_close.py` prima di `python -X utf8 studio/check_local_lean.py`. Il primo ha confermato su Linux la chiusura dopo commit e rollback. Sul Lenovo occorre confermare che il test integrato termini con codice zero dopo la rimozione del database temporaneo.
 
+## §66 novies · Prosecuzione oltre la prima coda
+
+Dopo le quindici configurazioni iniziali, la coda seleziona le coppie
+non ancora visitate nei registri completati e passa dalla profondità 3
+alla 4. Il comando `node experiments/continua.js --continuo` rimuove il
+limite di 27 campagne per avvio. Restano i limiti per campagna, di
+grammatica e di spazio su disco. Gli archivi precedenti rimangono validi.
+Controlli in experiments/test_continua.js e prova di ripresa con Lean.
+Visitare una coppia non equivale a risolverne tutte le restrizioni.
+
 ## §66 octies · Sostituzione simultanea e riuso in campagna
 
 ParallelSubst.lean formalizza la sostituzione simultanea di regioni,

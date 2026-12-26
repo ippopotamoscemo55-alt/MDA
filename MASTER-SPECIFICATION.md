@@ -1986,6 +1986,16 @@ Controllo su Linux con Node 24.24.0 e Lean 4.19.0. Superati 94 test JS. Eseguite
 
 Il quaderno conserva esempi e schemi grezzi, che possono essere falsi senza restrizioni. Non usare book.entries come teoremi. Il verificatore ricostruisce le ipotesi e ricompila le istanze. La matrice distingue memoryQuery da leanQuery e dai cammini indiretti. La nuova impronta comprende cofinite_proof.js. Ricreare le memorie precedenti dai gruppi di esempi. Restano aperti il confronto a parità di costo, i predicati con più variabili indipendenti in fase di selezione e l'integrazione in Studio.
 
+## §66 novies · Prosecuzione oltre la prima coda
+
+Dopo le quindici configurazioni iniziali, la coda seleziona le coppie
+non ancora visitate nei registri completati e passa dalla profondità 3
+alla 4. Il comando `node experiments/continua.js --continuo` rimuove il
+limite di 27 campagne per avvio. Restano i limiti per campagna, di
+grammatica e di spazio su disco. Gli archivi precedenti rimangono validi.
+Controlli in experiments/test_continua.js e prova di ripresa con Lean.
+Visitare una coppia non equivale a risolverne tutte le restrizioni.
+
 ## §66 octies · Sostituzione simultanea e riuso in campagna
 
 ParallelSubst.lean formalizza la sostituzione simultanea di regioni,
