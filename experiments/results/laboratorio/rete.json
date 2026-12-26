@@ -1,0 +1,5621 @@
+{
+  "vertices": [
+    {
+      "predicate": "(open (cl A))",
+      "from": 0
+    },
+    {
+      "predicate": "(sub A (neg A))",
+      "from": 1
+    },
+    {
+      "predicate": "(sub (neg A) A)",
+      "from": 2
+    },
+    {
+      "predicate": "(same A (neg A))",
+      "from": 3
+    },
+    {
+      "predicate": "(closed (int A))",
+      "from": 4
+    },
+    {
+      "predicate": "(sub A (cl (neg A)))",
+      "from": 5
+    },
+    {
+      "predicate": "(sub A (int (cl A)))",
+      "from": 6
+    },
+    {
+      "predicate": "(sub A (cl (int A)))",
+      "from": 7
+    },
+    {
+      "predicate": "(sub (neg A) (cl A))",
+      "from": 8
+    },
+    {
+      "predicate": "(sub (cl (int A)) A)",
+      "from": 9
+    },
+    {
+      "predicate": "(sub (int (cl A)) A)",
+      "from": 10
+    },
+    {
+      "predicate": "(sub (cl A) (int A))",
+      "from": 11
+    },
+    {
+      "predicate": "(sub A (cl (neg (cl A))))",
+      "from": 12
+    },
+    {
+      "predicate": "(sub (cl (int (cl A))) A)",
+      "from": 13
+    },
+    {
+      "predicate": "(sub A (cl (int (cl A))))",
+      "from": 14
+    },
+    {
+      "predicate": "(sub (neg A) (cl (int A)))",
+      "from": 15
+    },
+    {
+      "predicate": "(same (cl A) (cl (neg A)))",
+      "from": 16
+    },
+    {
+      "predicate": "(sub (int (cl (int A))) A)",
+      "from": 17
+    },
+    {
+      "predicate": "(sub A (int (cl (int A))))",
+      "from": 18
+    },
+    {
+      "predicate": "(sub (int (cl A)) (cl (int A)))",
+      "from": 19
+    },
+    {
+      "predicate": "(open A)",
+      "from": 20
+    },
+    {
+      "predicate": "(closed A)",
+      "from": 21
+    }
+  ],
+  "questions": [
+    {
+      "i": 0,
+      "j": 6,
+      "source": "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 6,
+      "j": 0,
+      "source": "(all A S (imp (sub A (int (cl A))) (open (cl A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 1,
+      "j": 11,
+      "source": "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 11,
+      "j": 1,
+      "source": "(all A S (imp (sub (cl A) (int A)) (sub A (neg A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 1,
+      "j": 12,
+      "source": "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 12,
+      "j": 1,
+      "source": "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (neg A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 2,
+      "j": 11,
+      "source": "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 11,
+      "j": 2,
+      "source": "(all A S (imp (sub (cl A) (int A)) (sub (neg A) A)))",
+      "proposal": "model"
+    },
+    {
+      "i": 2,
+      "j": 15,
+      "source": "(all A S (imp (sub (neg A) A) (sub (neg A) (cl (int A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 15,
+      "j": 2,
+      "source": "(all A S (imp (sub (neg A) (cl (int A))) (sub (neg A) A)))",
+      "proposal": "model"
+    },
+    {
+      "i": 3,
+      "j": 1,
+      "source": "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 1,
+      "j": 3,
+      "source": "(all A S (imp (sub A (neg A)) (same A (neg A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 3,
+      "j": 2,
+      "source": "(all A S (imp (same A (neg A)) (sub (neg A) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 2,
+      "j": 3,
+      "source": "(all A S (imp (sub (neg A) A) (same A (neg A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 3,
+      "j": 16,
+      "source": "(all A S (imp (same A (neg A)) (same (cl A) (cl (neg A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 16,
+      "j": 3,
+      "source": "(all A S (imp (same (cl A) (cl (neg A))) (same A (neg A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 4,
+      "j": 9,
+      "source": "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 9,
+      "j": 4,
+      "source": "(all A S (imp (sub (cl (int A)) A) (closed (int A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 5,
+      "j": 4,
+      "source": "(all A S (imp (sub A (cl (neg A))) (closed (int A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 4,
+      "j": 5,
+      "source": "(all A S (imp (closed (int A)) (sub A (cl (neg A)))))",
+      "proposal": "model"
+    },
+    {
+      "i": 6,
+      "j": 14,
+      "source": "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 14,
+      "j": 6,
+      "source": "(all A S (imp (sub A (cl (int (cl A)))) (sub A (int (cl A)))))",
+      "proposal": "model"
+    },
+    {
+      "i": 7,
+      "j": 14,
+      "source": "(all A S (imp (sub A (cl (int A))) (sub A (cl (int (cl A))))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 14,
+      "j": 7,
+      "source": "(all A S (imp (sub A (cl (int (cl A)))) (sub A (cl (int A)))))",
+      "proposal": "model"
+    },
+    {
+      "i": 7,
+      "j": 19,
+      "source": "(all A S (imp (sub A (cl (int A))) (sub (int (cl A)) (cl (int A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 19,
+      "j": 7,
+      "source": "(all A S (imp (sub (int (cl A)) (cl (int A))) (sub A (cl (int A)))))",
+      "proposal": "model"
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "source": "(all A S (imp (sub (neg A) (cl A)) (open (cl A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 0,
+      "j": 8,
+      "source": "(all A S (imp (open (cl A)) (sub (neg A) (cl A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 9,
+      "j": 17,
+      "source": "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 17,
+      "j": 9,
+      "source": "(all A S (imp (sub (int (cl (int A))) A) (sub (cl (int A)) A)))",
+      "proposal": "model"
+    },
+    {
+      "i": 10,
+      "j": 17,
+      "source": "(all A S (imp (sub (int (cl A)) A) (sub (int (cl (int A))) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 17,
+      "j": 10,
+      "source": "(all A S (imp (sub (int (cl (int A))) A) (sub (int (cl A)) A)))",
+      "proposal": "model"
+    },
+    {
+      "i": 10,
+      "j": 19,
+      "source": "(all A S (imp (sub (int (cl A)) A) (sub (int (cl A)) (cl (int A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 19,
+      "j": 10,
+      "source": "(all A S (imp (sub (int (cl A)) (cl (int A))) (sub (int (cl A)) A)))",
+      "proposal": "model"
+    },
+    {
+      "i": 11,
+      "j": 0,
+      "source": "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 0,
+      "j": 11,
+      "source": "(all A S (imp (open (cl A)) (sub (cl A) (int A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "source": "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 4,
+      "j": 11,
+      "source": "(all A S (imp (closed (int A)) (sub (cl A) (int A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 11,
+      "j": 20,
+      "source": "(all A S (imp (sub (cl A) (int A)) (open A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 20,
+      "j": 11,
+      "source": "(all A S (imp (open A) (sub (cl A) (int A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 11,
+      "j": 21,
+      "source": "(all A S (imp (sub (cl A) (int A)) (closed A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 21,
+      "j": 11,
+      "source": "(all A S (imp (closed A) (sub (cl A) (int A))))",
+      "proposal": "model"
+    },
+    {
+      "i": 12,
+      "j": 5,
+      "source": "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (cl (neg A)))))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 5,
+      "j": 12,
+      "source": "(all A S (imp (sub A (cl (neg A))) (sub A (cl (neg (cl A))))))",
+      "proposal": "model"
+    },
+    {
+      "i": 12,
+      "j": 13,
+      "source": "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 13,
+      "j": 12,
+      "source": "(all A S (imp (sub (cl (int (cl A))) A) (sub A (cl (neg (cl A))))))",
+      "proposal": "model"
+    },
+    {
+      "i": 13,
+      "j": 9,
+      "source": "(all A S (imp (sub (cl (int (cl A))) A) (sub (cl (int A)) A)))",
+      "proposal": "proof",
+      "via": []
+    },
+    {
+      "i": 9,
+      "j": 13,
+      "source": "(all A S (imp (sub (cl (int A)) A) (sub (cl (int (cl A))) A)))",
+      "proposal": "model"
+    }
+  ],
+  "considered": 462,
+  "predictions": 122,
+  "formal": {
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "dependencies": {
+      "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+      "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+      "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+      "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+      "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+      "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246"
+    },
+    "results": [
+      {
+        "right": "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (int (cl A))) (open (cl A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            1,
+            2
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              1,
+              2
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [
+              {
+                "remaining": 1,
+                "generated": 1
+              }
+            ],
+            "initial": 2
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 0,
+              "target": 0,
+              "deps": []
+            }
+          ],
+          "final": [
+            0
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub A (neg A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1
+          ],
+          "masks": [
+            2
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 2
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1
+            ],
+            "masks": [
+              2
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (neg A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0
+          ],
+          "masks": [
+            0,
+            1
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [
+              {
+                "remaining": 3,
+                "generated": 1
+              }
+            ],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0
+            ],
+            "masks": [
+              0,
+              1
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [
+              {
+                "remaining": 1,
+                "generated": 1
+              }
+            ],
+            "initial": 2
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 0,
+              "target": 1,
+              "deps": []
+            }
+          ],
+          "final": [
+            0
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub (neg A) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0
+          ],
+          "masks": [
+            1
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 2
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0
+            ],
+            "masks": [
+              1
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub (neg A) (cl (int A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) (cl (int A))) (sub (neg A) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            1
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [
+              {
+                "remaining": 3,
+                "generated": 1
+              }
+            ],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              1
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 0,
+            "rounds": [],
+            "initial": 0
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (same A (neg A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0
+          ],
+          "masks": [
+            0
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 0,
+            "rounds": [],
+            "initial": 1
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0
+            ],
+            "masks": [
+              0
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "412838212d197f540a0664b17c25351767ce0fbc88fb187a7bd45dc3be57a87b",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (neg A) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 0,
+            "rounds": [],
+            "initial": 0
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (same A (neg A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1
+          ],
+          "masks": [
+            0
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 0,
+            "rounds": [],
+            "initial": 1
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1
+            ],
+            "masks": [
+              0
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (same (cl A) (cl (neg A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 0
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same (cl A) (cl (neg A))) (same A (neg A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            0
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 2
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              0
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int A)) A) (closed (int A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            1,
+            0
+          ],
+          "masks": [
+            0,
+            1,
+            2
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              1,
+              0
+            ],
+            "masks": [
+              0,
+              1,
+              2
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg A))) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 4,
+                "generated": 1
+              },
+              {
+                "remaining": 2,
+                "generated": 1
+              }
+            ],
+            "initial": 5
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 2,
+              "target": 0,
+              "deps": []
+            },
+            {
+              "id": 1,
+              "guard": 0,
+              "target": 2,
+              "deps": [
+                0
+              ]
+            }
+          ],
+          "final": [
+            1
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (closed (int A)) (sub A (cl (neg A)))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1
+          ],
+          "masks": [
+            5
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 3,
+                "generated": 2
+              }
+            ],
+            "initial": 5
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1
+            ],
+            "masks": [
+              5
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [],
+            "initial": 6
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (int (cl A)))) (sub A (int (cl A)))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            5,
+            2
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 5,
+                "generated": 2
+              }
+            ],
+            "initial": 7
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              5,
+              2
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (int A))) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 8,
+                "generated": 4
+              },
+              {
+                "remaining": 6,
+                "generated": 1
+              }
+            ],
+            "initial": 16
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 1,
+              "target": 3,
+              "deps": []
+            },
+            {
+              "id": 4,
+              "guard": 16,
+              "target": 1,
+              "deps": [
+                0
+              ]
+            }
+          ],
+          "final": [
+            4
+          ],
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (int (cl A)))) (sub A (cl (int A)))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0,
+            0,
+            1
+          ],
+          "masks": [
+            16,
+            18,
+            21,
+            18
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 10,
+                "generated": 4
+              }
+            ],
+            "initial": 16
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0,
+              0,
+              1
+            ],
+            "masks": [
+              16,
+              18,
+              21,
+              18
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "a455b343a0326120ced0ab3feeb0deacccebb5fe615c4b4244693bc229cf5166",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (int A))) (sub (int (cl A)) (cl (int A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 6,
+                "generated": 3
+              }
+            ],
+            "initial": 10
+          },
+          "rules": [
+            {
+              "id": 1,
+              "guard": 2,
+              "target": 2,
+              "deps": []
+            }
+          ],
+          "final": [
+            1
+          ],
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl A)) (cl (int A))) (sub A (cl (int A)))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0
+          ],
+          "masks": [
+            8,
+            9
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 8,
+                "generated": 2
+              }
+            ],
+            "initial": 10
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0
+            ],
+            "masks": [
+              8,
+              9
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) (cl A)) (open (cl A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [
+              {
+                "remaining": 2,
+                "generated": 1
+              }
+            ],
+            "initial": 4
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 0,
+              "target": 1,
+              "deps": []
+            }
+          ],
+          "final": [
+            0
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (open (cl A)) (sub (neg A) (cl A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0
+          ],
+          "masks": [
+            1
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0
+            ],
+            "masks": [
+              1
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [],
+            "initial": 6
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl (int A))) A) (sub (cl (int A)) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            2,
+            5
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 5,
+                "generated": 2
+              }
+            ],
+            "initial": 7
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              2,
+              5
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl A)) A) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 8,
+                "generated": 4
+              },
+              {
+                "remaining": 6,
+                "generated": 1
+              }
+            ],
+            "initial": 16
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 1,
+              "target": 3,
+              "deps": []
+            },
+            {
+              "id": 4,
+              "guard": 16,
+              "target": 1,
+              "deps": [
+                0
+              ]
+            }
+          ],
+          "final": [
+            4
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl (int A))) A) (sub (int (cl A)) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1,
+            1,
+            0
+          ],
+          "masks": [
+            16,
+            18,
+            21,
+            18
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 10,
+                "generated": 4
+              }
+            ],
+            "initial": 16
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1,
+              1,
+              0
+            ],
+            "masks": [
+              16,
+              18,
+              21,
+              18
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl A)) A) (sub (int (cl A)) (cl (int A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 6,
+                "generated": 3
+              }
+            ],
+            "initial": 10
+          },
+          "rules": [
+            {
+              "id": 1,
+              "guard": 2,
+              "target": 2,
+              "deps": []
+            }
+          ],
+          "final": [
+            1
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (int (cl A)) (cl (int A))) (sub (int (cl A)) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            2,
+            6
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 8,
+                "generated": 2
+              }
+            ],
+            "initial": 10
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              2,
+              6
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 2,
+                "generated": 1
+              }
+            ],
+            "initial": 3
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 2,
+              "target": 2,
+              "deps": []
+            }
+          ],
+          "final": [
+            0
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (open (cl A)) (sub (cl A) (int A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            2,
+            2
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              2,
+              2
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "73febe6e30130b68e81ff69164115a4d774e427804bd3e994c671bda8cf39853",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 2,
+                "generated": 1
+              }
+            ],
+            "initial": 3
+          },
+          "rules": [
+            {
+              "id": 0,
+              "guard": 1,
+              "target": 2,
+              "deps": []
+            }
+          ],
+          "final": [
+            0
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (closed (int A)) (sub (cl A) (int A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            2,
+            2
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [],
+            "initial": 4
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              2,
+              2
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (open A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 2
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (open A) (sub (cl A) (int A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1
+          ],
+          "masks": [
+            0,
+            1
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              1
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (closed A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 2
+          },
+          "rules": [],
+          "final": [],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (closed A) (sub (cl A) (int A))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0
+          ],
+          "masks": [
+            0,
+            1
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 2,
+            "rounds": [],
+            "initial": 3
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0
+            ],
+            "masks": [
+              0,
+              1
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "var",
+              0
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (cl (neg A)))))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [
+              {
+                "remaining": 3,
+                "generated": 2
+              }
+            ],
+            "initial": 5
+          },
+          "rules": [
+            {
+              "id": 1,
+              "guard": 4,
+              "target": 1,
+              "deps": []
+            }
+          ],
+          "final": [
+            1
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg A))) (sub A (cl (neg (cl A))))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1,
+            0
+          ],
+          "masks": [
+            4,
+            4
+          ],
+          "successors": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 3,
+            "rounds": [],
+            "initial": 5
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0
+            ],
+            "masks": [
+              4,
+              4
+            ],
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "not",
+                [
+                  "var",
+                  0
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    1
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 5,
+                "generated": 3
+              },
+              {
+                "remaining": 3,
+                "generated": 1
+              }
+            ],
+            "initial": 11
+          },
+          "rules": [
+            {
+              "id": 1,
+              "guard": 2,
+              "target": 0,
+              "deps": []
+            },
+            {
+              "id": 2,
+              "guard": 4,
+              "target": 1,
+              "deps": []
+            },
+            {
+              "id": 3,
+              "guard": 0,
+              "target": 3,
+              "deps": [
+                1,
+                2
+              ]
+            }
+          ],
+          "final": [
+            3
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int (cl A))) A) (sub A (cl (neg (cl A))))))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            1
+          ],
+          "masks": [
+            10
+          ],
+          "successors": [
+            [
+              0
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 4,
+            "rounds": [
+              {
+                "remaining": 5,
+                "generated": 2
+              }
+            ],
+            "initial": 9
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              1
+            ],
+            "masks": [
+              10
+            ],
+            "successors": [
+              [
+                0
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ],
+            [
+              "not",
+              [
+                "not",
+                [
+                  "not",
+                  [
+                    "box",
+                    0
+                  ]
+                ]
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int (cl A))) A) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "modal",
+          "status": "proof",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 8,
+                "generated": 3
+              },
+              {
+                "remaining": 5,
+                "generated": 2
+              }
+            ],
+            "initial": 13
+          },
+          "rules": [
+            {
+              "id": 2,
+              "guard": 8,
+              "target": 1,
+              "deps": []
+            },
+            {
+              "id": 3,
+              "guard": 4,
+              "target": 4,
+              "deps": [
+                2
+              ]
+            }
+          ],
+          "final": [
+            3
+          ],
+          "boxes": [
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                1
+              ]
+            ],
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int A)) A) (sub (cl (int (cl A))) A)))",
+        "universal": false,
+        "witness": {
+          "kind": "modal-frame",
+          "valuations": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "masks": [
+            2,
+            10,
+            22,
+            10
+          ],
+          "successors": [
+            [
+              0,
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              2
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        },
+        "proof": {
+          "method": "modal",
+          "status": "model",
+          "stats": {
+            "variables": 1,
+            "boxes": 5,
+            "rounds": [
+              {
+                "remaining": 11,
+                "generated": 2
+              },
+              {
+                "remaining": 10,
+                "generated": 1
+              }
+            ],
+            "initial": 14
+          },
+          "witness": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              1,
+              0,
+              0
+            ],
+            "masks": [
+              2,
+              10,
+              22,
+              10
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          },
+          "boxes": [
+            [
+              "var",
+              0
+            ],
+            [
+              "not",
+              [
+                "box",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "var",
+                0
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                2
+              ]
+            ],
+            [
+              "not",
+              [
+                "box",
+                3
+              ]
+            ]
+          ],
+          "variables": [
+            {
+              "name": "A",
+              "domain": "S"
+            }
+          ]
+        },
+        "status": "lean-refuted",
+        "batch": "07bb78f7fbd50f48afba9521c563885922855ed64113c6c5e8fb4e08f725dba6",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "stats": {
+      "reused": 0,
+      "batches": 4
+    }
+  },
+  "links": [
+    {
+      "i": 0,
+      "j": 6,
+      "proof": 0,
+      "back": 1,
+      "relation": "strict"
+    },
+    {
+      "i": 1,
+      "j": 11,
+      "proof": 2,
+      "back": 3,
+      "relation": "strict"
+    },
+    {
+      "i": 1,
+      "j": 12,
+      "proof": 4,
+      "back": 5,
+      "relation": "strict"
+    },
+    {
+      "i": 2,
+      "j": 11,
+      "proof": 6,
+      "back": 7,
+      "relation": "strict"
+    },
+    {
+      "i": 2,
+      "j": 15,
+      "proof": 8,
+      "back": 9,
+      "relation": "strict"
+    },
+    {
+      "i": 3,
+      "j": 1,
+      "proof": 10,
+      "back": 11,
+      "relation": "strict"
+    },
+    {
+      "i": 3,
+      "j": 2,
+      "proof": 12,
+      "back": 13,
+      "relation": "strict"
+    },
+    {
+      "i": 3,
+      "j": 16,
+      "proof": 14,
+      "back": 15,
+      "relation": "strict"
+    },
+    {
+      "i": 4,
+      "j": 9,
+      "proof": 16,
+      "back": 17,
+      "relation": "strict"
+    },
+    {
+      "i": 5,
+      "j": 4,
+      "proof": 18,
+      "back": 19,
+      "relation": "strict"
+    },
+    {
+      "i": 6,
+      "j": 14,
+      "proof": 20,
+      "back": 21,
+      "relation": "strict"
+    },
+    {
+      "i": 7,
+      "j": 14,
+      "proof": 22,
+      "back": 23,
+      "relation": "strict"
+    },
+    {
+      "i": 7,
+      "j": 19,
+      "proof": 24,
+      "back": 25,
+      "relation": "strict"
+    },
+    {
+      "i": 8,
+      "j": 0,
+      "proof": 26,
+      "back": 27,
+      "relation": "strict"
+    },
+    {
+      "i": 9,
+      "j": 17,
+      "proof": 28,
+      "back": 29,
+      "relation": "strict"
+    },
+    {
+      "i": 10,
+      "j": 17,
+      "proof": 30,
+      "back": 31,
+      "relation": "strict"
+    },
+    {
+      "i": 10,
+      "j": 19,
+      "proof": 32,
+      "back": 33,
+      "relation": "strict"
+    },
+    {
+      "i": 11,
+      "j": 0,
+      "proof": 34,
+      "back": 35,
+      "relation": "strict"
+    },
+    {
+      "i": 11,
+      "j": 4,
+      "proof": 36,
+      "back": 37,
+      "relation": "strict"
+    },
+    {
+      "i": 11,
+      "j": 20,
+      "proof": 38,
+      "back": 39,
+      "relation": "strict"
+    },
+    {
+      "i": 11,
+      "j": 21,
+      "proof": 40,
+      "back": 41,
+      "relation": "strict"
+    },
+    {
+      "i": 12,
+      "j": 5,
+      "proof": 42,
+      "back": 43,
+      "relation": "strict"
+    },
+    {
+      "i": 12,
+      "j": 13,
+      "proof": 44,
+      "back": 45,
+      "relation": "strict"
+    },
+    {
+      "i": 13,
+      "j": 9,
+      "proof": 46,
+      "back": 47,
+      "relation": "strict"
+    }
+  ],
+  "paths": [
+    {
+      "i": 0,
+      "j": 14,
+      "path": [
+        0,
+        20
+      ],
+      "proof": 0
+    },
+    {
+      "i": 1,
+      "j": 0,
+      "path": [
+        2,
+        34
+      ],
+      "proof": 1
+    },
+    {
+      "i": 1,
+      "j": 4,
+      "path": [
+        2,
+        36
+      ],
+      "proof": 2
+    },
+    {
+      "i": 1,
+      "j": 20,
+      "path": [
+        2,
+        38
+      ],
+      "proof": 3
+    },
+    {
+      "i": 1,
+      "j": 21,
+      "path": [
+        2,
+        40
+      ],
+      "proof": 4
+    },
+    {
+      "i": 1,
+      "j": 5,
+      "path": [
+        4,
+        42
+      ],
+      "proof": 5
+    },
+    {
+      "i": 1,
+      "j": 13,
+      "path": [
+        4,
+        44
+      ],
+      "proof": 6
+    },
+    {
+      "i": 1,
+      "j": 6,
+      "path": [
+        2,
+        34,
+        0
+      ],
+      "proof": 7
+    },
+    {
+      "i": 1,
+      "j": 9,
+      "path": [
+        2,
+        36,
+        16
+      ],
+      "proof": 8
+    },
+    {
+      "i": 1,
+      "j": 14,
+      "path": [
+        2,
+        34,
+        0,
+        20
+      ],
+      "proof": 9
+    },
+    {
+      "i": 1,
+      "j": 17,
+      "path": [
+        2,
+        36,
+        16,
+        28
+      ],
+      "proof": 10
+    },
+    {
+      "i": 2,
+      "j": 0,
+      "path": [
+        6,
+        34
+      ],
+      "proof": 11
+    },
+    {
+      "i": 2,
+      "j": 4,
+      "path": [
+        6,
+        36
+      ],
+      "proof": 12
+    },
+    {
+      "i": 2,
+      "j": 20,
+      "path": [
+        6,
+        38
+      ],
+      "proof": 13
+    },
+    {
+      "i": 2,
+      "j": 21,
+      "path": [
+        6,
+        40
+      ],
+      "proof": 14
+    },
+    {
+      "i": 2,
+      "j": 6,
+      "path": [
+        6,
+        34,
+        0
+      ],
+      "proof": 15
+    },
+    {
+      "i": 2,
+      "j": 9,
+      "path": [
+        6,
+        36,
+        16
+      ],
+      "proof": 16
+    },
+    {
+      "i": 2,
+      "j": 14,
+      "path": [
+        6,
+        34,
+        0,
+        20
+      ],
+      "proof": 17
+    },
+    {
+      "i": 2,
+      "j": 17,
+      "path": [
+        6,
+        36,
+        16,
+        28
+      ],
+      "proof": 18
+    },
+    {
+      "i": 3,
+      "j": 11,
+      "path": [
+        10,
+        2
+      ],
+      "proof": 19
+    },
+    {
+      "i": 3,
+      "j": 12,
+      "path": [
+        10,
+        4
+      ],
+      "proof": 20
+    },
+    {
+      "i": 3,
+      "j": 15,
+      "path": [
+        12,
+        8
+      ],
+      "proof": 21
+    },
+    {
+      "i": 3,
+      "j": 0,
+      "path": [
+        10,
+        2,
+        34
+      ],
+      "proof": 22
+    },
+    {
+      "i": 3,
+      "j": 4,
+      "path": [
+        10,
+        2,
+        36
+      ],
+      "proof": 23
+    },
+    {
+      "i": 3,
+      "j": 20,
+      "path": [
+        10,
+        2,
+        38
+      ],
+      "proof": 24
+    },
+    {
+      "i": 3,
+      "j": 21,
+      "path": [
+        10,
+        2,
+        40
+      ],
+      "proof": 25
+    },
+    {
+      "i": 3,
+      "j": 5,
+      "path": [
+        10,
+        4,
+        42
+      ],
+      "proof": 26
+    },
+    {
+      "i": 3,
+      "j": 13,
+      "path": [
+        10,
+        4,
+        44
+      ],
+      "proof": 27
+    },
+    {
+      "i": 3,
+      "j": 6,
+      "path": [
+        10,
+        2,
+        34,
+        0
+      ],
+      "proof": 28
+    },
+    {
+      "i": 3,
+      "j": 9,
+      "path": [
+        10,
+        2,
+        36,
+        16
+      ],
+      "proof": 29
+    },
+    {
+      "i": 3,
+      "j": 14,
+      "path": [
+        10,
+        2,
+        34,
+        0,
+        20
+      ],
+      "proof": 30
+    },
+    {
+      "i": 3,
+      "j": 17,
+      "path": [
+        10,
+        2,
+        36,
+        16,
+        28
+      ],
+      "proof": 31
+    },
+    {
+      "i": 4,
+      "j": 17,
+      "path": [
+        16,
+        28
+      ],
+      "proof": 32
+    },
+    {
+      "i": 5,
+      "j": 9,
+      "path": [
+        18,
+        16
+      ],
+      "proof": 33
+    },
+    {
+      "i": 5,
+      "j": 17,
+      "path": [
+        18,
+        16,
+        28
+      ],
+      "proof": 34
+    },
+    {
+      "i": 8,
+      "j": 6,
+      "path": [
+        26,
+        0
+      ],
+      "proof": 35
+    },
+    {
+      "i": 8,
+      "j": 14,
+      "path": [
+        26,
+        0,
+        20
+      ],
+      "proof": 36
+    },
+    {
+      "i": 11,
+      "j": 6,
+      "path": [
+        34,
+        0
+      ],
+      "proof": 37
+    },
+    {
+      "i": 11,
+      "j": 9,
+      "path": [
+        36,
+        16
+      ],
+      "proof": 38
+    },
+    {
+      "i": 11,
+      "j": 14,
+      "path": [
+        34,
+        0,
+        20
+      ],
+      "proof": 39
+    },
+    {
+      "i": 11,
+      "j": 17,
+      "path": [
+        36,
+        16,
+        28
+      ],
+      "proof": 40
+    },
+    {
+      "i": 12,
+      "j": 4,
+      "path": [
+        42,
+        18
+      ],
+      "proof": 41
+    },
+    {
+      "i": 12,
+      "j": 9,
+      "path": [
+        44,
+        46
+      ],
+      "proof": 42
+    },
+    {
+      "i": 12,
+      "j": 17,
+      "path": [
+        44,
+        46,
+        28
+      ],
+      "proof": 43
+    },
+    {
+      "i": 13,
+      "j": 17,
+      "path": [
+        46,
+        28
+      ],
+      "proof": 44
+    }
+  ],
+  "derived": {
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "dependencies": {
+      "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+      "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+      "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+      "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+      "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+      "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246"
+    },
+    "results": [
+      {
+        "right": "(all A S (imp (open (cl A)) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (open (cl A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (open A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (closed A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub A (cl (neg A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (cl (neg A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub (cl (int (cl A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (neg A)) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (open (cl A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "b5da14b14605eb4ff26322c50b1e06c045da771b769de512d19094ebd21e2fb4",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (open A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (closed A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) A) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) A) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (cl A) (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub A (cl (neg (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (neg A) (cl (int A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub (neg A) A)))",
+            "(all A S (imp (sub (neg A) A) (sub (neg A) (cl (int A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (open (cl A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "5779dd5b2ed8218329d0a7ad4ee83c1994cf28110707293e075fb8a52e343a1b",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (open A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (closed A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub A (cl (neg A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (cl (neg A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (cl (int (cl A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub A (cl (neg (cl A))))))",
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (same A (neg A)) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (same A (neg A)) (sub A (neg A))))",
+            "(all A S (imp (sub A (neg A)) (sub (cl A) (int A))))",
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (closed (int A)) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg A))) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (cl (neg A))) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg A))) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (cl (neg A))) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) (cl A)) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) (cl A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "d5a86768d330f6c829a4199cd79d60e5b55cc3754502d3cd26482d22b6b67791",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (neg A) (cl A)) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (neg A) (cl A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub A (int (cl A)))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub A (cl (int (cl A))))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (cl A) (int A)) (open (cl A))))",
+            "(all A S (imp (open (cl A)) (sub A (int (cl A)))))",
+            "(all A S (imp (sub A (int (cl A))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl A) (int A)) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (cl A) (int A)) (closed (int A))))",
+            "(all A S (imp (closed (int A)) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (closed (int A))))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub A (cl (neg A)))))",
+            "(all A S (imp (sub A (cl (neg A))) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int A)) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))",
+            "(all A S (imp (sub (cl (int (cl A))) A) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub A (cl (neg (cl A)))) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub A (cl (neg (cl A)))) (sub (cl (int (cl A))) A)))",
+            "(all A S (imp (sub (cl (int (cl A))) A) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (imp (sub (cl (int (cl A))) A) (sub (int (cl (int A))) A)))",
+        "universal": true,
+        "proof": {
+          "method": "transitivity",
+          "dependencies": [
+            "(all A S (imp (sub (cl (int (cl A))) A) (sub (cl (int A)) A)))",
+            "(all A S (imp (sub (cl (int A)) A) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "a60afdca700f816c72061505c538ae7237b77679d1c3448846d90faa07927996",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "stats": {
+      "reused": 0,
+      "batches": 4
+    }
+  },
+  "reachable": 45
+}

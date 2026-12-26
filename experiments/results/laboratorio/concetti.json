@@ -1,0 +1,2134 @@
+{
+  "format": "MDA-CONCEPT/1",
+  "mode": "lean",
+  "config": {
+    "arity": 2,
+    "depth": 3,
+    "cycles": 10,
+    "budget": 40,
+    "operators": [
+      "neg",
+      "int",
+      "cl",
+      "meet",
+      "join"
+    ]
+  },
+  "properties": 28,
+  "terms": 86,
+  "worlds": 629,
+  "profiles": 23,
+  "history": [
+    {
+      "predicate": "(open (cl A))",
+      "claim": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (cl (join A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (neg A))",
+      "claim": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (meet A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (neg A) A)",
+      "claim": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (meet A B)) (join A B)))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(same A (neg A))",
+      "claim": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (meet A B)))))",
+      "tried": 2
+    },
+    {
+      "predicate": "(closed (int A))",
+      "claim": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (int (join A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (int (meet A B))) (int (cl (join A B)))))))",
+      "tried": 78,
+      "reject": "missing-converse"
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (int (meet A B))) (int (join A (cl B)))))))",
+      "tried": 0,
+      "reject": "model"
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (int (meet A B))) (int (join (cl A) B))))))",
+      "tried": 78,
+      "reject": "missing-converse"
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (int (meet A B))) (join (int (cl A)) B)))))",
+      "tried": 78,
+      "reject": "missing-converse"
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (meet A (int B))) (int (cl (join A B)))))))",
+      "tried": 0,
+      "reject": "model"
+    },
+    {
+      "predicate": "(open (cl (int A)))",
+      "claim": "(all A S (iff (open (cl (int A))) (all B S (sub (cl (meet A (int B))) (int (join A (cl B)))))))",
+      "tried": 0,
+      "reject": "model"
+    },
+    {
+      "predicate": "(sub A (cl (neg A)))",
+      "claim": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (join A B) (cl (join (neg A) B))))))",
+      "tried": 2
+    },
+    {
+      "predicate": "(sub A (int (cl A)))",
+      "claim": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (cl (join A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (cl (int A)))",
+      "claim": "(all A S (iff (sub A (cl (int A))) (all B S (sub (meet A B) (cl (int (join A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (neg A) (cl A))",
+      "claim": "(all A S (iff (sub (neg A) (cl A)) (all B S (sub (join A B) (cl (join A (neg B)))))))",
+      "tried": 2
+    },
+    {
+      "predicate": "(sub (cl (int A)) A)",
+      "claim": "(all A S (iff (sub (cl (int A)) A) (all B S (sub (cl (int (meet A B))) (join A B)))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (int (cl A)) A)",
+      "claim": "(all A S (iff (sub (int (cl A)) A) (all B S (sub (int (cl (meet A B))) (join A B)))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (cl A) (int A))",
+      "claim": "(all A S (iff (sub (cl A) (int A)) (all B S (sub (cl (meet A B)) (int (join A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (cl (neg (cl A))))",
+      "claim": "(all A S (iff (sub A (cl (neg (cl A)))) (all B S (sub (int (cl (meet A B))) (neg (meet A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (cl (int (cl A))) A)",
+      "claim": "(all A S (iff (sub (cl (int (cl A))) A) (all B S (sub (int (cl (join A B))) (join A (int (cl B)))))))",
+      "tried": 5
+    },
+    {
+      "predicate": "(sub A (cl (int (cl A))))",
+      "claim": "(all A S (iff (sub A (cl (int (cl A)))) (all B S (sub (meet A (int (cl B))) (cl (meet (cl A) B))))))",
+      "tried": 5
+    },
+    {
+      "predicate": "(sub (neg A) (cl (int A)))",
+      "claim": "(all A S (iff (sub (neg A) (cl (int A))) (all B S (sub (neg (meet A B)) (cl (int (join A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(same (cl A) (cl (neg A)))",
+      "claim": "(all A S (iff (same (cl A) (cl (neg A))) (all B S (sub (join (int A) B) (meet (cl A) B)))))",
+      "tried": 2
+    },
+    {
+      "predicate": "(sub (int (cl (int A))) A)",
+      "claim": "(all A S (iff (sub (int (cl (int A))) A) (all B S (sub (int (join (int A) B)) (join A (cl (int B)))))))",
+      "tried": 6
+    },
+    {
+      "predicate": "(sub A (int (cl (int A))))",
+      "claim": "(all A S (iff (sub A (int (cl (int A)))) (all B S (sub (meet A (int (cl B))) (int (cl (meet A B)))))))",
+      "tried": 33
+    },
+    {
+      "predicate": "(sub (int (cl A)) (cl (int A)))",
+      "claim": "(all A S (iff (sub (int (cl A)) (cl (int A))) (all B S (sub (int (cl (meet A B))) (cl (int (join A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(open A)",
+      "claim": "(all A S (iff (open A) (all B S (sub (meet A B) (int (join A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(closed A)",
+      "claim": "(all A S (iff (closed A) (all B S (sub (cl (meet A B)) (join A B)))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(open (cl A))",
+      "claim": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (join (cl A) B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (neg A))",
+      "claim": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (join A B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub (neg A) A)",
+      "claim": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (join A B)) (meet A B)))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(same A (neg A))",
+      "claim": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (cl (meet A B))))))",
+      "tried": 2
+    },
+    {
+      "predicate": "(closed (int A))",
+      "claim": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (join (int A) B)))))",
+      "tried": 3
+    },
+    {
+      "predicate": "(sub A (cl (neg A)))",
+      "claim": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (meet A B) (neg (int (meet A B)))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (int (cl A)))",
+      "claim": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (join (cl A) B))))))",
+      "tried": 1
+    },
+    {
+      "predicate": "(sub A (cl (int A)))",
+      "claim": "(all A S (iff (sub A (cl (int A))) (all B S (sub (join A B) (cl (join (int A) B))))))",
+      "tried": 3
+    }
+  ],
+  "plans": [
+    {
+      "predicate": "(open (cl A))",
+      "plan": {
+        "claim": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (cl (join A B)))))))",
+        "forward": "(all A S (all B S (imp (open (cl A)) (sub (cl (meet A B)) (int (cl (join A B)))))))",
+        "converse": "(all A S (imp (sub (cl (meet A A)) (int (cl (join A A)))) (open (cl A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (neg A))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (meet A B))))))",
+        "forward": "(all A S (all B S (imp (sub A (neg A)) (sub (meet A B) (neg (meet A B))))))",
+        "converse": "(all A S (imp (sub (meet A A) (neg (meet A A))) (sub A (neg A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (neg A) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (meet A B)) (join A B)))))",
+        "forward": "(all A S (all B S (imp (sub (neg A) A) (sub (neg (meet A B)) (join A B)))))",
+        "converse": "(all A S (imp (sub (neg (meet A A)) (join A A)) (sub (neg A) A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(same A (neg A))",
+      "plan": {
+        "claim": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (meet A B)))))",
+        "forward": "(all A S (all B S (imp (same A (neg A)) (sub (join A B) (meet A B)))))",
+        "converse": "(all A S (imp (sub (join A (neg A)) (meet A (neg A))) (same A (neg A))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(closed (int A))",
+      "plan": {
+        "claim": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (int (join A B))))))",
+        "forward": "(all A S (all B S (imp (closed (int A)) (sub (cl (int (meet A B))) (int (join A B))))))",
+        "converse": "(all A S (imp (sub (cl (int (meet A A))) (int (join A A))) (closed (int A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (neg A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (join A B) (cl (join (neg A) B))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (neg A))) (sub (join A B) (cl (join (neg A) B))))))",
+        "converse": "(all A S (imp (sub (join A (neg A)) (cl (join (neg A) (neg A)))) (sub A (cl (neg A)))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (int (cl A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (cl (join A B)))))))",
+        "forward": "(all A S (all B S (imp (sub A (int (cl A))) (sub (meet A B) (int (cl (join A B)))))))",
+        "converse": "(all A S (imp (sub (meet A A) (int (cl (join A A)))) (sub A (int (cl A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (int A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (int A))) (all B S (sub (meet A B) (cl (int (join A B)))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (int A))) (sub (meet A B) (cl (int (join A B)))))))",
+        "converse": "(all A S (imp (sub (meet A A) (cl (int (join A A)))) (sub A (cl (int A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (neg A) (cl A))",
+      "plan": {
+        "claim": "(all A S (iff (sub (neg A) (cl A)) (all B S (sub (join A B) (cl (join A (neg B)))))))",
+        "forward": "(all A S (all B S (imp (sub (neg A) (cl A)) (sub (join A B) (cl (join A (neg B)))))))",
+        "converse": "(all A S (imp (sub (join A (neg A)) (cl (join A (neg (neg A))))) (sub (neg A) (cl A))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (cl (int A)) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (cl (int A)) A) (all B S (sub (cl (int (meet A B))) (join A B)))))",
+        "forward": "(all A S (all B S (imp (sub (cl (int A)) A) (sub (cl (int (meet A B))) (join A B)))))",
+        "converse": "(all A S (imp (sub (cl (int (meet A A))) (join A A)) (sub (cl (int A)) A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (int (cl A)) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (int (cl A)) A) (all B S (sub (int (cl (meet A B))) (join A B)))))",
+        "forward": "(all A S (all B S (imp (sub (int (cl A)) A) (sub (int (cl (meet A B))) (join A B)))))",
+        "converse": "(all A S (imp (sub (int (cl (meet A A))) (join A A)) (sub (int (cl A)) A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (cl A) (int A))",
+      "plan": {
+        "claim": "(all A S (iff (sub (cl A) (int A)) (all B S (sub (cl (meet A B)) (int (join A B))))))",
+        "forward": "(all A S (all B S (imp (sub (cl A) (int A)) (sub (cl (meet A B)) (int (join A B))))))",
+        "converse": "(all A S (imp (sub (cl (meet A A)) (int (join A A))) (sub (cl A) (int A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (neg (cl A))))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (neg (cl A)))) (all B S (sub (int (cl (meet A B))) (neg (meet A B))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (neg (cl A)))) (sub (int (cl (meet A B))) (neg (meet A B))))))",
+        "converse": "(all A S (imp (sub (int (cl (meet A A))) (neg (meet A A))) (sub A (cl (neg (cl A))))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (cl (int (cl A))) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (cl (int (cl A))) A) (all B S (sub (int (cl (join A B))) (join A (int (cl B)))))))",
+        "forward": "(all A S (all B S (imp (sub (cl (int (cl A))) A) (sub (int (cl (join A B))) (join A (int (cl B)))))))",
+        "converse": "(all A S (imp (sub (int (cl (join A (int (neg A))))) (join A (int (cl (int (neg A)))))) (sub (cl (int (cl A))) A)))",
+        "args": [
+          [
+            "int",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              4
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (int (cl A))))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (int (cl A)))) (all B S (sub (meet A (int (cl B))) (cl (meet (cl A) B))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (int (cl A)))) (sub (meet A (int (cl B))) (cl (meet (cl A) B))))))",
+        "converse": "(all A S (imp (sub (meet A (int (cl (int (neg A))))) (cl (meet (cl A) (int (neg A))))) (sub A (cl (int (cl A))))))",
+        "args": [
+          [
+            "int",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              4
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (neg A) (cl (int A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub (neg A) (cl (int A))) (all B S (sub (neg (meet A B)) (cl (int (join A B)))))))",
+        "forward": "(all A S (all B S (imp (sub (neg A) (cl (int A))) (sub (neg (meet A B)) (cl (int (join A B)))))))",
+        "converse": "(all A S (imp (sub (neg (meet A A)) (cl (int (join A A)))) (sub (neg A) (cl (int A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(same (cl A) (cl (neg A)))",
+      "plan": {
+        "claim": "(all A S (iff (same (cl A) (cl (neg A))) (all B S (sub (join (int A) B) (meet (cl A) B)))))",
+        "forward": "(all A S (all B S (imp (same (cl A) (cl (neg A))) (sub (join (int A) B) (meet (cl A) B)))))",
+        "converse": "(all A S (imp (sub (join (int A) (neg A)) (meet (cl A) (neg A))) (same (cl A) (cl (neg A)))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (int (cl (int A))) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (int (cl (int A))) A) (all B S (sub (int (join (int A) B)) (join A (cl (int B)))))))",
+        "forward": "(all A S (all B S (imp (sub (int (cl (int A))) A) (sub (int (join (int A) B)) (join A (cl (int B)))))))",
+        "converse": "(all A S (imp (sub (int (join (int A) (cl (neg A)))) (join A (cl (int (cl (neg A)))))) (sub (int (cl (int A))) A)))",
+        "args": [
+          [
+            "cl",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              4
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              5
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (int (cl (int A))))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (int (cl (int A)))) (all B S (sub (meet A (int (cl B))) (int (cl (meet A B)))))))",
+        "forward": "(all A S (all B S (imp (sub A (int (cl (int A)))) (sub (meet A (int (cl B))) (int (cl (meet A B)))))))",
+        "converse": "(all A S (imp (and (sub (meet A (int (cl (neg A)))) (int (cl (meet A (neg A))))) (sub (meet A (int (cl (join A (neg A))))) (int (cl (meet A (join A (neg A))))))) (sub A (int (cl (int A))))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ],
+          [
+            "join",
+            "A",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              4
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              5
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              6
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              7
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              8
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              9
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              10
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              11
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              4
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              5
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              6
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              7
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              8
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              9
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              10
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              0,
+              11
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              2
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              3
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              4
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              5
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              6
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              7
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              8
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              9
+            ],
+            "status": "limit"
+          },
+          {
+            "ids": [
+              1,
+              10
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1,
+              11
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (int (cl A)) (cl (int A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub (int (cl A)) (cl (int A))) (all B S (sub (int (cl (meet A B))) (cl (int (join A B)))))))",
+        "forward": "(all A S (all B S (imp (sub (int (cl A)) (cl (int A))) (sub (int (cl (meet A B))) (cl (int (join A B)))))))",
+        "converse": "(all A S (imp (sub (int (cl (meet A A))) (cl (int (join A A)))) (sub (int (cl A)) (cl (int A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(open A)",
+      "plan": {
+        "claim": "(all A S (iff (open A) (all B S (sub (meet A B) (int (join A B))))))",
+        "forward": "(all A S (all B S (imp (open A) (sub (meet A B) (int (join A B))))))",
+        "converse": "(all A S (imp (sub (meet A A) (int (join A A))) (open A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(closed A)",
+      "plan": {
+        "claim": "(all A S (iff (closed A) (all B S (sub (cl (meet A B)) (join A B)))))",
+        "forward": "(all A S (all B S (imp (closed A) (sub (cl (meet A B)) (join A B)))))",
+        "converse": "(all A S (imp (sub (cl (meet A A)) (join A A)) (closed A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(open (cl A))",
+      "plan": {
+        "claim": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (join (cl A) B))))))",
+        "forward": "(all A S (all B S (imp (open (cl A)) (sub (cl (meet A B)) (int (join (cl A) B))))))",
+        "converse": "(all A S (imp (sub (cl (meet A A)) (int (join (cl A) A))) (open (cl A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (neg A))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (join A B))))))",
+        "forward": "(all A S (all B S (imp (sub A (neg A)) (sub (meet A B) (neg (join A B))))))",
+        "converse": "(all A S (imp (sub (meet A A) (neg (join A A))) (sub A (neg A))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub (neg A) A)",
+      "plan": {
+        "claim": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (join A B)) (meet A B)))))",
+        "forward": "(all A S (all B S (imp (sub (neg A) A) (sub (neg (join A B)) (meet A B)))))",
+        "converse": "(all A S (imp (sub (neg (join A A)) (meet A A)) (sub (neg A) A)))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(same A (neg A))",
+      "plan": {
+        "claim": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (cl (meet A B))))))",
+        "forward": "(all A S (all B S (imp (same A (neg A)) (sub (join A B) (cl (meet A B))))))",
+        "converse": "(all A S (imp (sub (join A (neg A)) (cl (meet A (neg A)))) (same A (neg A))))",
+        "args": [
+          [
+            "neg",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(closed (int A))",
+      "plan": {
+        "claim": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (join (int A) B)))))",
+        "forward": "(all A S (all B S (imp (closed (int A)) (sub (cl (int (meet A B))) (join (int A) B)))))",
+        "converse": "(all A S (imp (sub (cl (int (meet A (int A)))) (join (int A) (int A))) (closed (int A))))",
+        "args": [
+          [
+            "int",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (neg A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (meet A B) (neg (int (meet A B)))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (neg A))) (sub (meet A B) (neg (int (meet A B)))))))",
+        "converse": "(all A S (imp (sub (meet A A) (neg (int (meet A A)))) (sub A (cl (neg A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (int (cl A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (join (cl A) B))))))",
+        "forward": "(all A S (all B S (imp (sub A (int (cl A))) (sub (meet A B) (int (join (cl A) B))))))",
+        "converse": "(all A S (imp (sub (meet A A) (int (join (cl A) A))) (sub A (int (cl A)))))",
+        "args": [
+          "A"
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    },
+    {
+      "predicate": "(sub A (cl (int A)))",
+      "plan": {
+        "claim": "(all A S (iff (sub A (cl (int A))) (all B S (sub (join A B) (cl (join (int A) B))))))",
+        "forward": "(all A S (all B S (imp (sub A (cl (int A))) (sub (join A B) (cl (join (int A) B))))))",
+        "converse": "(all A S (imp (sub (join A (int A)) (cl (join (int A) (int A)))) (sub A (cl (int A)))))",
+        "args": [
+          [
+            "int",
+            "A"
+          ]
+        ],
+        "attempts": [
+          {
+            "ids": [
+              0
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              1
+            ],
+            "status": "model"
+          },
+          {
+            "ids": [
+              2
+            ],
+            "status": "proof"
+          }
+        ],
+        "projected": true
+      }
+    }
+  ],
+  "links": [
+    [
+      0,
+      22
+    ],
+    [
+      1,
+      23
+    ],
+    [
+      2,
+      24
+    ],
+    [
+      3,
+      25
+    ],
+    [
+      4,
+      26
+    ],
+    [
+      5,
+      27
+    ],
+    [
+      6,
+      28
+    ],
+    [
+      7,
+      29
+    ]
+  ],
+  "formal": {
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "dependencies": {
+      "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+      "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+      "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+      "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+      "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+      "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246"
+    },
+    "results": [
+      {
+        "right": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (cl (join A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (open (cl A)) (sub (cl (meet A B)) (int (cl (join A B)))))))",
+            "(all A S (imp (sub (cl (meet A A)) (int (cl (join A A)))) (open (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (meet A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (neg A)) (sub (meet A B) (neg (meet A B))))))",
+            "(all A S (imp (sub (meet A A) (neg (meet A A))) (sub A (neg A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (meet A B)) (join A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (neg A) A) (sub (neg (meet A B)) (join A B)))))",
+            "(all A S (imp (sub (neg (meet A A)) (join A A)) (sub (neg A) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (meet A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (same A (neg A)) (sub (join A B) (meet A B)))))",
+            "(all A S (imp (sub (join A (neg A)) (meet A (neg A))) (same A (neg A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (int (join A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (closed (int A)) (sub (cl (int (meet A B))) (int (join A B))))))",
+            "(all A S (imp (sub (cl (int (meet A A))) (int (join A A))) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (join A B) (cl (join (neg A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (neg A))) (sub (join A B) (cl (join (neg A) B))))))",
+            "(all A S (imp (sub (join A (neg A)) (cl (join (neg A) (neg A)))) (sub A (cl (neg A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (cl (join A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (int (cl A))) (sub (meet A B) (int (cl (join A B)))))))",
+            "(all A S (imp (sub (meet A A) (int (cl (join A A)))) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (int A))) (all B S (sub (meet A B) (cl (int (join A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (int A))) (sub (meet A B) (cl (int (join A B)))))))",
+            "(all A S (imp (sub (meet A A) (cl (int (join A A)))) (sub A (cl (int A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (neg A) (cl A)) (all B S (sub (join A B) (cl (join A (neg B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (neg A) (cl A)) (sub (join A B) (cl (join A (neg B)))))))",
+            "(all A S (imp (sub (join A (neg A)) (cl (join A (neg (neg A))))) (sub (neg A) (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (cl (int A)) A) (all B S (sub (cl (int (meet A B))) (join A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (cl (int A)) A) (sub (cl (int (meet A B))) (join A B)))))",
+            "(all A S (imp (sub (cl (int (meet A A))) (join A A)) (sub (cl (int A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (int (cl A)) A) (all B S (sub (int (cl (meet A B))) (join A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (int (cl A)) A) (sub (int (cl (meet A B))) (join A B)))))",
+            "(all A S (imp (sub (int (cl (meet A A))) (join A A)) (sub (int (cl A)) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (cl A) (int A)) (all B S (sub (cl (meet A B)) (int (join A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (cl A) (int A)) (sub (cl (meet A B)) (int (join A B))))))",
+            "(all A S (imp (sub (cl (meet A A)) (int (join A A))) (sub (cl A) (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "36bd077c1762d216d5bf3fa76fa5b6f68e4cdbb8909ab2c66a55c7935db2809c",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (neg (cl A)))) (all B S (sub (int (cl (meet A B))) (neg (meet A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (neg (cl A)))) (sub (int (cl (meet A B))) (neg (meet A B))))))",
+            "(all A S (imp (sub (int (cl (meet A A))) (neg (meet A A))) (sub A (cl (neg (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (cl (int (cl A))) A) (all B S (sub (int (cl (join A B))) (join A (int (cl B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "int",
+              [
+                "neg",
+                "A"
+              ]
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (cl (int (cl A))) A) (sub (int (cl (join A B))) (join A (int (cl B)))))))",
+            "(all A S (imp (sub (int (cl (join A (int (neg A))))) (join A (int (cl (int (neg A)))))) (sub (cl (int (cl A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (int (cl A)))) (all B S (sub (meet A (int (cl B))) (cl (meet (cl A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "int",
+              [
+                "neg",
+                "A"
+              ]
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (int (cl A)))) (sub (meet A (int (cl B))) (cl (meet (cl A) B))))))",
+            "(all A S (imp (sub (meet A (int (cl (int (neg A))))) (cl (meet (cl A) (int (neg A))))) (sub A (cl (int (cl A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (neg A) (cl (int A))) (all B S (sub (neg (meet A B)) (cl (int (join A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (neg A) (cl (int A))) (sub (neg (meet A B)) (cl (int (join A B)))))))",
+            "(all A S (imp (sub (neg (meet A A)) (cl (int (join A A)))) (sub (neg A) (cl (int A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (same (cl A) (cl (neg A))) (all B S (sub (join (int A) B) (meet (cl A) B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (same (cl A) (cl (neg A))) (sub (join (int A) B) (meet (cl A) B)))))",
+            "(all A S (imp (sub (join (int A) (neg A)) (meet (cl A) (neg A))) (same (cl A) (cl (neg A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (int (cl (int A))) A) (all B S (sub (int (join (int A) B)) (join A (cl (int B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "cl",
+              [
+                "neg",
+                "A"
+              ]
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (int (cl (int A))) A) (sub (int (join (int A) B)) (join A (cl (int B)))))))",
+            "(all A S (imp (sub (int (join (int A) (cl (neg A)))) (join A (cl (int (cl (neg A)))))) (sub (int (cl (int A))) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (int (cl (int A)))) (all B S (sub (meet A (int (cl B))) (int (cl (meet A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ],
+            [
+              "join",
+              "A",
+              [
+                "neg",
+                "A"
+              ]
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (int (cl (int A)))) (sub (meet A (int (cl B))) (int (cl (meet A B)))))))",
+            "(all A S (imp (and (sub (meet A (int (cl (neg A)))) (int (cl (meet A (neg A))))) (sub (meet A (int (cl (join A (neg A))))) (int (cl (meet A (join A (neg A))))))) (sub A (int (cl (int A))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (int (cl A)) (cl (int A))) (all B S (sub (int (cl (meet A B))) (cl (int (join A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (int (cl A)) (cl (int A))) (sub (int (cl (meet A B))) (cl (int (join A B)))))))",
+            "(all A S (imp (sub (int (cl (meet A A))) (cl (int (join A A)))) (sub (int (cl A)) (cl (int A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (open A) (all B S (sub (meet A B) (int (join A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (open A) (sub (meet A B) (int (join A B))))))",
+            "(all A S (imp (sub (meet A A) (int (join A A))) (open A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 8,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (closed A) (all B S (sub (cl (meet A B)) (join A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (closed A) (sub (cl (meet A B)) (join A B)))))",
+            "(all A S (imp (sub (cl (meet A A)) (join A A)) (closed A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 9,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (join (cl A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (open (cl A)) (sub (cl (meet A B)) (int (join (cl A) B))))))",
+            "(all A S (imp (sub (cl (meet A A)) (int (join (cl A) A))) (open (cl A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 10,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (join A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (neg A)) (sub (meet A B) (neg (join A B))))))",
+            "(all A S (imp (sub (meet A A) (neg (join A A))) (sub A (neg A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "244816a468ee5d2cab5fe6812c3b385f976decf2ef83ad4212b498b60435b26c",
+        "index": 11,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub (neg A) A) (all B S (sub (neg (join A B)) (meet A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub (neg A) A) (sub (neg (join A B)) (meet A B)))))",
+            "(all A S (imp (sub (neg (join A A)) (meet A A)) (sub (neg A) A)))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (cl (meet A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "neg",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (same A (neg A)) (sub (join A B) (cl (meet A B))))))",
+            "(all A S (imp (sub (join A (neg A)) (cl (meet A (neg A)))) (same A (neg A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (join (int A) B)))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "int",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (closed (int A)) (sub (cl (int (meet A B))) (join (int A) B)))))",
+            "(all A S (imp (sub (cl (int (meet A (int A)))) (join (int A) (int A))) (closed (int A))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (neg A))) (all B S (sub (meet A B) (neg (int (meet A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (neg A))) (sub (meet A B) (neg (int (meet A B)))))))",
+            "(all A S (imp (sub (meet A A) (neg (int (meet A A)))) (sub A (cl (neg A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (join (cl A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            "A"
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (int (cl A))) (sub (meet A B) (int (join (cl A) B))))))",
+            "(all A S (imp (sub (meet A A) (int (join (cl A) A))) (sub A (int (cl A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (sub A (cl (int A))) (all B S (sub (join A B) (cl (join (int A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "characterization",
+          "args": [
+            [
+              "int",
+              "A"
+            ]
+          ],
+          "dependencies": [
+            "(all A S (all B S (imp (sub A (cl (int A))) (sub (join A B) (cl (join (int A) B))))))",
+            "(all A S (imp (sub (join A (int A)) (cl (join (int A) (int A)))) (sub A (cl (int A)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "9c6acffa16e0519033d0cdd0c254aaa4f605d07ddbd1b8a1aefe654c7a9cfd42",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "stats": {
+      "reused": 0,
+      "batches": 3
+    }
+  },
+  "bridges": {
+    "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+    "dependencies": {
+      "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+      "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+      "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+      "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+      "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+      "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246"
+    },
+    "results": [
+      {
+        "right": "(all A S (iff (all B S (sub (cl (meet A B)) (int (cl (join A B))))) (all B S (sub (cl (meet A B)) (int (join (cl A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (cl (join A B)))))))",
+            "(all A S (iff (open (cl A)) (all B S (sub (cl (meet A B)) (int (join (cl A) B))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 0,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (meet A B) (neg (meet A B)))) (all B S (sub (meet A B) (neg (join A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (meet A B))))))",
+            "(all A S (iff (sub A (neg A)) (all B S (sub (meet A B) (neg (join A B))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 1,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (neg (meet A B)) (join A B))) (all B S (sub (neg (join A B)) (meet A B)))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (sub (neg A) A) (all B S (sub (neg (meet A B)) (join A B)))))",
+            "(all A S (iff (sub (neg A) A) (all B S (sub (neg (join A B)) (meet A B)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 2,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (join A B) (meet A B))) (all B S (sub (join A B) (cl (meet A B))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (meet A B)))))",
+            "(all A S (iff (same A (neg A)) (all B S (sub (join A B) (cl (meet A B))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 3,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (cl (int (meet A B))) (int (join A B)))) (all B S (sub (cl (int (meet A B))) (join (int A) B)))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (int (join A B))))))",
+            "(all A S (iff (closed (int A)) (all B S (sub (cl (int (meet A B))) (join (int A) B)))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 4,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (join A B) (cl (join (neg A) B)))) (all B S (sub (meet A B) (neg (int (meet A B)))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (sub A (cl (neg A))) (all B S (sub (join A B) (cl (join (neg A) B))))))",
+            "(all A S (iff (sub A (cl (neg A))) (all B S (sub (meet A B) (neg (int (meet A B)))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 5,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (meet A B) (int (cl (join A B))))) (all B S (sub (meet A B) (int (join (cl A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (cl (join A B)))))))",
+            "(all A S (iff (sub A (int (cl A))) (all B S (sub (meet A B) (int (join (cl A) B))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 6,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      },
+      {
+        "right": "(all A S (iff (all B S (sub (meet A B) (cl (int (join A B))))) (all B S (sub (join A B) (cl (join (int A) B))))))",
+        "universal": true,
+        "proof": {
+          "method": "bridge",
+          "dependencies": [
+            "(all A S (iff (sub A (cl (int A))) (all B S (sub (meet A B) (cl (int (join A B)))))))",
+            "(all A S (iff (sub A (cl (int A))) (all B S (sub (join A B) (cl (join (int A) B))))))"
+          ]
+        },
+        "status": "lean-verified",
+        "batch": "4b30c7f6bdc676e85a77c691f69dda7cc45d59fcffd61753543ea772142868d5",
+        "index": 7,
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ]
+      }
+    ],
+    "stats": {
+      "reused": 0,
+      "batches": 1
+    }
+  }
+}

@@ -1,0 +1,3425 @@
+{
+  "format": "MDA-EXTENSION/1",
+  "agenda": {
+    "rows": [
+      {
+        "id": 3,
+        "pair": {
+          "p": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "small": {
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ],
+            "valuations": [
+              1,
+              0
+            ],
+            "masks": [
+              0,
+              1
+            ]
+          },
+          "large": {
+            "kind": "modal-frame",
+            "valuations": [
+              1,
+              0,
+              3,
+              2
+            ],
+            "masks": [
+              4,
+              21,
+              44,
+              61
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "t": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                [
+                  "int",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              "meet",
+              "A",
+              [
+                "int",
+                [
+                  "join",
+                  "B",
+                  "A"
+                ]
+              ]
+            ]
+          ]
+        },
+        "stats": {
+          "proposals": 206,
+          "separated": 15,
+          "necessary": 3,
+          "sufficient": 3
+        },
+        "choice": {
+          "old": "(all A S (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))))",
+          "claim": "(all A S (iff (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))) (and (closed A) (all B O (sub (cl (meet A B)) (int (join A B)))))))",
+          "t": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                [
+                  "int",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              "meet",
+              "A",
+              [
+                "int",
+                [
+                  "join",
+                  "B",
+                  "A"
+                ]
+              ]
+            ]
+          ],
+          "d": "O",
+          "body": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                "B"
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ],
+          "h": {
+            "pred": [
+              "closed",
+              "A"
+            ],
+            "arg": [
+              "join",
+              "A",
+              [
+                "neg",
+                "A"
+              ]
+            ],
+            "reason": "(all A S (imp (sub (cl (meet A (int (join A (neg A))))) (meet A (int (join (join A (neg A)) A)))) (closed A)))"
+          },
+          "restrict": "(all A S (all B O (imp (sub (cl (meet A (int B))) (meet A (int (join B A)))) (sub (cl (meet A B)) (int (join A B))))))",
+          "recover": "(all A S (all B S (imp (and (closed A) (sub (cl (meet A (int B))) (int (join A (int B))))) (sub (cl (meet A (int B))) (meet A (int (join B A)))))))",
+          "big": {
+            "tests": [
+              0,
+              8,
+              10,
+              12,
+              14,
+              15
+            ],
+            "fail": [
+              12
+            ]
+          },
+          "tiny": {
+            "tests": [
+              0,
+              2,
+              3
+            ],
+            "fail": []
+          },
+          "cost": 5
+        },
+        "alternatives": [
+          "(all A S (iff (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))) (all B O (sub (cl (meet A B)) (meet (int (join A B)) A)))))",
+          "(all A S (iff (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))) (and (closed A) (all B O (sub (cl (meet (int B) A)) (int (join A B)))))))"
+        ],
+        "candidates": [
+          {
+            "ids": [],
+            "found": false
+          },
+          {
+            "ids": [
+              0
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              1
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              2
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              0,
+              1
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              0,
+              2
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              1,
+              2
+            ],
+            "found": true
+          }
+        ],
+        "normal": 0,
+        "direct": 1
+      },
+      {
+        "id": 7,
+        "pair": {
+          "p": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "small": {
+            "successors": [
+              [
+                0,
+                1
+              ],
+              [
+                1
+              ]
+            ],
+            "valuations": [
+              0,
+              1
+            ],
+            "masks": [
+              0,
+              1
+            ]
+          },
+          "large": {
+            "kind": "modal-frame",
+            "valuations": [
+              0,
+              3,
+              0,
+              1
+            ],
+            "masks": [
+              8,
+              74,
+              56,
+              122
+            ],
+            "successors": [
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          "t": [
+            "sub",
+            [
+              "join",
+              "A",
+              [
+                "cl",
+                [
+                  "meet",
+                  "B",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ]
+          ]
+        },
+        "stats": {
+          "proposals": 206,
+          "separated": 15,
+          "necessary": 3,
+          "sufficient": 3
+        },
+        "choice": {
+          "old": "(all A S (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))))",
+          "claim": "(all A S (iff (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))) (and (open A) (all B C (sub (cl (meet A B)) (int (join A B)))))))",
+          "t": [
+            "sub",
+            [
+              "join",
+              "A",
+              [
+                "cl",
+                [
+                  "meet",
+                  "B",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ]
+          ],
+          "d": "C",
+          "body": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                "B"
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ],
+          "h": {
+            "pred": [
+              "open",
+              "A"
+            ],
+            "arg": [
+              "meet",
+              "A",
+              [
+                "neg",
+                "A"
+              ]
+            ],
+            "reason": "(all A S (imp (sub (join A (cl (meet (meet A (neg A)) A))) (int (join A (cl (meet A (neg A)))))) (open A)))"
+          },
+          "restrict": "(all A S (all B C (imp (sub (join A (cl (meet B A))) (int (join A (cl B)))) (sub (cl (meet A B)) (int (join A B))))))",
+          "recover": "(all A S (all B S (imp (and (open A) (sub (cl (meet A (cl B))) (int (join A (cl B))))) (sub (join A (cl (meet B A))) (int (join A (cl B)))))))",
+          "big": {
+            "tests": [
+              0,
+              1,
+              3,
+              5,
+              7,
+              15
+            ],
+            "fail": [
+              3
+            ]
+          },
+          "tiny": {
+            "tests": [
+              0,
+              1,
+              3
+            ],
+            "fail": []
+          },
+          "cost": 5
+        },
+        "alternatives": [
+          "(all A S (iff (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))) (all B C (sub (join (cl (meet A B)) A) (int (join A B))))))",
+          "(all A S (iff (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))) (and (open A) (all B C (sub (cl (meet A B)) (int (join (cl B) A)))))))"
+        ],
+        "candidates": [
+          {
+            "ids": [],
+            "found": false
+          },
+          {
+            "ids": [
+              0
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              1
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              2
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              0,
+              1
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              0,
+              2
+            ],
+            "found": false
+          },
+          {
+            "ids": [
+              1,
+              2
+            ],
+            "found": true
+          }
+        ],
+        "normal": 2,
+        "direct": 3
+      }
+    ],
+    "bridges": [
+      {
+        "left": {
+          "ps": [
+            [
+              "closed",
+              "A"
+            ],
+            [
+              "open",
+              "B"
+            ]
+          ],
+          "goal": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                "B"
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ]
+        },
+        "right": {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ],
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        "forward": {
+          "terms": [
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "neg",
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl A)))))",
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl B))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (cl A) (neg (cl B)))) (int (join (cl A) (neg (cl B))))))) (disj (cl A) (cl B)))))"
+        },
+        "back": {
+          "terms": [
+            [
+              "meet",
+              "A",
+              "B"
+            ],
+            [
+              "neg",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (closed A) (open B)) (disj (meet A B) (cl (neg (join A B)))))))",
+            "(all A S (all B S (imp (and (closed A) (open B)) (disj (cl (meet A B)) (neg (join A B))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (closed A) (and (open B) (disj (cl (meet A B)) (cl (neg (join A B)))))) (sub (cl (meet A B)) (int (join A B))))))"
+        },
+        "claim": "(iff (all A S (all B S (imp (and (closed A) (open B)) (sub (cl (meet A B)) (int (join A B)))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+      },
+      {
+        "left": {
+          "ps": [
+            [
+              "closed",
+              "A"
+            ]
+          ],
+          "goal": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                [
+                  "int",
+                  "B"
+                ]
+              ]
+            ],
+            [
+              "meet",
+              "A",
+              [
+                "int",
+                [
+                  "join",
+                  "B",
+                  "A"
+                ]
+              ]
+            ]
+          ]
+        },
+        "right": {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ],
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        "forward": {
+          "terms": [
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "neg",
+              "B"
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl A)))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (cl A) (int (neg B)))) (meet (cl A) (int (join (neg B) (cl A))))))) (disj (cl A) (cl B)))))"
+        },
+        "back": {
+          "terms": [
+            [
+              "meet",
+              "A",
+              [
+                "int",
+                "B"
+              ]
+            ],
+            [
+              "neg",
+              [
+                "join",
+                "B",
+                "A"
+              ]
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (closed A) (disj (meet A (int B)) (cl (neg (join B A)))))))",
+            "(all A S (all B S (imp (closed A) (disj (cl (meet A (int B))) (neg (join B A))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (closed A) (disj (cl (meet A (int B))) (cl (neg (join B A))))) (sub (cl (meet A (int B))) (meet A (int (join B A)))))))"
+        },
+        "claim": "(iff (all A S (all B S (imp (closed A) (sub (cl (meet A (int B))) (meet A (int (join B A))))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+      },
+      {
+        "left": {
+          "ps": [
+            [
+              "open",
+              "A"
+            ],
+            [
+              "closed",
+              "B"
+            ]
+          ],
+          "goal": [
+            "sub",
+            [
+              "cl",
+              [
+                "meet",
+                "A",
+                "B"
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ]
+        },
+        "right": {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ],
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        "forward": {
+          "terms": [
+            [
+              "neg",
+              [
+                "cl",
+                "A"
+              ]
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))",
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl B)))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (neg (cl A)) (cl B))) (int (join (neg (cl A)) (cl B)))))) (disj (cl A) (cl B)))))"
+        },
+        "back": {
+          "terms": [
+            [
+              "meet",
+              "A",
+              "B"
+            ],
+            [
+              "neg",
+              [
+                "join",
+                "A",
+                "B"
+              ]
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (open A) (closed B)) (disj (meet A B) (cl (neg (join A B)))))))",
+            "(all A S (all B S (imp (and (open A) (closed B)) (disj (cl (meet A B)) (neg (join A B))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (open A) (and (closed B) (disj (cl (meet A B)) (cl (neg (join A B)))))) (sub (cl (meet A B)) (int (join A B))))))"
+        },
+        "claim": "(iff (all A S (all B S (imp (and (open A) (closed B)) (sub (cl (meet A B)) (int (join A B)))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+      },
+      {
+        "left": {
+          "ps": [
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "goal": [
+            "sub",
+            [
+              "join",
+              "A",
+              [
+                "cl",
+                [
+                  "meet",
+                  "B",
+                  "A"
+                ]
+              ]
+            ],
+            [
+              "int",
+              [
+                "join",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ]
+          ]
+        },
+        "right": {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ],
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        "forward": {
+          "terms": [
+            [
+              "neg",
+              [
+                "cl",
+                "A"
+              ]
+            ],
+            "B"
+          ],
+          "needs": [
+            "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (join (neg (cl A)) (cl (meet B (neg (cl A))))) (int (join (neg (cl A)) (cl B)))))) (disj (cl A) (cl B)))))"
+        },
+        "back": {
+          "terms": [
+            [
+              "meet",
+              "B",
+              "A"
+            ],
+            [
+              "neg",
+              [
+                "join",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ]
+          ],
+          "needs": [
+            "(all A S (all B S (imp (open A) (disj (meet B A) (cl (neg (join A (cl B))))))))",
+            "(all A S (all B S (imp (open A) (disj (cl (meet B A)) (neg (join A (cl B)))))))"
+          ],
+          "finish": "(all A S (all B S (imp (and (open A) (disj (cl (meet B A)) (cl (neg (join A (cl B)))))) (sub (join A (cl (meet B A))) (int (join A (cl B)))))))"
+        },
+        "claim": "(iff (all A S (all B S (imp (open A) (sub (join A (cl (meet B A))) (int (join A (cl B))))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+      }
+    ],
+    "graph": {
+      "vertices": [
+        {
+          "ps": [
+            [
+              "disj",
+              "A",
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        {
+          "ps": [
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        {
+          "ps": [
+            [
+              "disj",
+              "A",
+              [
+                "cl",
+                "B"
+              ]
+            ],
+            [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        {
+          "ps": [
+            [
+              "disj",
+              "A",
+              "B"
+            ],
+            [
+              "open",
+              "A"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        },
+        {
+          "ps": [
+            [
+              "disj",
+              "A",
+              "B"
+            ],
+            [
+              "open",
+              "A"
+            ],
+            [
+              "open",
+              "B"
+            ]
+          ],
+          "goal": [
+            "disj",
+            [
+              "cl",
+              "A"
+            ],
+            [
+              "cl",
+              "B"
+            ]
+          ]
+        }
+      ],
+      "paths": [
+        {
+          "i": 0,
+          "j": 1,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj A B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) (cl B))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 0,
+          "j": 2,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj A B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl A) (cl B))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 0,
+          "j": 3,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj A B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 0,
+          "j": 4,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj A B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 0,
+          "j": 5,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ],
+              [
+                "open",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 1,
+          "j": 2,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "B",
+              "A"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj B (cl A)))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl B) (cl A))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 1,
+          "j": 3,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj A (cl B)))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 1,
+          "j": 4,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj A (cl B)))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 1,
+          "j": 5,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ],
+              [
+                "open",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A (cl B)))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 2,
+          "j": 1,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "B",
+              "A"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj (cl B) A))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl B) (cl A))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 2,
+          "j": 3,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 2,
+          "j": 4,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "B",
+              "A"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj (cl B) A))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl B) (cl A)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 2,
+          "j": 5,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ],
+              [
+                "open",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 3,
+          "j": 5,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ],
+              [
+                "open",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A (cl B)))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) B))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 4,
+          "j": 1,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              [
+                "neg",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj (neg (cl B)) B))))",
+              "(all A S (all B S (imp (disj A (cl B)) (open (neg (cl B))))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl (neg (cl B))) (cl B))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 4,
+          "j": 2,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              [
+                "neg",
+                [
+                  "cl",
+                  "A"
+                ]
+              ],
+              "A"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj (neg (cl A)) A))))",
+              "(all A S (all B S (imp (disj (cl A) B) (open (neg (cl A))))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl (neg (cl A))) (cl A))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 4,
+          "j": 3,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                [
+                  "cl",
+                  "B"
+                ]
+              ],
+              [
+                "disj",
+                [
+                  "cl",
+                  "A"
+                ],
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              [
+                "neg",
+                [
+                  "cl",
+                  "A"
+                ]
+              ],
+              "A"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (neg (cl A)) A))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl (neg (cl A))) (cl A)))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))"
+        },
+        {
+          "i": 4,
+          "j": 5,
+          "left": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "right": {
+            "ps": [
+              [
+                "disj",
+                "A",
+                "B"
+              ],
+              [
+                "open",
+                "A"
+              ],
+              [
+                "open",
+                "B"
+              ]
+            ],
+            "goal": [
+              "disj",
+              [
+                "cl",
+                "A"
+              ],
+              [
+                "cl",
+                "B"
+              ]
+            ]
+          },
+          "forward": {
+            "terms": [
+              "A",
+              "B"
+            ],
+            "needs": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (open A))))"
+            ],
+            "finish": "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+          },
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))"
+        }
+      ],
+      "rejections": [
+        {
+          "i": 1,
+          "j": 0,
+          "claim": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            3
+          ]
+        },
+        {
+          "i": 2,
+          "j": 0,
+          "claim": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            3
+          ]
+        },
+        {
+          "i": 3,
+          "j": 0,
+          "claim": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 3,
+          "j": 1,
+          "claim": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 3,
+          "j": 2,
+          "claim": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 3,
+          "j": 4,
+          "claim": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 4,
+          "j": 0,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "j": 0,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "j": 1,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "j": 2,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "i": 5,
+          "j": 3,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "n": 4,
+          "opens": [
+            0,
+            1,
+            3,
+            5,
+            7,
+            15
+          ]
+        },
+        {
+          "i": 5,
+          "j": 4,
+          "claim": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "n": 2,
+          "opens": [
+            0,
+            1,
+            3
+          ]
+        }
+      ],
+      "unknown": [],
+      "sample": 47
+    }
+  },
+  "reports": {
+    "limits": {
+      "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "dependencies": {
+        "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+        "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+        "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+        "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+        "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+        "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+        "Projection.lean": "1fe6eb0bab75eef63208799c84cfc376e02175a6d51a66b5c1376cdcdc5ecc72",
+        "Reindex.lean": "7b1b55686a41b20e2fb963200a05f5eed39f7640d3cfb49cc66a1c91bbfda449",
+        "Masks.lean": "0540bd97c1cf2daf2927a212acded1b5eddc605161a0db45695621d22a1b6d2d",
+        "Families.lean": "e86c589cfffb723619bb9878ae78cc80c48d0bc71e1d5b38e485bc92d6505dcf",
+        "Encoding.lean": "d7fa51e2a6385a0aed645c6f6d818000abc67989bafb50bdd9c9127c8a089e8d",
+        "Extensional.lean": "6fbd800bf9f2a8b07fb0ceb4804cf852ab11a0ed3c201edc0695d2da9e45b72b",
+        "Transfer.lean": "34daf59d35b8bdd6ef9a0e55c0379b08d416d78b4c921616ee428f787f08c2fe"
+      },
+      "results": [
+        {
+          "right": "(all A S (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))))",
+          "proof": {
+            "method": "obstruction",
+            "p": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "large": {
+              "kind": "modal-frame",
+              "valuations": [
+                1,
+                0,
+                3,
+                2
+              ],
+              "masks": [
+                4,
+                21,
+                44,
+                61
+              ],
+              "successors": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3
+                ]
+              ]
+            },
+            "small": {
+              "successors": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1
+                ]
+              ],
+              "valuations": [
+                1,
+                0
+              ],
+              "masks": [
+                0,
+                1
+              ]
+            }
+          },
+          "status": "lean-inexpressible",
+          "batch": "d6b51653f2822bf69d665d8139816d8c7139b1b2dddf184869fa4716441c6cd7",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(all A S (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))))",
+          "proof": {
+            "method": "obstruction",
+            "p": [
+              0,
+              1,
+              0,
+              1
+            ],
+            "large": {
+              "kind": "modal-frame",
+              "valuations": [
+                0,
+                3,
+                0,
+                1
+              ],
+              "masks": [
+                8,
+                74,
+                56,
+                122
+              ],
+              "successors": [
+                [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3
+                ]
+              ]
+            },
+            "small": {
+              "successors": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1
+                ]
+              ],
+              "valuations": [
+                0,
+                1
+              ],
+              "masks": [
+                0,
+                1
+              ]
+            }
+          },
+          "status": "lean-inexpressible",
+          "batch": "d6b51653f2822bf69d665d8139816d8c7139b1b2dddf184869fa4716441c6cd7",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ],
+      "stats": {
+        "reused": 0,
+        "batches": 1
+      }
+    },
+    "growth": {
+      "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "dependencies": {
+        "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+        "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+        "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+        "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+        "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+        "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+        "Projection.lean": "1fe6eb0bab75eef63208799c84cfc376e02175a6d51a66b5c1376cdcdc5ecc72",
+        "Reindex.lean": "7b1b55686a41b20e2fb963200a05f5eed39f7640d3cfb49cc66a1c91bbfda449",
+        "Masks.lean": "0540bd97c1cf2daf2927a212acded1b5eddc605161a0db45695621d22a1b6d2d",
+        "Families.lean": "e86c589cfffb723619bb9878ae78cc80c48d0bc71e1d5b38e485bc92d6505dcf",
+        "Encoding.lean": "d7fa51e2a6385a0aed645c6f6d818000abc67989bafb50bdd9c9127c8a089e8d",
+        "Extensional.lean": "6fbd800bf9f2a8b07fb0ceb4804cf852ab11a0ed3c201edc0695d2da9e45b72b",
+        "Transfer.lean": "34daf59d35b8bdd6ef9a0e55c0379b08d416d78b4c921616ee428f787f08c2fe"
+      },
+      "results": [
+        {
+          "right": "(all A S (iff (all B S (sub (cl (meet A (int B))) (meet A (int (join B A))))) (and (closed A) (all B O (sub (cl (meet A B)) (int (join A B)))))))",
+          "universal": true,
+          "proof": {
+            "method": "extension",
+            "dependencies": [
+              "(all A S (all B O (imp (sub (cl (meet A (int B))) (meet A (int (join B A)))) (sub (cl (meet A B)) (int (join A B))))))",
+              "(all A S (all B S (imp (and (closed A) (sub (cl (meet A (int B))) (int (join A (int B))))) (sub (cl (meet A (int B))) (meet A (int (join B A)))))))",
+              "(all A S (imp (sub (cl (meet A (int (join A (neg A))))) (meet A (int (join (join A (neg A)) A)))) (closed A)))"
+            ]
+          },
+          "status": "lean-verified",
+          "batch": "b060913a7b59d97327d9ad8426516d7040a1fbaef269b36820c78dbaa56e7a40",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(all A S (iff (all B S (sub (join A (cl (meet B A))) (int (join A (cl B))))) (and (open A) (all B C (sub (cl (meet A B)) (int (join A B)))))))",
+          "universal": true,
+          "proof": {
+            "method": "extension",
+            "dependencies": [
+              "(all A S (all B C (imp (sub (join A (cl (meet B A))) (int (join A (cl B)))) (sub (cl (meet A B)) (int (join A B))))))",
+              "(all A S (all B S (imp (and (open A) (sub (cl (meet A (cl B))) (int (join A (cl B))))) (sub (join A (cl (meet B A))) (int (join A (cl B)))))))",
+              "(all A S (imp (sub (join A (cl (meet (meet A (neg A)) A))) (int (join A (cl (meet A (neg A)))))) (open A)))"
+            ]
+          },
+          "status": "lean-verified",
+          "batch": "b060913a7b59d97327d9ad8426516d7040a1fbaef269b36820c78dbaa56e7a40",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ],
+      "stats": {
+        "reused": 0,
+        "batches": 1
+      }
+    },
+    "bridges": {
+      "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "dependencies": {
+        "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+        "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+        "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+        "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+        "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+        "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+        "Projection.lean": "1fe6eb0bab75eef63208799c84cfc376e02175a6d51a66b5c1376cdcdc5ecc72",
+        "Reindex.lean": "7b1b55686a41b20e2fb963200a05f5eed39f7640d3cfb49cc66a1c91bbfda449",
+        "Masks.lean": "0540bd97c1cf2daf2927a212acded1b5eddc605161a0db45695621d22a1b6d2d",
+        "Families.lean": "e86c589cfffb723619bb9878ae78cc80c48d0bc71e1d5b38e485bc92d6505dcf",
+        "Encoding.lean": "d7fa51e2a6385a0aed645c6f6d818000abc67989bafb50bdd9c9127c8a089e8d",
+        "Extensional.lean": "6fbd800bf9f2a8b07fb0ceb4804cf852ab11a0ed3c201edc0695d2da9e45b72b",
+        "Transfer.lean": "34daf59d35b8bdd6ef9a0e55c0379b08d416d78b4c921616ee428f787f08c2fe"
+      },
+      "results": [
+        {
+          "right": "(iff (all A S (all B S (imp (and (closed A) (open B)) (sub (cl (meet A B)) (int (join A B)))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl A)))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl B))))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (cl A) (neg (cl B)))) (int (join (cl A) (neg (cl B))))))) (disj (cl A) (cl B)))))",
+              "(all A S (all B S (imp (and (closed A) (open B)) (disj (meet A B) (cl (neg (join A B)))))))",
+              "(all A S (all B S (imp (and (closed A) (open B)) (disj (cl (meet A B)) (neg (join A B))))))",
+              "(all A S (all B S (imp (and (closed A) (and (open B) (disj (cl (meet A B)) (cl (neg (join A B)))))) (sub (cl (meet A B)) (int (join A B))))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "0dad37df468f090d12d952a78fa693b1e43ab5eaae71ba229e187fb0c9419913",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(iff (all A S (all B S (imp (closed A) (sub (cl (meet A (int B))) (meet A (int (join B A))))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl A)))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (cl A) (int (neg B)))) (meet (cl A) (int (join (neg B) (cl A))))))) (disj (cl A) (cl B)))))",
+              "(all A S (all B S (imp (closed A) (disj (meet A (int B)) (cl (neg (join B A)))))))",
+              "(all A S (all B S (imp (closed A) (disj (cl (meet A (int B))) (neg (join B A))))))",
+              "(all A S (all B S (imp (and (closed A) (disj (cl (meet A (int B))) (cl (neg (join B A))))) (sub (cl (meet A (int B))) (meet A (int (join B A)))))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "0dad37df468f090d12d952a78fa693b1e43ab5eaae71ba229e187fb0c9419913",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(iff (all A S (all B S (imp (and (open A) (closed B)) (sub (cl (meet A B)) (int (join A B)))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (closed (cl B)))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (cl (meet (neg (cl A)) (cl B))) (int (join (neg (cl A)) (cl B)))))) (disj (cl A) (cl B)))))",
+              "(all A S (all B S (imp (and (open A) (closed B)) (disj (meet A B) (cl (neg (join A B)))))))",
+              "(all A S (all B S (imp (and (open A) (closed B)) (disj (cl (meet A B)) (neg (join A B))))))",
+              "(all A S (all B S (imp (and (open A) (and (closed B) (disj (cl (meet A B)) (cl (neg (join A B)))))) (sub (cl (meet A B)) (int (join A B))))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "0dad37df468f090d12d952a78fa693b1e43ab5eaae71ba229e187fb0c9419913",
+          "index": 2,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(iff (all A S (all B S (imp (open A) (sub (join A (cl (meet B A))) (int (join A (cl B))))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (sub (join (neg (cl A)) (cl (meet B (neg (cl A))))) (int (join (neg (cl A)) (cl B)))))) (disj (cl A) (cl B)))))",
+              "(all A S (all B S (imp (open A) (disj (meet B A) (cl (neg (join A (cl B))))))))",
+              "(all A S (all B S (imp (open A) (disj (cl (meet B A)) (neg (join A (cl B)))))))",
+              "(all A S (all B S (imp (and (open A) (disj (cl (meet B A)) (cl (neg (join A (cl B)))))) (sub (join A (cl (meet B A))) (int (join A (cl B)))))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "0dad37df468f090d12d952a78fa693b1e43ab5eaae71ba229e187fb0c9419913",
+          "index": 3,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ],
+      "stats": {
+        "reused": 0,
+        "batches": 1
+      }
+    },
+    "arrows": {
+      "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "dependencies": {
+        "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+        "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+        "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+        "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+        "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+        "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+        "Projection.lean": "1fe6eb0bab75eef63208799c84cfc376e02175a6d51a66b5c1376cdcdc5ecc72",
+        "Reindex.lean": "7b1b55686a41b20e2fb963200a05f5eed39f7640d3cfb49cc66a1c91bbfda449",
+        "Masks.lean": "0540bd97c1cf2daf2927a212acded1b5eddc605161a0db45695621d22a1b6d2d",
+        "Families.lean": "e86c589cfffb723619bb9878ae78cc80c48d0bc71e1d5b38e485bc92d6505dcf",
+        "Encoding.lean": "d7fa51e2a6385a0aed645c6f6d818000abc67989bafb50bdd9c9127c8a089e8d",
+        "Extensional.lean": "6fbd800bf9f2a8b07fb0ceb4804cf852ab11a0ed3c201edc0695d2da9e45b72b",
+        "Transfer.lean": "34daf59d35b8bdd6ef9a0e55c0379b08d416d78b4c921616ee428f787f08c2fe"
+      },
+      "results": [
+        {
+          "right": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) (cl B))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj A B))))",
+              "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl A) (cl B))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 2,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 3,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 4,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj B (cl A)))))",
+              "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl B) (cl A))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 5,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj A (cl B)))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 6,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj A (cl B)))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 7,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A (cl B)))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 8,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj (cl B) A))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl B) (cl A))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 9,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) B))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl A) (cl B)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 10,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (open A)) (disj (cl B) A))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (disj (cl B) (cl A)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "9237e509c100eda458be863740cf354c299e5bc4816c2e6b38f5da1bbef271f5",
+          "index": 11,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A (cl B)))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj A (cl B)) (disj (neg (cl B)) B))))",
+              "(all A S (all B S (imp (disj A (cl B)) (open (neg (cl B))))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl (neg (cl B))) (cl B))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 2,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (disj (cl A) B) (disj (neg (cl A)) A))))",
+              "(all A S (all B S (imp (disj (cl A) B) (open (neg (cl A))))))",
+              "(all A S (all B S (imp (and (disj (cl A) B) (disj (cl (neg (cl A))) (cl A))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 3,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (neg (cl A)) A))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (open (neg (cl A))))))",
+              "(all A S (all B S (imp (and (disj A (cl B)) (and (disj (cl A) B) (disj (cl (neg (cl A))) (cl A)))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 4,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))))",
+          "universal": true,
+          "proof": {
+            "method": "transport",
+            "dependencies": [
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj A B))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (open A))))",
+              "(all A S (all B S (imp (and (disj A B) (and (open A) (and (open B) (disj (cl A) (cl B))))) (disj (cl A) (cl B)))))"
+            ],
+            "retry": "cases"
+          },
+          "status": "lean-verified",
+          "batch": "857574645a30f34144c3a58a1bb35f09c11b68219990b62b423e210396a7a9e6",
+          "index": 5,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ],
+      "stats": {
+        "reused": 0,
+        "batches": 2
+      }
+    },
+    "counter": {
+      "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "dependencies": {
+        "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+        "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+        "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+        "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+        "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+        "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+        "Projection.lean": "1fe6eb0bab75eef63208799c84cfc376e02175a6d51a66b5c1376cdcdc5ecc72",
+        "Reindex.lean": "7b1b55686a41b20e2fb963200a05f5eed39f7640d3cfb49cc66a1c91bbfda449",
+        "Masks.lean": "0540bd97c1cf2daf2927a212acded1b5eddc605161a0db45695621d22a1b6d2d",
+        "Families.lean": "e86c589cfffb723619bb9878ae78cc80c48d0bc71e1d5b38e485bc92d6505dcf",
+        "Encoding.lean": "d7fa51e2a6385a0aed645c6f6d818000abc67989bafb50bdd9c9127c8a089e8d",
+        "Extensional.lean": "6fbd800bf9f2a8b07fb0ceb4804cf852ab11a0ed3c201edc0695d2da9e45b72b",
+        "Transfer.lean": "34daf59d35b8bdd6ef9a0e55c0379b08d416d78b4c921616ee428f787f08c2fe"
+      },
+      "results": [
+        {
+          "right": "(imp (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 0,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 1,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 2,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 3,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 4,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 5,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 6,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 7,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj A (cl B)) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 8,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (disj (cl A) B) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 9,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A (cl B)) (disj (cl A) B)) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 4,
+            "opens": [
+              0,
+              1,
+              3,
+              5,
+              7,
+              15
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 10,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        },
+        {
+          "right": "(imp (all A S (all B S (imp (and (disj A B) (and (open A) (open B))) (disj (cl A) (cl B))))) (all A S (all B S (imp (and (disj A B) (open A)) (disj (cl A) (cl B))))))",
+          "universal": false,
+          "witness": {
+            "n": 2,
+            "opens": [
+              0,
+              1,
+              3
+            ]
+          },
+          "proof": {
+            "method": "transfer-refutation"
+          },
+          "status": "lean-refuted",
+          "batch": "fc1e8180e1f242d979a4ba5f4942b3834c0f0ebb4f9dad371823596356f5c789",
+          "index": 11,
+          "axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ]
+        }
+      ],
+      "stats": {
+        "reused": 0,
+        "batches": 1
+      }
+    }
+  }
+}
