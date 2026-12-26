@@ -2,6 +2,22 @@
 
 Per il §67 eseguire `python -X utf8 studio/check_sqlite_close.py` prima di `python -X utf8 studio/check_local_lean.py`. Il primo ha confermato su Linux la chiusura dopo commit e rollback. Sul Lenovo occorre confermare che il test integrato termini con codice zero dopo la rimozione del database temporaneo.
 
+## §66 septies · Sostituzione controllata e coda locale
+
+Substitution.lean dimostra che sostituire un termine di insieme a una
+variabile libera S conserva i tipi e coincide semanticamente con la modifica
+dell'assegnazione. Si usa il vincolo di freschezza di Formula.ok, anche sotto
+quantificatori universali ed esistenziali su X, S, O, C e F. Il controllo
+checked respinge conflitti di nomi e sort errati. Resta da automatizzare la
+rinomina preventiva e la sostituzione simultanea. L'integrazione del lemma
+nel generatore JS rimane aperta.
+
+Il comando `node experiments/continua.js` seleziona campagne ternarie con
+punteggio positivo e salva una marca di completamento dopo l'audit.
+Ripresa per campagna e limiti in experiments/README.md. Prove riproducibili
+con Lean 4.19.0 su Substitution dopo General e con
+`node --test experiments/test_continua.js`. Nessun servizio residente.
+
 ## §66 sexies · Trasferimento fra leggi e nuove radici
 
 Reindex.lean formalizza riduzioni semantiche, composizione e trasporto

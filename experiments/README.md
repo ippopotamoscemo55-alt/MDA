@@ -330,3 +330,27 @@ compare 54 volte. Due domande ammettono certificati di inesprimibilità.
 I 220 controesempi ausiliari comprendono 116 rimozioni di singole ipotesi.
 Le dimensioni dei testimoni sono osservate, senza prova di minimalità.
 Nessuna pretesa di originalità bibliografica o di completezza del generatore.
+
+## Coda locale senza interventi fra campagne
+
+Dalla radice del progetto avviare una sola istanza con
+
+    node experiments/continua.js
+
+Il comando richiede Node.js recente e Lean 4.19.0. Non avvia server e non
+richiede il browser. Su sistemi che lo consentono abbassa la priorità del
+processo. Valuta 15 configurazioni a tre variabili, con al massimo quattro
+cicli e 64 richieste per configurazione. Il punteggio conta gli enunciati
+previsti ancora privi di esito Lean nell'archivio della coda, dando peso
+doppio alle prove previste. Le previsioni non sono risultati matematici.
+
+L'esecuzione termina quando non rimangono configurazioni con punteggio
+positivo o in caso di errore. Ogni cartella in MDA-ricerca-automatica
+contiene un rapporto index.html, il registro e i sorgenti Lean. La presenza
+di completata.json indica che la campagna ha terminato l'audit e ha almeno
+un esito verificato. Possono restare enunciati aperti.
+
+Premere Ctrl+C per fermarsi. Ripetendo il comando si controllano gli archivi
+completati e si riparte dalla scelta della prossima campagna. Una campagna
+interrotta si ricalcola da capo. Non si installano servizi in background.
+La memoria di questa coda è locale e separata dai rapporti di riferimento.
