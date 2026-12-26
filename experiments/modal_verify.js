@@ -13,8 +13,8 @@ function audit(log,index){
   const axioms=found[1]?found[1].split(', '):[];
   return axioms.every(a=>['propext','Quot.sound','Classical.choice'].includes(a))?axioms:null;
 }
-function withModal(callback,{exportSources=false,projection=false,transfer=false}={}){
-  const header=(transfer?'import Reindex\nimport Transfer\n':'')+(projection?'import Projection\n':'')+baseHeader;
+function withModal(callback,{exportSources=false,projection=false,instances=false,transfer=false}={}){
+  const header=(instances?'import ParallelSubst\n':'')+(transfer?'import Reindex\nimport Transfer\n':'')+(projection?'import Projection\n':'')+baseHeader;
   const work=fs.mkdtempSync(path.join(os.tmpdir(),'mda-modal-'));
   const invoke=args=>{
     const p=spawnSync(process.env.LEAN||'lean',args,{cwd:work,env:{...process.env,LEAN_PATH:work},
@@ -26,7 +26,7 @@ function withModal(callback,{exportSources=false,projection=false,transfer=false
     const version=invoke(['--version']).log.trim(),dependencies={},cache=new Map(),sources={};
     if(!/^Lean \(version 4\.19\.0,/.test(version))throw Error('Richiesto Lean 4.19.0');
     const extra=transfer?['Reindex','Masks','Families','Encoding','Extensional','Transfer']:[];
-    for(const name of [...modules,...(projection?['Projection']:[]),...extra]){
+    for(const name of [...modules,...(instances?['Substitution','ParallelSubst']:[]),...(projection?['Projection']:[]),...extra]){
       const file=name+'.lean',source=fs.readFileSync(path.join(root,file));
       dependencies[file]=hash(source);
       fs.writeFileSync(path.join(work,file),source);
@@ -91,6 +91,7 @@ function withModal(callback,{exportSources=false,projection=false,transfer=false
     run.extensions=plans=>batchRun(plans,require('./modal_lean').extension);
     run.transports=plans=>batchRun(plans,require('./modal_lean').transport);
     if(transfer)run.finiteArrows=plans=>batchRun(plans,require('./modal_lean').finiteArrow);
+    if(instances)run.instances=plans=>batchRun(plans,require('./instances').instance);
     return callback(run);
   }finally{fs.rmSync(work,{force:true,recursive:true})}
 }

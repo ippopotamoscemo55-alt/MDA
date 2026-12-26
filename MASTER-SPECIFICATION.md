@@ -1986,6 +1986,23 @@ Controllo su Linux con Node 24.24.0 e Lean 4.19.0. Superati 94 test JS. Eseguite
 
 Il quaderno conserva esempi e schemi grezzi, che possono essere falsi senza restrizioni. Non usare book.entries come teoremi. Il verificatore ricostruisce le ipotesi e ricompila le istanze. La matrice distingue memoryQuery da leanQuery e dai cammini indiretti. La nuova impronta comprende cofinite_proof.js. Ricreare le memorie precedenti dai gruppi di esempi. Restano aperti il confronto a parità di costo, i predicati con più variabili indipendenti in fase di selezione e l'integrazione in Studio.
 
+## §66 octies · Sostituzione simultanea e riuso in campagna
+
+ParallelSubst.lean formalizza la sostituzione simultanea di regioni,
+la località rispetto alle assegnazioni, la composizione e il riuso di una
+premessa chiusa. Il controllo richiede sorgente e risultato ben tipati e
+respinge i conflitti di nomi. La composizione sintattica non autorizza a
+saltare i controlli di freschezza. Manca ancora la rinomina preventiva.
+
+La coda continua.js cerca corrispondenze con inclusioni universali del
+laboratorio. Ogni premessa è ricompilata. Il test
+`node experiments/check_instances.js --archive` verifica 4 domande della
+coda e 24 istanze costruite, 8 delle quali oltre il limite modale diretto.
+Tre mutazioni sono rifiutate. Una campagna ternaria di 64 domande ha
+riusato 3 leggi istanziate nelle 10 prove accettate, con 54 confutazioni.
+Dettagli in experiments/results/istanze/README.md. Il riconoscimento JS è
+più ristretto del teorema Lean e non copre tutte le formule MDA/1.
+
 ## §66 septies · Sostituzione controllata e coda locale
 
 Substitution.lean dimostra che sostituire un termine di insieme a una

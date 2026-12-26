@@ -1,0 +1,1253 @@
+{
+  "existingCount": 4,
+  "direct": [
+    "proof",
+    "proof",
+    "proof",
+    "proof",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit",
+    "proof",
+    "proof",
+    "limit"
+  ],
+  "version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "dependencies": {
+    "Core.lean": "d52c61bd86ab71f6ecbd015df8a8c8cc2940e41561d6aab5bc3a0dd43b0d4966",
+    "Separation.lean": "bc94f60ca1091fc613017851aedeb782604cd487f26b18a15fe05fa66033328b",
+    "Cofinite.lean": "798bc0f3fc2c8c09dfacfbb9b6b4f9a1d606e0a8ee7b418943cc5670c7f9d20a",
+    "General.lean": "894eba52527c78fb669a0c4788f0bb81c2034f97636893947b0547dc02700d08",
+    "Discovery.lean": "c3985aada20b01f2b3c4376d37c5fb2b8243e6a8c977f830b185372b711ba7ba",
+    "Modal.lean": "0a2613b1434a83083bbff4f70233de106b08974e57d79f3cf82afa4c02d9e246",
+    "Substitution.lean": "37b1c1931df682aef5e07c16429a9a1b291c0d049b2fdc9f3b0385a628e9c84a",
+    "ParallelSubst.lean": "7eb32900a9d4ab736f44914dbe1744bce8ef8f466d90ebf94460fb21967adcb7"
+  },
+  "results": [
+    {
+      "right": "(all A S (all B S (all C S (sub (int (meet A (meet B C))) (meet A (int (meet B C)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            "A"
+          ],
+          [
+            "B",
+            [
+              "meet",
+              "B",
+              "C"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (all C S (sub (join A (cl (join B C))) (cl (join A (join B C)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            "A"
+          ],
+          [
+            "B",
+            [
+              "join",
+              "B",
+              "C"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 1,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (all C S (sub (int (meet A (join B C))) (meet A (int (join B C)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            "A"
+          ],
+          [
+            "B",
+            [
+              "join",
+              "B",
+              "C"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 2,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (all C S (sub (join A (cl (meet B C))) (cl (join A (meet B C)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            "A"
+          ],
+          [
+            "B",
+            [
+              "meet",
+              "B",
+              "C"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 3,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join B (cl A)) (cl (join B A)))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 4,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (cl (int B)) (cl (int (cl A)))) (cl (join (cl (int B)) (int (cl A)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "int",
+              [
+                "cl",
+                "A"
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 5,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (int (cl (int (cl (int (cl (int B))))))) (cl (cl (int (cl (int (cl (int (cl A))))))))) (cl (join (int (cl (int (cl (int (cl (int B))))))) (cl (int (cl (int (cl (int (cl A))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  [
+                    "int",
+                    [
+                      "cl",
+                      [
+                        "int",
+                        [
+                          "cl",
+                          "A"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 6,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet B A)) (meet B (int A)))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 7,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (cl (int B)) (int (cl A)))) (meet (cl (int B)) (int (int (cl A)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "int",
+              [
+                "cl",
+                "A"
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 8,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (int (cl (int (cl (int (cl (int B))))))) (cl (int (cl (int (cl (int (cl A))))))))) (meet (int (cl (int (cl (int (cl (int B))))))) (int (cl (int (cl (int (cl (int (cl A))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  [
+                    "int",
+                    [
+                      "cl",
+                      [
+                        "int",
+                        [
+                          "cl",
+                          "A"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 9,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (cl (meet B (cl A))) (meet (cl B) (cl A)))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (cl (meet A (cl B))) (meet (cl A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 10,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (cl (meet (cl (int B)) (cl (int (cl A))))) (meet (cl (cl (int B))) (cl (int (cl A)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (cl (meet A (cl B))) (meet (cl A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "int",
+              [
+                "cl",
+                "A"
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "5394e239e871a7e704496f2669fc4636d6da15e81680b849cb7781610f5ee75d",
+      "index": 11,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (cl (meet (int (cl (int (cl (int (cl (int B))))))) (cl (cl (int (cl (int (cl (int (cl A)))))))))) (meet (cl (int (cl (int (cl (int (cl (int B)))))))) (cl (cl (int (cl (int (cl (int (cl A))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (cl (meet A (cl B))) (meet (cl A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  [
+                    "int",
+                    [
+                      "cl",
+                      [
+                        "int",
+                        [
+                          "cl",
+                          "A"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join B (cl (neg A))) (cl (join B (neg A))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 1,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (cl (int B)) (cl (neg (int (cl A))))) (cl (join (cl (int B)) (neg (int (cl A))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "neg",
+              [
+                "int",
+                [
+                  "cl",
+                  "A"
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 2,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (int (cl (int (cl (int (cl (int B))))))) (cl (neg (cl (int (cl (int (cl (int (cl A)))))))))) (cl (join (int (cl (int (cl (int (cl (int B))))))) (neg (cl (int (cl (int (cl (int (cl A)))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join A (cl B)) (cl (join A B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "neg",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          [
+                            "cl",
+                            "A"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 3,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet B (cl A))) (meet B (int (cl A))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            [
+              "cl",
+              "A"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 4,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (cl (int B)) (cl (int (cl A))))) (meet (cl (int B)) (int (cl (int (cl A))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  "A"
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 5,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (int (cl (int (cl (int (cl (int B))))))) (cl (cl (int (cl (int (cl (int (cl A)))))))))) (meet (int (cl (int (cl (int (cl (int B))))))) (int (cl (cl (int (cl (int (cl (int (cl A)))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          [
+                            "cl",
+                            "A"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 6,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (join B (cl A))) (join (int B) (cl A)))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (join A (cl B))) (join (int A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 7,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (join (cl (int B)) (cl (int (cl A))))) (join (int (cl (int B))) (cl (int (cl A)))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (join A (cl B))) (join (int A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "int",
+              [
+                "cl",
+                "A"
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 8,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (join (int (cl (int (cl (int (cl (int B))))))) (cl (cl (int (cl (int (cl (int (cl A)))))))))) (join (int (int (cl (int (cl (int (cl (int B)))))))) (cl (cl (int (cl (int (cl (int (cl A))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (join A (cl B))) (join (int A) (cl B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  [
+                    "int",
+                    [
+                      "cl",
+                      [
+                        "int",
+                        [
+                          "cl",
+                          "A"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 9,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet B (neg A))) (meet B (int (neg A))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            [
+              "neg",
+              "A"
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 10,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (cl (int B)) (neg (int (cl A))))) (meet (cl (int B)) (int (neg (int (cl A))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "neg",
+              [
+                "int",
+                [
+                  "cl",
+                  "A"
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "7937f7088990f5285c46aba2727b759fa28e8dfc88e4c12d31f03f608a6a3cdc",
+      "index": 11,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (int (meet (int (cl (int (cl (int (cl (int B))))))) (neg (cl (int (cl (int (cl (int (cl A)))))))))) (meet (int (cl (int (cl (int (cl (int B))))))) (int (neg (cl (int (cl (int (cl (int (cl A)))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (int (meet A B)) (meet A (int B)))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "neg",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          [
+                            "cl",
+                            "A"
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "e8255b9b934e40b42a3593702e4c229a56940e65aa29d0a60581409557426348",
+      "index": 0,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (int B) (int A)) (int (join B (int A))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join (int A) (int B)) (int (join A (int B))))))",
+        "bindings": [
+          [
+            "A",
+            "B"
+          ],
+          [
+            "B",
+            "A"
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "e8255b9b934e40b42a3593702e4c229a56940e65aa29d0a60581409557426348",
+      "index": 1,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (int (cl (int B))) (int (int (cl A)))) (int (join (cl (int B)) (int (int (cl A))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join (int A) (int B)) (int (join A (int B))))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "cl",
+              [
+                "int",
+                "B"
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "int",
+              [
+                "cl",
+                "A"
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "e8255b9b934e40b42a3593702e4c229a56940e65aa29d0a60581409557426348",
+      "index": 2,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "right": "(all A S (all B S (sub (join (int (int (cl (int (cl (int (cl (int B)))))))) (int (cl (int (cl (int (cl (int (cl A))))))))) (int (join (int (cl (int (cl (int (cl (int B))))))) (int (cl (int (cl (int (cl (int (cl A)))))))))))))",
+      "universal": true,
+      "proof": {
+        "method": "parallel",
+        "premise": "(all A S (all B S (sub (join (int A) (int B)) (int (join A (int B))))))",
+        "bindings": [
+          [
+            "A",
+            [
+              "int",
+              [
+                "cl",
+                [
+                  "int",
+                  [
+                    "cl",
+                    [
+                      "int",
+                      [
+                        "cl",
+                        [
+                          "int",
+                          "B"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ],
+          [
+            "B",
+            [
+              "cl",
+              [
+                "int",
+                [
+                  "cl",
+                  [
+                    "int",
+                    [
+                      "cl",
+                      [
+                        "int",
+                        [
+                          "cl",
+                          "A"
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      },
+      "status": "lean-verified",
+      "batch": "e8255b9b934e40b42a3593702e4c229a56940e65aa29d0a60581409557426348",
+      "index": 3,
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "stats": {
+    "reused": 0,
+    "batches": 3
+  }
+}

@@ -60,7 +60,7 @@ function run({root=path.join(process.cwd(),'MDA-ricerca-automatica'),jobs=queue(
       notify(j?'Pausa al limite richiesto.':'Coda esaurita per questa grammatica.');return;
     }
     notify('Prossima campagna · '+j.config.operators.join(', ')+' · '+j.expected+' nuovi enunciati previsti');
-    const out=require('./lab').run({dir:root,config:j.config,notify});
+    const out=require('./lab').run({dir:root,config:j.config,notify,instances:true});
     const result=audit(out);
     if(!(result.counts['lean-verified']||result.counts['lean-refuted']))throw Error('Nessuna verifica Lean conclusa');
     const bytes=fs.readFileSync(path.join(out,'leggi.json'));

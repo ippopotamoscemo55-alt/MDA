@@ -74,6 +74,8 @@ const badge=status=>{
 };
 function intermediate(r){
   const p=r.proof;
+  if(p?.method==='parallel')return '<p>Legge riutilizzata e ricontrollata in Lean</p>'+fmt(p.premise)+
+    '<p>Sostituzione simultanea</p><p class="math">'+p.bindings.map(([x,t])=>esc(x)+' ↦ '+math(t)).join(' · ')+'</p>';
   if(!p?.rules?.length||!p.boxes)return '';
   const box=i=>'int('+decode(p.boxes[i])+')';
   function decode([op,x,y]){

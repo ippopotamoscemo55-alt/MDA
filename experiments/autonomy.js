@@ -108,7 +108,12 @@ function explore(input,verify){
 }
 function automate(input,options){
   const config=search.settings(input);
-  return require('./modal_verify').withModal(run=>explore(config,run),options);
+  return require('./modal_verify').withModal(run=>{
+    if(!options?.instances)return explore(config,run);
+    const matcher=require('./instances'),bank=matcher.catalogue();
+    const routed=Object.assign(targets=>matcher.route(targets,run,bank),run);
+    return explore(config,routed);
+  },options);
 }
 module.exports={explore:input=>explore(input),automate};
 if(require.main===module){

@@ -354,3 +354,15 @@ Premere Ctrl+C per fermarsi. Ripetendo il comando si controllano gli archivi
 completati e si riparte dalla scelta della prossima campagna. Una campagna
 interrotta si ricalcola da capo. Non si installano servizi in background.
 La memoria di questa coda è locale e separata dai rapporti di riferimento.
+
+## Istanze di leggi universali
+
+La coda continua.js usa experiments/results/laboratorio/leggi.json come
+repertorio di proposte. Il codice in instances.js riconosce le inclusioni
+con un prefisso di quantificatori universali su S e un corpo composto da
+variabili, interno, chiusura, complemento, unione e intersezione. Il motore
+rigenera in Lean la dimostrazione di partenza e applica ParallelSubst.reuse.
+Se il controllo non riesce, tenta la ricerca diretta. Il rapporto HTML
+mostra le sostituzioni usate. I file già completati restano invariati.
+
+Riproduzione e limiti in [results/istanze](results/istanze/README.md).

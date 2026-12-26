@@ -2,6 +2,23 @@
 
 Per il §67 eseguire `python -X utf8 studio/check_sqlite_close.py` prima di `python -X utf8 studio/check_local_lean.py`. Il primo ha confermato su Linux la chiusura dopo commit e rollback. Sul Lenovo occorre confermare che il test integrato termini con codice zero dopo la rimozione del database temporaneo.
 
+## §66 octies · Sostituzione simultanea e riuso in campagna
+
+ParallelSubst.lean formalizza la sostituzione simultanea di regioni,
+la località rispetto alle assegnazioni, la composizione e il riuso di una
+premessa chiusa. Il controllo richiede sorgente e risultato ben tipati e
+respinge i conflitti di nomi. La composizione sintattica non autorizza a
+saltare i controlli di freschezza. Manca ancora la rinomina preventiva.
+
+La coda continua.js cerca corrispondenze con inclusioni universali del
+laboratorio. Ogni premessa è ricompilata. Il test
+`node experiments/check_instances.js --archive` verifica 4 domande della
+coda e 24 istanze costruite, 8 delle quali oltre il limite modale diretto.
+Tre mutazioni sono rifiutate. Una campagna ternaria di 64 domande ha
+riusato 3 leggi istanziate nelle 10 prove accettate, con 54 confutazioni.
+Dettagli in experiments/results/istanze/README.md. Il riconoscimento JS è
+più ristretto del teorema Lean e non copre tutte le formule MDA/1.
+
 ## §66 septies · Sostituzione controllata e coda locale
 
 Substitution.lean dimostra che sostituire un termine di insieme a una
